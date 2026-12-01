@@ -2732,14 +2732,14 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
                     <div class="admin-form-fila">
                         <div class="admin-form-campo">
                             <label for="actividadTipoEsquema">Tipo de esquema *</label>
-                            <select id="actividadTipoEsquema" required>
+                            <select id="actividadTipoEsquema">
                                 <option value="">Selecciona un tipo</option>
                                 ${opcionesTipoEsquema}
                             </select>
                         </div>
                         <div class="admin-form-campo">
                             <label for="actividadDescripcionEsquema">Descripción *</label>
-                            <input id="actividadDescripcionEsquema" type="text" maxlength="200" placeholder="Ej. Esquema Misa Dominical" required>
+                            <input id="actividadDescripcionEsquema" type="text" maxlength="200" placeholder="Ej. Esquema Misa Dominical">
                         </div>
                     </div>
 
@@ -2853,16 +2853,16 @@ function appCorusActividadAgregarEnsayoUX(lugares = []) {
         <div class="admin-form-fila">
             <div class="admin-form-campo">
                 <label>Fecha *</label>
-                <input class="actividad-ensayo-fecha" type="date" required>
+                <input class="actividad-ensayo-fecha" type="date">
             </div>
             <div class="admin-form-campo">
                 <label>Hora *</label>
-                <input class="actividad-ensayo-hora" type="time" value="19:00" required>
+                <input class="actividad-ensayo-hora" type="time" value="19:00">
             </div>
         </div>
         <div class="admin-form-campo">
             <label>Lugar *</label>
-            <select class="actividad-ensayo-lugar" required>
+            <select class="actividad-ensayo-lugar">
                 <option value="">Selecciona un lugar</option>
                 ${opcionesLugar}
             </select>
@@ -2992,22 +2992,8 @@ function appCorusActividadActualizarUX() {
 
     const boton = document.getElementById("btnGuardarNuevaActividad");
     if (boton && !boton.dataset.guardando) {
-        // UX: nunca dejamos el botón gris sin explicar el motivo.
-        // El usuario puede intentar crear y AppCorus le indica exactamente qué falta.
-        boton.disabled = false;
+        boton.disabled = !appCorusActividadFormularioValidoUX();
     }
-
-    const tipoEsquemaControl = document.getElementById("actividadTipoEsquema");
-    const descripcionEsquemaControl = document.getElementById("actividadDescripcionEsquema");
-    const esquemaActivo = appCorusActividadEsquemaAhoraUX();
-    if (tipoEsquemaControl) tipoEsquemaControl.required = esquemaActivo;
-    if (descripcionEsquemaControl) descripcionEsquemaControl.required = esquemaActivo;
-
-    document.querySelectorAll(".appcorus-actividad-ensayo-card").forEach(card => {
-        card.querySelectorAll(".actividad-ensayo-fecha,.actividad-ensayo-hora,.actividad-ensayo-lugar").forEach(control => {
-            control.required = conEnsayos;
-        });
-    });
 }
 
 function appCorusFechaVisualUX(fecha) {
@@ -3019,13 +3005,8 @@ function appCorusFechaVisualUX(fecha) {
 
 async function guardarNuevaActividadUX() {
     if (!appCorusActividadFormularioValidoUX()) {
-        const formulario = document.getElementById("formNuevaActividadUX");
-        if (formulario && typeof appCorusUXValidarFormularioIntuitivo === "function") {
-            appCorusUXValidarFormularioIntuitivo(formulario, true);
-        } else {
-            const mensaje = document.getElementById("actividadMensaje");
-            if (mensaje) mensaje.innerHTML = `<div class="admin-error">Faltan datos obligatorios. Revisa los campos marcados.</div>`;
-        }
+        const mensaje = document.getElementById("actividadMensaje");
+        if (mensaje) mensaje.innerHTML = `<div class="admin-error">Revisa los campos obligatorios antes de crear la actividad.</div>`;
         return;
     }
 
@@ -18183,333 +18164,3 @@ if (document.readyState === "loading") {
 } else {
     appCorusInstalarProcesosUX();
 }
-
-
-// ======================================================
-// APPCORUS UX2.3 - VALIDACIÓN INTUITIVA GLOBAL
-// Regla: nunca bloquear sin explicar. Señala exactamente
-// qué falta, muestra resumen y lleva al primer pendiente.
-// ======================================================
-
-function appCorusUXTextoCampo(control) {
-    if (!control) return "este campo";
-
-    let label = null;
-    if (control.id) {
-        label = document.querySelector(`label[for="${CSS.escape(control.id)}"]`);
-    }
-    if (!label) {
-        label = control.closest(".admin-form-campo, .appcorus-campo, .appcorus-actividad-opcion")?.querySelector("label");
-    }
-    if (!label) {
-        const contenedor = control.closest(".admin-form-campo, .appcorus-campo");
-        label = contenedor?.querySelector("label") || null;
-    }
-
-    const texto = String(label?.textContent || control.getAttribute("aria-label") || control.name || "este campo")
-        .replace(/\*/g, "")
-        .replace(/Obligatorio/gi, "")
-        .replace(/Opcional/gi, "")
-        .replace(/\s+/g, " ")
-        .trim();
-
-    return texto || "este campo";
-}
-
-function appCorusUXCampoVacio(control) {
-    if (!control || control.disabled) return false;
-
-    if (control.type === "checkbox") return control.required && !control.checked;
-
-    if (control.type === "radio") {
-        if (!control.required) return false;
-        const form = control.form || document;
-        const grupo = form.querySelectorAll(`input[type="radio"][name="${CSS.escape(control.name || "")}"]`);
-        return !Array.from(grupo).some(item => item.checked);
-    }
-
-    return String(control.value || "").trim() === "";
-}
-
-function appCorusUXMensajeCampo(control) {
-    const nombre = appCorusUXTextoCampo(control);
-    if (control.tagName === "SELECT") return `Selecciona ${nombre.toLowerCase()}.`;
-    if (control.type === "date") return "Selecciona la fecha.";
-    if (control.type === "time") return "Selecciona la hora.";
-    return `Completa ${nombre.toLowerCase()}.`;
-}
-
-function appCorusUXContenedorCampo(control) {
-    return control?.closest(
-        ".admin-form-campo, .appcorus-campo, .appcorus-actividad-ensayo-card .admin-form-campo"
-    ) || control?.parentElement || null;
-}
-
-function appCorusUXLimpiarErrorCampo(control) {
-    if (!control) return;
-    const contenedor = appCorusUXContenedorCampo(control);
-    control.removeAttribute("aria-invalid");
-    control.classList.remove("appcorus-control-error");
-    contenedor?.classList.remove("appcorus-campo-con-error");
-    contenedor?.querySelector(":scope > .appcorus-campo-error")?.remove();
-}
-
-function appCorusUXMarcarErrorCampo(control) {
-    if (!control) return;
-    const contenedor = appCorusUXContenedorCampo(control);
-    const mensaje = appCorusUXMensajeCampo(control);
-
-    control.setAttribute("aria-invalid", "true");
-    control.classList.add("appcorus-control-error");
-    contenedor?.classList.add("appcorus-campo-con-error");
-
-    let error = contenedor?.querySelector(":scope > .appcorus-campo-error");
-    if (!error && contenedor) {
-        error = document.createElement("div");
-        error.className = "appcorus-campo-error";
-        error.setAttribute("role", "alert");
-        contenedor.appendChild(error);
-    }
-    if (error) error.textContent = `⚠ ${mensaje}`;
-}
-
-function appCorusUXAgregarMarcaObligatorio(control) {
-    if (!control || !control.required) return;
-
-    let label = null;
-    if (control.id) label = document.querySelector(`label[for="${CSS.escape(control.id)}"]`);
-    if (!label) label = appCorusUXContenedorCampo(control)?.querySelector("label") || null;
-    if (!label || label.querySelector(".appcorus-obligatorio-chip")) return;
-
-    // El chip es más claro que depender únicamente de un asterisco.
-    const chip = document.createElement("span");
-    chip.className = "appcorus-obligatorio-chip";
-    chip.textContent = "Obligatorio";
-    label.appendChild(chip);
-    control.setAttribute("aria-required", "true");
-}
-
-function appCorusUXPrepararFormulario(formulario) {
-    if (!formulario) return;
-
-    formulario.setAttribute("novalidate", "novalidate");
-
-    // Compatibilidad con formularios antiguos que indican obligatoriedad con *.
-    formulario.querySelectorAll("label").forEach(label => {
-        if (!label.textContent.includes("*")) return;
-        let control = null;
-        const forId = label.getAttribute("for");
-        if (forId) control = document.getElementById(forId);
-        if (!control) control = label.closest(".admin-form-campo")?.querySelector("input,select,textarea") || null;
-        if (control) control.required = true;
-    });
-
-    const obligatorios = Array.from(formulario.querySelectorAll("input[required],select[required],textarea[required]"));
-    obligatorios.forEach(control => {
-        appCorusUXAgregarMarcaObligatorio(control);
-        if (control.dataset.appcorusValidacionListener === "1") return;
-        control.dataset.appcorusValidacionListener = "1";
-        ["input","change"].forEach(tipo => control.addEventListener(tipo, () => {
-            if (!appCorusUXCampoVacio(control)) appCorusUXLimpiarErrorCampo(control);
-            appCorusUXActualizarResumenErrores(formulario, false);
-        }));
-    });
-
-    if (obligatorios.length && !formulario.querySelector(".appcorus-ayuda-obligatorios")) {
-        const ayuda = document.createElement("div");
-        ayuda.className = "appcorus-ayuda-obligatorios";
-        ayuda.innerHTML = `<span>ℹ️</span><div><strong>Completa los datos obligatorios.</strong><small>Si falta alguno, AppCorus te indicará exactamente cuál antes de guardar.</small></div>`;
-
-        const proceso = formulario.querySelector(":scope > [data-appcorus-proceso]");
-        if (proceso) proceso.insertAdjacentElement("afterend", ayuda);
-        else formulario.prepend(ayuda);
-    }
-
-    if (!formulario.querySelector(".appcorus-resumen-errores")) {
-        const resumen = document.createElement("div");
-        resumen.className = "appcorus-resumen-errores";
-        resumen.hidden = true;
-        resumen.setAttribute("role", "alert");
-        const ayuda = formulario.querySelector(".appcorus-ayuda-obligatorios");
-        if (ayuda) ayuda.insertAdjacentElement("afterend", resumen);
-        else formulario.prepend(resumen);
-    }
-}
-
-function appCorusUXCamposInvalidos(formulario) {
-    if (!formulario) return [];
-    const vistos = new Set();
-    return Array.from(formulario.querySelectorAll("input[required],select[required],textarea[required]"))
-        .filter(control => {
-            if (control.disabled) return false;
-            if (control.type === "radio") {
-                const clave = `radio:${control.name}`;
-                if (vistos.has(clave)) return false;
-                vistos.add(clave);
-            }
-            return appCorusUXCampoVacio(control);
-        });
-}
-
-function appCorusUXActualizarPasosConErrores(formulario, invalidos) {
-    formulario?.querySelectorAll(".appcorus-proceso-paso").forEach(paso => paso.classList.remove("con-error"));
-    (invalidos || []).forEach(control => {
-        const seccion = control.closest(".appcorus-proceso-seccion[data-proceso-paso]");
-        const numero = Number(seccion?.dataset.procesoPaso || 0);
-        if (numero > 0) {
-            formulario?.querySelector(`.appcorus-proceso-paso:nth-child(${numero})`)?.classList.add("con-error");
-        }
-    });
-}
-
-function appCorusUXActualizarResumenErrores(formulario, mostrar = true) {
-    if (!formulario) return [];
-    appCorusUXPrepararFormulario(formulario);
-
-    const invalidos = appCorusUXCamposInvalidos(formulario);
-    const resumen = formulario.querySelector(".appcorus-resumen-errores");
-    appCorusUXActualizarPasosConErrores(formulario, invalidos);
-
-    if (!resumen) return invalidos;
-
-    if (!invalidos.length) {
-        resumen.hidden = true;
-        resumen.innerHTML = "";
-        return invalidos;
-    }
-
-    if (!mostrar) return invalidos;
-
-    const etiquetas = invalidos.map((control, indice) => {
-        if (!control.id) control.id = `appcorusCampoPendiente${Date.now()}_${indice}`;
-        return `<button type="button" class="appcorus-error-enlace" data-control-id="${escaparHtml(control.id)}">${escaparHtml(appCorusUXTextoCampo(control))}</button>`;
-    });
-
-    resumen.innerHTML = `
-        <div class="appcorus-resumen-errores-icono">!</div>
-        <div>
-            <strong>Faltan ${invalidos.length} ${invalidos.length === 1 ? "dato obligatorio" : "datos obligatorios"}.</strong>
-            <p>Completa ${invalidos.length === 1 ? "este campo" : "estos campos"} para continuar:</p>
-            <div class="appcorus-resumen-errores-lista">${etiquetas.join("")}</div>
-        </div>
-    `;
-    resumen.hidden = false;
-
-    resumen.querySelectorAll(".appcorus-error-enlace").forEach(boton => {
-        boton.addEventListener("click", () => {
-            const control = document.getElementById(boton.dataset.controlId || "");
-            if (!control) return;
-            control.scrollIntoView({ behavior:"smooth", block:"center" });
-            setTimeout(() => control.focus({ preventScroll:true }), 350);
-        });
-    });
-
-    return invalidos;
-}
-
-function appCorusUXValidarFormularioIntuitivo(formulario, mover = true) {
-    if (!formulario) return true;
-    appCorusUXPrepararFormulario(formulario);
-
-    const invalidos = appCorusUXActualizarResumenErrores(formulario, true);
-    formulario.querySelectorAll(".appcorus-control-error").forEach(control => appCorusUXLimpiarErrorCampo(control));
-    invalidos.forEach(appCorusUXMarcarErrorCampo);
-
-    if (!invalidos.length) return true;
-
-    if (mover) {
-        const primero = invalidos[0];
-        primero.scrollIntoView({ behavior:"smooth", block:"center" });
-        setTimeout(() => primero.focus({ preventScroll:true }), 400);
-    }
-    return false;
-}
-
-function appCorusUXPrepararCamposStandalone() {
-    const configuracion = [
-        { id:"appCorusAccesoCoro", obligatorio:true },
-        { id:"appCorusAccesoClave", obligatorio:true },
-        { id:"appCorusNuevoCoroNombre", obligatorio:true },
-        { id:"appCorusNuevoCoroClave", obligatorio:true }
-    ];
-
-    configuracion.forEach(item => {
-        const control = document.getElementById(item.id);
-        if (!control) return;
-        if (item.obligatorio) control.required = true;
-        appCorusUXAgregarMarcaObligatorio(control);
-    });
-}
-
-function appCorusUXValidarStandalone(ids) {
-    const controles = ids.map(id => document.getElementById(id)).filter(Boolean);
-    let primero = null;
-    controles.forEach(control => {
-        appCorusUXLimpiarErrorCampo(control);
-        if (appCorusUXCampoVacio(control)) {
-            appCorusUXMarcarErrorCampo(control);
-            if (!primero) primero = control;
-        }
-    });
-    if (primero) {
-        primero.scrollIntoView({ behavior:"smooth", block:"center" });
-        setTimeout(() => primero.focus({ preventScroll:true }), 350);
-        return false;
-    }
-    return true;
-}
-
-// Captura temprana para que todos los formularios compartan la misma UX.
-document.addEventListener("submit", event => {
-    const formulario = event.target instanceof HTMLFormElement ? event.target : null;
-    if (!formulario) return;
-    if (!appCorusUXValidarFormularioIntuitivo(formulario, true)) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-    }
-}, true);
-
-// Los dos flujos que históricamente no usan <form> también reciben validación inline.
-document.addEventListener("click", event => {
-    const boton = event.target.closest?.("#appCorusAccesoEntrar, #appCorusCrearCoro");
-    if (!boton) return;
-
-    if (boton.id === "appCorusAccesoEntrar") {
-        if (!appCorusUXValidarStandalone(["appCorusAccesoCoro","appCorusAccesoClave"])) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-        }
-    }
-
-    if (boton.id === "appCorusCrearCoro") {
-        if (!appCorusUXValidarStandalone(["appCorusNuevoCoroNombre","appCorusNuevoCoroClave"])) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-        }
-    }
-}, true);
-
-function appCorusUXEscanearValidaciones(raiz = document) {
-    raiz.querySelectorAll?.("form").forEach(appCorusUXPrepararFormulario);
-    appCorusUXPrepararCamposStandalone();
-}
-
-const appCorusUXObserverValidacion = new MutationObserver(cambios => {
-    let revisar = false;
-    cambios.forEach(cambio => {
-        if (cambio.addedNodes?.length) revisar = true;
-    });
-    if (revisar) appCorusUXEscanearValidaciones(document);
-});
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-        appCorusUXEscanearValidaciones(document);
-        appCorusUXObserverValidacion.observe(document.body, { childList:true, subtree:true });
-    }, { once:true });
-} else {
-    appCorusUXEscanearValidaciones(document);
-    appCorusUXObserverValidacion.observe(document.body, { childList:true, subtree:true });
-}
-
-console.log("✅ AppCorus UX2.3 - validación intuitiva global activa");
