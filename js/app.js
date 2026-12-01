@@ -21896,3 +21896,195 @@ console.log("✅ AppCorus V3.7.9.5 - PWA actualización inmediata + offline acti
 
 
 console.log("✅ AppCorus V3.7.9.7 - calendario inicia en el día de hoy");
+
+
+// ======================================================
+// APPCORUS V3.7.9.9 - ESQUEMA -> CANTORAL
+// Misma versión visible. Mejora interna de navegación.
+// ======================================================
+
+let appCorusCantoralOrigenEsquema = null;
+
+function appCorusEsquemaNormalizarNombreCanto(texto) {
+    return normalizarTextoEsquema(String(texto || ""))
+        .replace(/\.(pdf|docx?|txt|rtf|odt)$/i, "")
+        .replace(/^c\d{3}\s*[-–—|:._]*\s*/i, "")
+        .replace(/[^a-z0-9ñ]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function appCorusEsquemaEncontrarCantoCantoral(nombreCanto, data = null) {
+    const texto = String(nombreCanto || "").trim();
+    if (!texto) return null;
+
+    try {
+        appCorusCantoralEnriquecerBase();
+        appCorusCantoralIntegrarDinamicos(data || appDataCache || {});
+    } catch(error) {
+        console.warn("No fue posible preparar el Cantoral para el esquema:", error);
+    }
+
+    const codigoEnTexto = texto.match(/\bC\d{3}\b/i);
+    if (codigoEnTexto) {
+        const porCodigo = APPCORUS_CANTORAL.find(
+            canto => String(canto.codigo || "").toUpperCase() === codigoEnTexto[0].toUpperCase()
+        );
+        if (porCodigo) return porCodigo;
+    }
+
+    const nombre = appCorusEsquemaNormalizarNombreCanto(texto);
+    if (!nombre) return null;
+
+    const exactos = APPCORUS_CANTORAL.filter(
+        canto => appCorusEsquemaNormalizarNombreCanto(canto.titulo) === nombre
+    );
+    if (exactos.length === 1) return exactos[0];
+
+    // Algunos archivos antiguos de Drive incluyen palabras extra en el nombre.
+    // Solo aceptamos coincidencia parcial cuando es única para no abrir otro canto.
+    if (nombre.length >= 8) {
+        const parciales = APPCORUS_CANTORAL.filter(canto => {
+            const titulo = appCorusEsquemaNormalizarNombreCanto(canto.titulo);
+            return titulo.length >= 8 && (titulo.includes(nombre) || nombre.includes(titulo));
+        });
+        if (parciales.length === 1) return parciales[0];
+    }
+
+    return null;
+}
+
+function appCorusEsquemaAbrirCanto(nombreCanto, idArchivo = "") {
+    const canto = appCorusEsquemaEncontrarCantoCantoral(
+        nombreCanto,
+        appDataCache || {}
+    );
+
+    if (canto) {
+        appCorusCantoralOrigenEsquema = {
+            indiceEsquema,
+            codigo: canto.codigo
+        };
+
+        mostrarSeccion("cantos");
+        renderizarCantos(appDataCache || {});
+
+        setTimeout(() => {
+            appCorusCantoralAbrir(canto.codigo);
+        }, 60);
+
+        return;
+    }
+
+    const archivo = String(idArchivo || "").trim();
+    if (archivo) {
+        window.open(
+            "https://drive.google.com/open?id=" + encodeURIComponent(archivo),
+            "_blank",
+            "noopener,noreferrer"
+        );
+        return;
+    }
+
+    alert("Este canto todavía no tiene una hoja vinculada en el Cantoral.");
+}
+
+function appCorusEsquemaActivarCantosCantoral(data) {
+    const card = document.getElementById("cardEsquema");
+    if (!card) return;
+
+    const grupo = Array.isArray(v35EsquemasAgrupadosCache)
+        ? v35EsquemasAgrupadosCache[indiceEsquema]
+        : null;
+
+    if (!grupo || !Array.isArray(grupo.items)) return;
+
+    try {
+        appCorusCantoralEnriquecerBase();
+        appCorusCantoralIntegrarDinamicos(data || appDataCache || {});
+    } catch(error) {
+        console.warn("No fue posible integrar el Cantoral en el esquema:", error);
+    }
+
+    const filas = Array.from(card.querySelectorAll(".linea-canto"));
+
+    filas.forEach((fila, indice) => {
+        const item = grupo.items[indice];
+        if (!item) return;
+
+        const nombreCanto = String(item.canto || "").trim();
+        if (!nombreCanto) return;
+
+        const idArchivo = String(item.idArchivo || "").trim();
+        const cantoCantoral = appCorusEsquemaEncontrarCantoCantoral(nombreCanto, data);
+
+        if (!cantoCantoral && !idArchivo) return;
+
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = `${fila.className} appcorus-esquema-canto-abrir`;
+        boton.innerHTML = fila.innerHTML;
+        boton.setAttribute(
+            "aria-label",
+            cantoCantoral
+                ? `Ver letra de ${nombreCanto}`
+                : `Abrir archivo de ${nombreCanto}`
+        );
+
+        const accion = document.createElement("span");
+        accion.className = "appcorus-esquema-canto-accion";
+        accion.textContent = cantoCantoral ? "📖 Ver letra" : "↗ Abrir archivo";
+        boton.appendChild(accion);
+
+        boton.addEventListener("click", () => {
+            appCorusEsquemaAbrirCanto(nombreCanto, idArchivo);
+        });
+
+        fila.replaceWith(boton);
+    });
+}
+
+const appCorusRenderizarEsquemasV3799Base = renderizarEsquemas;
+renderizarEsquemas = function(data) {
+    const resultado = appCorusRenderizarEsquemasV3799Base(data);
+    appCorusEsquemaActivarCantosCantoral(data);
+    return resultado;
+};
+
+function appCorusCantoralVolverAlEsquema() {
+    const origen = appCorusCantoralOrigenEsquema;
+    appCorusCantoralOrigenEsquema = null;
+
+    appCorusCantoralActualizarUrl("");
+    appCorusCantoralDeepLinkAtendido = "";
+
+    if (origen && Number.isInteger(origen.indiceEsquema)) {
+        indiceEsquema = origen.indiceEsquema;
+    }
+
+    mostrarSeccion("esquemas");
+    renderizarEsquemas(appDataCache || { esquemas: [] });
+
+    document.getElementById("listaEsquemas")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+}
+
+const appCorusCantoralAbrirV3799EsquemaBase = appCorusCantoralAbrir;
+appCorusCantoralAbrir = function(codigo) {
+    const resultado = appCorusCantoralAbrirV3799EsquemaBase(codigo);
+
+    if (appCorusCantoralOrigenEsquema) {
+        const botonVolver = document.querySelector("#cantoralVisor .cantoral-volver");
+        if (botonVolver) {
+            botonVolver.textContent = "← Volver al esquema";
+            botonVolver.removeAttribute("onclick");
+            botonVolver.onclick = appCorusCantoralVolverAlEsquema;
+        }
+    }
+
+    return resultado;
+};
+
+console.log("✅ AppCorus V3.7.9.9 - letras del Cantoral accesibles desde Esquemas");

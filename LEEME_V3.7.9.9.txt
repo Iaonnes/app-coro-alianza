@@ -1,16 +1,22 @@
-APPCORUS V3.7.9.9 - COMPARTIR CANTO / DEEP LINK
+APPCORUS V3.7.9.9 - AJUSTE ESQUEMA -> CANTORAL
 
-CAMBIOS
-- Compartir genera un enlace limpio con ?canto=C###, sin arrastrar el coro del remitente.
-- Al abrir un enlace compartido, AppCorus espera a que el cantoral termine de cargar y abre el canto exacto.
-- Si la PWA se actualiza al abrir el enlace, conserva el parámetro canto y vuelve al mismo canto después de actualizar.
-- Los cantos privados de un coro siguen respetando permisos; el catálogo base y los cantos generales se pueden abrir desde cualquier coro autorizado.
+Se mantiene la versión visible V3.7.9.9.
 
-ARCHIVOS WEB A REEMPLAZAR
+CAMBIO
+- Al tocar un canto dentro de un esquema, AppCorus busca primero su hoja en el Cantoral.
+- Si existe, abre la misma vista de letra/acordes del Cantoral.
+- Conserva Ver video, Compartir e Imprimir.
+- El botón cambia a “← Volver al esquema” y regresa al mismo esquema.
+- Si un canto antiguo no puede relacionarse con el Cantoral, conserva el archivo de Drive como respaldo.
+
+ARCHIVOS A REEMPLAZAR EN GITHUB
 - js/app.js
 - js/boot.js
+- css/style.css
 - firebase-messaging-sw.js
 - version.json
-- actualizar.html
 
-NO REQUIERE CAMBIO EN Código.gs.
+NO CAMBIA
+- Código.gs
+- Google Sheets
+- La versión visible: sigue siendo V3.7.9.9

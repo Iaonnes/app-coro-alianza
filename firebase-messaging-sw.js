@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9.9-compartir-canto-deeplink";
+    "appcorus-shell-v3.7.9.9-esquema-cantoral";
 
 
 const APPCORUS_SHELL = [

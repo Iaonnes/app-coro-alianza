@@ -1,6 +1,6 @@
 {
   "version": "V3.7.9.9",
-  "revision": "3.7.9.9-compartir-canto-deeplink",
+  "revision": "3.7.9.9-esquema-cantoral",
   "fecha": "2026-12-01",
-  "mensaje": "Enlaces compartidos abren directamente el canto y conservan el deep link durante actualizaciones"
+  "mensaje": "Misma V3.7.9.9: abrir letra del Cantoral desde el esquema y volver al mismo esquema"
 }

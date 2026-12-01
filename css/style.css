@@ -8120,3 +8120,44 @@ header .logo{
         border-left:0;
     }
 }
+
+
+/* ======================================================
+   V3.7.9.9 - CANTOS DEL ESQUEMA ABREN EL CANTORAL
+   ====================================================== */
+button.linea-canto.appcorus-esquema-canto-abrir {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+button.linea-canto.appcorus-esquema-canto-abrir:hover,
+button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
+    background: rgba(25, 118, 210, .06);
+}
+
+.appcorus-esquema-canto-accion {
+    margin-left: auto;
+    padding-left: 12px;
+    white-space: nowrap;
+    font-size: .78rem;
+    font-weight: 700;
+    color: #1976d2;
+}
+
+@media (max-width: 640px) {
+    .appcorus-esquema-canto-accion {
+        display: block;
+        margin-left: 0;
+        padding-left: 0;
+        margin-top: 5px;
+    }
+}
