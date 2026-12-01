@@ -1,6 +1,6 @@
 {
-  "version": "V3.7.9.8",
-  "revision": "3.7.9.8-calendario-liturgico",
+  "version": "V3.7.9.9",
+  "revision": "3.7.9.9-compartir-canto-deeplink",
   "fecha": "2026-12-01",
-  "mensaje": "Calendario con colores litúrgicos y coro asignado en eventos globales"
+  "mensaje": "Enlaces compartidos abren directamente el canto y conservan el deep link durante actualizaciones"
 }

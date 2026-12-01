@@ -8,7 +8,7 @@
     // Revisión técnica de archivos del frontend.
     // No cambia la versión funcional de AppCorus.
     const revision =
-        "3.7.9.8-calendario-liturgico";
+        "3.7.9.9-compartir-canto-deeplink";
 
 
     window.APPCORUS_REVISION =

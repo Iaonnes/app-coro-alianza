@@ -378,7 +378,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 7,
     patch: 9,
-    build: 8
+    build: 9
 };
 
 function obtenerVersionAppCorus() {
@@ -21118,11 +21118,12 @@ function appCorusCantoralBotonAdmin() {
 }
 
 function appCorusCantoralUrlCompartir(canto) {
-    const url = new URL(window.location.href);
+    // Enlace profundo limpio: NO arrastra el coro del remitente.
+    // La persona receptora abrirá el canto con su propio acceso de AppCorus.
+    const url = new URL(window.location.origin + window.location.pathname);
+    url.search = "";
+    url.hash = "";
     url.searchParams.set("canto", canto.codigo);
-    const acceso = obtenerAccesoCoroGuardado();
-    if (acceso?.idCoro) url.searchParams.set("coro", acceso.idCoro);
-    url.searchParams.delete("actualizado");
     return url.toString();
 }
 
@@ -21189,14 +21190,56 @@ function appCorusCantoralActualizarUrl(codigo) {
     window.history.replaceState({}, "", url.toString());
 }
 
-function appCorusCantoralAbrirDeepLink() {
-    const codigo = String(new URL(window.location.href).searchParams.get("canto") || "").trim().toUpperCase();
-    if (!codigo || codigo === appCorusCantoralDeepLinkAtendido) return;
-    if (!APPCORUS_CANTORAL.some(x => x.codigo === codigo)) return;
+function appCorusCantoralAbrirDeepLink(intento = 0) {
+    const codigo = String(
+        new URL(window.location.href).searchParams.get("canto") || ""
+    ).trim().toUpperCase();
 
-    appCorusCantoralDeepLinkAtendido = codigo;
+    if (!codigo) return;
+
+    // No damos por atendido el enlace hasta que el visor del canto
+    // realmente esté abierto. Así funciona aunque la app todavía
+    // esté terminando de cargar el coro o el cantoral dinámico.
+    if (
+        codigo === appCorusCantoralDeepLinkAtendido &&
+        appCorusCantoralCodigoActual === codigo &&
+        document.getElementById("cantoralVisor")?.hidden === false
+    ) {
+        return;
+    }
+
+    const canto = APPCORUS_CANTORAL.find(x => x.codigo === codigo);
+
+    if (!canto) {
+        if (intento < 24) {
+            setTimeout(() => appCorusCantoralAbrirDeepLink(intento + 1), 250);
+        }
+        return;
+    }
+
     mostrarSeccion("cantos");
-    setTimeout(() => appCorusCantoralAbrir(codigo), 80);
+
+    const abrir = () => {
+        const panel = document.getElementById("cantoralPanelIndice");
+        const visor = document.getElementById("cantoralVisor");
+
+        if (!panel || !visor) {
+            if (intento < 24) {
+                setTimeout(() => appCorusCantoralAbrirDeepLink(intento + 1), 200);
+            }
+            return;
+        }
+
+        appCorusCantoralAbrir(codigo);
+
+        if (appCorusCantoralCodigoActual === codigo) {
+            appCorusCantoralDeepLinkAtendido = codigo;
+        } else if (intento < 24) {
+            setTimeout(() => appCorusCantoralAbrirDeepLink(intento + 1), 200);
+        }
+    };
+
+    requestAnimationFrame(() => setTimeout(abrir, 40));
 }
 
 const appCorusRenderizarCantosV3795 = renderizarCantos;
@@ -21774,8 +21817,17 @@ async function appCorusActualizarAhora(automatico = false) {
         await cambioControl;
         await appCorusLimpiarCachesAntiguos();
 
-        // Siempre volvemos al index principal, nunca a una pantalla auxiliar.
-        const destino = new URL("./index.html", window.location.href);
+        // Siempre volvemos al index principal, pero conservamos los
+        // parámetros funcionales. Esto evita perder un canto compartido
+        // cuando la PWA se actualiza justo al abrir el enlace.
+        const origen = new URL(window.location.href);
+        const destino = new URL("./index.html", origen);
+
+        ["canto", "coro"].forEach(parametro => {
+            const valor = origen.searchParams.get(parametro);
+            if (valor) destino.searchParams.set(parametro, valor);
+        });
+
         destino.searchParams.set("actualizado", Date.now());
         window.location.replace(destino.toString());
 

@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9.8-calendario-liturgico";
+    "appcorus-shell-v3.7.9.9-compartir-canto-deeplink";
 
 
 const APPCORUS_SHELL = [

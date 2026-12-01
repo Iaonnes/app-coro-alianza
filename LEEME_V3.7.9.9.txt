@@ -1,0 +1,16 @@
+APPCORUS V3.7.9.9 - COMPARTIR CANTO / DEEP LINK
+
+CAMBIOS
+- Compartir genera un enlace limpio con ?canto=C###, sin arrastrar el coro del remitente.
+- Al abrir un enlace compartido, AppCorus espera a que el cantoral termine de cargar y abre el canto exacto.
+- Si la PWA se actualiza al abrir el enlace, conserva el parámetro canto y vuelve al mismo canto después de actualizar.
+- Los cantos privados de un coro siguen respetando permisos; el catálogo base y los cantos generales se pueden abrir desde cualquier coro autorizado.
+
+ARCHIVOS WEB A REEMPLAZAR
+- js/app.js
+- js/boot.js
+- firebase-messaging-sw.js
+- version.json
+- actualizar.html
+
+NO REQUIERE CAMBIO EN Código.gs.

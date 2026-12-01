@@ -44,7 +44,12 @@ small{display:block;margin-top:16px;color:#8290a2}
         await Promise.all(nombres.filter(n=>n.startsWith('appcorus-shell-')).map(n=>caches.delete(n)));
       }
       estado.textContent='Versión anterior eliminada. Cargando AppCorus…';
-      const url=new URL('./index.html',window.location.href);
+      const origen=new URL(window.location.href);
+      const url=new URL('./index.html',origen);
+      ['canto','coro'].forEach(parametro=>{
+        const valor=origen.searchParams.get(parametro);
+        if(valor) url.searchParams.set(parametro,valor);
+      });
       url.searchParams.set('actualizado',Date.now());
       setTimeout(()=>window.location.replace(url.toString()),350);
     }catch(error){
