@@ -378,7 +378,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 7,
     patch: 9,
-    build: 3
+    build: 4
 };
 
 function obtenerVersionAppCorus() {
@@ -20630,7 +20630,7 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.7.9.3 - ACTUALIZACIÓN PWA ROBUSTA
+// APPCORUS V3.7.9.4 - INDEX RESTAURADO + ACTUALIZACIÓN PWA ROBUSTA
 // ======================================================
 
 const APPCORUS_ACTUALIZACION = {
@@ -21020,4 +21020,4 @@ if (document.readyState === "loading") {
     appCorusInicializarActualizaciones();
 }
 
-console.log("✅ AppCorus V3.7.9.3 - actualización PWA robusta activa");
+console.log("✅ AppCorus V3.7.9.4 - index restaurado y actualización PWA robusta activa");
