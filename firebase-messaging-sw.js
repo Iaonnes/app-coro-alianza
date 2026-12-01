@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9.5-pwa-inmediata";
+    "appcorus-shell-v3.7.9.6-cantoral-admin";
 
 
 const APPCORUS_SHELL = [

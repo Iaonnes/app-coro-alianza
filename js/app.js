@@ -378,7 +378,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 7,
     patch: 9,
-    build: 5
+    build: 6
 };
 
 function obtenerVersionAppCorus() {
@@ -1595,6 +1595,26 @@ function mostrarPanelAdministracion(
                 </button>
 
 
+                <button
+                    id="btnAdminCantoral"
+                    class="admin-card"
+                    type="button"
+                    onclick="abrirAdminCantoral()">
+
+                    <span class="admin-card-icono">
+                        🎵
+                    </span>
+
+                    <div>
+                        <strong>Cantoral</strong>
+                        <small>Agregar cantos, letra, clasificación y video</small>
+                    </div>
+
+                    <span>›</span>
+
+                </button>
+
+
             </div>
 
         </div>
@@ -1630,7 +1650,6 @@ function mostrarPanelAdministracion(
         );
 
 }
-
 
 // ======================================================
 // ADMINISTRACIÓN - EVENTOS
@@ -20628,6 +20647,522 @@ console.log(
     "✅ AppCorus V3.7.9.1 - visor móvil y filtros combinados activos"
 );
 
+
+
+
+// ======================================================
+// APPCORUS V3.7.9.6 - CANTORAL ADMIN + YOUTUBE + COMPARTIR
+// ======================================================
+
+const APPCORUS_CANTORAL_VIDEOS_BASE = {
+    "C102": "https://youtu.be/LSrha5PGNlo",
+    "C049": "https://youtu.be/IYrzdPCkNk0",
+    "C048": "https://youtu.be/jigIXJpweA",
+    "C050": "https://youtu.be/UX1dj3UXgY",
+    "C112": "https://youtu.be/e1UFw4CKEU",
+    "C127": "https://youtu.be/_joArKSQFDM",
+    "C003": "https://youtu.be/5VK4W4zJQxM",
+    "C114": "https://youtu.be/aG9_x63rkEQ",
+    "C094": "https://youtu.be/y6jcePMfWA",
+    "C064": "https://youtu.be/3geo6ARwNu4",
+    "C065": "https://youtu.be/I0FaMzyv4jg",
+    "C104": "https://youtu.be/YXIsVuHhXxg",
+    "C014": "https://youtu.be/70df2Ac7TSU",
+    "C081": "https://youtu.be/W8_dYvxjv2k",
+    "C153": "https://youtu.be/CTlcot6e_sE",
+    "C134": "https://youtu.be/F1PmrdqWuk",
+    "C148": "https://youtu.be/BblltF24Iw8",
+    "C146": "https://youtu.be/SrztFpgd0cg",
+    "C126": "https://youtu.be/rjXj7ZpiRPY",
+    "C007": "https://youtu.be/ZKZTacb9zM",
+    "C098": "https://youtu.be/8WJcInpwZrY",
+    "C101": "https://youtu.be/emX3bLM6Ds",
+    "C067": "https://youtu.be/LXOmkDMvuVo",
+    "C058": "https://youtu.be/KcdY51tly5c",
+    "C154": "https://youtu.be/kiBhx4VEUVw",
+    "C133": "https://youtu.be/RKiz3t3LRkE",
+    "C041": "https://youtu.be/fI6zWrJGA2w",
+    "C036": "https://youtu.be/cKP0r4VabLs",
+    "C037": "https://youtu.be/3d9JsmAxFgk",
+    "C004": "https://youtu.be/I82G8PM000A",
+    "C002": "https://youtu.be/cI1z2ndELHg",
+    "C057": "https://youtu.be/fxqHsGKTbCY",
+    "C087": "https://youtu.be/knxHurtO93U",
+    "C113": "https://youtu.be/P_AyYFBXFNY",
+    "C001": "https://youtu.be/_ELL2sQAw7E",
+    "C088": "https://youtu.be/34xEO4t24og",
+    "C011": "https://youtu.be/iUzcphKReC4",
+    "C093": "https://youtu.be/qkx19hAXR40",
+    "C147": "https://youtu.be/bDvABph9cVk",
+    "C117": "https://youtu.be/MvmTbiF5lgo",
+    "C144": "https://youtu.be/49Z0tqi50HU",
+    "C116": "https://youtu.be/fcdEMSlru4U",
+    "C013": "https://youtu.be/285jBq0Urc",
+    "C071": "https://youtu.be/CstvT5B5GOM",
+    "C078": "https://youtu.be/0XCcDEwaI_g",
+    "C077": "https://youtu.be/SV8bdsZUJMM",
+    "C072": "https://youtu.be/DnBIwj97Ymk",
+    "C073": "https://youtu.be/5pBxMVdCBAI",
+    "C141": "https://youtu.be/dfm_iFmMwmQ",
+    "C031": "https://youtu.be/RWaxDFeY6og",
+    "C027": "https://youtu.be/064bfTAfcvg",
+    "C026": "https://youtu.be/oc6jKo2HMKA",
+    "C097": "https://youtu.be/AW0B4bvTTwY",
+    "C121": "https://youtu.be/9pZmwkurqJk",
+    "C086": "https://youtu.be/eosY833i1Mc",
+    "C115": "https://youtu.be/W7Fcbf9sbcg",
+    "C135": "https://youtu.be/gp3V6uZ5Wk4",
+    "C151": "https://youtu.be/QYhPtEWak9s",
+    "C012": "https://youtu.be/u4eeTcDJQYc",
+    "C061": "https://youtu.be/nMX5D_EbfJE",
+    "C100": "https://youtu.be/emX3bLM6Ds",
+    "C149": "https://youtu.be/z3KDrsVh6IY"
+};
+
+const APPCORUS_CANTORAL_MOMENTOS_ALTA = [
+    "Entrada",
+    "Señor ten piedad",
+    "Gloria",
+    "Salmo responsorial",
+    "Aleluya / Aclamación",
+    "Aspersión de agua",
+    "Ofertorio",
+    "Santo",
+    "Padre nuestro",
+    "Cordero de Dios",
+    "Comunión",
+    "Acción de gracias",
+    "Salida",
+    "Otro / No aplica"
+];
+
+const APPCORUS_CANTORAL_CLASIFICACIONES = [
+    "Ninguna",
+    "Alabanza",
+    "Adoración",
+    "Mariano",
+    "Espíritu Santo",
+    "Cristo Rey",
+    "Devocional",
+    "Celebración especial"
+];
+
+let appCorusCantoralDinamicos = new Set();
+let appCorusCantoralDeepLinkAtendido = "";
+
+function appCorusCantoralEnriquecerBase() {
+    APPCORUS_CANTORAL.forEach(canto => {
+        if (!canto.origen) canto.origen = "pdf";
+        if (!canto.urlVideo && APPCORUS_CANTORAL_VIDEOS_BASE[canto.codigo]) {
+            canto.urlVideo = APPCORUS_CANTORAL_VIDEOS_BASE[canto.codigo];
+        }
+    });
+}
+
+function appCorusCantoralIntegrarDinamicos(data) {
+    const lista = Array.isArray(data?.cantoral) ? data.cantoral : [];
+
+    lista.forEach(item => {
+        const codigo = String(item.codigo || "").trim().toUpperCase();
+        if (!codigo) return;
+
+        const existente = APPCORUS_CANTORAL.find(x => x.codigo === codigo);
+        const clasificacion = String(item.clasificacion || "").trim();
+        const momento = String(item.momento || "").trim();
+        const tiempo = String(item.tiempo || "").trim();
+        const momentos = [momento];
+        if (clasificacion && clasificacion !== "Ninguna" && !momentos.includes(clasificacion)) {
+            momentos.push(clasificacion);
+        }
+
+        const normalizado = {
+            codigo,
+            titulo: String(item.titulo || "").trim(),
+            pagina: "App",
+            paginaPdf: 0,
+            tiempo,
+            uso: clasificacion && clasificacion !== "Ninguna"
+                ? `${momento} · ${clasificacion}`
+                : momento,
+            momentos: momentos.filter(Boolean),
+            tiempos: tiempo ? [tiempo] : [],
+            clasificacion,
+            letra: String(item.letra || ""),
+            urlVideo: String(item.urlVideo || ""),
+            alcance: String(item.alcance || ""),
+            idCoro: String(item.idCoro || ""),
+            origen: "app"
+        };
+
+        if (existente) Object.assign(existente, normalizado);
+        else APPCORUS_CANTORAL.push(normalizado);
+        appCorusCantoralDinamicos.add(codigo);
+    });
+
+    APPCORUS_CANTORAL.sort((a,b) =>
+        String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", { sensitivity:"base" })
+    );
+}
+
+function appCorusCantoralEsAdminActivo() {
+    return Boolean(adminUsuario && adminCredential);
+}
+
+function appCorusCantoralBotonAdmin() {
+    if (!appCorusCantoralEsAdminActivo()) return;
+    const panel = document.getElementById("cantoralPanelIndice");
+    if (!panel || document.getElementById("appCorusCantoralAgregar")) return;
+
+    const boton = document.createElement("button");
+    boton.id = "appCorusCantoralAgregar";
+    boton.type = "button";
+    boton.className = "cantoral-btn-agregar";
+    boton.innerHTML = "＋ Agregar canto";
+    boton.addEventListener("click", abrirAdminCantoral);
+    panel.insertBefore(boton, panel.firstChild);
+}
+
+function appCorusCantoralUrlCompartir(canto) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("canto", canto.codigo);
+    const acceso = obtenerAccesoCoroGuardado();
+    if (acceso?.idCoro) url.searchParams.set("coro", acceso.idCoro);
+    url.searchParams.delete("actualizado");
+    return url.toString();
+}
+
+async function appCorusCantoralCompartir(codigo) {
+    const canto = APPCORUS_CANTORAL.find(x => x.codigo === codigo);
+    if (!canto) return;
+
+    const url = appCorusCantoralUrlCompartir(canto);
+    const datos = {
+        title: `${canto.codigo} · ${canto.titulo}`,
+        text: `Canto del Cantoral AppCorus: ${canto.titulo}`,
+        url
+    };
+
+    try {
+        if (navigator.share) {
+            await navigator.share(datos);
+            return;
+        }
+        await navigator.clipboard.writeText(url);
+        alert("Enlace del canto copiado. Ya puedes compartirlo.");
+    } catch(error) {
+        if (error?.name !== "AbortError") {
+            console.warn("No fue posible compartir el canto:", error);
+        }
+    }
+}
+
+function appCorusCantoralImprimir(codigo) {
+    const canto = APPCORUS_CANTORAL.find(x => x.codigo === codigo);
+    if (!canto) return;
+
+    const ventana = window.open("", "_blank");
+    if (!ventana) {
+        alert("Permite ventanas emergentes para imprimir el canto.");
+        return;
+    }
+
+    let contenido = "";
+
+    if (canto.origen === "app") {
+        contenido = `<pre class="letra">${escaparHtml(canto.letra || "")}</pre>`;
+    } else {
+        const canvases = Array.from(document.querySelectorAll("#cantoralPaginas canvas"));
+        contenido = canvases.length
+            ? canvases.map(canvas => `<img src="${canvas.toDataURL("image/png")}" alt="${escaparHtml(canto.titulo)}">`).join("")
+            : `<p>Abre el canto antes de imprimir para preparar su hoja.</p>`;
+    }
+
+    ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(canto.codigo)} · ${escaparHtml(canto.titulo)}</title><style>body{font-family:Arial,sans-serif;margin:0;padding:18px;color:#111}header{margin-bottom:14px}h1{font-size:20px;margin:3px 0}p{margin:3px 0;color:#555}img{display:block;max-width:100%;width:100%;height:auto;page-break-after:always}img:last-child{page-break-after:auto}.letra{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;font-size:14px;line-height:1.55}@media print{body{padding:0}header{margin:0 0 10mm}}</style></head><body><header><small>${escaparHtml(canto.codigo)}</small><h1>${escaparHtml(canto.titulo)}</h1><p>${escaparHtml(canto.uso || "")} · ${escaparHtml(canto.tiempo || "")}</p></header>${contenido}<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
+    ventana.document.close();
+}
+
+function appCorusCantoralAbrirVideo(codigo) {
+    const canto = APPCORUS_CANTORAL.find(x => x.codigo === codigo);
+    if (!canto?.urlVideo) return;
+    window.open(canto.urlVideo, "_blank", "noopener,noreferrer");
+}
+
+function appCorusCantoralActualizarUrl(codigo) {
+    const url = new URL(window.location.href);
+    if (codigo) url.searchParams.set("canto", codigo);
+    else url.searchParams.delete("canto");
+    window.history.replaceState({}, "", url.toString());
+}
+
+function appCorusCantoralAbrirDeepLink() {
+    const codigo = String(new URL(window.location.href).searchParams.get("canto") || "").trim().toUpperCase();
+    if (!codigo || codigo === appCorusCantoralDeepLinkAtendido) return;
+    if (!APPCORUS_CANTORAL.some(x => x.codigo === codigo)) return;
+
+    appCorusCantoralDeepLinkAtendido = codigo;
+    mostrarSeccion("cantos");
+    setTimeout(() => appCorusCantoralAbrir(codigo), 80);
+}
+
+const appCorusRenderizarCantosV3795 = renderizarCantos;
+renderizarCantos = function(data) {
+    appCorusCantoralEnriquecerBase();
+    appCorusCantoralIntegrarDinamicos(data);
+    appCorusRenderizarCantosV3795(data);
+    appCorusCantoralBotonAdmin();
+    setTimeout(appCorusCantoralAbrirDeepLink, 120);
+};
+
+const appCorusCantoralAbrirV3795 = appCorusCantoralAbrir;
+appCorusCantoralAbrir = function(codigo) {
+    const canto = APPCORUS_CANTORAL.find(item => item.codigo === codigo);
+    if (!canto) return;
+
+    const panel = document.getElementById("cantoralPanelIndice");
+    const visor = document.getElementById("cantoralVisor");
+    if (!panel || !visor) return;
+
+    appCorusCantoralCodigoActual = canto.codigo;
+    appCorusCantoralActualizarUrl(canto.codigo);
+
+    const acciones = `
+        <div class="cantoral-acciones-canto">
+            ${canto.urlVideo ? `<button type="button" class="cantoral-accion-video" onclick="appCorusCantoralAbrirVideo('${escaparHtml(canto.codigo)}')">▶ Ver video</button>` : ""}
+            <button type="button" onclick="appCorusCantoralCompartir('${escaparHtml(canto.codigo)}')">🔗 Compartir</button>
+            <button type="button" onclick="appCorusCantoralImprimir('${escaparHtml(canto.codigo)}')">🖨️ Imprimir</button>
+        </div>
+    `;
+
+    if (canto.origen === "app") {
+        visor.innerHTML = `
+            <div class="cantoral-visor-cabecera cantoral-visor-cabecera-movil">
+                <button type="button" class="cantoral-volver" onclick="appCorusCantoralCerrar()">← Volver al Cantoral</button>
+                <div class="cantoral-titulo-canto">
+                    <span>${escaparHtml(canto.codigo)} · Cantoral AppCorus</span>
+                    <h3>${escaparHtml(canto.titulo)}</h3>
+                    <p>${escaparHtml(canto.uso)} · ${escaparHtml(canto.tiempo)}</p>
+                </div>
+            </div>
+            ${acciones}
+            <article class="cantoral-hoja-app">
+                <pre>${escaparHtml(canto.letra || "")}</pre>
+            </article>
+        `;
+        panel.hidden = true;
+        visor.hidden = false;
+        visor.scrollIntoView({ behavior:"smooth", block:"start" });
+        return;
+    }
+
+    const urlOriginal = `${APPCORUS_CANTORAL_PDF}#page=${canto.paginaPdf}&view=FitH`;
+    visor.innerHTML = `
+        <div class="cantoral-visor-cabecera cantoral-visor-cabecera-movil">
+            <button type="button" class="cantoral-volver" onclick="appCorusCantoralCerrar()">← Volver al Cantoral</button>
+            <div class="cantoral-titulo-canto">
+                <span>${escaparHtml(canto.codigo)} · pág. ${canto.pagina}</span>
+                <h3>${escaparHtml(canto.titulo)}</h3>
+                <p>${escaparHtml(canto.uso)} · ${escaparHtml(canto.tiempo)}</p>
+            </div>
+            <a class="cantoral-pdf-original" href="${urlOriginal}" target="_blank" rel="noopener noreferrer">PDF original ↗</a>
+        </div>
+        ${acciones}
+        <div class="cantoral-lector">
+            <div id="cantoralRenderEstado" class="cantoral-render-estado" role="status">Cargando canto…</div>
+            <div id="cantoralPaginas" class="cantoral-paginas"></div>
+            <div class="cantoral-zoom-ayuda">En el celular puedes ampliar con dos dedos si necesitas ver un acorde con más detalle.</div>
+        </div>
+    `;
+    panel.hidden = true;
+    visor.hidden = false;
+    visor.scrollIntoView({ behavior:"smooth", block:"start" });
+    requestAnimationFrame(() => appCorusCantoralRenderizarCanto(canto));
+};
+
+const appCorusCantoralCerrarV3796 = appCorusCantoralCerrar;
+appCorusCantoralCerrar = function() {
+    appCorusCantoralActualizarUrl("");
+    appCorusCantoralDeepLinkAtendido = "";
+    appCorusCantoralCerrarV3796();
+};
+
+function appCorusCantoralOpciones(valores, seleccionado = "") {
+    return valores.map(valor => `<option value="${escaparHtml(valor)}" ${valor === seleccionado ? "selected" : ""}>${escaparHtml(valor)}</option>`).join("");
+}
+
+function appCorusCantoralYoutubeValido(url) {
+    if (!url) return true;
+    try {
+        const u = new URL(url);
+        return /(^|\.)youtube\.com$/i.test(u.hostname) || /(^|\.)youtu\.be$/i.test(u.hostname);
+    } catch(error) {
+        return false;
+    }
+}
+
+async function abrirAdminCantoral() {
+    if (!adminUsuario || !adminCredential) {
+        abrirAccesoAdministracion();
+        return;
+    }
+
+    mostrarSeccion("administracion");
+    const seccion = document.getElementById("administracion");
+    if (!seccion) return;
+
+    const general = esAdministradorGeneral(adminUsuario);
+    const destino = general ? "Cantoral General · visible para todos los coros" : `Cantoral de ${adminUsuario.nombreCoro || "tu coro"}`;
+
+    seccion.innerHTML = `
+        <div class="admin-eventos admin-cantoral">
+            <div class="admin-eventos-cabecera">
+                <div>
+                    <button id="btnVolverAdminCantoral" class="admin-volver" type="button">← Administración</button>
+                    <h2>🎵 Agregar canto</h2>
+                    <p>${escaparHtml(destino)}. El código se asigna automáticamente.</p>
+                </div>
+            </div>
+
+            <form id="formAdminCanto" class="admin-canto-form" novalidate>
+                <div class="admin-canto-codigo">
+                    <span>Código</span>
+                    <strong>Automático</strong>
+                    <small>AppCorus tomará el siguiente C### disponible.</small>
+                </div>
+
+                <label class="admin-canto-campo">
+                    <span>Título <b>Obligatorio</b></span>
+                    <input id="adminCantoTitulo" type="text" maxlength="160" autocomplete="off" placeholder="Ej. Pescador de hombres">
+                    <small class="admin-canto-error" id="adminCantoTituloError"></small>
+                </label>
+
+                <div class="admin-canto-grid">
+                    <label class="admin-canto-campo">
+                        <span>Tiempo litúrgico <b>Obligatorio</b></span>
+                        <select id="adminCantoTiempo">
+                            <option value="">Selecciona</option>
+                            ${appCorusCantoralOpciones(APPCORUS_CANTORAL_TIEMPOS)}
+                        </select>
+                        <small class="admin-canto-error" id="adminCantoTiempoError"></small>
+                    </label>
+
+                    <label class="admin-canto-campo">
+                        <span>Momento de la misa <b>Obligatorio</b></span>
+                        <select id="adminCantoMomento">
+                            <option value="">Selecciona</option>
+                            ${appCorusCantoralOpciones(APPCORUS_CANTORAL_MOMENTOS_ALTA)}
+                        </select>
+                        <small class="admin-canto-error" id="adminCantoMomentoError"></small>
+                    </label>
+                </div>
+
+                <label class="admin-canto-campo">
+                    <span>También es</span>
+                    <select id="adminCantoClasificacion">
+                        ${appCorusCantoralOpciones(APPCORUS_CANTORAL_CLASIFICACIONES, "Ninguna")}
+                    </select>
+                    <small>Úsalo para Alabanza, Adoración, Mariano, Espíritu Santo, etc.</small>
+                </label>
+
+                <label class="admin-canto-campo">
+                    <span>Letra y acordes <b>Obligatorio</b></span>
+                    <textarea id="adminCantoLetra" rows="16" placeholder="Pega aquí la letra y los acordes tal como deben verse..."></textarea>
+                    <small class="admin-canto-error" id="adminCantoLetraError"></small>
+                </label>
+
+                <label class="admin-canto-campo">
+                    <span>Video de YouTube <em>Opcional</em></span>
+                    <input id="adminCantoVideo" type="url" inputmode="url" placeholder="https://youtu.be/...">
+                    <small class="admin-canto-error" id="adminCantoVideoError"></small>
+                </label>
+
+                <div id="adminCantoMensaje" class="admin-canto-mensaje" hidden></div>
+
+                <div class="admin-canto-acciones">
+                    <button id="adminCantoCancelar" type="button" class="admin-volver">Cancelar</button>
+                    <button id="adminCantoGuardar" type="submit" class="admin-nuevo-evento">Guardar canto</button>
+                </div>
+            </form>
+        </div>
+    `;
+
+    document.getElementById("btnVolverAdminCantoral")?.addEventListener("click", () => mostrarPanelAdministracion(adminUsuario));
+    document.getElementById("adminCantoCancelar")?.addEventListener("click", () => mostrarPanelAdministracion(adminUsuario));
+    document.getElementById("formAdminCanto")?.addEventListener("submit", appCorusCantoralGuardarNuevo);
+}
+
+function appCorusCantoralErrorCampo(id, mensaje = "") {
+    const campo = document.getElementById(id);
+    const error = document.getElementById(id + "Error");
+    campo?.classList.toggle("campo-error", Boolean(mensaje));
+    if (error) error.textContent = mensaje;
+}
+
+async function appCorusCantoralGuardarNuevo(event) {
+    event.preventDefault();
+
+    const titulo = String(document.getElementById("adminCantoTitulo")?.value || "").trim();
+    const tiempo = String(document.getElementById("adminCantoTiempo")?.value || "").trim();
+    const momento = String(document.getElementById("adminCantoMomento")?.value || "").trim();
+    const clasificacion = String(document.getElementById("adminCantoClasificacion")?.value || "Ninguna").trim();
+    const letra = String(document.getElementById("adminCantoLetra")?.value || "").trim();
+    const urlVideo = String(document.getElementById("adminCantoVideo")?.value || "").trim();
+
+    ["adminCantoTitulo","adminCantoTiempo","adminCantoMomento","adminCantoLetra","adminCantoVideo"].forEach(id => appCorusCantoralErrorCampo(id, ""));
+
+    let primero = null;
+    if (!titulo) { appCorusCantoralErrorCampo("adminCantoTitulo", "Escribe el título del canto."); primero ||= "adminCantoTitulo"; }
+    if (!tiempo) { appCorusCantoralErrorCampo("adminCantoTiempo", "Selecciona el tiempo litúrgico."); primero ||= "adminCantoTiempo"; }
+    if (!momento) { appCorusCantoralErrorCampo("adminCantoMomento", "Selecciona el momento de la misa."); primero ||= "adminCantoMomento"; }
+    if (!letra) { appCorusCantoralErrorCampo("adminCantoLetra", "Pega la letra y los acordes del canto."); primero ||= "adminCantoLetra"; }
+    if (!appCorusCantoralYoutubeValido(urlVideo)) { appCorusCantoralErrorCampo("adminCantoVideo", "Pega un enlace válido de YouTube o déjalo vacío."); primero ||= "adminCantoVideo"; }
+
+    if (primero) {
+        document.getElementById(primero)?.focus();
+        return;
+    }
+
+    const boton = document.getElementById("adminCantoGuardar");
+    const mensaje = document.getElementById("adminCantoMensaje");
+    if (boton) { boton.disabled = true; boton.textContent = "Guardando..."; }
+
+    try {
+        const respuesta = await fetch(URL_API, {
+            method:"POST",
+            cache:"no-store",
+            body:JSON.stringify({
+                accion:"crearCantoCantoral",
+                credential:adminCredential,
+                canto:{ titulo, tiempo, momento, clasificacion, letra, urlVideo }
+            })
+        });
+        const resultado = await respuesta.json();
+        if (!resultado.ok) throw new Error(resultado.error || "No fue posible guardar el canto.");
+
+        if (mensaje) {
+            mensaje.hidden = false;
+            mensaje.className = "admin-canto-mensaje ok";
+            mensaje.textContent = `✓ ${resultado.codigo} guardado correctamente.`;
+        }
+
+        invalidarDatosApp();
+        const data = await obtenerDatosApp(true);
+        renderizarCantos(data);
+        mostrarSeccion("cantos");
+        setTimeout(() => appCorusCantoralAbrir(resultado.codigo), 150);
+
+    } catch(error) {
+        console.error("Error guardando canto:", error);
+        if (mensaje) {
+            mensaje.hidden = false;
+            mensaje.className = "admin-canto-mensaje error";
+            mensaje.textContent = error.message || "No fue posible guardar el canto.";
+        }
+    } finally {
+        if (boton) { boton.disabled = false; boton.textContent = "Guardar canto"; }
+    }
+}
+
+console.log("✅ AppCorus V3.7.9.6 - Cantoral administrable + YouTube + compartir/imprimir activo");
 
 // ======================================================
 // APPCORUS V3.7.9.5 - ACTUALIZACIÓN PWA INMEDIATA + OFFLINE

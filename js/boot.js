@@ -8,7 +8,7 @@
     // Revisión técnica de archivos del frontend.
     // No cambia la versión funcional de AppCorus.
     const revision =
-        "3.7.9.5-pwa-inmediata";
+        "3.7.9.6-cantoral-admin";
 
 
     window.APPCORUS_REVISION =
