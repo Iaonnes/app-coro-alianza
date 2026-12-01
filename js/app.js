@@ -2524,12 +2524,30 @@ const APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO = {
     ]
 };
 
-function appCorusCatalogoConRespaldoUX(valorBackend, respaldo = []) {
+function appCorusEsEntornoDesarrolloUX() {
+    const host = String(window.location.hostname || "").toLowerCase();
+    return (
+        window.location.protocol === "file:" ||
+        host === "localhost" ||
+        host === "127.0.0.1"
+    );
+}
+
+function appCorusCatalogoConRespaldoUX(valorBackend, respaldo = [], permitirFueraDesarrollo = false) {
     const valores = Array.isArray(valorBackend)
         ? valorBackend.map(item => String(item || "").trim()).filter(Boolean)
         : [];
 
-    return valores.length ? valores : respaldo.slice();
+    if (valores.length) return valores;
+
+    // En producción no inventamos opciones que el backend después pueda rechazar.
+    // Los valores de respaldo son únicamente para prototipos/local, salvo que
+    // explícitamente se permita fuera de desarrollo (p. ej. momentos visuales).
+    if (permitirFueraDesarrollo || appCorusEsEntornoDesarrolloUX()) {
+        return respaldo.slice();
+    }
+
+    return [];
 }
 
 async function abrirFormularioNuevaActividad() {
@@ -2608,12 +2626,16 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
 
     const momentos = appCorusCatalogoConRespaldoUX(
         catalogos.momentosMisa,
-        APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO.momentosMisa
+        APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO.momentosMisa,
+        true
     );
 
     const opcionesTipo = tiposEvento.map(tipo => `<option value="${escaparHtml(tipo)}">${escaparHtml(tipo)}</option>`).join("");
     const opcionesLugar = lugares.map(lugar => `<option value="${escaparHtml(lugar)}">${escaparHtml(lugar)}</option>`).join("");
     const opcionesTipoEsquema = tiposEsquema.map(tipo => `<option value="${escaparHtml(tipo)}">${escaparHtml(tipo)}</option>`).join("");
+
+    const catalogoTiposDisponible = tiposEvento.length > 0;
+    const catalogoLugaresDisponible = lugares.length > 0;
 
     const camposMomentos = momentos.map(momento => `
         <div class="appcorus-actividad-momento" data-momento="${escaparHtml(momento)}">
@@ -2663,9 +2685,15 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
                 <div class="admin-form-campo">
                     <label for="actividadTipo">Tipo *</label>
                     <select id="actividadTipo" required>
-                        <option value="">Selecciona un tipo</option>
+                        <option value="">${catalogoTiposDisponible ? "Selecciona un tipo" : "No se pudo cargar el catálogo de tipos"}</option>
                         ${opcionesTipo}
                     </select>
+                    ${!catalogoTiposDisponible ? `
+                        <div class="appcorus-catalogo-aviso" role="alert">
+                            <strong>No se cargaron los tipos de celebración.</strong>
+                            <span>Recarga la pantalla antes de continuar. AppCorus no mostrará opciones inventadas en producción.</span>
+                        </div>
+                    ` : ""}
                 </div>
 
                 <div class="admin-form-campo">
@@ -2676,9 +2704,15 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
                 <div class="admin-form-campo">
                     <label for="actividadLugar">Lugar *</label>
                     <select id="actividadLugar" required>
-                        <option value="">Selecciona un lugar</option>
+                        <option value="">${catalogoLugaresDisponible ? "Selecciona un lugar" : "No se pudo cargar el catálogo de lugares"}</option>
                         ${opcionesLugar}
                     </select>
+                    ${!catalogoLugaresDisponible ? `
+                        <div class="appcorus-catalogo-aviso" role="alert">
+                            <strong>No se cargaron las ubicaciones válidas.</strong>
+                            <span>Recarga la pantalla. Si continúa igual, revisa el catálogo de ubicaciones antes de crear la actividad.</span>
+                        </div>
+                    ` : ""}
                 </div>
 
                 <div class="admin-form-campo">
@@ -2732,14 +2766,14 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
                     <div class="admin-form-fila">
                         <div class="admin-form-campo">
                             <label for="actividadTipoEsquema">Tipo de esquema *</label>
-                            <select id="actividadTipoEsquema">
+                            <select id="actividadTipoEsquema" required>
                                 <option value="">Selecciona un tipo</option>
                                 ${opcionesTipoEsquema}
                             </select>
                         </div>
                         <div class="admin-form-campo">
                             <label for="actividadDescripcionEsquema">Descripción *</label>
-                            <input id="actividadDescripcionEsquema" type="text" maxlength="200" placeholder="Ej. Esquema Misa Dominical">
+                            <input id="actividadDescripcionEsquema" type="text" maxlength="200" placeholder="Ej. Esquema Misa Dominical" required>
                         </div>
                     </div>
 
@@ -2853,16 +2887,16 @@ function appCorusActividadAgregarEnsayoUX(lugares = []) {
         <div class="admin-form-fila">
             <div class="admin-form-campo">
                 <label>Fecha *</label>
-                <input class="actividad-ensayo-fecha" type="date">
+                <input class="actividad-ensayo-fecha" type="date" required>
             </div>
             <div class="admin-form-campo">
                 <label>Hora *</label>
-                <input class="actividad-ensayo-hora" type="time" value="19:00">
+                <input class="actividad-ensayo-hora" type="time" value="19:00" required>
             </div>
         </div>
         <div class="admin-form-campo">
             <label>Lugar *</label>
-            <select class="actividad-ensayo-lugar">
+            <select class="actividad-ensayo-lugar" required>
                 <option value="">Selecciona un lugar</option>
                 ${opcionesLugar}
             </select>
@@ -2992,8 +3026,22 @@ function appCorusActividadActualizarUX() {
 
     const boton = document.getElementById("btnGuardarNuevaActividad");
     if (boton && !boton.dataset.guardando) {
-        boton.disabled = !appCorusActividadFormularioValidoUX();
+        // UX: nunca dejamos el botón gris sin explicar el motivo.
+        // El usuario puede intentar crear y AppCorus le indica exactamente qué falta.
+        boton.disabled = false;
     }
+
+    const tipoEsquemaControl = document.getElementById("actividadTipoEsquema");
+    const descripcionEsquemaControl = document.getElementById("actividadDescripcionEsquema");
+    const esquemaActivo = appCorusActividadEsquemaAhoraUX();
+    if (tipoEsquemaControl) tipoEsquemaControl.required = esquemaActivo;
+    if (descripcionEsquemaControl) descripcionEsquemaControl.required = esquemaActivo;
+
+    document.querySelectorAll(".appcorus-actividad-ensayo-card").forEach(card => {
+        card.querySelectorAll(".actividad-ensayo-fecha,.actividad-ensayo-hora,.actividad-ensayo-lugar").forEach(control => {
+            control.required = conEnsayos;
+        });
+    });
 }
 
 function appCorusFechaVisualUX(fecha) {
@@ -3005,8 +3053,13 @@ function appCorusFechaVisualUX(fecha) {
 
 async function guardarNuevaActividadUX() {
     if (!appCorusActividadFormularioValidoUX()) {
-        const mensaje = document.getElementById("actividadMensaje");
-        if (mensaje) mensaje.innerHTML = `<div class="admin-error">Revisa los campos obligatorios antes de crear la actividad.</div>`;
+        const formulario = document.getElementById("formNuevaActividadUX");
+        if (formulario && typeof appCorusUXValidarFormularioIntuitivo === "function") {
+            appCorusUXValidarFormularioIntuitivo(formulario, true);
+        } else {
+            const mensaje = document.getElementById("actividadMensaje");
+            if (mensaje) mensaje.innerHTML = `<div class="admin-error">Faltan datos obligatorios. Revisa los campos marcados.</div>`;
+        }
         return;
     }
 
@@ -3082,8 +3135,12 @@ async function guardarNuevaActividadUX() {
 
     } catch(error) {
         console.error("Error creando actividad integrada:", error);
-        if (mensaje) {
-            mensaje.innerHTML = `<div class="admin-error">${escaparHtml(error.message || "No fue posible crear la actividad.")}${actividadCreada && actividadCreada.ok ? "<br><small>La celebración sí alcanzó a guardarse. Revisa Eventos antes de volver a intentar.</small>" : ""}</div>`;
+
+        const textoError = error.message || "No fue posible crear la actividad.";
+        const errorContextual = await appCorusActividadManejarErrorBackendUX(textoError);
+
+        if (!errorContextual && mensaje) {
+            mensaje.innerHTML = `<div class="admin-error">${escaparHtml(textoError)}${actividadCreada && actividadCreada.ok ? "<br><small>La celebración sí alcanzó a guardarse. Revisa Eventos antes de volver a intentar.</small>" : ""}</div>`;
         }
         if (boton) {
             boton.textContent = "Crear actividad";
@@ -4375,6 +4432,12 @@ function mostrarMensajeFormulario(
 
         clase =
             "admin-error";
+
+        appCorusUXAplicarErrorBackendFormulario(
+            document.getElementById("formNuevoEvento"),
+            texto,
+            true
+        );
 
     }
 
@@ -5816,14 +5879,26 @@ async function guardarCambiosEvento(
         );
 
 
+        const textoError =
+            error.message ||
+            "No fue posible actualizar el evento.";
+
+        const errorContextual =
+            appCorusUXAplicarErrorBackendFormulario(
+                document.getElementById("formEditarEvento"),
+                textoError,
+                true
+            );
+
         mensaje.innerHTML = `
 
             <div class="admin-error">
 
                 ${
                     escaparHtml(
-                        error.message ||
-                        "No fue posible actualizar el evento."
+                        errorContextual
+                            ? "Revisa el campo marcado. AppCorus te llevó al dato que debes corregir."
+                            : textoError
                     )
                 }
 
@@ -7740,6 +7815,12 @@ function mostrarMensajeNuevoEsquema(
         clase =
             "admin-error";
 
+        appCorusUXAplicarErrorBackendFormulario(
+            document.getElementById("formNuevoEsquema"),
+            texto,
+            true
+        );
+
     }
 
 
@@ -8804,6 +8885,12 @@ function mostrarMensajeEditarEsquema(
 
         clase =
             "admin-error";
+
+        appCorusUXAplicarErrorBackendFormulario(
+            document.getElementById("formEditarEsquema"),
+            texto,
+            true
+        );
 
     }
 
@@ -18164,3 +18251,505 @@ if (document.readyState === "loading") {
 } else {
     appCorusInstalarProcesosUX();
 }
+
+
+// ======================================================
+// APPCORUS UX2.3 - VALIDACIÓN INTUITIVA GLOBAL
+// Regla: nunca bloquear sin explicar. Señala exactamente
+// qué falta, muestra resumen y lleva al primer pendiente.
+// ======================================================
+
+function appCorusUXTextoCampo(control) {
+    if (!control) return "este campo";
+
+    let label = null;
+    if (control.id) {
+        label = document.querySelector(`label[for="${CSS.escape(control.id)}"]`);
+    }
+    if (!label) {
+        label = control.closest(".admin-form-campo, .appcorus-campo, .appcorus-actividad-opcion")?.querySelector("label");
+    }
+    if (!label) {
+        const contenedor = control.closest(".admin-form-campo, .appcorus-campo");
+        label = contenedor?.querySelector("label") || null;
+    }
+
+    const texto = String(label?.textContent || control.getAttribute("aria-label") || control.name || "este campo")
+        .replace(/\*/g, "")
+        .replace(/Obligatorio/gi, "")
+        .replace(/Opcional/gi, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    return texto || "este campo";
+}
+
+function appCorusUXCampoVacio(control) {
+    if (!control || control.disabled) return false;
+
+    if (control.type === "checkbox") return control.required && !control.checked;
+
+    if (control.type === "radio") {
+        if (!control.required) return false;
+        const form = control.form || document;
+        const grupo = form.querySelectorAll(`input[type="radio"][name="${CSS.escape(control.name || "")}"]`);
+        return !Array.from(grupo).some(item => item.checked);
+    }
+
+    return String(control.value || "").trim() === "";
+}
+
+function appCorusUXMensajeCampo(control) {
+    const nombre = appCorusUXTextoCampo(control);
+    if (control.tagName === "SELECT") return `Selecciona ${nombre.toLowerCase()}.`;
+    if (control.type === "date") return "Selecciona la fecha.";
+    if (control.type === "time") return "Selecciona la hora.";
+    return `Completa ${nombre.toLowerCase()}.`;
+}
+
+function appCorusUXContenedorCampo(control) {
+    return control?.closest(
+        ".admin-form-campo, .appcorus-campo, .appcorus-actividad-ensayo-card .admin-form-campo"
+    ) || control?.parentElement || null;
+}
+
+function appCorusUXLimpiarErrorCampo(control) {
+    if (!control) return;
+    const contenedor = appCorusUXContenedorCampo(control);
+    control.removeAttribute("aria-invalid");
+    control.classList.remove("appcorus-control-error");
+    contenedor?.classList.remove("appcorus-campo-con-error");
+    contenedor?.querySelector(":scope > .appcorus-campo-error")?.remove();
+}
+
+function appCorusUXMarcarErrorCampo(control, mensajePersonalizado = "") {
+    if (!control) return;
+    const contenedor = appCorusUXContenedorCampo(control);
+    const mensaje = mensajePersonalizado || appCorusUXMensajeCampo(control);
+
+    control.setAttribute("aria-invalid", "true");
+    control.classList.add("appcorus-control-error");
+    contenedor?.classList.add("appcorus-campo-con-error");
+
+    let error = contenedor?.querySelector(":scope > .appcorus-campo-error");
+    if (!error && contenedor) {
+        error = document.createElement("div");
+        error.className = "appcorus-campo-error";
+        error.setAttribute("role", "alert");
+        contenedor.appendChild(error);
+    }
+    if (error) error.textContent = `⚠ ${mensaje}`;
+}
+
+function appCorusUXAgregarMarcaObligatorio(control) {
+    if (!control || !control.required) return;
+
+    let label = null;
+    if (control.id) label = document.querySelector(`label[for="${CSS.escape(control.id)}"]`);
+    if (!label) label = appCorusUXContenedorCampo(control)?.querySelector("label") || null;
+    if (!label || label.querySelector(".appcorus-obligatorio-chip")) return;
+
+    // El chip es más claro que depender únicamente de un asterisco.
+    const chip = document.createElement("span");
+    chip.className = "appcorus-obligatorio-chip";
+    chip.textContent = "Obligatorio";
+    label.appendChild(chip);
+    control.setAttribute("aria-required", "true");
+}
+
+function appCorusUXPrepararFormulario(formulario) {
+    if (!formulario) return;
+
+    formulario.setAttribute("novalidate", "novalidate");
+
+    // Compatibilidad con formularios antiguos que indican obligatoriedad con *.
+    formulario.querySelectorAll("label").forEach(label => {
+        if (!label.textContent.includes("*")) return;
+        let control = null;
+        const forId = label.getAttribute("for");
+        if (forId) control = document.getElementById(forId);
+        if (!control) control = label.closest(".admin-form-campo")?.querySelector("input,select,textarea") || null;
+        if (control) control.required = true;
+    });
+
+    const obligatorios = Array.from(formulario.querySelectorAll("input[required],select[required],textarea[required]"));
+    obligatorios.forEach(control => {
+        appCorusUXAgregarMarcaObligatorio(control);
+        if (control.dataset.appcorusValidacionListener === "1") return;
+        control.dataset.appcorusValidacionListener = "1";
+        ["input","change"].forEach(tipo => control.addEventListener(tipo, () => {
+            if (!appCorusUXCampoVacio(control)) appCorusUXLimpiarErrorCampo(control);
+            appCorusUXActualizarResumenErrores(formulario, false);
+        }));
+    });
+
+    if (obligatorios.length && !formulario.querySelector(".appcorus-ayuda-obligatorios")) {
+        const ayuda = document.createElement("div");
+        ayuda.className = "appcorus-ayuda-obligatorios";
+        ayuda.innerHTML = `<span>ℹ️</span><div><strong>Completa los datos obligatorios.</strong><small>Si falta alguno, AppCorus te indicará exactamente cuál antes de guardar.</small></div>`;
+
+        const proceso = formulario.querySelector(":scope > [data-appcorus-proceso]");
+        if (proceso) proceso.insertAdjacentElement("afterend", ayuda);
+        else formulario.prepend(ayuda);
+    }
+
+    if (!formulario.querySelector(".appcorus-resumen-errores")) {
+        const resumen = document.createElement("div");
+        resumen.className = "appcorus-resumen-errores";
+        resumen.hidden = true;
+        resumen.setAttribute("role", "alert");
+        const ayuda = formulario.querySelector(".appcorus-ayuda-obligatorios");
+        if (ayuda) ayuda.insertAdjacentElement("afterend", resumen);
+        else formulario.prepend(resumen);
+    }
+}
+
+function appCorusUXCamposInvalidos(formulario) {
+    if (!formulario) return [];
+    const vistos = new Set();
+    return Array.from(formulario.querySelectorAll("input[required],select[required],textarea[required]"))
+        .filter(control => {
+            if (control.disabled) return false;
+            if (control.type === "radio") {
+                const clave = `radio:${control.name}`;
+                if (vistos.has(clave)) return false;
+                vistos.add(clave);
+            }
+            return appCorusUXCampoVacio(control);
+        });
+}
+
+function appCorusUXActualizarPasosConErrores(formulario, invalidos) {
+    formulario?.querySelectorAll(".appcorus-proceso-paso").forEach(paso => paso.classList.remove("con-error"));
+    (invalidos || []).forEach(control => {
+        const seccion = control.closest(".appcorus-proceso-seccion[data-proceso-paso]");
+        const numero = Number(seccion?.dataset.procesoPaso || 0);
+        if (numero > 0) {
+            formulario?.querySelector(`.appcorus-proceso-paso:nth-child(${numero})`)?.classList.add("con-error");
+        }
+    });
+}
+
+function appCorusUXActualizarResumenErrores(formulario, mostrar = true) {
+    if (!formulario) return [];
+    appCorusUXPrepararFormulario(formulario);
+
+    const invalidos = appCorusUXCamposInvalidos(formulario);
+    const resumen = formulario.querySelector(".appcorus-resumen-errores");
+    appCorusUXActualizarPasosConErrores(formulario, invalidos);
+
+    if (!resumen) return invalidos;
+
+    if (!invalidos.length) {
+        resumen.hidden = true;
+        resumen.innerHTML = "";
+        return invalidos;
+    }
+
+    if (!mostrar) return invalidos;
+
+    const etiquetas = invalidos.map((control, indice) => {
+        if (!control.id) control.id = `appcorusCampoPendiente${Date.now()}_${indice}`;
+        return `<button type="button" class="appcorus-error-enlace" data-control-id="${escaparHtml(control.id)}">${escaparHtml(appCorusUXTextoCampo(control))}</button>`;
+    });
+
+    resumen.innerHTML = `
+        <div class="appcorus-resumen-errores-icono">!</div>
+        <div>
+            <strong>Faltan ${invalidos.length} ${invalidos.length === 1 ? "dato obligatorio" : "datos obligatorios"}.</strong>
+            <p>Completa ${invalidos.length === 1 ? "este campo" : "estos campos"} para continuar:</p>
+            <div class="appcorus-resumen-errores-lista">${etiquetas.join("")}</div>
+        </div>
+    `;
+    resumen.hidden = false;
+
+    resumen.querySelectorAll(".appcorus-error-enlace").forEach(boton => {
+        boton.addEventListener("click", () => {
+            const control = document.getElementById(boton.dataset.controlId || "");
+            if (!control) return;
+            control.scrollIntoView({ behavior:"smooth", block:"center" });
+            setTimeout(() => control.focus({ preventScroll:true }), 350);
+        });
+    });
+
+    return invalidos;
+}
+
+function appCorusUXValidarFormularioIntuitivo(formulario, mover = true) {
+    if (!formulario) return true;
+    appCorusUXPrepararFormulario(formulario);
+
+    const invalidos = appCorusUXActualizarResumenErrores(formulario, true);
+    formulario.querySelectorAll(".appcorus-control-error").forEach(control => appCorusUXLimpiarErrorCampo(control));
+    invalidos.forEach(appCorusUXMarcarErrorCampo);
+
+    if (!invalidos.length) return true;
+
+    if (mover) {
+        const primero = invalidos[0];
+        primero.scrollIntoView({ behavior:"smooth", block:"center" });
+        setTimeout(() => primero.focus({ preventScroll:true }), 400);
+    }
+    return false;
+}
+
+
+function appCorusUXMensajeBackendAmigable(mensaje) {
+    const texto = String(mensaje || "").trim();
+    const normalizado = normalizarTextoEsquema(texto);
+
+    if (normalizado.includes("ubicacion seleccionada no existe") || normalizado.includes("lugar") && normalizado.includes("catalogo")) {
+        return "Este lugar ya no está registrado como una ubicación válida. Abre la lista y selecciona uno de los lugares disponibles.";
+    }
+    if (normalizado.includes("tipo de evento") && normalizado.includes("catalogo")) {
+        return "Este tipo de celebración ya no está disponible. Abre la lista y selecciona un tipo vigente.";
+    }
+    if (normalizado.includes("fecha") && normalizado.includes("valida")) {
+        return "La fecha capturada no es válida. Selecciona nuevamente la fecha.";
+    }
+    if (normalizado.includes("hora") && normalizado.includes("valida")) {
+        return "La hora capturada no es válida. Selecciona nuevamente la hora.";
+    }
+    if (normalizado.includes("descripcion")) {
+        return "Revisa la descripción. Es un dato necesario para continuar.";
+    }
+    if (normalizado.includes("tipo de esquema")) {
+        return "Revisa el tipo de esquema y selecciona una opción disponible.";
+    }
+    if (normalizado.includes("evento") && normalizado.includes("esquema")) {
+        return "Revisa la celebración asociada al esquema y selecciona un evento disponible.";
+    }
+    return texto || "Revisa este dato antes de continuar.";
+}
+
+function appCorusUXControlBackendPorFormulario(formulario, mensaje) {
+    if (!formulario) return null;
+
+    const texto = String(mensaje || "").trim();
+    const normalizado = normalizarTextoEsquema(texto);
+    const idFormulario = formulario.id || "";
+
+    // Nueva actividad: además distinguimos Celebración y Ensayo N.
+    if (idFormulario === "formNuevaActividadUX") {
+        const coincidenciaEnsayo = texto.match(/^Ensayo\s+(\d+)\s*:/i);
+        if (coincidenciaEnsayo) {
+            const indice = Math.max(0, Number(coincidenciaEnsayo[1]) - 1);
+            const tarjeta = document.querySelectorAll(".appcorus-actividad-ensayo-card")[indice] || null;
+            if (tarjeta) {
+                if (normalizado.includes("ubicacion") || normalizado.includes("lugar")) return tarjeta.querySelector(".actividad-ensayo-lugar");
+                if (normalizado.includes("fecha")) return tarjeta.querySelector(".actividad-ensayo-fecha");
+                if (normalizado.includes("hora")) return tarjeta.querySelector(".actividad-ensayo-hora");
+                if (normalizado.includes("descripcion")) return tarjeta.querySelector(".actividad-ensayo-descripcion");
+            }
+        }
+
+        if (normalizado.includes("tipo de esquema")) return document.getElementById("actividadTipoEsquema");
+        if (normalizado.includes("esquema") && normalizado.includes("descripcion")) return document.getElementById("actividadDescripcionEsquema");
+        if (normalizado.includes("ubicacion") || normalizado.includes("lugar")) return document.getElementById("actividadLugar");
+        if (normalizado.includes("tipo de evento") || normalizado.includes("tipo de actividad")) return document.getElementById("actividadTipo");
+        if (normalizado.includes("fecha")) return document.getElementById("actividadFecha");
+        if (normalizado.includes("hora")) return document.getElementById("actividadHora");
+        if (normalizado.includes("descripcion")) return document.getElementById("actividadDescripcion");
+    }
+
+    const mapas = {
+        formNuevoEvento: {
+            lugar:"eventoLugar", tipo:"eventoTipo", fecha:"eventoFecha", hora:"eventoHora", descripcion:"eventoDescripcion"
+        },
+        formEditarEvento: {
+            lugar:"editarEventoLugar", tipo:"editarEventoTipo", fecha:"editarEventoFecha", hora:"editarEventoHora", descripcion:"editarEventoDescripcion"
+        },
+        formNuevoEsquema: {
+            tipo:"nuevoEsquemaTipo", descripcion:"nuevoEsquemaDescripcion", evento:"nuevoEsquemaCelebracion"
+        },
+        formEditarEsquema: {
+            tipo:"editarEsquemaTipo", descripcion:"editarEsquemaDescripcion", evento:"editarEsquemaCelebracion"
+        }
+    };
+
+    const mapa = mapas[idFormulario];
+    if (!mapa) return null;
+
+    if ((normalizado.includes("ubicacion") || normalizado.includes("lugar")) && mapa.lugar) return document.getElementById(mapa.lugar);
+    if (normalizado.includes("tipo") && mapa.tipo) return document.getElementById(mapa.tipo);
+    if (normalizado.includes("fecha") && mapa.fecha) return document.getElementById(mapa.fecha);
+    if (normalizado.includes("hora") && mapa.hora) return document.getElementById(mapa.hora);
+    if (normalizado.includes("descripcion") && mapa.descripcion) return document.getElementById(mapa.descripcion);
+    if ((normalizado.includes("evento") || normalizado.includes("celebracion")) && mapa.evento) return document.getElementById(mapa.evento);
+
+    return null;
+}
+
+function appCorusUXAplicarErrorBackendFormulario(formulario, mensaje, mover = true) {
+    if (!formulario) return false;
+    const control = appCorusUXControlBackendPorFormulario(formulario, mensaje);
+    if (!control) return false;
+
+    const mensajeAmigable = appCorusUXMensajeBackendAmigable(mensaje);
+    appCorusUXLimpiarErrorCampo(control);
+    appCorusUXMarcarErrorCampo(control, mensajeAmigable);
+
+    formulario.querySelectorAll(".appcorus-proceso-paso").forEach(paso => paso.classList.remove("con-error"));
+    const seccion = control.closest(".appcorus-proceso-seccion[data-proceso-paso]");
+    const numero = Number(seccion?.dataset.procesoPaso || 0);
+    if (numero > 0) {
+        formulario.querySelector(`.appcorus-proceso-paso:nth-child(${numero})`)?.classList.add("con-error");
+    }
+
+    if (mover) {
+        control.scrollIntoView({ behavior:"smooth", block:"center" });
+        setTimeout(() => control.focus({ preventScroll:true }), 350);
+    }
+
+    return true;
+}
+
+async function appCorusActividadRefrescarCatalogosRealesUX() {
+    try {
+        const datos = await obtenerDatosAdminEsquemas(true);
+        appCorusActividadDatos = datos;
+        const catalogos = datos?.catalogos || {};
+        const tipos = Array.isArray(catalogos.tiposEvento)
+            ? catalogos.tiposEvento.map(x => String(x || "").trim()).filter(Boolean).filter(x => !normalizarTextoEsquema(x).includes("ensayo"))
+            : [];
+        const lugares = Array.isArray(catalogos.lugares)
+            ? catalogos.lugares.map(x => String(x || "").trim()).filter(Boolean)
+            : [];
+
+        const repoblar = (select, valores, placeholder) => {
+            if (!select) return;
+            const anterior = String(select.value || "").trim();
+            select.innerHTML = `<option value="">${escaparHtml(placeholder)}</option>` +
+                valores.map(valor => `<option value="${escaparHtml(valor)}">${escaparHtml(valor)}</option>`).join("");
+            select.value = valores.includes(anterior) ? anterior : "";
+        };
+
+        repoblar(document.getElementById("actividadTipo"), tipos, tipos.length ? "Selecciona un tipo" : "No hay tipos disponibles");
+        repoblar(document.getElementById("actividadLugar"), lugares, lugares.length ? "Selecciona un lugar" : "No hay lugares disponibles");
+        document.querySelectorAll(".actividad-ensayo-lugar").forEach(select => {
+            repoblar(select, lugares, lugares.length ? "Selecciona un lugar" : "No hay lugares disponibles");
+        });
+
+        appCorusActividadActualizarUX();
+        return { tipos, lugares };
+    } catch(error) {
+        console.warn("No fue posible refrescar catálogos de Actividad:", error);
+        return { tipos:[], lugares:[] };
+    }
+}
+
+async function appCorusActividadManejarErrorBackendUX(mensaje) {
+    const formulario = document.getElementById("formNuevaActividadUX");
+    if (!formulario) return false;
+
+    const normalizado = normalizarTextoEsquema(mensaje);
+    if (normalizado.includes("catalogo") || normalizado.includes("ubicacion seleccionada no existe") || normalizado.includes("tipo de evento no existe")) {
+        await appCorusActividadRefrescarCatalogosRealesUX();
+    }
+
+    const manejado = appCorusUXAplicarErrorBackendFormulario(formulario, mensaje, true);
+    if (!manejado) return false;
+
+    const control = appCorusUXControlBackendPorFormulario(formulario, mensaje);
+    const etiqueta = control ? appCorusUXTextoCampo(control) : "dato indicado";
+    const contenedor = document.getElementById("actividadMensaje");
+    if (contenedor) {
+        contenedor.innerHTML = `
+            <div class="appcorus-error-backend-contextual" role="alert">
+                <strong>Revisa ${escaparHtml(etiqueta)}.</strong>
+                <span>${escaparHtml(appCorusUXMensajeBackendAmigable(mensaje))}</span>
+                <small>AppCorus te llevó al campo que debes corregir.</small>
+            </div>
+        `;
+    }
+    return true;
+}
+
+function appCorusUXPrepararCamposStandalone() {
+    const configuracion = [
+        { id:"appCorusAccesoCoro", obligatorio:true },
+        { id:"appCorusAccesoClave", obligatorio:true },
+        { id:"appCorusNuevoCoroNombre", obligatorio:true },
+        { id:"appCorusNuevoCoroClave", obligatorio:true }
+    ];
+
+    configuracion.forEach(item => {
+        const control = document.getElementById(item.id);
+        if (!control) return;
+        if (item.obligatorio) control.required = true;
+        appCorusUXAgregarMarcaObligatorio(control);
+    });
+}
+
+function appCorusUXValidarStandalone(ids) {
+    const controles = ids.map(id => document.getElementById(id)).filter(Boolean);
+    let primero = null;
+    controles.forEach(control => {
+        appCorusUXLimpiarErrorCampo(control);
+        if (appCorusUXCampoVacio(control)) {
+            appCorusUXMarcarErrorCampo(control);
+            if (!primero) primero = control;
+        }
+    });
+    if (primero) {
+        primero.scrollIntoView({ behavior:"smooth", block:"center" });
+        setTimeout(() => primero.focus({ preventScroll:true }), 350);
+        return false;
+    }
+    return true;
+}
+
+// Captura temprana para que todos los formularios compartan la misma UX.
+document.addEventListener("submit", event => {
+    const formulario = event.target instanceof HTMLFormElement ? event.target : null;
+    if (!formulario) return;
+    if (!appCorusUXValidarFormularioIntuitivo(formulario, true)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }
+}, true);
+
+// Los dos flujos que históricamente no usan <form> también reciben validación inline.
+document.addEventListener("click", event => {
+    const boton = event.target.closest?.("#appCorusAccesoEntrar, #appCorusCrearCoro");
+    if (!boton) return;
+
+    if (boton.id === "appCorusAccesoEntrar") {
+        if (!appCorusUXValidarStandalone(["appCorusAccesoCoro","appCorusAccesoClave"])) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }
+
+    if (boton.id === "appCorusCrearCoro") {
+        if (!appCorusUXValidarStandalone(["appCorusNuevoCoroNombre","appCorusNuevoCoroClave"])) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }
+}, true);
+
+function appCorusUXEscanearValidaciones(raiz = document) {
+    raiz.querySelectorAll?.("form").forEach(appCorusUXPrepararFormulario);
+    appCorusUXPrepararCamposStandalone();
+}
+
+const appCorusUXObserverValidacion = new MutationObserver(cambios => {
+    let revisar = false;
+    cambios.forEach(cambio => {
+        if (cambio.addedNodes?.length) revisar = true;
+    });
+    if (revisar) appCorusUXEscanearValidaciones(document);
+});
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+        appCorusUXEscanearValidaciones(document);
+        appCorusUXObserverValidacion.observe(document.body, { childList:true, subtree:true });
+    }, { once:true });
+} else {
+    appCorusUXEscanearValidaciones(document);
+    appCorusUXObserverValidacion.observe(document.body, { childList:true, subtree:true });
+}
+
+console.log("✅ AppCorus UX2.3 - validación intuitiva global activa");
