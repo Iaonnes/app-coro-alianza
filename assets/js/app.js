@@ -377,7 +377,7 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = {
     major: 3,
     minor: 7,
-    patch: 7
+    patch: 6
 };
 
 function obtenerVersionAppCorus() {
@@ -2495,43 +2495,6 @@ let appCorusActividadDatos = null;
 let appCorusActividadArchivos = null;
 let appCorusActividadEnsayoSecuencia = 0;
 
-// Catálogos de respaldo para desarrollo/local.
-// El backend sigue teniendo prioridad cuando devuelve valores.
-const APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO = {
-    tiposEvento: [
-        "Misa Dominical",
-        "Evento Especial",
-        "Presentación"
-    ],
-    lugares: [
-        "Parroquia Reina de los Mártires",
-        "Casa de Martita",
-        "Casa de Juan",
-        "Casa Jany"
-    ],
-    momentosMisa: [
-        "Entrada",
-        "Kyrie",
-        "Gloria",
-        "Salmo",
-        "Aleluya",
-        "Ofertorio",
-        "Santo",
-        "Cordero",
-        "Comunión",
-        "PostComunión",
-        "Salida"
-    ]
-};
-
-function appCorusCatalogoConRespaldoUX(valorBackend, respaldo = []) {
-    const valores = Array.isArray(valorBackend)
-        ? valorBackend.map(item => String(item || "").trim()).filter(Boolean)
-        : [];
-
-    return valores.length ? valores : respaldo.slice();
-}
-
 async function abrirFormularioNuevaActividad() {
 
     if (!adminUsuario || !adminCredential) {
@@ -2591,25 +2554,13 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
     if (!contenido) return;
 
     const catalogos = datos && datos.catalogos || {};
-
-    const tiposEvento = appCorusCatalogoConRespaldoUX(
-        catalogos.tiposEvento,
-        APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO.tiposEvento
-    ).filter(tipo => !normalizarTextoEsquema(tipo).includes("ensayo"));
-
-    const lugares = appCorusCatalogoConRespaldoUX(
-        catalogos.lugares,
-        APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO.lugares
-    );
-
-    const tiposEsquema = Array.isArray(catalogos.tiposEsquema)
-        ? catalogos.tiposEsquema.map(item => String(item || "").trim()).filter(Boolean)
-        : [];
-
-    const momentos = appCorusCatalogoConRespaldoUX(
-        catalogos.momentosMisa,
-        APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO.momentosMisa
-    );
+    const tiposEvento = (Array.isArray(catalogos.tiposEvento) ? catalogos.tiposEvento : [])
+        .filter(tipo => !normalizarTextoEsquema(tipo).includes("ensayo"));
+    const lugares = Array.isArray(catalogos.lugares) ? catalogos.lugares : [];
+    const tiposEsquema = Array.isArray(catalogos.tiposEsquema) ? catalogos.tiposEsquema : [];
+    const momentos = Array.isArray(catalogos.momentosMisa) && catalogos.momentosMisa.length
+        ? catalogos.momentosMisa
+        : ["Entrada","Kyrie","Gloria","Salmo","Aleluya","Ofertorio","Santo","Cordero","Comunión","PostComunión","Salida"];
 
     const opcionesTipo = tiposEvento.map(tipo => `<option value="${escaparHtml(tipo)}">${escaparHtml(tipo)}</option>`).join("");
     const opcionesLugar = lugares.map(lugar => `<option value="${escaparHtml(lugar)}">${escaparHtml(lugar)}</option>`).join("");
@@ -2787,16 +2738,6 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
 
         </form>
     `;
-
-    const selectTipoActividad = document.getElementById("actividadTipo");
-    if (selectTipoActividad && !selectTipoActividad.value) {
-        const misaDominical = Array.from(selectTipoActividad.options).find(
-            opcion => normalizarTextoEsquema(opcion.value) === "misa dominical"
-        );
-        if (misaDominical) {
-            selectTipoActividad.value = misaDominical.value;
-        }
-    }
 
     appCorusActividadEnsayoSecuencia = 0;
     appCorusActividadAgregarEnsayoUX(lugares);
@@ -12326,7 +12267,7 @@ function asegurarBotonCambiarCoro() {
 
 
     boton.textContent =
-        "⇄ Cambiar coro";
+        "Cambiar coro";
 
 
     boton.style.cssText = `
@@ -18076,16 +18017,6 @@ console.log(
 // Se activa solo en ventanas con varias etapas.
 // ======================================================
 
-function appCorusActualizarOffsetStickyUX() {
-    const header = document.querySelector(".app-header, header.app-header");
-    const alturaHeader = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
-    document.documentElement.style.setProperty(
-        "--appcorus-header-sticky-offset",
-        `${alturaHeader}px`
-    );
-    return alturaHeader;
-}
-
 function appCorusInicializarProcesosUX(raiz = document) {
     raiz.querySelectorAll?.("[data-appcorus-proceso]").forEach(barra => {
         if (barra.dataset.appcorusInicializado === "1") return;
@@ -18098,8 +18029,7 @@ function appCorusInicializarProcesosUX(raiz = document) {
             boton.addEventListener("click", () => {
                 const objetivo = document.getElementById(boton.dataset.target || "");
                 if (!objetivo) return;
-                const alturaHeader = appCorusActualizarOffsetStickyUX();
-                const altura = alturaHeader + barra.offsetHeight + 20;
+                const altura = barra.offsetHeight + 14;
                 const y = objetivo.getBoundingClientRect().top + window.scrollY - altura;
                 window.scrollTo({ top: Math.max(0,y), behavior:"smooth" });
             });
@@ -18110,8 +18040,7 @@ function appCorusInicializarProcesosUX(raiz = document) {
             if (pendiente) return;
             pendiente = true;
             requestAnimationFrame(() => {
-                const alturaHeader = appCorusActualizarOffsetStickyUX();
-                const altura = alturaHeader + barra.offsetHeight + 28;
+                const altura = barra.offsetHeight + 24;
                 const secciones = Array.from(contenedor.querySelectorAll(".appcorus-proceso-seccion[data-proceso-paso]"))
                     .filter(item => item.offsetParent !== null);
                 let actual = secciones.length ? Number(secciones[0].dataset.procesoPaso || 1) : 1;
@@ -18138,7 +18067,6 @@ function appCorusInicializarProcesosUX(raiz = document) {
 }
 
 function appCorusInstalarProcesosUX() {
-    appCorusActualizarOffsetStickyUX();
     appCorusInicializarProcesosUX(document);
 
     if (window.appCorusObservadorProcesosUX) return;

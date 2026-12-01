@@ -18709,7 +18709,7 @@ async function appCorusActividadManejarErrorBackendUX(mensaje) {
 
 function appCorusUXPrepararCamposStandalone() {
     const configuracion = [
-        { id:"appCorusAccesoCoro", obligatorio:true },
+        { id:"appCorusAccesoSelect", obligatorio:true },
         { id:"appCorusAccesoClave", obligatorio:true },
         { id:"appCorusNuevoCoroNombre", obligatorio:true },
         { id:"appCorusNuevoCoroClave", obligatorio:true }
@@ -18718,8 +18718,26 @@ function appCorusUXPrepararCamposStandalone() {
     configuracion.forEach(item => {
         const control = document.getElementById(item.id);
         if (!control) return;
-        if (item.obligatorio) control.required = true;
+
+        if (item.obligatorio) {
+            control.required = true;
+        }
+
         appCorusUXAgregarMarcaObligatorio(control);
+
+        if (control.dataset.appcorusStandaloneListener === "1") {
+            return;
+        }
+
+        control.dataset.appcorusStandaloneListener = "1";
+
+        ["input", "change"].forEach(tipo => {
+            control.addEventListener(tipo, () => {
+                if (!appCorusUXCampoVacio(control)) {
+                    appCorusUXLimpiarErrorCampo(control);
+                }
+            });
+        });
     });
 }
 
@@ -18757,7 +18775,7 @@ document.addEventListener("click", event => {
     if (!boton) return;
 
     if (boton.id === "appCorusAccesoEntrar") {
-        if (!appCorusUXValidarStandalone(["appCorusAccesoCoro","appCorusAccesoClave"])) {
+        if (!appCorusUXValidarStandalone(["appCorusAccesoSelect","appCorusAccesoClave"])) {
             event.preventDefault();
             event.stopImmediatePropagation();
         }
@@ -18794,4 +18812,4 @@ if (document.readyState === "loading") {
     appCorusUXObserverValidacion.observe(document.body, { childList:true, subtree:true });
 }
 
-console.log("✅ AppCorus UX2.3 - validación intuitiva global activa");
+console.log("✅ AppCorus UX2.6 - hotfix acceso a coros activo");
