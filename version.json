@@ -1,6 +1,6 @@
 {
-  "version": "V3.7.9.6",
-  "revision": "3.7.9.6-cantoral-admin",
+  "version": "V3.7.9.8",
+  "revision": "3.7.9.8-calendario-liturgico",
   "fecha": "2026-12-01",
-  "mensaje": "Alta de cantos desde AppCorus, YouTube, compartir e imprimir"
+  "mensaje": "Calendario con colores litúrgicos y coro asignado en eventos globales"
 }

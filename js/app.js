@@ -378,7 +378,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 7,
     patch: 9,
-    build: 6
+    build: 8
 };
 
 function obtenerVersionAppCorus() {
@@ -2293,6 +2293,14 @@ function crearTarjetaAdminEvento(
                             : ""
                     }
 
+                    ${evento.tiempoLiturgico ? `
+                        <span>🎨 ${escaparHtml(evento.tiempoLiturgico)}</span>
+                    ` : ""}
+
+                    ${String(evento.alcance || "").toUpperCase() === "GLOBAL" && appCorusNombreCoroAsignadoEvento(evento) ? `
+                        <span>🎶 ${escaparHtml(appCorusNombreCoroAsignadoEvento(evento))}</span>
+                    ` : ""}
+
                 </div>
 
             </div>
@@ -2508,6 +2516,91 @@ function escaparHtml(
 
 
 // ======================================================
+// APPCORUS V3.7.9.8 - CALENDARIO LITÚRGICO
+// ======================================================
+
+const APPCORUS_TIEMPOS_LITURGICOS_EVENTO = [
+    { valor: "Tiempo Ordinario", etiqueta: "Tiempo Ordinario", color: "Verde" },
+    { valor: "Adviento", etiqueta: "Adviento", color: "Morado" },
+    { valor: "Navidad", etiqueta: "Navidad", color: "Blanco" },
+    { valor: "Cuaresma", etiqueta: "Cuaresma", color: "Morado" },
+    { valor: "Pascua", etiqueta: "Pascua", color: "Blanco" },
+    { valor: "Pentecostés", etiqueta: "Pentecostés", color: "Rojo" },
+    { valor: "Gaudete / Laetare", etiqueta: "Gaudete / Laetare", color: "Rosa" },
+    { valor: "No aplica", etiqueta: "No aplica / evento no litúrgico", color: "Neutro" }
+];
+
+function appCorusOpcionesTiempoLiturgicoEvento(seleccionado = "") {
+    const actual = String(seleccionado || "").trim();
+    return `
+        <option value="">Selecciona el tiempo litúrgico</option>
+        ${APPCORUS_TIEMPOS_LITURGICOS_EVENTO.map(item => `
+            <option value="${escaparHtml(item.valor)}" ${item.valor === actual ? "selected" : ""}>
+                ${escaparHtml(item.etiqueta)} · ${escaparHtml(item.color)}
+            </option>
+        `).join("")}
+    `;
+}
+
+function appCorusOpcionesCoroAsignadoEvento(coros = [], seleccionado = "UNIVERSAL") {
+    const actual = String(seleccionado || "UNIVERSAL").trim().toUpperCase();
+    const opciones = (Array.isArray(coros) ? coros : [])
+        .map(coro => {
+            const id = String(coro.idCoro || "").trim().toUpperCase();
+            const nombre = String(coro.nombreCoro || id).trim();
+            if (!id) return "";
+            return `<option value="${escaparHtml(id)}" ${id === actual ? "selected" : ""}>${escaparHtml(nombre)}</option>`;
+        })
+        .filter(Boolean)
+        .join("");
+
+    return `
+        <option value="UNIVERSAL" ${actual === "UNIVERSAL" ? "selected" : ""}>Universal · todos los coros</option>
+        ${opciones}
+    `;
+}
+
+function appCorusTiempoLiturgicoEvento(evento) {
+    const explicito = String(evento?.tiempoLiturgico || "").trim();
+    if (explicito) return explicito;
+
+    const texto = normalizarTextoEsquema(
+        `${evento?.titulo || ""} ${evento?.tipo || ""} ${evento?.referencia || ""}`
+    );
+
+    if (texto.includes("adviento")) return "Adviento";
+    if (texto.includes("cuaresma")) return "Cuaresma";
+    if (texto.includes("navidad")) return "Navidad";
+    if (texto.includes("pentecost")) return "Pentecostés";
+    if (texto.includes("pascua") || texto.includes("pascual")) return "Pascua";
+    if (texto.includes("ordinario")) return "Tiempo Ordinario";
+    if (texto.includes("gaudete") || texto.includes("laetare")) return "Gaudete / Laetare";
+    return "";
+}
+
+function appCorusClaseLiturgicaEvento(evento) {
+    if (appCorusCalendarioEsEnsayo(evento)) return "lit-ensayo";
+
+    const tiempo = normalizarTextoEsquema(appCorusTiempoLiturgicoEvento(evento));
+
+    if (tiempo.includes("ordinario")) return "lit-verde";
+    if (tiempo.includes("adviento") || tiempo.includes("cuaresma")) return "lit-morado";
+    if (tiempo.includes("navidad") || tiempo.includes("pascua")) return "lit-blanco";
+    if (tiempo.includes("pentecost")) return "lit-rojo";
+    if (tiempo.includes("gaudete") || tiempo.includes("laetare")) return "lit-rosa";
+    return "lit-neutro";
+}
+
+function appCorusNombreCoroAsignadoEvento(evento) {
+    const nombre = String(evento?.nombreCoroAsignado || "").trim();
+    if (nombre) return nombre;
+
+    const id = String(evento?.coroAsignado || "").trim().toUpperCase();
+    return id === "UNIVERSAL" ? "Universal" : id;
+}
+
+
+// ======================================================
 // APPCORUS UX - NUEVA ACTIVIDAD INTEGRADA
 // Celebración + ensayos + esquema en un mismo flujo.
 // Esta versión se prueba primero en local.
@@ -2612,10 +2705,13 @@ async function abrirFormularioNuevaActividad() {
         // - Administración de esquemas: tipos de esquema + momentos.
         // No debemos usar el endpoint de Esquemas para Tipo/Lugar porque
         // ese endpoint no expone esos grupos del catálogo.
-        const [datosEsquemas, datosCoro, archivos] = await Promise.all([
+        const [datosEsquemas, datosCoro, archivos, corosDisponibles] = await Promise.all([
             obtenerDatosAdminEsquemas(),
             obtenerDatosApp(),
-            v35ObtenerArchivosCantos().catch(() => ({ ok:true, archivos:[] }))
+            v35ObtenerArchivosCantos().catch(() => ({ ok:true, archivos:[] })),
+            esAdministradorGeneral(adminUsuario)
+                ? obtenerCorosDisponibles().catch(() => [])
+                : Promise.resolve([])
         ]);
 
         const catalogosEsquemas = datosEsquemas?.catalogos || {};
@@ -2636,7 +2732,7 @@ async function abrirFormularioNuevaActividad() {
 
         appCorusActividadDatos = datos;
         appCorusActividadArchivos = archivos;
-        renderizarFormularioNuevaActividadUX(datos, archivos);
+        renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles);
 
     } catch(error) {
         console.error("Error cargando Nueva actividad:", error);
@@ -2647,7 +2743,7 @@ async function abrirFormularioNuevaActividad() {
     }
 }
 
-function renderizarFormularioNuevaActividadUX(datos, archivos) {
+function renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles = []) {
 
     const contenido = document.getElementById("appCorusActividadContenido");
     if (!contenido) return;
@@ -2680,6 +2776,9 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
 
     const catalogoTiposDisponible = tiposEvento.length > 0;
     const catalogoLugaresDisponible = lugares.length > 0;
+    const opcionesTiempoLiturgico = appCorusOpcionesTiempoLiturgicoEvento();
+    const opcionesCoroAsignado = appCorusOpcionesCoroAsignadoEvento(corosDisponibles);
+    const esAdminGeneralActividad = esAdministradorGeneral(adminUsuario);
 
     const camposMomentos = momentos.map(momento => `
         <div class="appcorus-actividad-momento" data-momento="${escaparHtml(momento)}">
@@ -2736,6 +2835,26 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
                         <div class="appcorus-catalogo-aviso" role="alert">
                             <strong>No se cargaron los tipos de celebración.</strong>
                             <span>Recarga la pantalla antes de continuar. AppCorus no mostrará opciones inventadas en producción.</span>
+                        </div>
+                    ` : ""}
+                </div>
+
+                <div class="admin-form-fila">
+                    <div class="admin-form-campo">
+                        <label for="actividadTiempoLiturgico">Tiempo litúrgico / color *</label>
+                        <select id="actividadTiempoLiturgico" required>
+                            ${opcionesTiempoLiturgico}
+                        </select>
+                        <small class="appcorus-ayuda-campo">Define el color de la celebración en el calendario.</small>
+                    </div>
+
+                    ${esAdminGeneralActividad ? `
+                        <div class="admin-form-campo">
+                            <label for="actividadCoroAsignado">Coro asignado *</label>
+                            <select id="actividadCoroAsignado" required>
+                                ${opcionesCoroAsignado}
+                            </select>
+                            <small class="appcorus-ayuda-campo">Todos los coros verán el evento. Esto solo indica quién canta o atiende la misa.</small>
                         </div>
                     ` : ""}
                 </div>
@@ -2844,6 +2963,8 @@ function renderizarFormularioNuevaActividadUX(datos, archivos) {
                         <strong id="actividadResumenTitulo">⛪ Celebración</strong>
                         <span id="actividadResumenFecha">📅 —</span>
                         <span id="actividadResumenLugar">📍 —</span>
+                        <span id="actividadResumenLiturgia">🎨 —</span>
+                        ${esAdminGeneralActividad ? `<span id="actividadResumenCoro">🎶 Coro asignado: Universal</span>` : ""}
                     </div>
                     <div class="appcorus-actividad-resumen-seccion">
                         <strong>🎼 Ensayos</strong>
@@ -3012,8 +3133,13 @@ function appCorusActividadFormularioValidoUX() {
         document.getElementById("actividadFecha")?.value &&
         document.getElementById("actividadHora")?.value &&
         document.getElementById("actividadTipo")?.value &&
+        document.getElementById("actividadTiempoLiturgico")?.value &&
         document.getElementById("actividadDescripcion")?.value.trim() &&
-        document.getElementById("actividadLugar")?.value
+        document.getElementById("actividadLugar")?.value &&
+        (
+            !esAdministradorGeneral(adminUsuario) ||
+            document.getElementById("actividadCoroAsignado")?.value
+        )
     );
 
     const conEnsayos = !!document.getElementById("actividadConEnsayos")?.checked;
@@ -3040,13 +3166,22 @@ function appCorusActividadActualizarUX() {
     const fecha = document.getElementById("actividadFecha")?.value || "";
     const hora = document.getElementById("actividadHora")?.value || "";
     const lugar = document.getElementById("actividadLugar")?.value || "";
+    const tiempoLiturgico = document.getElementById("actividadTiempoLiturgico")?.value || "";
+    const coroAsignadoSelect = document.getElementById("actividadCoroAsignado");
+    const coroAsignadoNombre = coroAsignadoSelect
+        ? String(coroAsignadoSelect.options[coroAsignadoSelect.selectedIndex]?.textContent || "Universal").trim()
+        : "";
 
     const titulo = document.getElementById("actividadResumenTitulo");
     const resumenFecha = document.getElementById("actividadResumenFecha");
     const resumenLugar = document.getElementById("actividadResumenLugar");
+    const resumenLiturgia = document.getElementById("actividadResumenLiturgia");
+    const resumenCoro = document.getElementById("actividadResumenCoro");
     if (titulo) titulo.textContent = "⛪ " + descripcion;
     if (resumenFecha) resumenFecha.textContent = `📅 ${appCorusFechaVisualUX(fecha)}${hora ? " · " + hora : ""}`;
     if (resumenLugar) resumenLugar.textContent = "📍 " + (lugar || "Por definir");
+    if (resumenLiturgia) resumenLiturgia.textContent = "🎨 " + (tiempoLiturgico || "Sin especificar");
+    if (resumenCoro) resumenCoro.textContent = "🎶 Coro asignado: " + (coroAsignadoNombre || "Universal");
 
     const ensayos = conEnsayos ? appCorusActividadEnsayosUX() : [];
     const resumenEnsayos = document.getElementById("actividadResumenEnsayos");
@@ -3122,10 +3257,14 @@ async function guardarNuevaActividadUX() {
         const conEnsayos = !!document.getElementById("actividadConEnsayos")?.checked;
         const actividad = {
             modo: "CELEBRACION",
+            coroAsignado: esAdministradorGeneral(adminUsuario)
+                ? (document.getElementById("actividadCoroAsignado")?.value || "UNIVERSAL")
+                : String(adminUsuario?.idCoro || "").trim(),
             celebracion: {
                 fecha: document.getElementById("actividadFecha")?.value || "",
                 hora: document.getElementById("actividadHora")?.value || "",
                 tipo: document.getElementById("actividadTipo")?.value || "",
+                tiempoLiturgico: document.getElementById("actividadTiempoLiturgico")?.value || "",
                 descripcion: document.getElementById("actividadDescripcion")?.value.trim() || "",
                 lugar: document.getElementById("actividadLugar")?.value || "",
                 referencia: document.getElementById("actividadReferencia")?.value.trim() || "",
@@ -3350,9 +3489,15 @@ async function abrirFormularioNuevoEvento(
         }
 
 
+        const corosDisponibles =
+            esAdministradorGeneral(adminUsuario)
+                ? await obtenerCorosDisponibles().catch(() => [])
+                : [];
+
         renderizarFormularioNuevoEvento(
             tiposEvento,
-            lugares
+            lugares,
+            corosDisponibles
         );
 
 
@@ -3395,7 +3540,8 @@ async function abrirFormularioNuevoEvento(
 
 function renderizarFormularioNuevoEvento(
     tiposEvento,
-    lugares
+    lugares,
+    corosDisponibles = []
 ) {
 
     const contenido =
@@ -3445,6 +3591,20 @@ function renderizarFormularioNuevoEvento(
                 `
             )
             .join("");
+
+
+    const opcionesTiempoLiturgico =
+        appCorusOpcionesTiempoLiturgicoEvento();
+
+    const opcionesCoroAsignado =
+        appCorusOpcionesCoroAsignadoEvento(
+            corosDisponibles
+        );
+
+    const esAdminGeneralEvento =
+        esAdministradorGeneral(
+            adminUsuario
+        );
 
 
     contenido.innerHTML = `
@@ -3520,6 +3680,25 @@ function renderizarFormularioNuevoEvento(
 
                 </select>
 
+            </div>
+
+            <div class="admin-form-fila">
+                <div class="admin-form-campo">
+                    <label for="eventoTiempoLiturgico">Tiempo litúrgico / color *</label>
+                    <select id="eventoTiempoLiturgico" required>
+                        ${opcionesTiempoLiturgico}
+                    </select>
+                </div>
+
+                ${esAdminGeneralEvento ? `
+                    <div class="admin-form-campo">
+                        <label for="eventoCoroAsignado">Coro asignado *</label>
+                        <select id="eventoCoroAsignado" required>
+                            ${opcionesCoroAsignado}
+                        </select>
+                        <small class="appcorus-ayuda-campo">El evento seguirá siendo visible para todos los coros.</small>
+                    </div>
+                ` : ""}
             </div>
 
 
@@ -4168,6 +4347,20 @@ async function guardarNuevoEvento() {
             .trim();
 
 
+    const tiempoLiturgico =
+        document
+            .getElementById(
+                "eventoTiempoLiturgico"
+            )
+            ?.value || "";
+
+
+    const coroAsignado =
+        esAdministradorGeneral(adminUsuario)
+            ? (document.getElementById("eventoCoroAsignado")?.value || "UNIVERSAL")
+            : String(adminUsuario?.idCoro || "").trim();
+
+
     const activo =
         document
             .getElementById(
@@ -4221,6 +4414,20 @@ async function guardarNuevoEvento() {
             "error"
         );
 
+
+        return;
+
+    }
+
+
+    if (
+        !tiempoLiturgico
+    ) {
+
+        mostrarMensajeFormulario(
+            "Selecciona el tiempo litúrgico o No aplica.",
+            "error"
+        );
 
         return;
 
@@ -4298,6 +4505,8 @@ async function guardarNuevoEvento() {
                                 fecha,
                                 hora,
                                 tipo,
+                                tiempoLiturgico,
+                                coroAsignado,
                                 descripcion,
                                 lugar,
                                 referencia,
@@ -4567,9 +4776,14 @@ async function editarEventoAdmin(
         }
 
 
+        const corosDisponibles =
+            esAdministradorGeneral(adminUsuario)
+                ? await obtenerCorosDisponibles().catch(() => [])
+                : [];
+
         abrirFormularioEditarEvento(
             evento,
-            data
+            { ...data, corosDisponibles }
         );
 
 
@@ -4949,6 +5163,23 @@ function abrirFormularioEditarEvento(
             .join("");
 
 
+    const opcionesTiempoLiturgico =
+        appCorusOpcionesTiempoLiturgicoEvento(
+            evento.tiempoLiturgico || ""
+        );
+
+    const opcionesCoroAsignado =
+        appCorusOpcionesCoroAsignadoEvento(
+            data.corosDisponibles || [],
+            evento.coroAsignado || "UNIVERSAL"
+        );
+
+    const esAdminGeneralEvento =
+        esAdministradorGeneral(
+            adminUsuario
+        );
+
+
     seccion.innerHTML = `
 
         <div class="admin-formulario-evento">
@@ -5054,6 +5285,25 @@ function abrirFormularioEditarEvento(
 
                 </div>
 
+
+                <div class="admin-form-fila">
+                    <div class="admin-form-campo">
+                        <label for="editarEventoTiempoLiturgico">Tiempo litúrgico / color *</label>
+                        <select id="editarEventoTiempoLiturgico" required>
+                            ${opcionesTiempoLiturgico}
+                        </select>
+                    </div>
+
+                    ${esAdminGeneralEvento ? `
+                        <div class="admin-form-campo">
+                            <label for="editarEventoCoroAsignado">Coro asignado *</label>
+                            <select id="editarEventoCoroAsignado" required>
+                                ${opcionesCoroAsignado}
+                            </select>
+                            <small class="appcorus-ayuda-campo">Todos los coros seguirán viendo este evento global.</small>
+                        </div>
+                    ` : ""}
+                </div>
 
                 <!-- DESCRIPCIÓN -->
 
@@ -5692,6 +5942,20 @@ async function guardarCambiosEvento(
             .trim();
 
 
+    const tiempoLiturgico =
+        document
+            .getElementById(
+                "editarEventoTiempoLiturgico"
+            )
+            ?.value || "";
+
+
+    const coroAsignado =
+        esAdministradorGeneral(adminUsuario)
+            ? (document.getElementById("editarEventoCoroAsignado")?.value || "UNIVERSAL")
+            : String(adminUsuario?.idCoro || "").trim();
+
+
     const activo =
         document
             .getElementById(
@@ -5716,6 +5980,7 @@ async function guardarCambiosEvento(
         !fecha ||
         !hora ||
         !tipo ||
+        !tiempoLiturgico ||
         !descripcion
     ) {
 
@@ -5809,6 +6074,12 @@ async function guardarCambiosEvento(
 
                                 tipo:
                                     tipo,
+
+                                tiempoLiturgico:
+                                    tiempoLiturgico,
+
+                                coroAsignado:
+                                    coroAsignado,
 
                                 descripcion:
                                     descripcion,
@@ -18856,6 +19127,7 @@ console.log("✅ AppCorus UX2.6 - hotfix acceso a coros activo");
 // ======================================================
 
 let appCorusCalendarioDiaSeleccionado = null;
+let appCorusCalendarioInicioEnHoyRealizado = false;
 
 function appCorusCalendarioFechaISO(dia) {
     return `${String(añoActual).padStart(4, "0")}-${String(mesActual + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
@@ -18975,7 +19247,17 @@ renderizarCalendario = function(data) {
     if (!calendario || !detalle) return;
 
     const hoy = new Date();
-    if (!añoActual || añoActual < 2000) {
+
+    // Al entrar por primera vez al calendario, AppCorus se posiciona
+    // automáticamente en la fecha actual y muestra el detalle de hoy.
+    // Después de esa primera apertura, respetamos la navegación del usuario.
+    if (!appCorusCalendarioInicioEnHoyRealizado) {
+        mesActual = hoy.getMonth();
+        añoActual = hoy.getFullYear();
+        appCorusCalendarioDiaSeleccionado =
+            `${String(añoActual).padStart(4, "0")}-${String(mesActual + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
+        appCorusCalendarioInicioEnHoyRealizado = true;
+    } else if (!añoActual || añoActual < 2000) {
         mesActual = hoy.getMonth();
         añoActual = hoy.getFullYear();
     }
@@ -19012,6 +19294,14 @@ renderizarCalendario = function(data) {
                 </div>
             ` : ""}
 
+            <div class="appcorus-liturgia-leyenda" aria-label="Colores litúrgicos">
+                <span class="lit-verde"><i></i>Ordinario</span>
+                <span class="lit-morado"><i></i>Adviento / Cuaresma</span>
+                <span class="lit-blanco"><i></i>Navidad / Pascua</span>
+                <span class="lit-rojo"><i></i>Pentecostés</span>
+                <span class="lit-ensayo"><i></i>Ensayo</span>
+            </div>
+
             <div class="calendar-grid">
                 <div class="calendar-weekday">L</div>
                 <div class="calendar-weekday">M</div>
@@ -19037,7 +19327,7 @@ renderizarCalendario = function(data) {
         const seleccionado = appCorusCalendarioDiaSeleccionado === appCorusCalendarioFechaISO(dia);
         const previews = eventosDia.slice(0, 2).map(evento => {
             const texto = escaparHtml(evento.titulo || evento.tipo || "Evento");
-            const clase = appCorusCalendarioEsEnsayo(evento) ? "ensayo" : "evento";
+            const clase = appCorusClaseLiturgicaEvento(evento);
             return `<span class="appcorus-calendario-mini ${clase}" title="${texto}">${texto}</span>`;
         }).join("");
         const extra = eventosDia.length > 2
@@ -19117,6 +19407,9 @@ mostrarEventosDia = function(dia, conservarSeleccion = false) {
         const tipo = escaparHtml(evento.tipo || (esEnsayo ? "Ensayo" : "Evento"));
         const lugar = evento.lugar ? escaparHtml(evento.lugar) : "Sin ubicación";
         const alcance = String(evento.alcance || "").toUpperCase() === "GLOBAL" ? " · Global" : "";
+        const claseLiturgica = appCorusClaseLiturgicaEvento(evento);
+        const tiempoLiturgico = appCorusTiempoLiturgicoEvento(evento);
+        const coroAsignado = appCorusNombreCoroAsignadoEvento(evento);
 
         const accionesAdmin = appCorusCalendarioEsAdmin() ? `
             <div class="appcorus-calendario-adminacciones" onclick="event.stopPropagation()">
@@ -19131,13 +19424,15 @@ mostrarEventosDia = function(dia, conservarSeleccion = false) {
 
         contenedor.insertAdjacentHTML("beforeend", `
             <article
-                class="appcorus-calendario-evento ${puedeAbrir ? "con-esquema" : ""}"
+                class="appcorus-calendario-evento ${claseLiturgica} ${puedeAbrir ? "con-esquema" : ""}"
                 ${puedeAbrir ? `role="button" tabindex="0" onclick="appCorusCalendarioAbrirEsquema('${escaparHtml(evento.idEvento || "")}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();appCorusCalendarioAbrirEsquema('${escaparHtml(evento.idEvento || "")}')}"` : ""}>
                 <div class="appcorus-calendario-evento-hora">${escaparHtml(evento.hora || "—")}</div>
                 <div class="appcorus-calendario-evento-contenido">
                     <div class="appcorus-calendario-evento-tipo">${esEnsayo ? "🎤" : "📅"} ${tipo}${alcance}</div>
                     <h3>${titulo}</h3>
+                    ${!esEnsayo && tiempoLiturgico ? `<div class="appcorus-liturgia-chip ${claseLiturgica}">● ${escaparHtml(tiempoLiturgico)}</div>` : ""}
                     <p>📍 ${lugar}</p>
+                    ${String(evento.alcance || "").toUpperCase() === "GLOBAL" && coroAsignado ? `<p class="appcorus-coro-asignado">🎶 Coro asignado: ${escaparHtml(coroAsignado)}</p>` : ""}
                     ${relacionado ? `<p class="appcorus-calendario-relacion">Preparación de: ${escaparHtml(relacionado.titulo || "Celebración")}</p>` : ""}
                     ${puedeAbrir ? `<div class="appcorus-calendario-ir-esquema">🎼 Ver esquema <span>→</span></div>` : ""}
                     ${accionesAdmin}
@@ -21546,3 +21841,6 @@ if (document.readyState === "loading") {
 }
 
 console.log("✅ AppCorus V3.7.9.5 - PWA actualización inmediata + offline activa");
+
+
+console.log("✅ AppCorus V3.7.9.7 - calendario inicia en el día de hoy");

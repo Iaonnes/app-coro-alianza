@@ -7982,3 +7982,141 @@ header .logo{
    ====================================================== */
 .cantoral-btn-agregar{width:100%;min-height:46px;margin:0 0 12px;border:0;border-radius:13px;background:#0f5fb8;color:#fff;font:inherit;font-weight:800;cursor:pointer}.cantoral-acciones-canto{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.cantoral-acciones-canto button{min-height:42px;border:1px solid #cdd9e6;border-radius:11px;padding:0 13px;background:#fff;color:#31516f;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}.cantoral-acciones-canto .cantoral-accion-video{border-color:#ffcccc;background:#fff5f5;color:#b42318}.cantoral-hoja-app{padding:24px 20px;border:1px solid #dfe6ee;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(37,56,78,.06)}.cantoral-hoja-app pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem;line-height:1.55;color:#1f2d3d}.admin-cantoral{max-width:820px;margin:0 auto}.admin-canto-form{display:grid;gap:15px}.admin-canto-codigo{display:grid;gap:3px;padding:14px 16px;border:1px solid #d9e4ef;border-radius:14px;background:#f7fbff}.admin-canto-codigo span,.admin-canto-campo>span{color:#53657b;font-size:.78rem;font-weight:800}.admin-canto-codigo strong{color:#174f8d;font-size:1.05rem}.admin-canto-codigo small,.admin-canto-campo>small{color:#7a899a;font-size:.72rem}.admin-canto-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin-canto-campo{display:grid;gap:7px}.admin-canto-campo b{margin-left:6px;padding:2px 6px;border-radius:999px;background:#e8f2ff;color:#0d57a6;font-size:.64rem}.admin-canto-campo em{font-style:normal;color:#8190a2;font-size:.68rem}.admin-canto-campo input,.admin-canto-campo select,.admin-canto-campo textarea{width:100%;box-sizing:border-box;border:1px solid #cdd9e6;border-radius:12px;padding:11px 12px;background:#fff;color:#22364e;font:inherit}.admin-canto-campo textarea{resize:vertical;min-height:260px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.45}.admin-canto-campo .campo-error{border-color:#d92d20;background:#fffafa}.admin-canto-error{min-height:16px;color:#b42318;font-size:.72rem}.admin-canto-mensaje{padding:11px 13px;border-radius:11px;font-size:.8rem;font-weight:700}.admin-canto-mensaje.ok{background:#ecfdf3;color:#067647}.admin-canto-mensaje.error{background:#fff1f0;color:#b42318}.admin-canto-acciones{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}.admin-canto-acciones button{min-width:150px}.admin-card#btnAdminCantoral .admin-card-icono{background:#eef6ff}
 @media(max-width:620px){.admin-canto-grid{grid-template-columns:1fr}.admin-canto-acciones{display:grid;grid-template-columns:1fr}.admin-canto-acciones button{width:100%;min-width:0}.cantoral-acciones-canto{display:grid;grid-template-columns:1fr 1fr}.cantoral-acciones-canto .cantoral-accion-video{grid-column:1/-1}.cantoral-hoja-app{padding:18px 14px}.cantoral-hoja-app pre{font-size:.84rem}}
+
+/* ======================================================
+   APPCORUS V3.7.9.8 - CALENDARIO LITÚRGICO
+   ====================================================== */
+
+.appcorus-ayuda-campo{
+    display:block;
+    margin-top:5px;
+    color:#748399;
+    font-size:.72rem;
+    line-height:1.35;
+}
+
+.appcorus-liturgia-leyenda{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 12px;
+    margin:0 0 14px;
+    padding:10px 12px;
+    border:1px solid #e3e9f0;
+    border-radius:13px;
+    background:#fbfcfe;
+}
+
+.appcorus-liturgia-leyenda span{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:#5e6f83;
+    font-size:.7rem;
+    font-weight:750;
+}
+
+.appcorus-liturgia-leyenda i{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#78909c;
+    box-shadow:0 0 0 1px rgba(0,0,0,.08);
+}
+
+.appcorus-liturgia-leyenda .lit-verde i{background:#2e7d32}
+.appcorus-liturgia-leyenda .lit-morado i{background:#6a3d9a}
+.appcorus-liturgia-leyenda .lit-blanco i{background:#fff8dc;border:1px solid #c6a64b}
+.appcorus-liturgia-leyenda .lit-rojo i{background:#c62828}
+.appcorus-liturgia-leyenda .lit-rosa i{background:#c85b7d}
+.appcorus-liturgia-leyenda .lit-ensayo i{background:#607d8b}
+
+.appcorus-calendario-mini.lit-verde{
+    background:#e8f5e9;
+    color:#256029;
+    border-left:3px solid #2e7d32;
+}
+
+.appcorus-calendario-mini.lit-morado{
+    background:#f2eafa;
+    color:#60358d;
+    border-left:3px solid #6a3d9a;
+}
+
+.appcorus-calendario-mini.lit-blanco{
+    background:#fffaf0;
+    color:#725f1f;
+    border-left:3px solid #c6a64b;
+}
+
+.appcorus-calendario-mini.lit-rojo{
+    background:#fdecec;
+    color:#982121;
+    border-left:3px solid #c62828;
+}
+
+.appcorus-calendario-mini.lit-rosa{
+    background:#fcebf1;
+    color:#98405f;
+    border-left:3px solid #c85b7d;
+}
+
+.appcorus-calendario-mini.lit-ensayo{
+    background:#eef2f5;
+    color:#52636f;
+    border-left:3px solid #607d8b;
+}
+
+.appcorus-calendario-mini.lit-neutro{
+    background:#edf4ff;
+    color:#234d84;
+    border-left:3px solid #4e7fb8;
+}
+
+.appcorus-calendario-evento.lit-verde{border-left:5px solid #2e7d32}
+.appcorus-calendario-evento.lit-morado{border-left:5px solid #6a3d9a}
+.appcorus-calendario-evento.lit-blanco{border-left:5px solid #c6a64b}
+.appcorus-calendario-evento.lit-rojo{border-left:5px solid #c62828}
+.appcorus-calendario-evento.lit-rosa{border-left:5px solid #c85b7d}
+.appcorus-calendario-evento.lit-ensayo{border-left:5px solid #607d8b}
+.appcorus-calendario-evento.lit-neutro{border-left:5px solid #4e7fb8}
+
+.appcorus-liturgia-chip{
+    display:inline-flex;
+    align-items:center;
+    width:max-content;
+    max-width:100%;
+    margin:0 0 6px;
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:.68rem;
+    font-weight:800;
+}
+
+.appcorus-liturgia-chip.lit-verde{background:#e8f5e9;color:#256029}
+.appcorus-liturgia-chip.lit-morado{background:#f2eafa;color:#60358d}
+.appcorus-liturgia-chip.lit-blanco{background:#fff8dc;color:#725f1f;border:1px solid #dfca83}
+.appcorus-liturgia-chip.lit-rojo{background:#fdecec;color:#982121}
+.appcorus-liturgia-chip.lit-rosa{background:#fcebf1;color:#98405f}
+.appcorus-liturgia-chip.lit-neutro{background:#edf4ff;color:#234d84}
+
+.appcorus-coro-asignado{
+    font-weight:750;
+    color:#465d77 !important;
+}
+
+@media (max-width:720px){
+    .appcorus-liturgia-leyenda{
+        gap:7px 10px;
+        padding:9px 10px;
+    }
+
+    .appcorus-calendario-mini.lit-verde,
+    .appcorus-calendario-mini.lit-morado,
+    .appcorus-calendario-mini.lit-blanco,
+    .appcorus-calendario-mini.lit-rojo,
+    .appcorus-calendario-mini.lit-rosa,
+    .appcorus-calendario-mini.lit-ensayo,
+    .appcorus-calendario-mini.lit-neutro{
+        border-left:0;
+    }
+}

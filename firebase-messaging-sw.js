@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9.6-cantoral-admin";
+    "appcorus-shell-v3.7.9.8-calendario-liturgico";
 
 
 const APPCORUS_SHELL = [
