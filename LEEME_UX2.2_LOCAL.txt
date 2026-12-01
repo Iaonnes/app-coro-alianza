@@ -1,0 +1,11 @@
+AppCorus V3.7.7 UX2.2 - prueba local
+
+Cambios de esta revisión:
+- Tipo de celebración usa catálogo real y, si viene vacío, un catálogo local de respaldo.
+- Lugar de celebración y lugar de ensayo usan catálogo real y, si viene vacío, valores locales de respaldo.
+- Misa Dominical queda seleccionada por defecto cuando está disponible.
+- La barra Celebración > Ensayos > Esquema > Revisar permanece visible debajo del header global.
+- El desplazamiento al tocar un paso calcula la altura real del header para evitar solapamientos.
+- Se incrementó la revisión de recursos para evitar que el navegador muestre CSS/JS anterior.
+
+Esta sigue siendo una versión de prueba local.
