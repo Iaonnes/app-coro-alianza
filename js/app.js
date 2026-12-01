@@ -9285,7 +9285,7 @@ function mostrarSeccion(id) {
         esquemas: "Esquemas",
         afinador: "Afinador",
         ensayos: "Calendario",
-        cantos: "Biblioteca de cantos",
+        cantos: "Biblioteca",
         administracion: "Administración"
     };
 
@@ -18813,3 +18813,532 @@ if (document.readyState === "loading") {
 }
 
 console.log("✅ AppCorus UX2.6 - hotfix acceso a coros activo");
+
+
+// ======================================================
+// APPCORUS V3.7.8
+// CALENDARIO OPERATIVO + BIBLIOTECA MUSICAL
+// ======================================================
+
+let appCorusCalendarioDiaSeleccionado = null;
+
+function appCorusCalendarioFechaISO(dia) {
+    return `${String(añoActual).padStart(4, "0")}-${String(mesActual + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+function appCorusCalendarioEsAdmin() {
+    return Boolean(adminUsuario && adminCredential);
+}
+
+function appCorusCalendarioEsEnsayo(evento) {
+    return String(evento && evento.tipo || "").toLowerCase().includes("ensayo") ||
+        String(evento && evento.rolEvento || "").toUpperCase() === "ENSAYO";
+}
+
+function appCorusCalendarioEventoCelebracionRelacionado(evento) {
+    if (!evento) return null;
+    const idActividad = String(evento.idActividad || "").trim();
+    if (!idActividad) return null;
+    return eventosCalendario.find(item =>
+        String(item.idActividad || "").trim() === idActividad &&
+        String(item.rolEvento || "").trim().toUpperCase() === "CELEBRACION"
+    ) || null;
+}
+
+function appCorusCalendarioEsquemaParaEvento(evento) {
+    const esquemas = Array.isArray(appDataCache && appDataCache.esquemas)
+        ? appDataCache.esquemas
+        : [];
+    if (!evento || !esquemas.length) return null;
+
+    const idEvento = String(evento.idEvento || "").trim();
+    let esquema = esquemas.find(item => String(item.idEvento || "").trim() === idEvento) || null;
+    if (esquema) return esquema;
+
+    const celebracion = appCorusCalendarioEventoCelebracionRelacionado(evento);
+    if (!celebracion) return null;
+
+    return esquemas.find(item =>
+        String(item.idEvento || "").trim() === String(celebracion.idEvento || "").trim()
+    ) || null;
+}
+
+function appCorusCalendarioIndiceEsquema(idEvento) {
+    const esquemas = Array.isArray(appDataCache && appDataCache.esquemas)
+        ? appDataCache.esquemas
+        : [];
+    const grupos = [];
+    esquemas.forEach(item => {
+        const clave = `${item.fecha}-${item.hora}-${item.descripcion}`;
+        if (!grupos.some(grupo => grupo.clave === clave)) {
+            grupos.push({ clave, idEvento: String(item.idEvento || "").trim() });
+        }
+    });
+    return grupos.findIndex(grupo => grupo.idEvento === String(idEvento || "").trim());
+}
+
+function appCorusCalendarioAbrirEsquema(idEvento) {
+    const evento = eventosCalendario.find(item =>
+        String(item.idEvento || "").trim() === String(idEvento || "").trim()
+    );
+    const esquema = appCorusCalendarioEsquemaParaEvento(evento);
+    if (!esquema) return;
+
+    const indice = appCorusCalendarioIndiceEsquema(esquema.idEvento);
+    if (indice >= 0) indiceEsquema = indice;
+
+    mostrarSeccion("esquemas");
+    renderizarEsquemas(appDataCache);
+    document.getElementById("listaEsquemas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function appCorusCalendarioNuevaActividad(fechaISO = "") {
+    if (!appCorusCalendarioEsAdmin()) {
+        abrirAccesoAdministracion();
+        return;
+    }
+    mostrarSeccion("administracion");
+    await abrirFormularioNuevaActividad();
+    if (fechaISO) {
+        const input = document.getElementById("actividadFecha");
+        if (input) {
+            input.value = fechaISO;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+            input.focus();
+        }
+    }
+}
+
+async function appCorusCalendarioEditarEvento(idEvento) {
+    if (!appCorusCalendarioEsAdmin()) return abrirAccesoAdministracion();
+    mostrarSeccion("administracion");
+    await editarEventoAdmin(idEvento);
+}
+
+async function appCorusCalendarioEditarEsquema(idEsquema) {
+    if (!appCorusCalendarioEsAdmin()) return abrirAccesoAdministracion();
+    mostrarSeccion("administracion");
+    await editarEsquemaAdmin(idEsquema);
+}
+
+async function appCorusCalendarioCrearEsquema(idEvento) {
+    if (!appCorusCalendarioEsAdmin()) return abrirAccesoAdministracion();
+    mostrarSeccion("administracion");
+    await abrirFormularioNuevoEsquema();
+    const select = document.getElementById("nuevoEsquemaCelebracion");
+    if (select && Array.from(select.options).some(op => String(op.value) === String(idEvento))) {
+        select.value = String(idEvento);
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+}
+
+renderizarCalendario = function(data) {
+    eventosCalendario = Array.isArray(data && data.eventos) ? data.eventos : [];
+
+    const calendario = document.getElementById("calendarioEventos");
+    const detalle = document.getElementById("detalleFecha");
+    if (!calendario || !detalle) return;
+
+    const hoy = new Date();
+    if (!añoActual || añoActual < 2000) {
+        mesActual = hoy.getMonth();
+        añoActual = hoy.getFullYear();
+    }
+
+    const meses = [
+        "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+        "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    const primerDia = new Date(añoActual, mesActual, 1).getDay();
+    const diasMes = new Date(añoActual, mesActual + 1, 0).getDate();
+    const esAdmin = appCorusCalendarioEsAdmin();
+
+    calendario.innerHTML = `
+        <div class="calendario-panel appcorus-calendario-v378">
+            <div class="cabecera-calendario">
+                <button class="appcorus-calendario-nav" type="button" onclick="mesAnterior()" aria-label="Mes anterior">◀</button>
+
+                <div class="titulo-calendario-principal">
+                    <h2 class="titulo-calendario">📅 Calendario</h2>
+                    <p class="subtitulo-calendario">${meses[mesActual]} ${añoActual}</p>
+                </div>
+
+                <button class="appcorus-calendario-nav" type="button" onclick="mesSiguiente()" aria-label="Mes siguiente">▶</button>
+            </div>
+
+            ${esAdmin ? `
+                <div class="appcorus-calendario-adminbar">
+                    <div>
+                        <strong>Administración desde calendario</strong>
+                        <span>Crea la celebración, sus ensayos y el esquema en un solo flujo.</span>
+                    </div>
+                    <button type="button" onclick="appCorusCalendarioNuevaActividad()">＋ Nueva actividad</button>
+                </div>
+            ` : ""}
+
+            <div class="calendar-grid">
+                <div class="calendar-weekday">L</div>
+                <div class="calendar-weekday">M</div>
+                <div class="calendar-weekday">M</div>
+                <div class="calendar-weekday">J</div>
+                <div class="calendar-weekday">V</div>
+                <div class="calendar-weekday">S</div>
+                <div class="calendar-weekday">D</div>
+            </div>
+        </div>
+    `;
+
+    const grid = calendario.querySelector(".calendar-grid");
+    const offset = primerDia === 0 ? 6 : primerDia - 1;
+
+    for (let i = 0; i < offset; i++) {
+        grid.insertAdjacentHTML("beforeend", `<div class="calendar-empty"></div>`);
+    }
+
+    for (let dia = 1; dia <= diasMes; dia++) {
+        const eventosDia = obtenerEventosDia(dia);
+        const esHoy = dia === hoy.getDate() && mesActual === hoy.getMonth() && añoActual === hoy.getFullYear();
+        const seleccionado = appCorusCalendarioDiaSeleccionado === appCorusCalendarioFechaISO(dia);
+        const previews = eventosDia.slice(0, 2).map(evento => {
+            const texto = escaparHtml(evento.titulo || evento.tipo || "Evento");
+            const clase = appCorusCalendarioEsEnsayo(evento) ? "ensayo" : "evento";
+            return `<span class="appcorus-calendario-mini ${clase}" title="${texto}">${texto}</span>`;
+        }).join("");
+        const extra = eventosDia.length > 2
+            ? `<span class="appcorus-calendario-mas">+${eventosDia.length - 2}</span>`
+            : "";
+
+        grid.insertAdjacentHTML("beforeend", `
+            <button
+                type="button"
+                class="calendar-day ${eventosDia.length ? "has-event" : ""} ${esHoy ? "hoy" : ""} ${seleccionado ? "selected" : ""}"
+                data-day="${dia}"
+                onclick="mostrarEventosDia(${dia})">
+                <span class="appcorus-calendario-numero">${dia}</span>
+                <span class="appcorus-calendario-eventos">${previews}${extra}</span>
+            </button>
+        `);
+    }
+
+    if (appCorusCalendarioDiaSeleccionado) {
+        const [anioSel, mesSel, diaSel] = appCorusCalendarioDiaSeleccionado.split("-").map(Number);
+        if (anioSel === añoActual && mesSel === mesActual + 1) {
+            mostrarEventosDia(diaSel, true);
+        } else {
+            detalle.innerHTML = "";
+        }
+    } else {
+        detalle.innerHTML = `
+            <div class="appcorus-calendario-ayuda">
+                <strong>Selecciona un día.</strong>
+                <span>Verás sus eventos y, cuando tengan un esquema relacionado, podrás abrirlo directamente.</span>
+            </div>
+        `;
+    }
+};
+
+mostrarEventosDia = function(dia, conservarSeleccion = false) {
+    document.querySelectorAll(".calendar-day").forEach(el => el.classList.remove("selected"));
+    document.querySelector(`.calendar-day[data-day="${dia}"]`)?.classList.add("selected");
+
+    const detalle = document.getElementById("detalleFecha");
+    if (!detalle) return;
+
+    const lista = obtenerEventosDia(dia);
+    const fechaISO = appCorusCalendarioFechaISO(dia);
+    appCorusCalendarioDiaSeleccionado = fechaISO;
+
+    const fecha = new Date(añoActual, mesActual, dia);
+    const fechaVisible = fecha.toLocaleDateString("es-MX", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+    });
+
+    detalle.innerHTML = `
+        <div class="appcorus-dia-cabecera">
+            <div>
+                <h2>${escaparHtml(fechaVisible.charAt(0).toUpperCase() + fechaVisible.slice(1))}</h2>
+                <p>${lista.length ? `${lista.length} actividad${lista.length === 1 ? "" : "es"}` : "Sin actividades programadas"}</p>
+            </div>
+            ${appCorusCalendarioEsAdmin() ? `
+                <button type="button" onclick="appCorusCalendarioNuevaActividad('${fechaISO}')">＋ Agregar actividad</button>
+            ` : ""}
+        </div>
+        <div class="appcorus-calendario-lista"></div>
+    `;
+
+    const contenedor = detalle.querySelector(".appcorus-calendario-lista");
+    if (!lista.length) {
+        contenedor.innerHTML = `<div class="appcorus-calendario-vacio">No hay eventos en esta fecha.</div>`;
+        return;
+    }
+
+    lista.forEach(evento => {
+        const esquema = appCorusCalendarioEsquemaParaEvento(evento);
+        const esEnsayo = appCorusCalendarioEsEnsayo(evento);
+        const relacionado = esEnsayo ? appCorusCalendarioEventoCelebracionRelacionado(evento) : null;
+        const puedeAbrir = Boolean(esquema);
+        const titulo = escaparHtml(evento.titulo || evento.tipo || "Evento");
+        const tipo = escaparHtml(evento.tipo || (esEnsayo ? "Ensayo" : "Evento"));
+        const lugar = evento.lugar ? escaparHtml(evento.lugar) : "Sin ubicación";
+        const alcance = String(evento.alcance || "").toUpperCase() === "GLOBAL" ? " · Global" : "";
+
+        const accionesAdmin = appCorusCalendarioEsAdmin() ? `
+            <div class="appcorus-calendario-adminacciones" onclick="event.stopPropagation()">
+                <button type="button" onclick="appCorusCalendarioEditarEvento('${escaparHtml(evento.idEvento || "")}')">Editar evento</button>
+                ${esquema
+                    ? `<button type="button" onclick="appCorusCalendarioEditarEsquema('${escaparHtml(esquema.idEsquema || "")}')">Editar esquema</button>`
+                    : (!esEnsayo
+                        ? `<button type="button" onclick="appCorusCalendarioCrearEsquema('${escaparHtml(evento.idEvento || "")}')">Crear esquema</button>`
+                        : "")}
+            </div>
+        ` : "";
+
+        contenedor.insertAdjacentHTML("beforeend", `
+            <article
+                class="appcorus-calendario-evento ${puedeAbrir ? "con-esquema" : ""}"
+                ${puedeAbrir ? `role="button" tabindex="0" onclick="appCorusCalendarioAbrirEsquema('${escaparHtml(evento.idEvento || "")}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();appCorusCalendarioAbrirEsquema('${escaparHtml(evento.idEvento || "")}')}"` : ""}>
+                <div class="appcorus-calendario-evento-hora">${escaparHtml(evento.hora || "—")}</div>
+                <div class="appcorus-calendario-evento-contenido">
+                    <div class="appcorus-calendario-evento-tipo">${esEnsayo ? "🎤" : "📅"} ${tipo}${alcance}</div>
+                    <h3>${titulo}</h3>
+                    <p>📍 ${lugar}</p>
+                    ${relacionado ? `<p class="appcorus-calendario-relacion">Preparación de: ${escaparHtml(relacionado.titulo || "Celebración")}</p>` : ""}
+                    ${puedeAbrir ? `<div class="appcorus-calendario-ir-esquema">🎼 Ver esquema <span>→</span></div>` : ""}
+                    ${accionesAdmin}
+                </div>
+            </article>
+        `);
+    });
+};
+
+mesAnterior = function() {
+    mesActual--;
+    if (mesActual < 0) {
+        mesActual = 11;
+        añoActual--;
+    }
+    appCorusCalendarioDiaSeleccionado = null;
+    renderizarCalendario(appDataCache || { eventos: [] });
+};
+
+mesSiguiente = function() {
+    mesActual++;
+    if (mesActual > 11) {
+        mesActual = 0;
+        añoActual++;
+    }
+    appCorusCalendarioDiaSeleccionado = null;
+    renderizarCalendario(appDataCache || { eventos: [] });
+};
+
+// ======================================================
+// BIBLIOTECA MUSICAL
+// ======================================================
+
+const APPCORUS_BIBLIOTECA_ACORDES = {
+    guitarra: {
+        afinacion: "E · A · D · G · B · E",
+        mayor: {
+            "Do": [null, 3, 2, 0, 1, 0], "Re": [null, null, 0, 2, 3, 2],
+            "Mi": [0, 2, 2, 1, 0, 0], "Fa": [1, 3, 3, 2, 1, 1],
+            "Sol": [3, 2, 0, 0, 0, 3], "La": [null, 0, 2, 2, 2, 0],
+            "Si": [null, 2, 4, 4, 4, 2]
+        },
+        menor: {
+            "Do": [null, 3, 5, 5, 4, 3], "Re": [null, null, 0, 2, 3, 1],
+            "Mi": [0, 2, 2, 0, 0, 0], "Fa": [1, 3, 3, 1, 1, 1],
+            "Sol": [3, 5, 5, 3, 3, 3], "La": [null, 0, 2, 2, 1, 0],
+            "Si": [null, 2, 4, 4, 3, 2]
+        }
+    },
+    mandolina: {
+        afinacion: "G · D · A · E",
+        mayor: {
+            "Do": [0, 2, 3, 0], "Re": [2, 0, 0, 2], "Mi": [1, 2, 2, 0],
+            "Fa": [2, 3, 0, 1], "Sol": [0, 0, 2, 3], "La": [2, 2, 4, 0],
+            "Si": [4, 4, 6, 2]
+        },
+        menor: {
+            "Do": [0, 1, 3, 3], "Re": [2, 0, 0, 1], "Mi": [0, 2, 2, 0],
+            "Fa": [1, 3, 3, 1], "Sol": [0, 0, 1, 3], "La": [2, 2, 3, 0],
+            "Si": [4, 4, 5, 2]
+        }
+    }
+};
+
+const APPCORUS_NOTAS_CROMATICAS = ["Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"];
+const APPCORUS_ESCALA_INTERVALOS = {
+    mayor: [0, 2, 4, 5, 7, 9, 11],
+    menor: [0, 2, 3, 5, 7, 8, 10]
+};
+
+function appCorusBibliotecaMostrar(panel) {
+    const cantos = document.getElementById("bibliotecaPanelCantos");
+    const teoria = document.getElementById("bibliotecaPanelTeoria");
+    const tabCantos = document.getElementById("bibliotecaTabCantos");
+    const tabTeoria = document.getElementById("bibliotecaTabTeoria");
+    const mostrarCantos = panel !== "teoria";
+
+    if (cantos) { cantos.hidden = !mostrarCantos; cantos.classList.toggle("activo", mostrarCantos); }
+    if (teoria) { teoria.hidden = mostrarCantos; teoria.classList.toggle("activo", !mostrarCantos); }
+    if (tabCantos) { tabCantos.classList.toggle("activo", mostrarCantos); tabCantos.setAttribute("aria-selected", String(mostrarCantos)); }
+    if (tabTeoria) { tabTeoria.classList.toggle("activo", !mostrarCantos); tabTeoria.setAttribute("aria-selected", String(!mostrarCantos)); }
+
+    if (!mostrarCantos) appCorusBibliotecaRenderHerramientas();
+}
+
+function appCorusBibliotecaNombreAcorde(nota, calidad) {
+    return calidad === "menor" ? `${nota} menor` : `${nota} mayor`;
+}
+
+function appCorusBibliotecaDiagramaAcorde(instrumento, nota, calidad) {
+    const datos = APPCORUS_BIBLIOTECA_ACORDES[instrumento];
+    const posiciones = datos && datos[calidad] && datos[calidad][nota];
+    if (!posiciones) return `<div class="biblioteca-sin-diagrama">Este acorde se agregará al diccionario ampliado.</div>`;
+
+    const cuerdas = posiciones.length;
+    const etiquetas = instrumento === "guitarra" ? ["E", "A", "D", "G", "B", "E"] : ["G", "D", "A", "E"];
+    const maxFret = Math.max(5, ...posiciones.filter(v => typeof v === "number"));
+    const ancho = 360;
+    const alto = 260;
+    const margenX = 42;
+    const margenArriba = 42;
+    const margenAbajo = 38;
+    const anchoUtil = ancho - margenX * 2;
+    const altoUtil = alto - margenArriba - margenAbajo;
+    const pasoX = cuerdas > 1 ? anchoUtil / (cuerdas - 1) : anchoUtil;
+    const pasoY = altoUtil / maxFret;
+
+    let svg = `<svg class="biblioteca-acorde-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Diagrama de ${escaparHtml(appCorusBibliotecaNombreAcorde(nota, calidad))}">`;
+
+    for (let f = 0; f <= maxFret; f++) {
+        const y = margenArriba + (f * pasoY);
+        svg += `<line x1="${margenX}" y1="${y}" x2="${ancho - margenX}" y2="${y}" class="biblioteca-fret ${f === 0 ? "cejuela" : ""}"/>`;
+        if (f < maxFret) {
+            svg += `<text x="18" y="${y + pasoY * .62}" class="biblioteca-fret-num">${f + 1}</text>`;
+        }
+    }
+
+    posiciones.forEach((pos, i) => {
+        const x = margenX + (i * pasoX);
+        svg += `<line x1="${x}" y1="${margenArriba}" x2="${x}" y2="${margenArriba + altoUtil}" class="biblioteca-string"/>`;
+        svg += `<text x="${x}" y="${alto - 8}" text-anchor="middle" class="biblioteca-string-label">${etiquetas[i]}</text>`;
+
+        if (pos === null) {
+            svg += `<text x="${x}" y="24" text-anchor="middle" class="biblioteca-openmute">×</text>`;
+        } else if (pos === 0) {
+            svg += `<text x="${x}" y="24" text-anchor="middle" class="biblioteca-openmute">○</text>`;
+        } else {
+            const y = margenArriba + ((pos - .5) * pasoY);
+            svg += `<circle cx="${x}" cy="${y}" r="10" class="biblioteca-finger"/>`;
+        }
+    });
+
+    svg += `</svg>`;
+    return `<div class="biblioteca-diagrama">${svg}</div>`;
+}
+
+function appCorusBibliotecaNotasEscala(tonica, calidad) {
+    const indice = APPCORUS_NOTAS_CROMATICAS.indexOf(tonica);
+    if (indice < 0) return [];
+    return APPCORUS_ESCALA_INTERVALOS[calidad].map(intervalo => APPCORUS_NOTAS_CROMATICAS[(indice + intervalo) % 12]);
+}
+
+function appCorusBibliotecaRenderResultado() {
+    const instrumento = document.getElementById("bibliotecaInstrumento")?.value || "guitarra";
+    const modo = document.getElementById("bibliotecaModo")?.value || "acorde";
+    const nota = document.getElementById("bibliotecaNota")?.value || "Do";
+    const calidad = document.getElementById("bibliotecaCalidad")?.value || "mayor";
+    const resultado = document.getElementById("bibliotecaResultado");
+    if (!resultado) return;
+
+    const datosInstrumento = APPCORUS_BIBLIOTECA_ACORDES[instrumento];
+    if (modo === "escala") {
+        const notas = appCorusBibliotecaNotasEscala(nota, calidad);
+        resultado.innerHTML = `
+            <div class="biblioteca-resultado-cabecera">
+                <div><span>Escala</span><h3>${escaparHtml(nota)} ${calidad === "menor" ? "menor" : "mayor"}</h3></div>
+                <small>${instrumento === "mandolina" ? "Mandolina" : "Guitarra"} · afinación ${datosInstrumento.afinacion}</small>
+            </div>
+            <div class="biblioteca-notas-escala">${notas.map((n, i) => `<span class="${i === 0 ? "tonica" : ""}">${escaparHtml(n)}</span>`).join("")}</div>
+            <p class="biblioteca-ayuda-teoria">Estas son las notas de la escala. El diagrama completo sobre el diapasón lo añadiremos en la siguiente ampliación del diccionario.</p>
+        `;
+        return;
+    }
+
+    resultado.innerHTML = `
+        <div class="biblioteca-resultado-cabecera">
+            <div><span>Acorde</span><h3>${escaparHtml(appCorusBibliotecaNombreAcorde(nota, calidad))}</h3></div>
+            <small>${instrumento === "mandolina" ? "Mandolina" : "Guitarra"} · afinación ${datosInstrumento.afinacion}</small>
+        </div>
+        ${appCorusBibliotecaDiagramaAcorde(instrumento, nota, calidad)}
+    `;
+}
+
+function appCorusBibliotecaRenderHerramientas() {
+    const contenedor = document.getElementById("bibliotecaMusicalHerramientas");
+    if (!contenedor) return;
+    if (contenedor.dataset.inicializado === "1") {
+        appCorusBibliotecaRenderResultado();
+        return;
+    }
+
+    contenedor.dataset.inicializado = "1";
+    contenedor.innerHTML = `
+        <div class="biblioteca-herramientas-cabecera">
+            <div>
+                <h3>Diccionario musical</h3>
+                <p>Consulta posiciones básicas de acordes y las notas de las escalas más usadas.</p>
+            </div>
+        </div>
+
+        <div class="biblioteca-controles">
+            <label>Instrumento
+                <select id="bibliotecaInstrumento">
+                    <option value="guitarra">Guitarra</option>
+                    <option value="mandolina">Mandolina</option>
+                </select>
+            </label>
+            <label>Consultar
+                <select id="bibliotecaModo">
+                    <option value="acorde">Acorde</option>
+                    <option value="escala">Escala</option>
+                </select>
+            </label>
+            <label>Nota
+                <select id="bibliotecaNota">
+                    ${["Do","Re","Mi","Fa","Sol","La","Si"].map(n => `<option value="${n}">${n}</option>`).join("")}
+                </select>
+            </label>
+            <label>Tipo
+                <select id="bibliotecaCalidad">
+                    <option value="mayor">Mayor</option>
+                    <option value="menor">Menor</option>
+                </select>
+            </label>
+        </div>
+
+        <div id="bibliotecaResultado" class="biblioteca-resultado"></div>
+    `;
+
+    ["bibliotecaInstrumento", "bibliotecaModo", "bibliotecaNota", "bibliotecaCalidad"].forEach(id => {
+        document.getElementById(id)?.addEventListener("change", appCorusBibliotecaRenderResultado);
+    });
+    appCorusBibliotecaRenderResultado();
+}
+
+const appCorusV378RenderizarCantosBase = renderizarCantos;
+renderizarCantos = function(data) {
+    appCorusV378RenderizarCantosBase(data);
+    const nav = document.querySelector('.bottom-nav .nav-item[data-seccion="cantos"] span');
+    if (nav) nav.textContent = "Biblioteca";
+};
+
+// Corrige el nombre de sección para accesibilidad/UX sin alterar el id histórico "cantos".
+try {
+    const navBiblioteca = document.querySelector('.bottom-nav .nav-item[data-seccion="cantos"]');
+    if (navBiblioteca) navBiblioteca.setAttribute("aria-label", "Biblioteca");
+} catch(error) {}
+
+console.log("✅ AppCorus V3.7.8 - Calendario operativo y Biblioteca musical activos");

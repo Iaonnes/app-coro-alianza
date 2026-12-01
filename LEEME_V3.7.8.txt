@@ -1,0 +1,42 @@
+APPCORUS V3.7.8 - CALENDARIO + BIBLIOTECA MUSICAL
+=================================================
+
+ESTA ENTREGA SOLO MODIFICA EL FRONTEND.
+No reemplaces el Código.gs que acabas de corregir y publicar.
+
+ARCHIVOS A REEMPLAZAR EN EL REPOSITORIO:
+- index.html
+- js/app.js
+- js/boot.js
+- css/style.css
+- firebase-messaging-sw.js
+
+CAMBIOS PRINCIPALES
+1. Calendario operativo
+   - Navegación libre mes anterior / siguiente.
+   - Los eventos aparecen dentro de cada día.
+   - Al seleccionar un día aparecen sus actividades.
+   - Si un evento tiene esquema, al tocarlo abre directamente ese esquema.
+   - Si es un ensayo perteneciente a una actividad, busca la celebración de la misma actividad y abre su esquema.
+
+2. Administración desde Calendario
+   - Cuando existe sesión administrativa, aparece “Nueva actividad”.
+   - Desde un día seleccionado se puede crear una actividad con esa fecha precargada.
+   - El flujo existente permite crear celebración + ensayos + esquema.
+   - En eventos existentes aparecen accesos para editar evento y crear/editar esquema.
+
+3. Biblioteca musical
+   - “Cantos” cambia visualmente a “Biblioteca”.
+   - Pestaña Cantos conserva las carpetas actuales de Google Drive.
+   - Nueva pestaña “Acordes y escalas”.
+   - Primera versión funcional: guitarra y mandolina, acordes mayores/menores y escalas mayores/menores en notas naturales.
+
+PRUEBA DESPUÉS DE PUBLICAR
+- Haz commit de estos 5 archivos.
+- Espera a que GitHub Pages termine el despliegue.
+- Abre AppCorus y usa Ctrl+F5.
+- Verifica Calendario como integrante.
+- Inicia sesión administrativa y vuelve a Calendario para comprobar el botón Nueva actividad.
+- En Biblioteca prueba Cantos y Acordes y escalas.
+
+Revisión de caché: 3.7.8-calendario-biblioteca

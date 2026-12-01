@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.7-ux2.6-produccion";
+    "appcorus-shell-v3.7.8-calendario-biblioteca";
 
 
 const APPCORUS_SHELL = [

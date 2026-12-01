@@ -323,53 +323,63 @@
         </section>
 
         <!-- =================================================
-             CANTOS
+             BIBLIOTECA
         ================================================== -->
 
         <section
             id="cantos"
             class="seccion">
 
-
-            <div class="cantos-encabezado">
-
-
-                <h2>
-                    🎵 Biblioteca de Cantos
-                </h2>
-
-
-                <p>
-                    Consulta las categorías
-                    de cantos del coro
-                </p>
-
-
+            <div class="biblioteca-encabezado">
+                <div>
+                    <h2>📚 Biblioteca musical</h2>
+                    <p>Cantos del coro, acordes y escalas para los músicos.</p>
+                </div>
             </div>
 
+            <div class="biblioteca-tabs" role="tablist" aria-label="Biblioteca musical">
+                <button
+                    id="bibliotecaTabCantos"
+                    class="biblioteca-tab activo"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    onclick="appCorusBibliotecaMostrar('cantos')">
+                    🎵 Cantos
+                </button>
 
-
-            <div
-                class="buscador cantos-buscador">
-
-
-                <span class="buscador-icono">
-                    🔎
-                </span>
-
-
-                <input
-                    type="text"
-                    id="buscarCanto"
-                    placeholder="Buscar categoría..."
-                    onkeyup="filtrarCantos()">
-
-
+                <button
+                    id="bibliotecaTabTeoria"
+                    class="biblioteca-tab"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    onclick="appCorusBibliotecaMostrar('teoria')">
+                    🎸 Acordes y escalas
+                </button>
             </div>
 
+            <div id="bibliotecaPanelCantos" class="biblioteca-panel activo" role="tabpanel">
+                <div class="cantos-encabezado biblioteca-cantos-intro">
+                    <h3>Repertorio del coro</h3>
+                    <p>Abre las carpetas de Google Drive que ya utilizamos para consultar los cantos.</p>
+                </div>
 
-            <ul id="listaCantos"></ul>
+                <div class="buscador cantos-buscador">
+                    <span class="buscador-icono">🔎</span>
+                    <input
+                        type="text"
+                        id="buscarCanto"
+                        placeholder="Buscar categoría..."
+                        onkeyup="filtrarCantos()">
+                </div>
 
+                <ul id="listaCantos"></ul>
+            </div>
+
+            <div id="bibliotecaPanelTeoria" class="biblioteca-panel" role="tabpanel" hidden>
+                <div id="bibliotecaMusicalHerramientas"></div>
+            </div>
 
         </section>
 
@@ -553,7 +563,7 @@
                 class="nav-item"
                 data-seccion="cantos"
                 onclick="mostrarSeccion('cantos')"
-                aria-label="Cantos">
+                aria-label="Biblioteca">
 
                 <svg
                     class="nav-icon"
@@ -576,7 +586,7 @@
                         ry="2"/>
                 </svg>
 
-                <span>Cantos</span>
+                <span>Biblioteca</span>
 
             </button>
 

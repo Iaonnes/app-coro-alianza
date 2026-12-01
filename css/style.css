@@ -6733,3 +6733,562 @@ header .logo{
     color:#a13a2d;
     font-size:.75rem;
 }
+
+
+/* ======================================================
+   APPCORUS V3.7.8 - CALENDARIO OPERATIVO
+   ====================================================== */
+
+.appcorus-calendario-v378 .cabecera-calendario{
+    align-items:center;
+}
+
+.appcorus-calendario-nav{
+    width:42px;
+    height:42px;
+    border-radius:12px;
+}
+
+.appcorus-calendario-adminbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin:0 0 18px;
+    padding:14px 16px;
+    border:1px solid rgba(13,71,161,.12);
+    border-radius:16px;
+    background:#f7faff;
+}
+
+.appcorus-calendario-adminbar div{
+    display:grid;
+    gap:3px;
+}
+
+.appcorus-calendario-adminbar strong{
+    color:#183153;
+    font-size:.9rem;
+}
+
+.appcorus-calendario-adminbar span{
+    color:#65758b;
+    font-size:.78rem;
+}
+
+.appcorus-calendario-adminbar button,
+.appcorus-dia-cabecera button{
+    border:0;
+    border-radius:12px;
+    padding:10px 14px;
+    background:#0d47a1;
+    color:#fff;
+    font:inherit;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.appcorus-calendario-v378 .calendar-grid{
+    align-items:stretch;
+}
+
+.appcorus-calendario-v378 .calendar-day{
+    min-height:88px;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:5px;
+    padding:8px;
+    border:1px solid #e5eaf1;
+    border-radius:12px;
+    background:#fff;
+    color:#243448;
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.appcorus-calendario-v378 .calendar-day:hover{
+    border-color:#adc5e8;
+    box-shadow:0 5px 14px rgba(26,72,130,.08);
+}
+
+.appcorus-calendario-v378 .calendar-day.selected{
+    border-color:#0d47a1;
+    box-shadow:0 0 0 2px rgba(13,71,161,.1);
+}
+
+.appcorus-calendario-v378 .calendar-day.hoy .appcorus-calendario-numero{
+    background:#0d47a1;
+    color:#fff;
+}
+
+.appcorus-calendario-numero{
+    width:27px;
+    height:27px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    font-size:.78rem;
+    font-weight:800;
+}
+
+.appcorus-calendario-eventos{
+    display:grid;
+    gap:3px;
+    min-width:0;
+}
+
+.appcorus-calendario-mini{
+    display:block;
+    overflow:hidden;
+    padding:4px 6px;
+    border-radius:7px;
+    background:#edf4ff;
+    color:#234d84;
+    font-size:.63rem;
+    font-weight:700;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.appcorus-calendario-mini.ensayo{
+    background:#f3efff;
+    color:#5d4290;
+}
+
+.appcorus-calendario-mas{
+    color:#718198;
+    font-size:.62rem;
+    font-weight:700;
+}
+
+.appcorus-calendario-ayuda,
+.appcorus-calendario-vacio{
+    margin-top:16px;
+    padding:20px;
+    border:1px dashed #ced8e5;
+    border-radius:16px;
+    background:#fbfcfe;
+    color:#627287;
+    text-align:center;
+}
+
+.appcorus-calendario-ayuda{
+    display:grid;
+    gap:5px;
+}
+
+.appcorus-calendario-ayuda strong{
+    color:#2b3e57;
+}
+
+.appcorus-dia-cabecera{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin:18px 0 12px;
+}
+
+.appcorus-dia-cabecera h2{
+    margin:0;
+    color:#1f3551;
+    font-size:1.05rem;
+}
+
+.appcorus-dia-cabecera p{
+    margin:4px 0 0;
+    color:#77869a;
+    font-size:.82rem;
+}
+
+.appcorus-calendario-lista{
+    display:grid;
+    gap:10px;
+}
+
+.appcorus-calendario-evento{
+    display:grid;
+    grid-template-columns:72px 1fr;
+    gap:14px;
+    padding:16px;
+    border:1px solid #e2e8f0;
+    border-radius:16px;
+    background:#fff;
+}
+
+.appcorus-calendario-evento.con-esquema{
+    cursor:pointer;
+}
+
+.appcorus-calendario-evento.con-esquema:hover,
+.appcorus-calendario-evento.con-esquema:focus{
+    border-color:#a9c3e7;
+    box-shadow:0 8px 20px rgba(28,71,126,.08);
+    outline:none;
+}
+
+.appcorus-calendario-evento-hora{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:3px;
+    color:#0d47a1;
+    font-weight:800;
+    font-size:.9rem;
+}
+
+.appcorus-calendario-evento-contenido h3{
+    margin:3px 0 8px;
+    color:#1f2f44;
+    font-size:1rem;
+}
+
+.appcorus-calendario-evento-contenido p{
+    margin:4px 0;
+    color:#66768b;
+    font-size:.82rem;
+}
+
+.appcorus-calendario-evento-tipo{
+    color:#53657b;
+    font-size:.72rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.035em;
+}
+
+.appcorus-calendario-relacion{
+    font-style:italic;
+}
+
+.appcorus-calendario-ir-esquema{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px solid #edf0f4;
+    color:#0d47a1;
+    font-weight:800;
+    font-size:.82rem;
+}
+
+.appcorus-calendario-adminacciones{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:12px;
+}
+
+.appcorus-calendario-adminacciones button{
+    border:1px solid #cbd8e8;
+    border-radius:9px;
+    padding:7px 10px;
+    background:#f8fbff;
+    color:#294d7d;
+    font:inherit;
+    font-size:.74rem;
+    font-weight:700;
+    cursor:pointer;
+}
+
+/* ======================================================
+   APPCORUS V3.7.8 - BIBLIOTECA MUSICAL
+   ====================================================== */
+
+.biblioteca-encabezado{
+    margin-bottom:14px;
+}
+
+.biblioteca-encabezado h2{
+    margin:0;
+    color:#193a64;
+    font-size:1.25rem;
+}
+
+.biblioteca-encabezado p{
+    margin:5px 0 0;
+    color:#748399;
+    font-size:.84rem;
+}
+
+.biblioteca-tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:7px;
+    margin-bottom:16px;
+    padding:5px;
+    border-radius:14px;
+    background:#eef3f8;
+}
+
+.biblioteca-tab{
+    border:0;
+    border-radius:10px;
+    padding:11px 12px;
+    background:transparent;
+    color:#586a80;
+    font:inherit;
+    font-size:.82rem;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.biblioteca-tab.activo{
+    background:#fff;
+    color:#0d47a1;
+    box-shadow:0 3px 10px rgba(24,63,111,.09);
+}
+
+.biblioteca-panel[hidden]{display:none !important}
+
+.biblioteca-cantos-intro{
+    margin-bottom:12px;
+}
+
+.biblioteca-cantos-intro h3{
+    margin:0;
+    color:#263b55;
+    font-size:1rem;
+}
+
+.biblioteca-herramientas-cabecera h3{
+    margin:0;
+    color:#263b55;
+    font-size:1rem;
+}
+
+.biblioteca-herramientas-cabecera p{
+    margin:5px 0 14px;
+    color:#748399;
+    font-size:.82rem;
+}
+
+.biblioteca-controles{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+    margin-bottom:14px;
+}
+
+.biblioteca-controles label{
+    display:grid;
+    gap:6px;
+    color:#53657b;
+    font-size:.72rem;
+    font-weight:800;
+}
+
+.biblioteca-controles select{
+    min-height:42px;
+    border:1px solid #d1dbe7;
+    border-radius:10px;
+    padding:0 10px;
+    background:#fff;
+    color:#22364e;
+    font:inherit;
+}
+
+.biblioteca-resultado{
+    padding:18px;
+    border:1px solid #e0e7ef;
+    border-radius:16px;
+    background:#fff;
+}
+
+.biblioteca-resultado-cabecera{
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:16px;
+}
+
+.biblioteca-resultado-cabecera span{
+    color:#718198;
+    font-size:.7rem;
+    font-weight:800;
+    text-transform:uppercase;
+}
+
+.biblioteca-resultado-cabecera h3{
+    margin:2px 0 0;
+    color:#17375e;
+    font-size:1.15rem;
+}
+
+.biblioteca-resultado-cabecera small{
+    color:#75859b;
+    text-align:right;
+}
+
+.biblioteca-diagrama{
+    max-width:360px;
+    margin:0 auto;
+}
+
+.biblioteca-diagrama-cuerdas{
+    position:relative;
+    height:230px;
+    display:grid;
+    grid-template-columns:repeat(var(--cuerdas),1fr);
+    border-top:4px solid #38495e;
+    border-bottom:1px solid #bbc6d2;
+    background:repeating-linear-gradient(to bottom, transparent 0, transparent calc(20% - 1px), #bbc6d2 calc(20% - 1px), #bbc6d2 20%);
+}
+
+.biblioteca-cuerda{
+    position:relative;
+    display:flex;
+    justify-content:center;
+}
+
+.biblioteca-cuerda-linea{
+    position:absolute;
+    top:0;
+    bottom:0;
+    width:2px;
+    background:#627386;
+}
+
+.biblioteca-cuerda-estado{
+    position:absolute;
+    top:-27px;
+    z-index:2;
+    color:#53657b;
+    font-weight:900;
+}
+
+.biblioteca-cuerda small{
+    position:absolute;
+    bottom:-24px;
+    color:#6c7a8c;
+    font-weight:800;
+}
+
+.biblioteca-dedo{
+    position:absolute;
+    z-index:3;
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:#0d47a1;
+    transform:translateY(-50%);
+}
+
+.biblioteca-trastes{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    margin-top:30px;
+    color:#8793a3;
+    font-size:.68rem;
+    text-align:center;
+}
+
+.biblioteca-notas-escala{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    padding:15px 0;
+}
+
+.biblioteca-notas-escala span{
+    min-width:48px;
+    padding:10px 12px;
+    border-radius:999px;
+    background:#eef3f8;
+    color:#334b68;
+    font-weight:800;
+    text-align:center;
+}
+
+.biblioteca-notas-escala span.tonica{
+    background:#0d47a1;
+    color:#fff;
+}
+
+.biblioteca-ayuda-teoria,
+.biblioteca-sin-diagrama{
+    margin:12px 0 0;
+    color:#748399;
+    font-size:.8rem;
+    text-align:center;
+}
+
+@media (max-width:720px){
+    .appcorus-calendario-adminbar,
+    .appcorus-dia-cabecera{
+        align-items:stretch;
+        flex-direction:column;
+    }
+
+    .appcorus-calendario-adminbar button,
+    .appcorus-dia-cabecera button{
+        width:100%;
+    }
+
+    .appcorus-calendario-v378 .calendar-day{
+        min-height:58px;
+        padding:5px;
+    }
+
+    .appcorus-calendario-mini{
+        width:7px;
+        height:7px;
+        padding:0;
+        border-radius:50%;
+        font-size:0;
+    }
+
+    .appcorus-calendario-eventos{
+        display:flex;
+        gap:3px;
+        flex-wrap:wrap;
+    }
+
+    .appcorus-calendario-mas{
+        font-size:.55rem;
+    }
+
+    .appcorus-calendario-evento{
+        grid-template-columns:58px 1fr;
+        padding:13px;
+    }
+
+    .biblioteca-controles{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .biblioteca-resultado-cabecera{
+        flex-direction:column;
+    }
+
+    .biblioteca-resultado-cabecera small{
+        text-align:left;
+    }
+}
+
+@media (max-width:430px){
+    .biblioteca-tabs{
+        grid-template-columns:1fr;
+    }
+
+    .biblioteca-controles{
+        grid-template-columns:1fr;
+    }
+}
+
+/* V3.7.8 - diagrama SVG de acordes */
+.biblioteca-acorde-svg{width:100%;height:auto;overflow:visible}
+.biblioteca-fret{stroke:#bcc7d3;stroke-width:1.5}
+.biblioteca-fret.cejuela{stroke:#37495d;stroke-width:5}
+.biblioteca-string{stroke:#5c6f83;stroke-width:1.5}
+.biblioteca-finger{fill:#0d47a1}
+.biblioteca-openmute{fill:#52657b;font-size:20px;font-weight:800}
+.biblioteca-string-label{fill:#6b7c90;font-size:13px;font-weight:800}
+.biblioteca-fret-num{fill:#8a98a9;font-size:11px;font-weight:700}
