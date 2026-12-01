@@ -378,7 +378,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 7,
     patch: 9,
-    build: 2
+    build: 3
 };
 
 function obtenerVersionAppCorus() {
@@ -17622,7 +17622,20 @@ async function inicializarFirebaseAppCorus() {
 
                         appCorusFirebaseServiceWorker =
                             await navigator.serviceWorker.register(
-                                "./firebase-messaging-sw.js"
+                                "./firebase-messaging-sw.js",
+                                {
+                                    updateViaCache:
+                                        "none"
+                                }
+                            );
+
+
+                        // Fuerza una comprobación del Service Worker al iniciar.
+                        // Así no dependemos de la caché HTTP del navegador.
+                        appCorusFirebaseServiceWorker
+                            .update()
+                            .catch(
+                                () => {}
                             );
 
 
@@ -20617,7 +20630,7 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.7.9.2 - ACTUALIZACIONES AUTOMÁTICAS
+// APPCORUS V3.7.9.3 - ACTUALIZACIÓN PWA ROBUSTA
 // ======================================================
 
 const APPCORUS_ACTUALIZACION = {
@@ -21007,4 +21020,4 @@ if (document.readyState === "loading") {
     appCorusInicializarActualizaciones();
 }
 
-console.log("✅ AppCorus V3.7.9.2 - actualizaciones automáticas activas");
+console.log("✅ AppCorus V3.7.9.3 - actualización PWA robusta activa");

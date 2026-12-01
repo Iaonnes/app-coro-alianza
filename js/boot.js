@@ -8,7 +8,7 @@
     // Revisión técnica de archivos del frontend.
     // No cambia la versión funcional de AppCorus.
     const revision =
-        "3.7.9.2-autoactualizacion";
+        "3.7.9.3-pwa-hotfix";
 
 
     window.APPCORUS_REVISION =

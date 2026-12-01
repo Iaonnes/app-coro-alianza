@@ -58,12 +58,13 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9.2-autoactualizacion";
+    "appcorus-shell-v3.7.9.3-pwa-hotfix";
 
 
 const APPCORUS_SHELL = [
     "./",
     "./index.html",
+    "./actualizar.html",
     "./Manifest.json",
     "./css/style.css",
     "./js/boot.js",
@@ -174,6 +175,33 @@ self.addEventListener(
 
     }
 );
+
+
+// ======================================================
+// AYUDANTE: RED CON TIMEOUT
+// ======================================================
+
+function solicitudRedSinCache(
+    request
+) {
+
+    try {
+
+        return new Request(
+            request,
+            {
+                cache:
+                    "no-store"
+            }
+        );
+
+    } catch(error) {
+
+        return request;
+
+    }
+
+}
 
 
 // ======================================================
@@ -336,7 +364,9 @@ self.addEventListener(
             event.respondWith(
 
                 fetchConTimeout(
-                    request
+                    solicitudRedSinCache(
+                        request
+                    )
                 )
                     .then(
                         response => {
@@ -452,7 +482,9 @@ self.addEventListener(
             event.respondWith(
 
                 fetchConTimeout(
-                    request
+                    solicitudRedSinCache(
+                        request
+                    )
                 )
                     .then(
                         response => {
