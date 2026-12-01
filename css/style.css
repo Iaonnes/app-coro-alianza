@@ -6527,3 +6527,158 @@ header .logo{
     border-radius:5px;
 }
 \n\n/* =========================================================\n   APPCORUS UX2.2 - CATÁLOGOS LOCALES + PROCESO FIJO\n   ========================================================= */\n\n:root{\n    --appcorus-header-sticky-offset:120px;\n}\n\n/* La barra del proceso permanece siempre visible, debajo del header global. */\n.appcorus-proceso{\n    position:sticky !important;\n    top:calc(var(--appcorus-header-sticky-offset) + 6px) !important;\n    z-index:76 !important;\n    margin-top:0 !important;\n    box-shadow:0 10px 26px rgba(25,45,73,.10) !important;\n}\n\n/* Al saltar entre pasos, el título de la sección queda visible debajo de ambos sticky. */\n.appcorus-proceso-seccion{\n    scroll-margin-top:calc(var(--appcorus-header-sticky-offset) + 92px) !important;\n}\n\n@media(max-width:768px){\n    .appcorus-proceso{\n        top:calc(var(--appcorus-header-sticky-offset) + 4px) !important;\n    }\n\n    .appcorus-proceso-seccion{\n        scroll-margin-top:calc(var(--appcorus-header-sticky-offset) + 78px) !important;\n    }\n}\n
+
+/* =========================================================
+   APPCORUS UX2.3 - VALIDACIÓN INTUITIVA GLOBAL
+   ========================================================= */
+
+.appcorus-ayuda-obligatorios{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    margin:14px 0 18px;
+    padding:12px 14px;
+    border:1px solid #cfe0f2;
+    border-radius:13px;
+    background:#f7fbff;
+    color:#43556c;
+}
+
+.appcorus-ayuda-obligatorios > span{
+    font-size:1.05rem;
+    line-height:1.2;
+}
+
+.appcorus-ayuda-obligatorios strong{
+    display:block;
+    color:#23405f;
+    font-size:.9rem;
+}
+
+.appcorus-ayuda-obligatorios small{
+    display:block;
+    margin-top:2px;
+    color:#667085;
+    font-size:.78rem;
+}
+
+.appcorus-obligatorio-chip{
+    display:inline-flex;
+    align-items:center;
+    margin-left:7px;
+    padding:2px 7px;
+    border-radius:999px;
+    background:#fff0f0;
+    color:#b42318;
+    border:1px solid #f3c6c2;
+    font-size:.68rem;
+    font-weight:800;
+    vertical-align:middle;
+    letter-spacing:0;
+}
+
+.appcorus-campo-con-error input,
+.appcorus-campo-con-error select,
+.appcorus-campo-con-error textarea,
+.appcorus-control-error{
+    border-color:#d92d20 !important;
+    box-shadow:0 0 0 3px rgba(217,45,32,.10) !important;
+    background:#fffafa !important;
+}
+
+.appcorus-campo-error{
+    margin-top:2px;
+    color:#b42318;
+    font-size:.78rem;
+    font-weight:700;
+}
+
+.appcorus-resumen-errores{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    margin:0 0 18px;
+    padding:14px 15px;
+    border:1px solid #f0b9b4;
+    border-radius:14px;
+    background:#fff5f4;
+    color:#7a271a;
+}
+
+.appcorus-resumen-errores[hidden]{
+    display:none !important;
+}
+
+.appcorus-resumen-errores-icono{
+    display:grid;
+    place-items:center;
+    flex:0 0 28px;
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:#d92d20;
+    color:#fff;
+    font-weight:900;
+}
+
+.appcorus-resumen-errores strong{
+    display:block;
+    font-size:.94rem;
+}
+
+.appcorus-resumen-errores p{
+    margin:3px 0 8px;
+    color:#9b3427;
+    font-size:.82rem;
+}
+
+.appcorus-resumen-errores-lista{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+}
+
+.appcorus-error-enlace{
+    border:1px solid #efb1aa;
+    border-radius:999px;
+    padding:5px 9px;
+    background:#fff;
+    color:#a4281d;
+    font:inherit;
+    font-size:.76rem;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.appcorus-error-enlace:hover,
+.appcorus-error-enlace:focus-visible{
+    background:#fff0ef;
+}
+
+.appcorus-proceso-paso.con-error{
+    border-color:#e6a29b !important;
+    background:#fff6f5 !important;
+    color:#a4281d !important;
+}
+
+.appcorus-proceso-paso.con-error > span{
+    background:#d92d20 !important;
+    color:#fff !important;
+}
+
+/* Un botón principal no debe verse inutilizable solo porque falte información. */
+.admin-btn-guardar:not([data-guardando="1"]),
+#btnGuardarNuevaActividad:not([data-guardando="1"]){
+    opacity:1;
+}
+
+@media(max-width:600px){
+    .appcorus-obligatorio-chip{
+        font-size:.64rem;
+        padding:2px 6px;
+    }
+
+    .appcorus-resumen-errores{
+        padding:12px;
+    }
+}
