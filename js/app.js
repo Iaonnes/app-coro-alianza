@@ -378,7 +378,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 7,
     patch: 9,
-    build: 4
+    build: 5
 };
 
 function obtenerVersionAppCorus() {
@@ -20630,13 +20630,13 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.7.9.4 - INDEX RESTAURADO + ACTUALIZACIÓN PWA ROBUSTA
+// APPCORUS V3.7.9.5 - ACTUALIZACIÓN PWA INMEDIATA + OFFLINE
 // ======================================================
 
 const APPCORUS_ACTUALIZACION = {
     urlVersion: "./version.json",
-    intervaloMinimoMs: 5 * 60 * 1000,
-    revisionActual: () => String(window.APPCORUS_REVISION || "")
+    intervaloMinimoMs: 60 * 1000,
+    versionActual: () => String(obtenerVersionAppCorus?.() || "").trim()
 };
 
 let appCorusUltimaRevisionActualizacion = 0;
@@ -20673,46 +20673,31 @@ function appCorusAsegurarUIActualizacion() {
 
     contenedor.appendChild(botonBuscar);
     contenedor.appendChild(aviso);
-
     version.insertAdjacentElement("afterend", contenedor);
 
     botonBuscar.addEventListener("click", () => {
-        appCorusBuscarActualizacion(true);
+        appCorusBuscarActualizacion(true, true);
     });
 }
 
 function appCorusMostrarEstadoActualizacion(texto, tipo = "info") {
-
     const aviso = document.getElementById("appCorusAvisoActualizacion");
-
-    if (!aviso) {
-        return;
-    }
-
+    if (!aviso) return;
     aviso.hidden = false;
     aviso.className = `appcorus-aviso-actualizacion appcorus-aviso-${tipo}`;
     aviso.innerHTML = `<span>${escaparHtml(String(texto || ""))}</span>`;
 }
 
 function appCorusOcultarEstadoActualizacion() {
-
     const aviso = document.getElementById("appCorusAvisoActualizacion");
-
-    if (!aviso) {
-        return;
-    }
-
+    if (!aviso) return;
     aviso.hidden = true;
     aviso.innerHTML = "";
 }
 
 function appCorusMostrarNuevaVersion(info) {
-
     const aviso = document.getElementById("appCorusAvisoActualizacion");
-
-    if (!aviso) {
-        return;
-    }
+    if (!aviso) return;
 
     const versionVisible = String(info?.version || "Nueva versión");
 
@@ -20733,25 +20718,18 @@ function appCorusMostrarNuevaVersion(info) {
 
     document
         .getElementById("appCorusBtnActualizarAhora")
-        ?.addEventListener("click", appCorusActualizarAhora);
+        ?.addEventListener("click", () => appCorusActualizarAhora(false));
 }
 
 async function appCorusLeerVersionPublicada() {
+    const url = APPCORUS_ACTUALIZACION.urlVersion + "?t=" + Date.now();
 
-    const url =
-        APPCORUS_ACTUALIZACION.urlVersion +
-        "?t=" +
-        Date.now();
-
-    const respuesta = await fetch(
-        url,
-        {
-            cache: "no-store",
-            headers: {
-                "Cache-Control": "no-cache"
-            }
+    const respuesta = await fetch(url, {
+        cache: "no-store",
+        headers: {
+            "Cache-Control": "no-cache"
         }
-    );
+    });
 
     if (!respuesta.ok) {
         throw new Error("No se pudo consultar la versión publicada.");
@@ -20760,20 +20738,36 @@ async function appCorusLeerVersionPublicada() {
     return respuesta.json();
 }
 
-async function appCorusBuscarActualizacion(manual = false) {
+async function appCorusForzarRevisionServiceWorker() {
+    if (!("serviceWorker" in navigator)) return null;
 
-    if (appCorusActualizando) {
-        return;
+    try {
+        const registro = await navigator.serviceWorker.register(
+            "./firebase-messaging-sw.js",
+            { updateViaCache: "none" }
+        );
+
+        await registro.update().catch(() => {});
+        return registro;
+    } catch(error) {
+        console.warn("No fue posible revisar el Service Worker:", error);
+        return null;
     }
+}
+
+async function appCorusBuscarActualizacion(manual = false, forzar = false) {
+
+    if (appCorusActualizando) return false;
 
     const ahora = Date.now();
 
     if (
         !manual &&
+        !forzar &&
         ahora - appCorusUltimaRevisionActualizacion <
             APPCORUS_ACTUALIZACION.intervaloMinimoMs
     ) {
-        return;
+        return false;
     }
 
     appCorusUltimaRevisionActualizacion = ahora;
@@ -20786,29 +20780,50 @@ async function appCorusBuscarActualizacion(manual = false) {
     }
 
     try {
+        // Si estamos offline no se considera error: se conserva la copia local.
+        if (navigator.onLine === false) {
+            if (manual) {
+                appCorusMostrarEstadoActualizacion(
+                    "Sin conexión. Estás usando la última versión guardada.",
+                    "info"
+                );
+            }
+            return false;
+        }
+
+        await appCorusForzarRevisionServiceWorker();
 
         const info = await appCorusLeerVersionPublicada();
         appCorusVersionRemota = info;
 
-        const revisionRemota = String(info?.revision || "").trim();
-        const revisionActual = APPCORUS_ACTUALIZACION.revisionActual().trim();
+        const versionRemota = String(info?.version || "").trim().toUpperCase();
+        const versionActual = APPCORUS_ACTUALIZACION.versionActual().toUpperCase();
 
         if (
-            revisionRemota &&
-            revisionRemota !== revisionActual
+            versionRemota &&
+            versionActual &&
+            versionRemota !== versionActual
         ) {
-
             appCorusMostrarNuevaVersion(info);
 
-            if (
-                "serviceWorker" in navigator
-            ) {
-                const registro = await navigator.serviceWorker.getRegistration();
-                registro?.update().catch(() => {});
+            // En la PWA aplicamos la nueva versión automáticamente una sola vez.
+            // Si algo falla, queda el botón manual y no entramos en un bucle.
+            const llave =
+                "appcorus_actualizacion_auto_" +
+                versionRemota.replace(/[^A-Z0-9._-]/g, "_");
+
+            if (!manual && sessionStorage.getItem(llave) !== "1") {
+                sessionStorage.setItem(llave, "1");
+                setTimeout(() => appCorusActualizarAhora(true), 250);
             }
 
             return true;
         }
+
+        // Ya estamos en la versión publicada: borra marcas de intentos viejos.
+        Object.keys(sessionStorage)
+            .filter(clave => clave.startsWith("appcorus_actualizacion_auto_") )
+            .forEach(clave => sessionStorage.removeItem(clave));
 
         if (manual) {
             appCorusMostrarEstadoActualizacion(
@@ -20822,12 +20837,11 @@ async function appCorusBuscarActualizacion(manual = false) {
         return false;
 
     } catch(error) {
-
         console.warn("No fue posible comprobar actualizaciones:", error);
 
         if (manual) {
             appCorusMostrarEstadoActualizacion(
-                "No se pudo revisar la actualización. Verifica tu conexión.",
+                "No se pudo revisar la actualización. Se conserva la última versión guardada.",
                 "error"
             );
         }
@@ -20835,7 +20849,6 @@ async function appCorusBuscarActualizacion(manual = false) {
         return false;
 
     } finally {
-
         if (manual && boton) {
             boton.disabled = false;
             boton.innerHTML = "↻ Buscar actualización";
@@ -20844,10 +20857,7 @@ async function appCorusBuscarActualizacion(manual = false) {
 }
 
 async function appCorusLimpiarCachesAntiguos() {
-
-    if (!("caches" in window)) {
-        return;
-    }
+    if (!("caches" in window)) return;
 
     const nombres = await caches.keys();
 
@@ -20858,14 +20868,10 @@ async function appCorusLimpiarCachesAntiguos() {
     );
 }
 
-async function appCorusEsperarCambioServiceWorker(ms = 4500) {
-
-    if (!("serviceWorker" in navigator)) {
-        return false;
-    }
+async function appCorusEsperarCambioServiceWorker(ms = 3500) {
+    if (!("serviceWorker" in navigator)) return false;
 
     return new Promise(resolve => {
-
         let terminado = false;
 
         const finalizar = valor => {
@@ -20884,12 +20890,9 @@ async function appCorusEsperarCambioServiceWorker(ms = 4500) {
     });
 }
 
-async function appCorusActualizarAhora() {
+async function appCorusActualizarAhora(automatico = false) {
 
-    if (appCorusActualizando) {
-        return;
-    }
-
+    if (appCorusActualizando) return;
     appCorusActualizando = true;
 
     const botonAhora = document.getElementById("appCorusBtnActualizarAhora");
@@ -20897,32 +20900,28 @@ async function appCorusActualizarAhora() {
 
     if (botonAhora) {
         botonAhora.disabled = true;
-        botonAhora.textContent = "Actualizando...";
+        botonAhora.textContent = automatico ? "Actualizando..." : "Actualizando...";
     }
 
-    if (botonBuscar) {
-        botonBuscar.disabled = true;
-    }
+    if (botonBuscar) botonBuscar.disabled = true;
 
     try {
-
         appCorusMostrarEstadoActualizacion(
-            "Actualizando AppCorus...",
+            automatico
+                ? "Nueva versión encontrada. Actualizando AppCorus..."
+                : "Actualizando AppCorus...",
             "info"
         );
 
         let cambioControl = Promise.resolve(false);
 
         if ("serviceWorker" in navigator) {
-
-            const registro =
-                await navigator.serviceWorker.register(
-                    "./firebase-messaging-sw.js",
-                    { updateViaCache: "none" }
-                );
+            const registro = await navigator.serviceWorker.register(
+                "./firebase-messaging-sw.js",
+                { updateViaCache: "none" }
+            );
 
             cambioControl = appCorusEsperarCambioServiceWorker();
-
             await registro.update();
 
             if (registro.waiting) {
@@ -20932,35 +20931,29 @@ async function appCorusActualizarAhora() {
             }
 
             if (registro.installing) {
-                registro.installing.addEventListener(
-                    "statechange",
-                    () => {
-                        if (
-                            registro.waiting
-                        ) {
-                            registro.waiting.postMessage({
-                                tipo: "APPCORUS_ACTIVAR_ACTUALIZACION"
-                            });
-                        }
+                registro.installing.addEventListener("statechange", () => {
+                    if (registro.waiting) {
+                        registro.waiting.postMessage({
+                            tipo: "APPCORUS_ACTIVAR_ACTUALIZACION"
+                        });
                     }
-                );
+                });
             }
         }
 
         await cambioControl;
         await appCorusLimpiarCachesAntiguos();
 
-        const url = new URL(window.location.href);
-        url.searchParams.set("actualizado", Date.now());
-
-        window.location.replace(url.toString());
+        // Siempre volvemos al index principal, nunca a una pantalla auxiliar.
+        const destino = new URL("./index.html", window.location.href);
+        destino.searchParams.set("actualizado", Date.now());
+        window.location.replace(destino.toString());
 
     } catch(error) {
-
         console.error("Error actualizando AppCorus:", error);
 
         appCorusMostrarEstadoActualizacion(
-            "No fue posible actualizar automáticamente. Intenta de nuevo.",
+            "No fue posible actualizar ahora. Puedes seguir usando la versión guardada.",
             "error"
         );
 
@@ -20971,9 +20964,7 @@ async function appCorusActualizarAhora() {
             botonAhora.textContent = "Actualizar ahora";
         }
 
-        if (botonBuscar) {
-            botonBuscar.disabled = false;
-        }
+        if (botonBuscar) botonBuscar.disabled = false;
     }
 }
 
@@ -20981,33 +20972,32 @@ function appCorusInicializarActualizaciones() {
 
     appCorusAsegurarUIActualizacion();
 
+    // Revisión inmediata al abrir AppCorus.
     setTimeout(
-        () => appCorusBuscarActualizacion(false),
-        1200
+        () => appCorusBuscarActualizacion(false, true),
+        250
     );
 
-    document.addEventListener(
-        "visibilitychange",
-        () => {
-            if (!document.hidden) {
-                appCorusBuscarActualizacion(false);
-            }
+    // También cuando el navegador restaura una PWA que seguía viva en memoria.
+    window.addEventListener("pageshow", () => {
+        appCorusBuscarActualizacion(false, true);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+            appCorusBuscarActualizacion(false, true);
         }
-    );
+    });
 
-    window.addEventListener(
-        "online",
-        () => appCorusBuscarActualizacion(false)
-    );
+    window.addEventListener("online", () => {
+        appCorusBuscarActualizacion(false, true);
+    });
 
-    setInterval(
-        () => {
-            if (!document.hidden) {
-                appCorusBuscarActualizacion(false);
-            }
-        },
-        10 * 60 * 1000
-    );
+    setInterval(() => {
+        if (!document.hidden) {
+            appCorusBuscarActualizacion(false, false);
+        }
+    }, 5 * 60 * 1000);
 }
 
 if (document.readyState === "loading") {
@@ -21020,4 +21010,4 @@ if (document.readyState === "loading") {
     appCorusInicializarActualizaciones();
 }
 
-console.log("✅ AppCorus V3.7.9.4 - index restaurado y actualización PWA robusta activa");
+console.log("✅ AppCorus V3.7.9.5 - PWA actualización inmediata + offline activa");

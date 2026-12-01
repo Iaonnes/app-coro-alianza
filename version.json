@@ -1,6 +1,6 @@
 {
-  "version": "V3.7.9.4",
-  "revision": "3.7.9.4-index-restaurado",
+  "version": "V3.7.9.5",
+  "revision": "3.7.9.5-pwa-inmediata",
   "fecha": "2026-12-01",
-  "mensaje": "Restaura el index principal y separa la herramienta de actualización"
+  "mensaje": "Actualización inmediata de PWA con respaldo offline"
 }

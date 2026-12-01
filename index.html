@@ -659,7 +659,18 @@
     <!-- PDF.js: renderiza las páginas del cantoral dentro de AppCorus, sin visor PDF del navegador -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-    <script src="js/boot.js"></script>
+    <script>
+        // AppCorus: revisar el Service Worker en cada arranque de la PWA.
+        // Si no hay conexión, el Service Worker conserva la última copia funcional.
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register(
+                "./firebase-messaging-sw.js",
+                { updateViaCache: "none" }
+            ).then(registro => registro.update()).catch(() => {});
+        }
+    </script>
+
+    <script src="js/boot.js?v=3.7.9.5"></script>
         <script src="js/afinador.js"></script>
 
 

@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9.3-pwa-hotfix";
+    "appcorus-shell-v3.7.9.5-pwa-inmediata";
 
 
 const APPCORUS_SHELL = [
@@ -66,6 +66,7 @@ const APPCORUS_SHELL = [
     "./index.html",
     "./actualizar.html",
     "./Manifest.json",
+    "./version.json",
     "./css/style.css",
     "./js/boot.js",
     "./js/app.js",
