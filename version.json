@@ -1,6 +1,6 @@
 {
   "version": "V3.7.9.9",
-  "revision": "3.7.9.9-esquema-cantoral",
+  "revision": "3.7.9.9-esquema-cantoral-r2",
   "fecha": "2026-12-01",
-  "mensaje": "Misma V3.7.9.9: abrir letra del Cantoral desde el esquema y volver al mismo esquema"
+  "mensaje": "Misma V3.7.9.9: esquema abre Cantoral + detección por revisión técnica"
 }

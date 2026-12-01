@@ -8,7 +8,7 @@
     // Revisión técnica de archivos del frontend.
     // No cambia la versión funcional de AppCorus.
     const revision =
-        "3.7.9.9-esquema-cantoral";
+        "3.7.9.9-esquema-cantoral-r2";
 
 
     window.APPCORUS_REVISION =

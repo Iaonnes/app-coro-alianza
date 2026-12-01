@@ -1,22 +1,22 @@
-APPCORUS V3.7.9.9 - AJUSTE ESQUEMA -> CANTORAL
+AppCorus V3.7.9.9 — ajuste interno
 
-Se mantiene la versión visible V3.7.9.9.
+La versión visible sigue siendo V3.7.9.9.
+Revisión técnica: 3.7.9.9-esquema-cantoral-r2
 
-CAMBIO
-- Al tocar un canto dentro de un esquema, AppCorus busca primero su hoja en el Cantoral.
-- Si existe, abre la misma vista de letra/acordes del Cantoral.
-- Conserva Ver video, Compartir e Imprimir.
-- El botón cambia a “← Volver al esquema” y regresa al mismo esquema.
-- Si un canto antiguo no puede relacionarse con el Cantoral, conserva el archivo de Drive como respaldo.
+Incluye:
+- Abrir la letra del Cantoral desde Esquemas.
+- Volver al mismo esquema.
+- Detector de actualizaciones por versión Y por revisión técnica.
+- La marca de actualización automática usa la revisión técnica.
 
-ARCHIVOS A REEMPLAZAR EN GITHUB
+Reemplazar en GitHub:
 - js/app.js
 - js/boot.js
 - css/style.css
 - firebase-messaging-sw.js
 - version.json
 
-NO CAMBIA
-- Código.gs
-- Google Sheets
-- La versión visible: sigue siendo V3.7.9.9
+No hay cambios en Código.gs.
+
+IMPORTANTE PARA ESTA TRANSICIÓN:
+Si ya habías publicado otra revisión V3.7.9.9, esa revisión anterior todavía comparaba solo el número visible. Por eso, después de publicar este paquete, puedes abrir actualizar.html una vez para forzar la limpieza de caché. A partir de esta revisión, las correcciones futuras dentro de V3.7.9.9 podrán detectarse por revision.

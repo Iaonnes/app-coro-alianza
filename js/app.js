@@ -21509,7 +21509,8 @@ console.log("✅ AppCorus V3.7.9.6 - Cantoral administrable + YouTube + comparti
 const APPCORUS_ACTUALIZACION = {
     urlVersion: "./version.json",
     intervaloMinimoMs: 60 * 1000,
-    versionActual: () => String(obtenerVersionAppCorus?.() || "").trim()
+    versionActual: () => String(obtenerVersionAppCorus?.() || "").trim(),
+    revisionActual: () => String(window.APPCORUS_REVISION || "").trim()
 };
 
 let appCorusUltimaRevisionActualizacion = 0;
@@ -21671,19 +21672,30 @@ async function appCorusBuscarActualizacion(manual = false, forzar = false) {
 
         const versionRemota = String(info?.version || "").trim().toUpperCase();
         const versionActual = APPCORUS_ACTUALIZACION.versionActual().toUpperCase();
+        const revisionRemota = String(info?.revision || "").trim();
+        const revisionActual = APPCORUS_ACTUALIZACION.revisionActual();
 
-        if (
+        const hayNuevaVersion = Boolean(
             versionRemota &&
             versionActual &&
             versionRemota !== versionActual
-        ) {
+        );
+
+        const hayNuevaRevision = Boolean(
+            revisionRemota &&
+            revisionActual &&
+            revisionRemota !== revisionActual
+        );
+
+        if (hayNuevaVersion || hayNuevaRevision) {
             appCorusMostrarNuevaVersion(info);
 
-            // En la PWA aplicamos la nueva versión automáticamente una sola vez.
-            // Si algo falla, queda el botón manual y no entramos en un bucle.
+            // En la PWA aplicamos cada versión o revisión técnica una sola vez.
+            // Esto permite publicar correcciones dentro de la misma versión visible.
+            const identificadorActualizacion = revisionRemota || versionRemota;
             const llave =
                 "appcorus_actualizacion_auto_" +
-                versionRemota.replace(/[^A-Z0-9._-]/g, "_");
+                identificadorActualizacion.replace(/[^A-Za-z0-9._-]/g, "_");
 
             if (!manual && sessionStorage.getItem(llave) !== "1") {
                 sessionStorage.setItem(llave, "1");
@@ -22088,3 +22100,5 @@ appCorusCantoralAbrir = function(codigo) {
 };
 
 console.log("✅ AppCorus V3.7.9.9 - letras del Cantoral accesibles desde Esquemas");
+
+console.log("✅ AppCorus V3.7.9.9 - detector de actualizaciones por versión + revisión técnica activo");
