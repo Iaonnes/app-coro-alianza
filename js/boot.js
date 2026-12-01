@@ -5,10 +5,9 @@
 
 (function iniciarAppCorus() {
 
-    // Revisión técnica de archivos del frontend.
-    // No cambia la versión funcional de AppCorus.
+    // Debe coincidir exactamente con version.json -> revision
     const revision =
-        "3.7.9.3-pwa-hotfix";
+        "3.7.9.4-index-restaurado";
 
 
     window.APPCORUS_REVISION =
