@@ -2585,10 +2585,32 @@ async function abrirFormularioNuevaActividad() {
     document.getElementById("btnVolverActividades")?.addEventListener("click", () => abrirAdminEventos());
 
     try {
-        const [datos, archivos] = await Promise.all([
+        // Nueva actividad necesita dos catálogos distintos:
+        // - Eventos / acceso del coro: tipos de evento + lugares.
+        // - Administración de esquemas: tipos de esquema + momentos.
+        // No debemos usar el endpoint de Esquemas para Tipo/Lugar porque
+        // ese endpoint no expone esos grupos del catálogo.
+        const [datosEsquemas, datosCoro, archivos] = await Promise.all([
             obtenerDatosAdminEsquemas(),
+            obtenerDatosApp(),
             v35ObtenerArchivosCantos().catch(() => ({ ok:true, archivos:[] }))
         ]);
+
+        const catalogosEsquemas = datosEsquemas?.catalogos || {};
+        const catalogosEventos = datosCoro?.catalogos || {};
+
+        const datos = {
+            ...datosEsquemas,
+            catalogos: {
+                ...catalogosEsquemas,
+                tiposEvento: Array.isArray(catalogosEventos.tiposEvento)
+                    ? catalogosEventos.tiposEvento
+                    : [],
+                lugares: Array.isArray(catalogosEventos.lugares)
+                    ? catalogosEventos.lugares
+                    : []
+            }
+        };
 
         appCorusActividadDatos = datos;
         appCorusActividadArchivos = archivos;
@@ -18606,9 +18628,29 @@ function appCorusUXAplicarErrorBackendFormulario(formulario, mensaje, mover = tr
 
 async function appCorusActividadRefrescarCatalogosRealesUX() {
     try {
-        const datos = await obtenerDatosAdminEsquemas(true);
+        const [datosEsquemas, datosCoro] = await Promise.all([
+            obtenerDatosAdminEsquemas(true),
+            obtenerDatosApp(true)
+        ]);
+
+        const catalogosEsquemas = datosEsquemas?.catalogos || {};
+        const catalogosEventos = datosCoro?.catalogos || {};
+
+        const datos = {
+            ...datosEsquemas,
+            catalogos: {
+                ...catalogosEsquemas,
+                tiposEvento: Array.isArray(catalogosEventos.tiposEvento)
+                    ? catalogosEventos.tiposEvento
+                    : [],
+                lugares: Array.isArray(catalogosEventos.lugares)
+                    ? catalogosEventos.lugares
+                    : []
+            }
+        };
+
         appCorusActividadDatos = datos;
-        const catalogos = datos?.catalogos || {};
+        const catalogos = datos.catalogos || {};
         const tipos = Array.isArray(catalogos.tiposEvento)
             ? catalogos.tiposEvento.map(x => String(x || "").trim()).filter(Boolean).filter(x => !normalizarTextoEsquema(x).includes("ensayo"))
             : [];
