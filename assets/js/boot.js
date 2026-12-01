@@ -1,13 +1,14 @@
 // ======================================================
 // APPCORUS BOOT
-// CARGA AUTOMÁTICA SIN CACHÉ OBSOLETA
+// CARGA VERSIONADA PARA EVITAR CACHÉ OBSOLETA
 // ======================================================
 
 (function iniciarAppCorus() {
 
-    // Identificador automático de esta carga
+    // Revisión técnica de archivos del frontend.
+    // No cambia la versión funcional de AppCorus.
     const revision =
-        Date.now();
+        "3.7.7-ux2-local";
 
 
     window.APPCORUS_REVISION =
@@ -30,7 +31,9 @@
 
     css.href =
         "./css/style.css?t=" +
-        revision;
+        encodeURIComponent(
+            revision
+        );
 
 
     document.head.appendChild(
@@ -50,14 +53,17 @@
 
     script.src =
         "./js/app.js?t=" +
-        revision;
+        encodeURIComponent(
+            revision
+        );
 
 
     script.onload =
         () => {
 
             console.log(
-                "✅ AppCorus actualizado"
+                "✅ AppCorus actualizado - " +
+                revision
             );
 
         };

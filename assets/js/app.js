@@ -11,6 +11,362 @@ const URL_API =
 "https://script.google.com/macros/s/AKfycbx7IkTSR91bHhRS0OL_48OUBM7GNkvBkgZY5casEGFqYUN2vM2W6ylUlYiR-LLxF112/exec";
 
 
+// ======================================================
+// MULTI-CORO
+// ======================================================
+
+const CORO_PREDETERMINADO =
+    "COR000001";
+
+
+const APPCORUS_ACCESO_CORO_STORAGE =
+    "appcorus_acceso_coro_sesion";
+
+
+function obtenerAccesoCoroGuardado() {
+
+    try {
+
+        const texto =
+            sessionStorage.getItem(
+                APPCORUS_ACCESO_CORO_STORAGE
+            );
+
+
+        if (!texto) {
+
+            return null;
+
+        }
+
+
+        const acceso =
+            JSON.parse(
+                texto
+            );
+
+
+        const idCoro =
+            String(
+                acceso &&
+                acceso.idCoro ||
+                ""
+            )
+            .trim()
+            .toUpperCase();
+
+
+        const clave =
+            String(
+                acceso &&
+                acceso.clave ||
+                ""
+            )
+            .trim();
+
+
+        if (
+            !/^COR\d{6}$/.test(
+                idCoro
+            ) ||
+            !clave
+        ) {
+
+            return null;
+
+        }
+
+
+        return {
+            idCoro,
+            clave
+        };
+
+
+    } catch(error) {
+
+        return null;
+
+    }
+
+}
+
+
+function guardarAccesoCoro(
+    idCoro,
+    clave
+) {
+
+    const acceso = {
+
+        idCoro:
+            String(
+                idCoro ||
+                ""
+            )
+            .trim()
+            .toUpperCase(),
+
+        clave:
+            String(
+                clave ||
+                ""
+            )
+            .trim()
+
+    };
+
+
+    sessionStorage.setItem(
+        APPCORUS_ACCESO_CORO_STORAGE,
+        JSON.stringify(
+            acceso
+        )
+    );
+
+}
+
+
+function limpiarAccesoCoro() {
+
+    sessionStorage.removeItem(
+        APPCORUS_ACCESO_CORO_STORAGE
+    );
+
+}
+
+
+function obtenerIdCoroActual() {
+
+    const acceso =
+        obtenerAccesoCoroGuardado();
+
+
+    const parametros =
+        new URLSearchParams(
+            window.location.search
+        );
+
+
+    const idCoro =
+        String(
+            (
+                acceso &&
+                acceso.idCoro
+            ) ||
+            parametros.get("coro") ||
+            CORO_PREDETERMINADO
+        )
+        .trim()
+        .toUpperCase();
+
+
+    /*
+       Evita enviar valores arbitrarios a la API.
+       El formato actual de AppCorus es COR + 6 dígitos.
+    */
+    if (
+        !/^COR\d{6}$/.test(
+            idCoro
+        )
+    ) {
+
+        return CORO_PREDETERMINADO;
+
+    }
+
+
+    return idCoro;
+
+}
+
+
+function obtenerUrlListaCoros() {
+
+    const url =
+        new URL(
+            URL_API
+        );
+
+
+    url.searchParams.set(
+        "accion",
+        "listarCoros"
+    );
+
+
+    url.searchParams.set(
+        "_",
+        String(
+            Date.now()
+        )
+    );
+
+
+    return url.toString();
+
+}
+
+
+async function obtenerCorosDisponibles() {
+
+    const respuesta =
+        await fetch(
+            obtenerUrlListaCoros(),
+            {
+                cache:
+                    "no-store"
+            }
+        );
+
+
+    if (
+        !respuesta.ok
+    ) {
+
+        throw new Error(
+            "No fue posible cargar los coros."
+        );
+
+    }
+
+
+    const resultado =
+        await respuesta.json();
+
+
+    if (
+        !resultado.ok
+    ) {
+
+        throw new Error(
+            resultado.error ||
+            "No fue posible cargar los coros."
+        );
+
+    }
+
+
+    return Array.isArray(
+        resultado.coros
+    )
+        ? resultado.coros
+        : [];
+
+}
+
+
+
+function esAdministradorGeneral(
+    usuario
+) {
+
+    return String(
+        usuario &&
+        usuario.rol ||
+        ""
+    )
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(
+        /[\u0300-\u036f]/g,
+        ""
+    ) ===
+    "administrador general";
+
+}
+
+
+function sincronizarCoroAdministrador(
+    usuario
+) {
+
+    if (
+        esAdministradorGeneral(
+            usuario
+        )
+    ) {
+
+        /*
+           El Administrador General administra únicamente GLOBAL.
+           No cambiamos el coro público que esté abierto.
+        */
+        invalidarDatosApp();
+
+        return;
+
+    }
+
+
+    const idCoro =
+        String(
+            usuario &&
+            usuario.idCoro ||
+            ""
+        )
+        .trim()
+        .toUpperCase();
+
+
+    if (
+        !/^COR\d{6}$/.test(
+            idCoro
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const urlActual =
+        new URL(
+            window.location.href
+        );
+
+
+    const coroEnUrl =
+        String(
+            urlActual.searchParams.get(
+                "coro"
+            ) ||
+            ""
+        )
+        .trim()
+        .toUpperCase();
+
+
+    if (
+        coroEnUrl !==
+        idCoro
+    ) {
+
+        urlActual.searchParams.set(
+            "coro",
+            idCoro
+        );
+
+
+        window.history.replaceState(
+            {},
+            "",
+            urlActual.toString()
+        );
+
+    }
+
+
+    /*
+       Los datos públicos pudieron haberse cargado antes
+       con otro coro. Se invalida el caché para que
+       Administración consulte el coro autorizado.
+    */
+    invalidarDatosApp();
+
+}
+
+
 const GOOGLE_CLIENT_ID =
 "765205397306-q1qna5aj3j5ifk62j28us4lqrgjk7ig8.apps.googleusercontent.com";
 
@@ -20,8 +376,8 @@ const GOOGLE_CLIENT_ID =
 
 const APPCORUS_VERSION = {
     major: 3,
-    minor: 6,
-    patch: 1
+    minor: 7,
+    patch: 6
 };
 
 function obtenerVersionAppCorus() {
@@ -55,7 +411,153 @@ function mostrarVersionAppCorus() {
 
 }
 
+// ======================================================
+// IDENTIDAD VISUAL DEL CORO
+// ======================================================
+
+function actualizarIdentidadCoro(
+    data
+) {
+
+    const meta =
+        data &&
+        data.meta
+            ? data.meta
+            : {};
+
+
+    const nombreCoro =
+        String(
+            meta.nombreCoro ||
+            ""
+        )
+        .trim();
+
+
+    if (!nombreCoro) {
+
+        return;
+
+    }
+
+
+    const tituloVisible =
+        /^coro\s/i.test(
+            nombreCoro
+        )
+            ? nombreCoro
+            : "Coro " + nombreCoro;
+
+
+    const tituloHeader =
+        document.querySelector(
+            ".header-identidad h1"
+        );
+
+
+    if (tituloHeader) {
+
+        tituloHeader.textContent =
+            tituloVisible;
+
+    }
+
+
+    document.title =
+        `${tituloVisible} · AppCorus`;
+
+
+    asegurarBotonCambiarCoro();
+
+}
+
+
+// ======================================================
+// IDENTIDAD VISUAL DE ADMINISTRACIÓN
+// ======================================================
+
+function actualizarIdentidadAdministrador(
+    usuario
+) {
+
+    if (!usuario) {
+
+        return;
+
+    }
+
+
+    let tituloVisible = "";
+
+
+    if (
+        esAdministradorGeneral(
+            usuario
+        )
+    ) {
+
+        /*
+           El Administrador General no pertenece a un coro.
+           Por eso no debe heredar visualmente Alianza,
+           Genesis ni cualquier otro coro.
+        */
+        tituloVisible =
+            "Coro Reina de los Martires";
+
+    }
+    else {
+
+        const nombreCoro =
+            String(
+                usuario.nombreCoro ||
+                ""
+            )
+            .trim();
+
+
+        if (!nombreCoro) {
+
+            return;
+
+        }
+
+
+        tituloVisible =
+            /^coro\s/i.test(
+                nombreCoro
+            )
+                ? nombreCoro
+                : "Coro " + nombreCoro;
+
+    }
+
+
+    const tituloHeader =
+        document.querySelector(
+            ".header-identidad h1"
+        );
+
+
+    if (tituloHeader) {
+
+        tituloHeader.textContent =
+            tituloVisible;
+
+    }
+
+
+    document.title =
+        `${tituloVisible} · AppCorus`;
+
+}
+
+
 let googleLoginInicializado = false;
+let googleIdentityInicializada = false;
+let googleLoginContexto = "admin";
+
+let nuevoCoroCredential = "";
+let nuevoCoroGooglePerfil = null;
 
 
 // ======================================================
@@ -118,13 +620,50 @@ async function obtenerDatosApp(
         ++appDataGeneracion;
 
 
+    const acceso =
+        obtenerAccesoCoroGuardado();
+
+
+    if (!acceso) {
+
+        const error =
+            new Error(
+                "Selecciona tu coro para continuar."
+            );
+
+        error.codigo =
+            "ACCESO_CORO";
+
+        throw error;
+
+    }
+
+
     const consulta =
         fetch(
 
             URL_API,
 
             {
-                cache: "no-store"
+                method:
+                    "POST",
+
+                cache:
+                    "no-store",
+
+                body:
+                    JSON.stringify({
+
+                        accion:
+                            "obtenerDatosCoro",
+
+                        idCoro:
+                            acceso.idCoro,
+
+                        clave:
+                            acceso.clave
+
+                    })
             }
 
         )
@@ -152,10 +691,19 @@ async function obtenerDatosApp(
                     data.meta.ok === false
                 ) {
 
-                    throw new Error(
-                        data.meta.error ||
-                        "La API devolvió un error."
-                    );
+                    const error =
+                        new Error(
+                            data.meta.error ||
+                            "La API devolvió un error."
+                        );
+
+
+                    error.codigo =
+                        data.meta.codigo ||
+                        "";
+
+
+                    throw error;
 
                 }
 
@@ -233,9 +781,18 @@ async function refrescarDatosApp() {
     invalidarDatosApp();
 
 
-    return await obtenerDatosApp(
-        true
+    const data =
+        await obtenerDatosApp(
+            true
+        );
+
+
+    actualizarIdentidadCoro(
+        data
     );
+
+
+    return data;
 
 }
 
@@ -278,6 +835,356 @@ function abrirAccesoAdministracion() {
 
 
     inicializarGoogleLogin();
+
+}
+
+
+// ======================================================
+// GOOGLE IDENTITY COMPARTIDA
+// Administración + alta inicial de coordinador
+// ======================================================
+
+function asegurarGoogleIdentityInicializada() {
+
+    if (
+        window.location.protocol ===
+        "file:"
+    ) {
+
+        return false;
+
+    }
+
+
+    if (
+        googleIdentityInicializada
+    ) {
+
+        return true;
+
+    }
+
+
+    if (
+        typeof google === "undefined" ||
+        !google.accounts ||
+        !google.accounts.id
+    ) {
+
+        return false;
+
+    }
+
+
+    google.accounts.id.initialize({
+
+        client_id:
+            GOOGLE_CLIENT_ID,
+
+        callback:
+            manejarRespuestaGoogleCompartida
+
+    });
+
+
+    googleIdentityInicializada =
+        true;
+
+
+    return true;
+
+}
+
+
+function manejarRespuestaGoogleCompartida(
+    respuestaGoogle
+) {
+
+    const contexto =
+        googleLoginContexto;
+
+
+    googleLoginContexto =
+        "admin";
+
+
+    if (
+        contexto ===
+        "crearCoro"
+    ) {
+
+        manejarIdentidadGoogleNuevoCoro(
+            respuestaGoogle
+        );
+
+        return;
+
+    }
+
+
+    manejarLoginGoogle(
+        respuestaGoogle
+    );
+
+}
+
+
+async function manejarIdentidadGoogleNuevoCoro(
+    respuestaGoogle
+) {
+
+    const estado =
+        document.getElementById(
+            "appCorusNuevoCoroGoogleEstado"
+        );
+
+
+    nuevoCoroCredential =
+        "";
+
+    nuevoCoroGooglePerfil =
+        null;
+
+
+    if (
+        !respuestaGoogle ||
+        !respuestaGoogle.credential
+    ) {
+
+        if (estado) {
+
+            estado.textContent =
+                "No fue posible obtener tu cuenta de Google.";
+
+            estado.style.color =
+                "#c62828";
+
+        }
+
+
+        return;
+
+    }
+
+
+    if (estado) {
+
+        estado.textContent =
+            "Validando cuenta de Google...";
+
+        estado.style.color =
+            "#607d8b";
+
+    }
+
+
+    try {
+
+        const respuesta =
+            await fetch(
+                URL_API,
+                {
+                    method:
+                        "POST",
+
+                    body:
+                        JSON.stringify({
+
+                            accion:
+                                "validarCreadorCoro",
+
+                            credential:
+                                respuestaGoogle.credential
+
+                        })
+                }
+            );
+
+
+        const resultado =
+            await respuesta.json();
+
+
+        if (
+            !resultado.ok
+        ) {
+
+            throw new Error(
+                resultado.error ||
+                "No fue posible validar la cuenta de Google."
+            );
+
+        }
+
+
+        nuevoCoroCredential =
+            respuestaGoogle.credential;
+
+
+        nuevoCoroGooglePerfil = {
+
+            email:
+                resultado.email ||
+                "",
+
+            nombre:
+                resultado.nombre ||
+                ""
+
+        };
+
+
+        if (estado) {
+
+            estado.textContent =
+                "✓ Coordinador: " +
+                (
+                    resultado.nombre ||
+                    resultado.email ||
+                    "Cuenta Google validada"
+                );
+
+            estado.style.color =
+                "#2e7d32";
+
+        }
+
+
+    } catch(error) {
+
+        nuevoCoroCredential =
+            "";
+
+        nuevoCoroGooglePerfil =
+            null;
+
+
+        if (estado) {
+
+            estado.textContent =
+                error.message ||
+                "No fue posible validar la cuenta de Google.";
+
+            estado.style.color =
+                "#c62828";
+
+        }
+
+    }
+
+}
+
+
+function inicializarGoogleNuevoCoro() {
+
+    const contenedor =
+        document.getElementById(
+            "appCorusNuevoCoroGoogleButton"
+        );
+
+
+    const estado =
+        document.getElementById(
+            "appCorusNuevoCoroGoogleEstado"
+        );
+
+
+    if (
+        !contenedor
+    ) {
+
+        return;
+
+    }
+
+
+    if (
+        !asegurarGoogleIdentityInicializada()
+    ) {
+
+        if (estado) {
+
+            estado.textContent =
+                "Cargando acceso con Google...";
+
+        }
+
+
+        setTimeout(
+            () => {
+
+                const formulario =
+                    document.getElementById(
+                        "appCorusCrearCoroFormulario"
+                    );
+
+
+                if (
+                    formulario &&
+                    formulario.style.display !==
+                        "none"
+                ) {
+
+                    inicializarGoogleNuevoCoro();
+
+                }
+
+            },
+            500
+        );
+
+
+        return;
+
+    }
+
+
+    if (
+        contenedor.dataset.renderizado ===
+        "1"
+    ) {
+
+        return;
+
+    }
+
+
+    google.accounts.id.renderButton(
+
+        contenedor,
+
+        {
+
+            theme:
+                "outline",
+
+            size:
+                "large",
+
+            shape:
+                "pill",
+
+            text:
+                "continue_with",
+
+            width:
+                280,
+
+            click_listener:
+                () => {
+
+                    googleLoginContexto =
+                        "crearCoro";
+
+                }
+
+        }
+
+    );
+
+
+    contenedor.dataset.renderizado =
+        "1";
 
 }
 
@@ -345,13 +1252,17 @@ function inicializarGoogleLogin() {
 
 
     if (
-        typeof google === "undefined" ||
-        !google.accounts ||
-        !google.accounts.id
+        !asegurarGoogleIdentityInicializada()
     ) {
 
         console.log(
             "Google Identity todavía no está disponible."
+        );
+
+
+        setTimeout(
+            inicializarGoogleLogin,
+            500
         );
 
 
@@ -375,17 +1286,6 @@ function inicializarGoogleLogin() {
     }
 
 
-    google.accounts.id.initialize({
-
-        client_id:
-            GOOGLE_CLIENT_ID,
-
-        callback:
-            manejarLoginGoogle
-
-    });
-
-
     google.accounts.id.renderButton(
 
         contenedor,
@@ -405,7 +1305,15 @@ function inicializarGoogleLogin() {
                 "continue_with",
 
             width:
-                280
+                280,
+
+            click_listener:
+                () => {
+
+                    googleLoginContexto =
+                        "admin";
+
+                }
 
         }
 
@@ -516,6 +1424,20 @@ async function manejarLoginGoogle(
             resultado.usuario;
 
 
+        // El caché de esquemas depende del alcance del usuario autenticado.
+        invalidarDatosAdminEsquemas();
+
+
+        /*
+           Administración nunca debe heredar el coro que estaba
+           abierto públicamente. El backend ya validó el idCoro
+           del coordinador; usamos ese mismo coro como contexto.
+        */
+        sincronizarCoroAdministrador(
+            adminUsuario
+        );
+
+
         mostrarPanelAdministracion(
             resultado.usuario
         );
@@ -555,6 +1477,11 @@ async function manejarLoginGoogle(
 function mostrarPanelAdministracion(
     usuario
 ) {
+
+    actualizarIdentidadAdministrador(
+        usuario
+    );
+
 
     const seccion =
         document.getElementById(
@@ -618,11 +1545,11 @@ function mostrarPanelAdministracion(
                     <div>
 
                         <strong>
-                            Eventos
+                            Actividades
                         </strong>
 
                         <small>
-                            Crear y administrar eventos
+                            Celebraciones, ensayos y eventos
                         </small>
 
                     </div>
@@ -652,7 +1579,7 @@ function mostrarPanelAdministracion(
                         </strong>
 
                         <small>
-                            Crear y modificar esquemas
+                            Preparar y administrar repertorios
                         </small>
 
                     </div>
@@ -710,6 +1637,11 @@ async function abrirAdminEventos(
     datosPrecargados = null
 ) {
 
+    actualizarIdentidadAdministrador(
+        adminUsuario
+    );
+
+
     if (
         !adminUsuario ||
         !adminCredential
@@ -758,33 +1690,51 @@ async function abrirAdminEventos(
 
 
                     <h2>
-                        📅 Eventos
+                        📅 Actividades
                     </h2>
 
 
                     <p>
 
-                        Administra las actividades de
                         ${
-                            escaparHtml(
-                                adminUsuario.nombreCoro ||
-                                "tu coro"
+                            esAdministradorGeneral(
+                                adminUsuario
                             )
-                        }.
+                                ? "Administra los eventos globales de AppCorus."
+                                : `Administra las actividades de ${
+                                    escaparHtml(
+                                        adminUsuario.nombreCoro ||
+                                        "tu coro"
+                                    )
+                                }.`
+                        }
 
                     </p>
 
                 </div>
 
 
-                <button
-                    id="btnNuevoEvento"
-                    class="admin-nuevo-evento"
-                    type="button">
+                <div class="admin-acciones-cabecera">
 
-                    + Nuevo evento
+                    <button
+                        id="btnNuevaActividad"
+                        class="admin-nuevo-evento"
+                        type="button">
 
-                </button>
+                        + Nueva actividad
+
+                    </button>
+
+                    <button
+                        id="btnNuevoEvento"
+                        class="admin-nuevo-evento admin-nuevo-evento-secundario"
+                        type="button">
+
+                        Evento independiente
+
+                    </button>
+
+                </div>
 
             </div>
 
@@ -828,6 +1778,20 @@ async function abrirAdminEventos(
 
     document
         .getElementById(
+            "btnNuevaActividad"
+        )
+        ?.addEventListener(
+
+            "click",
+
+            () =>
+                abrirFormularioNuevaActividad()
+
+        );
+
+
+    document
+        .getElementById(
             "btnNuevoEvento"
         )
         ?.addEventListener(
@@ -847,12 +1811,62 @@ async function abrirAdminEventos(
         // SI LOS DATOS ESTÁN EN CACHÉ
         // ======================================
 
-        const data =
+        const datosRecibidos =
             datosPrecargados ||
-            await obtenerDatosApp();
+            null;
 
 
-        const eventos =
+        const esGeneral =
+            esAdministradorGeneral(
+                adminUsuario
+            );
+
+
+        const cacheCorrespondeAlAdmin =
+            esGeneral
+                ? Boolean(
+                    datosRecibidos &&
+                    datosRecibidos.meta
+                )
+                : (
+                    datosRecibidos &&
+                    datosRecibidos.meta &&
+                    String(
+                        datosRecibidos.meta.idCoro ||
+                        ""
+                    )
+                    .trim()
+                    .toUpperCase() ===
+                    String(
+                        adminUsuario.idCoro ||
+                        ""
+                    )
+                    .trim()
+                    .toUpperCase()
+                );
+
+
+        if (
+            datosRecibidos &&
+            !cacheCorrespondeAlAdmin
+        ) {
+
+            sincronizarCoroAdministrador(
+                adminUsuario
+            );
+
+        }
+
+
+        const data =
+            cacheCorrespondeAlAdmin
+                ? datosRecibidos
+                : await obtenerDatosApp(
+                    true
+                );
+
+
+        const eventosTodos =
             Array.isArray(
                 data.eventos
             )
@@ -860,6 +1874,55 @@ async function abrirAdminEventos(
                 ? [...data.eventos]
 
                 : [];
+
+
+        const eventos =
+            eventosTodos.filter(
+                evento => {
+
+                    const alcance =
+                        String(
+                            evento.alcance ||
+                            ""
+                        )
+                        .trim()
+                        .toUpperCase();
+
+
+                    const idCoroEvento =
+                        String(
+                            evento.idCoro ||
+                            ""
+                        )
+                        .trim()
+                        .toUpperCase();
+
+
+                    if (esGeneral) {
+
+                        return (
+                            alcance ===
+                            "GLOBAL"
+                        );
+
+                    }
+
+
+                    return (
+                        alcance ===
+                            "CORO"
+                        &&
+                        idCoroEvento ===
+                            String(
+                                adminUsuario.idCoro ||
+                                ""
+                            )
+                            .trim()
+                            .toUpperCase()
+                    );
+
+                }
+            );
 
 
         eventos.sort(
@@ -1420,6 +2483,560 @@ function escaparHtml(
 }
 
 
+
+
+// ======================================================
+// APPCORUS UX - NUEVA ACTIVIDAD INTEGRADA
+// Celebración + ensayos + esquema en un mismo flujo.
+// Esta versión se prueba primero en local.
+// ======================================================
+
+let appCorusActividadDatos = null;
+let appCorusActividadArchivos = null;
+let appCorusActividadEnsayoSecuencia = 0;
+
+async function abrirFormularioNuevaActividad() {
+
+    if (!adminUsuario || !adminCredential) {
+        abrirAccesoAdministracion();
+        return;
+    }
+
+    const seccion = document.getElementById("administracion");
+    if (!seccion) return;
+
+    seccion.innerHTML = `
+        <div class="admin-formulario-evento appcorus-actividad-pantalla">
+            <button id="btnVolverActividades" class="admin-volver" type="button">← Actividades</button>
+
+            <div class="admin-formulario-encabezado">
+                <div class="admin-formulario-icono">🗓️</div>
+                <div>
+                    <h2>Nueva actividad</h2>
+                    <p>${
+                        esAdministradorGeneral(adminUsuario)
+                            ? "Actividad general · visible para todos los coros"
+                            : escaparHtml(adminUsuario.nombreCoro || "")
+                    }</p>
+                </div>
+            </div>
+
+            <div id="appCorusActividadContenido">
+                <div class="admin-validando">Preparando actividad...</div>
+            </div>
+        </div>
+    `;
+
+    document.getElementById("btnVolverActividades")?.addEventListener("click", () => abrirAdminEventos());
+
+    try {
+        const [datos, archivos] = await Promise.all([
+            obtenerDatosAdminEsquemas(),
+            v35ObtenerArchivosCantos().catch(() => ({ ok:true, archivos:[] }))
+        ]);
+
+        appCorusActividadDatos = datos;
+        appCorusActividadArchivos = archivos;
+        renderizarFormularioNuevaActividadUX(datos, archivos);
+
+    } catch(error) {
+        console.error("Error cargando Nueva actividad:", error);
+        const contenido = document.getElementById("appCorusActividadContenido");
+        if (contenido) {
+            contenido.innerHTML = `<div class="admin-error">${escaparHtml(error.message || "No fue posible cargar la actividad.")}</div>`;
+        }
+    }
+}
+
+function renderizarFormularioNuevaActividadUX(datos, archivos) {
+
+    const contenido = document.getElementById("appCorusActividadContenido");
+    if (!contenido) return;
+
+    const catalogos = datos && datos.catalogos || {};
+    const tiposEvento = (Array.isArray(catalogos.tiposEvento) ? catalogos.tiposEvento : [])
+        .filter(tipo => !normalizarTextoEsquema(tipo).includes("ensayo"));
+    const lugares = Array.isArray(catalogos.lugares) ? catalogos.lugares : [];
+    const tiposEsquema = Array.isArray(catalogos.tiposEsquema) ? catalogos.tiposEsquema : [];
+    const momentos = Array.isArray(catalogos.momentosMisa) && catalogos.momentosMisa.length
+        ? catalogos.momentosMisa
+        : ["Entrada","Kyrie","Gloria","Salmo","Aleluya","Ofertorio","Santo","Cordero","Comunión","PostComunión","Salida"];
+
+    const opcionesTipo = tiposEvento.map(tipo => `<option value="${escaparHtml(tipo)}">${escaparHtml(tipo)}</option>`).join("");
+    const opcionesLugar = lugares.map(lugar => `<option value="${escaparHtml(lugar)}">${escaparHtml(lugar)}</option>`).join("");
+    const opcionesTipoEsquema = tiposEsquema.map(tipo => `<option value="${escaparHtml(tipo)}">${escaparHtml(tipo)}</option>`).join("");
+
+    const camposMomentos = momentos.map(momento => `
+        <div class="appcorus-actividad-momento" data-momento="${escaparHtml(momento)}">
+            <div class="appcorus-actividad-momento-nombre">${escaparHtml(momento)}</div>
+            <select class="appcorus-actividad-canto-select" data-momento="${escaparHtml(momento)}">
+                ${v35OpcionesCanto(momento, archivos || {}, "", "")}
+            </select>
+            <input class="appcorus-actividad-canto-obs" type="text" maxlength="200" placeholder="Nota opcional">
+        </div>
+    `).join("");
+
+    contenido.innerHTML = `
+        <form id="formNuevaActividadUX" class="admin-evento-form appcorus-actividad-form">
+
+            <nav class="appcorus-proceso" data-appcorus-proceso aria-label="Progreso de la actividad">
+                <button type="button" class="appcorus-proceso-paso activo" data-target="actividadPaso1">
+                    <span>1</span><div><strong>Celebración</strong><small>Evento principal</small></div>
+                </button>
+                <button type="button" class="appcorus-proceso-paso" data-target="actividadPaso2">
+                    <span>2</span><div><strong>Ensayos</strong><small>Preparación</small></div>
+                </button>
+                <button type="button" class="appcorus-proceso-paso" data-target="actividadPaso3">
+                    <span>3</span><div><strong>Esquema</strong><small>Repertorio</small></div>
+                </button>
+                <button type="button" class="appcorus-proceso-paso" data-target="actividadPaso4">
+                    <span>4</span><div><strong>Revisar</strong><small>Crear</small></div>
+                </button>
+            </nav>
+
+            <section id="actividadPaso1" class="appcorus-proceso-seccion appcorus-actividad-bloque" data-proceso-paso="1">
+                <div class="appcorus-actividad-titulo-bloque">
+                    <div><span>⛪</span><div><h3>Celebración</h3><p>Es el evento principal de esta actividad.</p></div></div>
+                    <span class="appcorus-actividad-etiqueta">Obligatorio</span>
+                </div>
+
+                <div class="admin-form-fila">
+                    <div class="admin-form-campo">
+                        <label for="actividadFecha">Fecha *</label>
+                        <input id="actividadFecha" type="date" required>
+                    </div>
+                    <div class="admin-form-campo">
+                        <label for="actividadHora">Hora *</label>
+                        <input id="actividadHora" type="time" required>
+                    </div>
+                </div>
+
+                <div class="admin-form-campo">
+                    <label for="actividadTipo">Tipo *</label>
+                    <select id="actividadTipo" required>
+                        <option value="">Selecciona un tipo</option>
+                        ${opcionesTipo}
+                    </select>
+                </div>
+
+                <div class="admin-form-campo">
+                    <label for="actividadDescripcion">Nombre o descripción *</label>
+                    <input id="actividadDescripcion" type="text" maxlength="150" placeholder="Ej. Misa dominical" required>
+                </div>
+
+                <div class="admin-form-campo">
+                    <label for="actividadLugar">Lugar *</label>
+                    <select id="actividadLugar" required>
+                        <option value="">Selecciona un lugar</option>
+                        ${opcionesLugar}
+                    </select>
+                </div>
+
+                <div class="admin-form-campo">
+                    <label for="actividadReferencia">Notas <small>Opcional</small></label>
+                    <input id="actividadReferencia" type="text" maxlength="200" placeholder="Indicaciones o información adicional">
+                </div>
+            </section>
+
+            <section id="actividadPaso2" class="appcorus-proceso-seccion appcorus-actividad-bloque" data-proceso-paso="2">
+                <div class="appcorus-actividad-titulo-bloque">
+                    <div><span>🎼</span><div><h3>Ensayos de preparación</h3><p>Agrega ninguno, uno o varios ensayos relacionados.</p></div></div>
+                    <span class="appcorus-actividad-etiqueta">Opcional</span>
+                </div>
+
+                <div class="appcorus-actividad-opciones">
+                    <label class="appcorus-actividad-opcion">
+                        <input type="radio" name="actividadEnsayosModo" id="actividadSinEnsayos" value="no">
+                        <span><strong>Sin ensayo</strong><small>Solo crear la celebración.</small></span>
+                    </label>
+                    <label class="appcorus-actividad-opcion">
+                        <input type="radio" name="actividadEnsayosModo" id="actividadConEnsayos" value="si" checked>
+                        <span><strong>Con ensayo(s)</strong><small>Quedarán dentro de la misma actividad.</small></span>
+                    </label>
+                </div>
+
+                <div id="actividadZonaEnsayos" class="appcorus-actividad-subzona">
+                    <div id="actividadListaEnsayos"></div>
+                    <button id="btnActividadAgregarEnsayo" class="appcorus-actividad-btn-secundario" type="button">+ Agregar otro ensayo</button>
+                    <div id="actividadAdvertenciaFecha" class="appcorus-actividad-advertencia" hidden>⚠️ Hay un ensayo programado después de la celebración.</div>
+                </div>
+            </section>
+
+            <section id="actividadPaso3" class="appcorus-proceso-seccion appcorus-actividad-bloque" data-proceso-paso="3">
+                <div class="appcorus-actividad-titulo-bloque">
+                    <div><span>🎵</span><div><h3>Esquema</h3><p>El evento ya queda asociado automáticamente; no tendrás que seleccionarlo otra vez.</p></div></div>
+                    <span class="appcorus-actividad-etiqueta">Integrado</span>
+                </div>
+
+                <div class="appcorus-actividad-opciones">
+                    <label class="appcorus-actividad-opcion">
+                        <input type="radio" name="actividadEsquemaModo" id="actividadEsquemaAhora" value="ahora" checked>
+                        <span><strong>Preparar ahora</strong><small>Crear el esquema junto con la actividad.</small></span>
+                    </label>
+                    <label class="appcorus-actividad-opcion">
+                        <input type="radio" name="actividadEsquemaModo" id="actividadEsquemaDespues" value="despues">
+                        <span><strong>Prepararlo después</strong><small>La actividad quedará lista y el esquema pendiente.</small></span>
+                    </label>
+                </div>
+
+                <div id="actividadBloqueEsquema" class="appcorus-actividad-esquema-box">
+                    <div class="admin-form-fila">
+                        <div class="admin-form-campo">
+                            <label for="actividadTipoEsquema">Tipo de esquema *</label>
+                            <select id="actividadTipoEsquema">
+                                <option value="">Selecciona un tipo</option>
+                                ${opcionesTipoEsquema}
+                            </select>
+                        </div>
+                        <div class="admin-form-campo">
+                            <label for="actividadDescripcionEsquema">Descripción *</label>
+                            <input id="actividadDescripcionEsquema" type="text" maxlength="200" placeholder="Ej. Esquema Misa Dominical">
+                        </div>
+                    </div>
+
+                    <div class="admin-form-campo">
+                        <label for="actividadObservacionesEsquema">Observaciones <small>Opcional</small></label>
+                        <input id="actividadObservacionesEsquema" type="text" maxlength="500" placeholder="Tonalidades o indicaciones para músicos">
+                    </div>
+
+                    <div class="appcorus-actividad-cantos-cabecera">
+                        <strong>Cantos por momento</strong>
+                        <small>${Array.isArray(archivos && archivos.archivos) ? archivos.archivos.length : 0} archivo(s) disponibles</small>
+                    </div>
+                    <div class="appcorus-actividad-momentos">${camposMomentos}</div>
+                </div>
+            </section>
+
+            <section id="actividadPaso4" class="appcorus-proceso-seccion appcorus-actividad-bloque" data-proceso-paso="4">
+                <div class="appcorus-actividad-titulo-bloque">
+                    <div><span>✓</span><div><h3>Revisión</h3><p>Comprueba qué va a crear AppCorus antes de guardar.</p></div></div>
+                </div>
+
+                <div class="appcorus-actividad-resumen">
+                    <div class="appcorus-actividad-resumen-principal">
+                        <strong id="actividadResumenTitulo">⛪ Celebración</strong>
+                        <span id="actividadResumenFecha">📅 —</span>
+                        <span id="actividadResumenLugar">📍 —</span>
+                    </div>
+                    <div class="appcorus-actividad-resumen-seccion">
+                        <strong>🎼 Ensayos</strong>
+                        <div id="actividadResumenEnsayos">Sin ensayos.</div>
+                    </div>
+                    <div class="appcorus-actividad-resumen-seccion appcorus-actividad-resumen-esquema">
+                        <strong>🎵 Esquema</strong>
+                        <div id="actividadResumenEsquema">Pendiente.</div>
+                    </div>
+                </div>
+
+                <div id="actividadMensaje"></div>
+
+                <div class="admin-form-acciones appcorus-actividad-acciones-finales">
+                    <button id="btnCancelarNuevaActividad" type="button" class="admin-btn-cancelar">Cancelar</button>
+                    <button id="btnGuardarNuevaActividad" type="submit" class="admin-btn-guardar">Crear actividad</button>
+                </div>
+            </section>
+
+        </form>
+    `;
+
+    appCorusActividadEnsayoSecuencia = 0;
+    appCorusActividadAgregarEnsayoUX(lugares);
+
+    const hoy = new Date();
+    const yyyy = hoy.getFullYear();
+    const mm = String(hoy.getMonth()+1).padStart(2,"0");
+    const dd = String(hoy.getDate()).padStart(2,"0");
+    const fechaInput = document.getElementById("actividadFecha");
+    if (fechaInput) fechaInput.value = `${yyyy}-${mm}-${dd}`;
+
+    document.getElementById("btnActividadAgregarEnsayo")?.addEventListener("click", () => appCorusActividadAgregarEnsayoUX(lugares));
+    document.getElementById("btnCancelarNuevaActividad")?.addEventListener("click", () => abrirAdminEventos());
+    document.getElementById("formNuevaActividadUX")?.addEventListener("submit", event => {
+        event.preventDefault();
+        guardarNuevaActividadUX();
+    });
+
+    document.querySelectorAll('#formNuevaActividadUX input, #formNuevaActividadUX select, #formNuevaActividadUX textarea').forEach(control => {
+        control.addEventListener("input", appCorusActividadActualizarUX);
+        control.addEventListener("change", appCorusActividadActualizarUX);
+    });
+
+    document.getElementById("actividadDescripcion")?.addEventListener("input", () => {
+        const esquema = document.getElementById("actividadDescripcionEsquema");
+        if (esquema && !esquema.dataset.usuarioEdito) {
+            esquema.value = "Esquema " + (document.getElementById("actividadDescripcion")?.value || "");
+        }
+        appCorusActividadActualizarUX();
+    });
+    document.getElementById("actividadDescripcionEsquema")?.addEventListener("input", event => {
+        event.currentTarget.dataset.usuarioEdito = "1";
+    });
+
+    appCorusActividadActualizarUX();
+}
+
+function appCorusActividadAgregarEnsayoUX(lugares = []) {
+    const lista = document.getElementById("actividadListaEnsayos");
+    if (!lista) return;
+
+    appCorusActividadEnsayoSecuencia++;
+    const id = appCorusActividadEnsayoSecuencia;
+    const opcionesLugar = (Array.isArray(lugares) ? lugares : []).map(lugar => `<option value="${escaparHtml(lugar)}">${escaparHtml(lugar)}</option>`).join("");
+
+    const card = document.createElement("div");
+    card.className = "appcorus-actividad-ensayo-card";
+    card.dataset.ensayoId = String(id);
+    card.innerHTML = `
+        <div class="appcorus-actividad-ensayo-cabecera">
+            <strong>Ensayo</strong>
+            <button type="button" class="appcorus-actividad-quitar">Quitar</button>
+        </div>
+        <div class="admin-form-fila">
+            <div class="admin-form-campo">
+                <label>Fecha *</label>
+                <input class="actividad-ensayo-fecha" type="date">
+            </div>
+            <div class="admin-form-campo">
+                <label>Hora *</label>
+                <input class="actividad-ensayo-hora" type="time" value="19:00">
+            </div>
+        </div>
+        <div class="admin-form-campo">
+            <label>Lugar *</label>
+            <select class="actividad-ensayo-lugar">
+                <option value="">Selecciona un lugar</option>
+                ${opcionesLugar}
+            </select>
+        </div>
+        <div class="admin-form-campo">
+            <label>Descripción <small>Opcional</small></label>
+            <input class="actividad-ensayo-descripcion" type="text" maxlength="150" placeholder="Ej. Ensayo general de repertorio">
+        </div>
+    `;
+
+    lista.appendChild(card);
+    appCorusActividadRenumerarEnsayosUX();
+
+    card.querySelector(".appcorus-actividad-quitar")?.addEventListener("click", () => {
+        card.remove();
+        appCorusActividadRenumerarEnsayosUX();
+        appCorusActividadActualizarUX();
+    });
+
+    card.querySelectorAll("input,select").forEach(control => {
+        control.addEventListener("input", appCorusActividadActualizarUX);
+        control.addEventListener("change", appCorusActividadActualizarUX);
+    });
+}
+
+function appCorusActividadRenumerarEnsayosUX() {
+    document.querySelectorAll(".appcorus-actividad-ensayo-card").forEach((card, indice) => {
+        const titulo = card.querySelector(".appcorus-actividad-ensayo-cabecera strong");
+        if (titulo) titulo.textContent = `Ensayo ${indice + 1}`;
+    });
+}
+
+function appCorusActividadEnsayosUX() {
+    return Array.from(document.querySelectorAll(".appcorus-actividad-ensayo-card")).map(card => ({
+        fecha: card.querySelector(".actividad-ensayo-fecha")?.value || "",
+        hora: card.querySelector(".actividad-ensayo-hora")?.value || "",
+        lugar: card.querySelector(".actividad-ensayo-lugar")?.value || "",
+        descripcion: card.querySelector(".actividad-ensayo-descripcion")?.value.trim() || "",
+        referencia: "Ensayo ligado a actividad",
+        activo: true
+    }));
+}
+
+function appCorusActividadDetallesEsquemaUX() {
+    const detalles = [];
+    document.querySelectorAll(".appcorus-actividad-momento").forEach(fila => {
+        const select = fila.querySelector(".appcorus-actividad-canto-select");
+        const idArchivo = String(select?.value || "").trim();
+        if (!idArchivo || idArchivo === "__legacy__") return;
+        const opcion = select.options[select.selectedIndex];
+        const canto = String(opcion?.dataset?.nombre || opcion?.textContent || "").trim();
+        if (!canto) return;
+        detalles.push({
+            momento: fila.dataset.momento || "",
+            canto,
+            observaciones: fila.querySelector(".appcorus-actividad-canto-obs")?.value.trim() || "",
+            idArchivo
+        });
+    });
+    return detalles;
+}
+
+function appCorusActividadEsquemaAhoraUX() {
+    return !!document.getElementById("actividadEsquemaAhora")?.checked;
+}
+
+function appCorusActividadFormularioValidoUX() {
+    const base = !!(
+        document.getElementById("actividadFecha")?.value &&
+        document.getElementById("actividadHora")?.value &&
+        document.getElementById("actividadTipo")?.value &&
+        document.getElementById("actividadDescripcion")?.value.trim() &&
+        document.getElementById("actividadLugar")?.value
+    );
+
+    const conEnsayos = !!document.getElementById("actividadConEnsayos")?.checked;
+    const ensayos = conEnsayos ? appCorusActividadEnsayosUX() : [];
+    const ensayosOk = !conEnsayos || (ensayos.length > 0 && ensayos.every(item => item.fecha && item.hora && item.lugar));
+
+    const esquemaOk = !appCorusActividadEsquemaAhoraUX() || !!(
+        document.getElementById("actividadTipoEsquema")?.value &&
+        document.getElementById("actividadDescripcionEsquema")?.value.trim()
+    );
+
+    return base && ensayosOk && esquemaOk;
+}
+
+function appCorusActividadActualizarUX() {
+    const zonaEnsayos = document.getElementById("actividadZonaEnsayos");
+    const conEnsayos = !!document.getElementById("actividadConEnsayos")?.checked;
+    if (zonaEnsayos) zonaEnsayos.style.display = conEnsayos ? "block" : "none";
+
+    const bloqueEsquema = document.getElementById("actividadBloqueEsquema");
+    if (bloqueEsquema) bloqueEsquema.style.display = appCorusActividadEsquemaAhoraUX() ? "block" : "none";
+
+    const descripcion = document.getElementById("actividadDescripcion")?.value.trim() || document.getElementById("actividadTipo")?.value || "Celebración";
+    const fecha = document.getElementById("actividadFecha")?.value || "";
+    const hora = document.getElementById("actividadHora")?.value || "";
+    const lugar = document.getElementById("actividadLugar")?.value || "";
+
+    const titulo = document.getElementById("actividadResumenTitulo");
+    const resumenFecha = document.getElementById("actividadResumenFecha");
+    const resumenLugar = document.getElementById("actividadResumenLugar");
+    if (titulo) titulo.textContent = "⛪ " + descripcion;
+    if (resumenFecha) resumenFecha.textContent = `📅 ${appCorusFechaVisualUX(fecha)}${hora ? " · " + hora : ""}`;
+    if (resumenLugar) resumenLugar.textContent = "📍 " + (lugar || "Por definir");
+
+    const ensayos = conEnsayos ? appCorusActividadEnsayosUX() : [];
+    const resumenEnsayos = document.getElementById("actividadResumenEnsayos");
+    if (resumenEnsayos) {
+        resumenEnsayos.innerHTML = ensayos.length
+            ? ensayos.map((item, indice) => `<div>Ensayo ${indice+1}: ${escaparHtml(appCorusFechaVisualUX(item.fecha))}${item.hora ? " · " + escaparHtml(item.hora) : ""}${item.lugar ? " · " + escaparHtml(item.lugar) : ""}</div>`).join("")
+            : "Sin ensayos asociados.";
+    }
+
+    const resumenEsquema = document.getElementById("actividadResumenEsquema");
+    if (resumenEsquema) {
+        resumenEsquema.textContent = appCorusActividadEsquemaAhoraUX()
+            ? `${document.getElementById("actividadDescripcionEsquema")?.value.trim() || "Esquema"} · ${appCorusActividadDetallesEsquemaUX().length} canto(s) seleccionado(s)`
+            : "Pendiente. Podrás prepararlo después desde la actividad.";
+    }
+
+    const advertencia = document.getElementById("actividadAdvertenciaFecha");
+    if (advertencia) {
+        advertencia.hidden = !ensayos.some(item => item.fecha && fecha && item.fecha > fecha);
+    }
+
+    const boton = document.getElementById("btnGuardarNuevaActividad");
+    if (boton && !boton.dataset.guardando) {
+        boton.disabled = !appCorusActividadFormularioValidoUX();
+    }
+}
+
+function appCorusFechaVisualUX(fecha) {
+    if (!fecha) return "—";
+    const partes = String(fecha).split("-");
+    if (partes.length !== 3) return fecha;
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+async function guardarNuevaActividadUX() {
+    if (!appCorusActividadFormularioValidoUX()) {
+        const mensaje = document.getElementById("actividadMensaje");
+        if (mensaje) mensaje.innerHTML = `<div class="admin-error">Revisa los campos obligatorios antes de crear la actividad.</div>`;
+        return;
+    }
+
+    const boton = document.getElementById("btnGuardarNuevaActividad");
+    const mensaje = document.getElementById("actividadMensaje");
+    if (boton) {
+        boton.dataset.guardando = "1";
+        boton.disabled = true;
+        boton.textContent = "Creando actividad...";
+    }
+    if (mensaje) mensaje.innerHTML = `<div class="admin-validando">Creando celebración y ensayos...</div>`;
+
+    let actividadCreada = null;
+
+    try {
+        const conEnsayos = !!document.getElementById("actividadConEnsayos")?.checked;
+        const actividad = {
+            modo: "CELEBRACION",
+            celebracion: {
+                fecha: document.getElementById("actividadFecha")?.value || "",
+                hora: document.getElementById("actividadHora")?.value || "",
+                tipo: document.getElementById("actividadTipo")?.value || "",
+                descripcion: document.getElementById("actividadDescripcion")?.value.trim() || "",
+                lugar: document.getElementById("actividadLugar")?.value || "",
+                referencia: document.getElementById("actividadReferencia")?.value.trim() || "",
+                activo: true
+            },
+            ensayos: conEnsayos ? appCorusActividadEnsayosUX() : []
+        };
+
+        const respuestaActividad = await fetch(URL_API, {
+            method: "POST",
+            body: JSON.stringify({
+                accion: "crearActividad",
+                credential: adminCredential,
+                actividad
+            })
+        });
+        actividadCreada = await respuestaActividad.json();
+        if (!actividadCreada.ok) throw new Error(actividadCreada.error || "No fue posible crear la actividad.");
+
+        let esquemaCreado = null;
+        if (appCorusActividadEsquemaAhoraUX()) {
+            if (mensaje) mensaje.innerHTML = `<div class="admin-validando">Actividad creada. Guardando esquema...</div>`;
+            const respuestaEsquema = await fetch(URL_API, {
+                method: "POST",
+                body: JSON.stringify({
+                    accion: "crearEsquema",
+                    credential: adminCredential,
+                    esquema: {
+                        tipoEsquema: document.getElementById("actividadTipoEsquema")?.value || "",
+                        descripcion: document.getElementById("actividadDescripcionEsquema")?.value.trim() || "",
+                        observaciones: document.getElementById("actividadObservacionesEsquema")?.value.trim() || "",
+                        idEventoCelebracion: actividadCreada.idEventoCelebracion || "",
+                        idsEventosEnsayo: actividadCreada.idsEnsayos || [],
+                        detalles: appCorusActividadDetallesEsquemaUX()
+                    }
+                })
+            });
+            esquemaCreado = await respuestaEsquema.json();
+            if (!esquemaCreado.ok) throw new Error(esquemaCreado.error || "La actividad se creó, pero no fue posible crear el esquema.");
+        }
+
+        invalidarDatosApp();
+        invalidarDatosAdminEsquemas();
+
+        if (mensaje) {
+            mensaje.innerHTML = `<div class="admin-exito">✅ Actividad creada correctamente.${esquemaCreado ? " El esquema quedó asociado automáticamente." : " El esquema quedó pendiente."}</div>`;
+        }
+        if (boton) boton.textContent = "Actividad creada ✓";
+
+        setTimeout(() => abrirAdminEventos(), 900);
+
+    } catch(error) {
+        console.error("Error creando actividad integrada:", error);
+        if (mensaje) {
+            mensaje.innerHTML = `<div class="admin-error">${escaparHtml(error.message || "No fue posible crear la actividad.")}${actividadCreada && actividadCreada.ok ? "<br><small>La celebración sí alcanzó a guardarse. Revisa Eventos antes de volver a intentar.</small>" : ""}</div>`;
+        }
+        if (boton) {
+            boton.textContent = "Crear actividad";
+            boton.disabled = false;
+        }
+    } finally {
+        if (boton) delete boton.dataset.guardando;
+        appCorusActividadActualizarUX();
+    }
+}
+
+
 // ======================================================
 // NUEVO EVENTO
 // ======================================================
@@ -1484,10 +3101,14 @@ async function abrirFormularioNuevoEvento(
 
                     <p>
                         ${
-                            escaparHtml(
-                                adminUsuario.nombreCoro ||
-                                ""
+                            esAdministradorGeneral(
+                                adminUsuario
                             )
+                                ? "Evento global · visible para todos los coros"
+                                : escaparHtml(
+                                    adminUsuario.nombreCoro ||
+                                    ""
+                                )
                         }
                     </p>
 
@@ -1672,6 +3293,19 @@ function renderizarFormularioNuevoEvento(
             id="formNuevoEvento"
             class="admin-evento-form">
 
+            <nav class="appcorus-proceso" data-appcorus-proceso aria-label="Progreso del evento">
+                <button type="button" class="appcorus-proceso-paso activo" data-target="eventoPaso1">
+                    <span>1</span><div><strong>Cuándo</strong><small>Fecha, hora y tipo</small></div>
+                </button>
+                <button type="button" class="appcorus-proceso-paso" data-target="eventoPaso2">
+                    <span>2</span><div><strong>Detalles</strong><small>Descripción y lugar</small></div>
+                </button>
+                <button type="button" class="appcorus-proceso-paso" data-target="eventoPaso3">
+                    <span>3</span><div><strong>Revisar</strong><small>Guardar</small></div>
+                </button>
+            </nav>
+
+            <section id="eventoPaso1" class="appcorus-proceso-seccion" data-proceso-paso="1">
 
             <div class="admin-form-fila">
 
@@ -1728,6 +3362,10 @@ function renderizarFormularioNuevoEvento(
 
             </div>
 
+
+            </section>
+
+            <section id="eventoPaso2" class="appcorus-proceso-seccion" data-proceso-paso="2">
 
             <div class="admin-form-campo">
 
@@ -1855,6 +3493,10 @@ function renderizarFormularioNuevoEvento(
             </label>
 
 
+            </section>
+
+            <section id="eventoPaso3" class="appcorus-proceso-seccion" data-proceso-paso="3">
+
             <div id="adminFormMensaje">
             </div>
 
@@ -1884,6 +3526,7 @@ function renderizarFormularioNuevoEvento(
 
             </div>
 
+            </section>
 
         </form>
 
@@ -4319,6 +5962,11 @@ async function abrirAdminEsquemas(
     datosPrecargados = null
 ) {
 
+    actualizarIdentidadAdministrador(
+        adminUsuario
+    );
+
+
     if (
         !adminUsuario ||
         !adminCredential
@@ -4373,14 +6021,18 @@ async function abrirAdminEsquemas(
 
                     <p>
 
-                        Administra los esquemas de
-
                         ${
-                            escaparHtml(
-                                adminUsuario.nombreCoro ||
-                                "tu coro"
+                            esAdministradorGeneral(
+                                adminUsuario
                             )
-                        }.
+                                ? "Administra los esquemas globales de AppCorus."
+                                : `Administra los esquemas de ${
+                                    escaparHtml(
+                                        adminUsuario.nombreCoro ||
+                                        "tu coro"
+                                    )
+                                }.`
+                        }
 
                     </p>
 
@@ -5479,8 +7131,22 @@ function renderizarFormularioNuevoEsquema(
             id="formNuevoEsquema"
             class="admin-evento-form">
 
+            <nav class="appcorus-proceso" data-appcorus-proceso aria-label="Progreso del esquema">
+                <button type="button" class="appcorus-proceso-paso activo" data-target="nuevoEsquemaPaso1">
+                    <span>1</span><div><strong>Información</strong><small>Tipo y descripción</small></div>
+                </button>
+                <button type="button" class="appcorus-proceso-paso" data-target="nuevoEsquemaPaso2">
+                    <span>2</span><div><strong>Celebración</strong><small>Evento asociado</small></div>
+                </button>
+                <button type="button" class="appcorus-proceso-paso" data-target="nuevoEsquemaPaso3">
+                    <span>3</span><div><strong>Cantos</strong><small>Repertorio</small></div>
+                </button>
+                <button type="button" class="appcorus-proceso-paso" data-target="nuevoEsquemaPaso4">
+                    <span>4</span><div><strong>Revisar</strong><small>Guardar</small></div>
+                </button>
+            </nav>
 
-            <div class="admin-esquema-seccion">
+            <div id="nuevoEsquemaPaso1" class="admin-esquema-seccion appcorus-proceso-seccion" data-proceso-paso="1">
 
                 <h3>
                     📖 Información general
@@ -5541,7 +7207,7 @@ function renderizarFormularioNuevoEsquema(
             </div>
 
 
-            <div class="admin-esquema-seccion">
+            <div id="nuevoEsquemaPaso2" class="admin-esquema-seccion appcorus-proceso-seccion" data-proceso-paso="2">
 
                 <h3>
                     ⛪ Celebración
@@ -5559,10 +7225,11 @@ function renderizarFormularioNuevoEsquema(
                     </label>
 
                     <select
-                        id="nuevoEsquemaCelebracion">
+                        id="nuevoEsquemaCelebracion"
+                        required>
 
                         <option value="">
-                            Sin celebración asignada
+                            Selecciona un evento
                         </option>
 
                         ${opcionesCelebracion}
@@ -5574,7 +7241,7 @@ function renderizarFormularioNuevoEsquema(
             </div>
 
 
-            <div class="admin-esquema-seccion">
+            <div id="nuevoEsquemaPaso3" class="admin-esquema-seccion appcorus-proceso-seccion" data-proceso-paso="3">
 
                 <h3>
                     🎵 Cantos
@@ -5593,6 +7260,8 @@ function renderizarFormularioNuevoEsquema(
 
             </div>
 
+
+            <section id="nuevoEsquemaPaso4" class="appcorus-proceso-seccion appcorus-revision-final" data-proceso-paso="4">
 
             <div id="adminNuevoEsquemaMensaje">
             </div>
@@ -5620,6 +7289,8 @@ function renderizarFormularioNuevoEsquema(
                 </button>
 
             </div>
+
+            </section>
 
         </form>
 
@@ -6539,8 +8210,22 @@ function abrirFormularioEditarEsquema(
                 id="formEditarEsquema"
                 class="admin-evento-form">
 
+                <nav class="appcorus-proceso" data-appcorus-proceso aria-label="Progreso de edición">
+                    <button type="button" class="appcorus-proceso-paso activo" data-target="editarEsquemaPaso1">
+                        <span>1</span><div><strong>Información</strong><small>Datos generales</small></div>
+                    </button>
+                    <button type="button" class="appcorus-proceso-paso" data-target="editarEsquemaPaso2">
+                        <span>2</span><div><strong>Celebración</strong><small>Evento asociado</small></div>
+                    </button>
+                    <button type="button" class="appcorus-proceso-paso" data-target="editarEsquemaPaso3">
+                        <span>3</span><div><strong>Cantos</strong><small>Repertorio</small></div>
+                    </button>
+                    <button type="button" class="appcorus-proceso-paso" data-target="editarEsquemaPaso4">
+                        <span>4</span><div><strong>Revisar</strong><small>Guardar</small></div>
+                    </button>
+                </nav>
 
-                <div class="admin-esquema-seccion">
+                <div id="editarEsquemaPaso1" class="admin-esquema-seccion appcorus-proceso-seccion" data-proceso-paso="1">
 
                     <h3>
                         📖 Información general
@@ -6603,7 +8288,7 @@ function abrirFormularioEditarEsquema(
                 </div>
 
 
-                <div class="admin-esquema-seccion">
+                <div id="editarEsquemaPaso2" class="admin-esquema-seccion appcorus-proceso-seccion" data-proceso-paso="2">
 
                     <h3>
                         ⛪ Celebración
@@ -6621,10 +8306,11 @@ function abrirFormularioEditarEsquema(
                         </label>
 
                         <select
-                            id="editarEsquemaCelebracion">
+                            id="editarEsquemaCelebracion"
+                            required>
 
                             <option value="">
-                                Sin celebración asignada
+                                Selecciona un evento
                             </option>
 
                             ${opcionesCelebracion}
@@ -6636,7 +8322,7 @@ function abrirFormularioEditarEsquema(
                 </div>
 
 
-                <div class="admin-esquema-seccion">
+                <div id="editarEsquemaPaso3" class="admin-esquema-seccion appcorus-proceso-seccion" data-proceso-paso="3">
 
                     <h3>
                         🎵 Cantos
@@ -6655,6 +8341,8 @@ function abrirFormularioEditarEsquema(
 
                 </div>
 
+
+                <section id="editarEsquemaPaso4" class="appcorus-proceso-seccion appcorus-revision-final" data-proceso-paso="4">
 
                 <div id="adminEditarEsquemaMensaje">
                 </div>
@@ -6682,6 +8370,8 @@ function abrirFormularioEditarEsquema(
                     </button>
 
                 </div>
+
+                </section>
 
             </form>
 
@@ -7290,6 +8980,23 @@ async function eliminarEsquemaAdmin(
 // ======================================================
 
 function mostrarSeccion(id) {
+
+    /*
+       Al salir de Administración restauramos la identidad
+       del coro público seleccionado en la URL.
+    */
+    if (
+        id !== "administracion" &&
+        appDataCache
+    ) {
+
+        actualizarIdentidadCoro(
+            appDataCache
+        );
+
+    }
+
+
     // ==================================================
     // APAGAR AFINADOR AL SALIR DE SU SECCIÓN
     // ==================================================
@@ -7372,6 +9079,95 @@ function mostrarSeccion(id) {
             .add(
                 "activo"
             );
+
+    }
+
+
+    // ==================================================
+    // UX GLOBAL: contexto, accesibilidad y posición
+    // ==================================================
+
+    botonesNav.forEach(
+        boton => {
+
+            if (
+                boton ===
+                botonActivo
+            ) {
+
+                boton.setAttribute(
+                    "aria-current",
+                    "page"
+                );
+
+            } else {
+
+                boton.removeAttribute(
+                    "aria-current"
+                );
+
+            }
+
+        }
+    );
+
+
+    const nombresSeccion = {
+        inicio: "Inicio",
+        esquemas: "Esquemas",
+        afinador: "Afinador",
+        ensayos: "Calendario",
+        cantos: "Biblioteca de cantos",
+        administracion: "Administración"
+    };
+
+
+    const nombreSeccion =
+        nombresSeccion[id] ||
+        "AppCorus";
+
+
+    document.title =
+        nombreSeccion === "Inicio"
+            ? "AppCorus"
+            : nombreSeccion + " · AppCorus";
+
+
+    const estadoAccesible =
+        document.getElementById(
+            "appCorusA11yStatus"
+        );
+
+
+    if (estadoAccesible) {
+
+        estadoAccesible.textContent =
+            "Sección " +
+            nombreSeccion;
+
+    }
+
+
+    // Al cambiar de sección empezamos siempre desde arriba.
+    // En formularios internos no interviene este comportamiento.
+    if (
+        seccionDestino &&
+        !window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    } else {
+
+        window.scrollTo(
+            0,
+            0
+        );
 
     }
 
@@ -9448,6 +11244,1081 @@ function filtrarCantos() {
 
 
 // ======================================================
+// ACCESO SIMPLE A COROS
+// ======================================================
+
+function escaparAccesoCoro(
+    valor
+) {
+
+    return String(
+        valor == null
+            ? ""
+            : valor
+    )
+    .replace(
+        /&/g,
+        "&amp;"
+    )
+    .replace(
+        /</g,
+        "&lt;"
+    )
+    .replace(
+        />/g,
+        "&gt;"
+    )
+    .replace(
+        /"/g,
+        "&quot;"
+    )
+    .replace(
+        /'/g,
+        "&#039;"
+    );
+
+}
+
+
+function cerrarPantallaAccesoCoro() {
+
+    document
+        .getElementById(
+            "appCorusAccesoCoro"
+        )
+        ?.remove();
+
+}
+
+
+function mostrarErrorAccesoCoro(
+    mensaje
+) {
+
+    const elemento =
+        document.getElementById(
+            "appCorusAccesoError"
+        );
+
+
+    if (!elemento) {
+
+        return;
+
+    }
+
+
+    elemento.textContent =
+        String(
+            mensaje ||
+            ""
+        );
+
+
+    elemento.style.display =
+        mensaje
+            ? "block"
+            : "none";
+
+}
+
+
+async function mostrarPantallaAccesoCoro() {
+
+    if (
+        document.getElementById(
+            "appCorusAccesoCoro"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const overlay =
+        document.createElement(
+            "div"
+        );
+
+
+    overlay.id =
+        "appCorusAccesoCoro";
+
+
+    overlay.style.cssText = `
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background: #eef3f9;
+        overflow-y: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: 'Poppins', sans-serif;
+    `;
+
+
+    overlay.innerHTML = `
+
+        <div
+            style="
+                width:min(430px,100%);
+                background:#fff;
+                border-radius:26px;
+                padding:28px 24px;
+                box-shadow:0 18px 50px rgba(30,70,120,.14);
+            ">
+
+            <div style="text-align:center;margin-bottom:24px;">
+
+                <img
+                    src="assets/logoAppCorus.png"
+                    alt="AppCorus"
+                    style="
+                        width:100px;
+                        height:100px;
+                        object-fit:contain;
+                        margin-bottom:8px;
+                    ">
+
+                <h1
+                    style="
+                        margin:0;
+                        font-size:1.7rem;
+                        color:#0d47a1;
+                    ">
+                    Bienvenido a AppCorus
+                </h1>
+
+                <p
+                    style="
+                        margin:8px 0 0;
+                        color:#607d8b;
+                        line-height:1.45;
+                    ">
+                    Selecciona tu coro e ingresa su clave.
+                </p>
+
+            </div>
+
+
+            <div id="appCorusAccesoFormulario">
+
+                <label
+                    for="appCorusAccesoSelect"
+                    style="
+                        display:block;
+                        font-weight:600;
+                        margin-bottom:7px;
+                    ">
+                    Coro
+                </label>
+
+                <select
+                    id="appCorusAccesoSelect"
+                    style="
+                        width:100%;
+                        min-height:48px;
+                        border:1px solid #cfd8e3;
+                        border-radius:14px;
+                        padding:0 14px;
+                        font:inherit;
+                        background:#fff;
+                        margin-bottom:16px;
+                    ">
+
+                    <option value="">
+                        Cargando coros...
+                    </option>
+
+                </select>
+
+
+                <label
+                    for="appCorusAccesoClave"
+                    style="
+                        display:block;
+                        font-weight:600;
+                        margin-bottom:7px;
+                    ">
+                    Clave del coro
+                </label>
+
+                <input
+                    id="appCorusAccesoClave"
+                    type="password"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="off"
+                    placeholder="••••"
+                    style="
+                        width:100%;
+                        min-height:48px;
+                        border:1px solid #cfd8e3;
+                        border-radius:14px;
+                        padding:0 14px;
+                        font:inherit;
+                        box-sizing:border-box;
+                    ">
+
+
+                <div
+                    id="appCorusAccesoError"
+                    style="
+                        display:none;
+                        margin-top:14px;
+                        padding:11px 12px;
+                        border-radius:12px;
+                        background:#ffebee;
+                        color:#c62828;
+                        font-size:.92rem;
+                    ">
+                </div>
+
+
+                <button
+                    id="appCorusAccesoEntrar"
+                    type="button"
+                    style="
+                        width:100%;
+                        min-height:50px;
+                        border:0;
+                        border-radius:15px;
+                        margin-top:18px;
+                        background:#1976d2;
+                        color:#fff;
+                        font:inherit;
+                        font-weight:700;
+                        cursor:pointer;
+                    ">
+                    Entrar
+                </button>
+
+
+                <button
+                    id="appCorusMostrarCrearCoro"
+                    type="button"
+                    style="
+                        width:100%;
+                        border:0;
+                        background:transparent;
+                        color:#1565c0;
+                        font:inherit;
+                        font-weight:600;
+                        margin-top:16px;
+                        cursor:pointer;
+                    ">
+                    ¿Tu coro no aparece? Crear coro
+                </button>
+
+            </div>
+
+
+            <div
+                id="appCorusCrearCoroFormulario"
+                style="display:none;">
+
+                <nav class="appcorus-proceso appcorus-proceso-coro" data-appcorus-proceso aria-label="Progreso de creación de coro">
+                    <button type="button" class="appcorus-proceso-paso activo" data-target="crearCoroPaso1">
+                        <span>1</span><div><strong>Datos</strong><small>Nombre y clave</small></div>
+                    </button>
+                    <button type="button" class="appcorus-proceso-paso" data-target="crearCoroPaso2">
+                        <span>2</span><div><strong>Coordinador</strong><small>Cuenta Google</small></div>
+                    </button>
+                    <button type="button" class="appcorus-proceso-paso" data-target="crearCoroPaso3">
+                        <span>3</span><div><strong>Crear</strong><small>Confirmar</small></div>
+                    </button>
+                </nav>
+
+                <h2
+                    style="
+                        margin:0 0 6px;
+                        color:#0d47a1;
+                        font-size:1.35rem;
+                    ">
+                    Crear coro
+                </h2>
+
+                <p
+                    style="
+                        margin:0 0 18px;
+                        color:#607d8b;
+                    ">
+                    Elige el nombre, una clave y confirma tu cuenta de Google.
+                    Esa cuenta quedará como Coordinador del coro.
+                </p>
+
+
+                <section id="crearCoroPaso1" class="appcorus-proceso-seccion" data-proceso-paso="1">
+
+                <label
+                    for="appCorusNuevoCoroNombre"
+                    style="
+                        display:block;
+                        font-weight:600;
+                        margin-bottom:7px;
+                    ">
+                    Nombre del coro
+                </label>
+
+                <input
+                    id="appCorusNuevoCoroNombre"
+                    type="text"
+                    maxlength="80"
+                    placeholder="Ej. Coro San José"
+                    style="
+                        width:100%;
+                        min-height:48px;
+                        border:1px solid #cfd8e3;
+                        border-radius:14px;
+                        padding:0 14px;
+                        font:inherit;
+                        box-sizing:border-box;
+                        margin-bottom:16px;
+                    ">
+
+
+                <label
+                    for="appCorusNuevoCoroClave"
+                    style="
+                        display:block;
+                        font-weight:600;
+                        margin-bottom:7px;
+                    ">
+                    Clave
+                </label>
+
+                <input
+                    id="appCorusNuevoCoroClave"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    autocomplete="off"
+                    placeholder="4 a 6 dígitos"
+                    style="
+                        width:100%;
+                        min-height:48px;
+                        border:1px solid #cfd8e3;
+                        border-radius:14px;
+                        padding:0 14px;
+                        font:inherit;
+                        box-sizing:border-box;
+                    ">
+
+
+                </section>
+
+                <section id="crearCoroPaso2" class="appcorus-proceso-seccion" data-proceso-paso="2">
+
+                <div
+                    style="
+                        margin-top:18px;
+                        padding:14px 12px;
+                        border:1px solid #e0e6ed;
+                        border-radius:14px;
+                        background:#f8fbff;
+                        text-align:center;
+                    ">
+
+                    <div
+                        style="
+                            font-weight:700;
+                            color:#37474f;
+                            margin-bottom:8px;
+                        ">
+                        Cuenta del coordinador
+                    </div>
+
+                    <div
+                        id="appCorusNuevoCoroGoogleButton"
+                        style="
+                            display:flex;
+                            justify-content:center;
+                            min-height:44px;
+                        ">
+                    </div>
+
+                    <div
+                        id="appCorusNuevoCoroGoogleEstado"
+                        style="
+                            margin-top:8px;
+                            color:#607d8b;
+                            font-size:.84rem;
+                            line-height:1.35;
+                        ">
+                        Confirma con Google la cuenta que administrará este coro.
+                    </div>
+
+                </div>
+
+
+                </section>
+
+                <section id="crearCoroPaso3" class="appcorus-proceso-seccion" data-proceso-paso="3">
+
+                <button
+                    id="appCorusCrearCoro"
+                    type="button"
+                    style="
+                        width:100%;
+                        min-height:50px;
+                        border:0;
+                        border-radius:15px;
+                        margin-top:18px;
+                        background:#1976d2;
+                        color:#fff;
+                        font:inherit;
+                        font-weight:700;
+                        cursor:pointer;
+                    ">
+                    Crear y entrar
+                </button>
+
+
+                <button
+                    id="appCorusCancelarCrearCoro"
+                    type="button"
+                    style="
+                        width:100%;
+                        border:0;
+                        background:transparent;
+                        color:#607d8b;
+                        font:inherit;
+                        font-weight:600;
+                        margin-top:14px;
+                        cursor:pointer;
+                    ">
+                    ← Volver
+                </button>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    document.body.appendChild(
+        overlay
+    );
+
+
+    const select =
+        document.getElementById(
+            "appCorusAccesoSelect"
+        );
+
+
+    try {
+
+        const coros =
+            await obtenerCorosDisponibles();
+
+
+        select.innerHTML =
+            `
+                <option value="">
+                    Selecciona tu coro
+                </option>
+            ` +
+            coros
+                .map(
+                    coro => `
+                        <option
+                            value="${escaparAccesoCoro(
+                                coro.idCoro
+                            )}">
+                            ${escaparAccesoCoro(
+                                coro.nombreCoro
+                            )}
+                        </option>
+                    `
+                )
+                .join("");
+
+
+    } catch(error) {
+
+        select.innerHTML = `
+            <option value="">
+                No fue posible cargar los coros
+            </option>
+        `;
+
+
+        mostrarErrorAccesoCoro(
+            error.message
+        );
+
+    }
+
+
+    document
+        .getElementById(
+            "appCorusAccesoEntrar"
+        )
+        ?.addEventListener(
+            "click",
+            async () => {
+
+                mostrarErrorAccesoCoro(
+                    ""
+                );
+
+
+                const idCoro =
+                    String(
+                        select.value ||
+                        ""
+                    )
+                    .trim()
+                    .toUpperCase();
+
+
+                const clave =
+                    String(
+                        document
+                            .getElementById(
+                                "appCorusAccesoClave"
+                            )
+                            ?.value ||
+                        ""
+                    )
+                    .trim();
+
+
+                if (!idCoro) {
+
+                    mostrarErrorAccesoCoro(
+                        "Selecciona tu coro."
+                    );
+
+                    return;
+
+                }
+
+
+                if (!clave) {
+
+                    mostrarErrorAccesoCoro(
+                        "Escribe la clave del coro."
+                    );
+
+                    return;
+
+                }
+
+
+                const boton =
+                    document.getElementById(
+                        "appCorusAccesoEntrar"
+                    );
+
+
+                boton.disabled =
+                    true;
+
+                boton.textContent =
+                    "Entrando...";
+
+
+                try {
+
+                    guardarAccesoCoro(
+                        idCoro,
+                        clave
+                    );
+
+
+                    invalidarDatosApp();
+
+
+                    const data =
+                        await obtenerDatosApp(
+                            true
+                        );
+
+
+                    const url =
+                        new URL(
+                            window.location.href
+                        );
+
+
+                    url.searchParams.set(
+                        "coro",
+                        idCoro
+                    );
+
+
+                    window.history.replaceState(
+                        {},
+                        "",
+                        url.toString()
+                    );
+
+
+                    cerrarPantallaAccesoCoro();
+
+
+                    appCorusInicializada =
+                        false;
+
+                    appCorusInicializando =
+                        false;
+
+
+                    await inicializarAppCorus();
+
+
+                } catch(error) {
+
+                    limpiarAccesoCoro();
+
+                    mostrarErrorAccesoCoro(
+                        error.message ||
+                        "No fue posible entrar al coro."
+                    );
+
+
+                    boton.disabled =
+                        false;
+
+                    boton.textContent =
+                        "Entrar";
+
+                }
+
+            }
+        );
+
+
+    document
+        .getElementById(
+            "appCorusAccesoClave"
+        )
+        ?.addEventListener(
+            "keydown",
+            evento => {
+
+                if (
+                    evento.key ===
+                    "Enter"
+                ) {
+
+                    document
+                        .getElementById(
+                            "appCorusAccesoEntrar"
+                        )
+                        ?.click();
+
+                }
+
+            }
+        );
+
+
+    document
+        .getElementById(
+            "appCorusMostrarCrearCoro"
+        )
+        ?.addEventListener(
+            "click",
+            () => {
+
+                mostrarErrorAccesoCoro(
+                    ""
+                );
+
+
+                document
+                    .getElementById(
+                        "appCorusAccesoFormulario"
+                    )
+                    .style.display =
+                        "none";
+
+
+                document
+                    .getElementById(
+                        "appCorusCrearCoroFormulario"
+                    )
+                    .style.display =
+                        "block";
+
+
+                nuevoCoroCredential =
+                    "";
+
+                nuevoCoroGooglePerfil =
+                    null;
+
+
+                const estadoGoogle =
+                    document.getElementById(
+                        "appCorusNuevoCoroGoogleEstado"
+                    );
+
+
+                if (estadoGoogle) {
+
+                    estadoGoogle.textContent =
+                        "Confirma con Google la cuenta que administrará este coro.";
+
+                    estadoGoogle.style.color =
+                        "#607d8b";
+
+                }
+
+
+                inicializarGoogleNuevoCoro();
+
+            }
+        );
+
+
+    document
+        .getElementById(
+            "appCorusCancelarCrearCoro"
+        )
+        ?.addEventListener(
+            "click",
+            () => {
+
+                mostrarErrorAccesoCoro(
+                    ""
+                );
+
+
+                document
+                    .getElementById(
+                        "appCorusCrearCoroFormulario"
+                    )
+                    .style.display =
+                        "none";
+
+
+                document
+                    .getElementById(
+                        "appCorusAccesoFormulario"
+                    )
+                    .style.display =
+                        "block";
+
+
+                nuevoCoroCredential =
+                    "";
+
+                nuevoCoroGooglePerfil =
+                    null;
+
+            }
+        );
+
+
+    document
+        .getElementById(
+            "appCorusCrearCoro"
+        )
+        ?.addEventListener(
+            "click",
+            async () => {
+
+                mostrarErrorAccesoCoro(
+                    ""
+                );
+
+
+                const nombreCoro =
+                    String(
+                        document
+                            .getElementById(
+                                "appCorusNuevoCoroNombre"
+                            )
+                            ?.value ||
+                        ""
+                    )
+                    .trim();
+
+
+                const clave =
+                    String(
+                        document
+                            .getElementById(
+                                "appCorusNuevoCoroClave"
+                            )
+                            ?.value ||
+                        ""
+                    )
+                    .trim();
+
+
+                if (
+                    nombreCoro.length < 3
+                ) {
+
+                    mostrarErrorAccesoCoro(
+                        "Escribe el nombre del coro."
+                    );
+
+                    return;
+
+                }
+
+
+                if (
+                    !/^\d{4,6}$/.test(
+                        clave
+                    )
+                ) {
+
+                    mostrarErrorAccesoCoro(
+                        "La clave debe tener entre 4 y 6 dígitos."
+                    );
+
+                    return;
+
+                }
+
+
+                if (
+                    !nuevoCoroCredential
+                ) {
+
+                    mostrarErrorAccesoCoro(
+                        "Confirma primero tu cuenta de Google. Esa cuenta quedará como Coordinador."
+                    );
+
+                    return;
+
+                }
+
+
+                const boton =
+                    document.getElementById(
+                        "appCorusCrearCoro"
+                    );
+
+
+                boton.disabled =
+                    true;
+
+                boton.textContent =
+                    "Creando...";
+
+
+                try {
+
+                    const respuesta =
+                        await fetch(
+                            URL_API,
+                            {
+                                method:
+                                    "POST",
+
+                                body:
+                                    JSON.stringify({
+
+                                        accion:
+                                            "crearCoro",
+
+                                        nombreCoro:
+                                            nombreCoro,
+
+                                        clave:
+                                            clave,
+
+                                        credential:
+                                            nuevoCoroCredential
+
+                                    })
+                            }
+                        );
+
+
+                    const resultado =
+                        await respuesta.json();
+
+
+                    if (
+                        !resultado.ok
+                    ) {
+
+                        throw new Error(
+                            resultado.error ||
+                            "No fue posible crear el coro."
+                        );
+
+                    }
+
+
+                    guardarAccesoCoro(
+                        resultado.idCoro,
+                        clave
+                    );
+
+
+                    nuevoCoroCredential =
+                        "";
+
+                    nuevoCoroGooglePerfil =
+                        null;
+
+
+                    invalidarDatosApp();
+
+
+                    const url =
+                        new URL(
+                            window.location.href
+                        );
+
+
+                    url.searchParams.set(
+                        "coro",
+                        resultado.idCoro
+                    );
+
+
+                    window.history.replaceState(
+                        {},
+                        "",
+                        url.toString()
+                    );
+
+
+                    cerrarPantallaAccesoCoro();
+
+
+                    appCorusInicializada =
+                        false;
+
+                    appCorusInicializando =
+                        false;
+
+
+                    await inicializarAppCorus();
+
+
+                } catch(error) {
+
+                    mostrarErrorAccesoCoro(
+                        error.message ||
+                        "No fue posible crear el coro."
+                    );
+
+
+                    boton.disabled =
+                        false;
+
+                    boton.textContent =
+                        "Crear y entrar";
+
+                }
+
+            }
+        );
+
+}
+
+
+function asegurarBotonCambiarCoro() {
+
+    if (
+        document.getElementById(
+            "btnCambiarCoroAppCorus"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const identidad =
+        document.querySelector(
+            ".header-identidad"
+        );
+
+
+    if (!identidad) {
+
+        return;
+
+    }
+
+
+    const boton =
+        document.createElement(
+            "button"
+        );
+
+
+    boton.id =
+        "btnCambiarCoroAppCorus";
+
+
+    boton.type =
+        "button";
+
+
+    boton.textContent =
+        "Cambiar coro";
+
+
+    boton.style.cssText = `
+        margin-top:10px;
+        border:1px solid rgba(255,255,255,.55);
+        border-radius:999px;
+        background:rgba(255,255,255,.12);
+        color:#fff;
+        padding:6px 13px;
+        font:inherit;
+        font-size:.78rem;
+        font-weight:600;
+        cursor:pointer;
+    `;
+
+
+    boton.addEventListener(
+        "click",
+        () => {
+
+            limpiarAccesoCoro();
+
+            invalidarDatosApp();
+
+
+            const url =
+                new URL(
+                    window.location.href
+                );
+
+
+            url.searchParams.delete(
+                "coro"
+            );
+
+
+            window.location.href =
+                url.toString();
+
+        }
+    );
+
+
+    identidad.appendChild(
+        boton
+    );
+
+}
+
+
+// ======================================================
 // CARGA INICIAL ROBUSTA Y OPTIMIZADA
 // APPCORUS V3.4
 // ======================================================
@@ -9478,6 +12349,21 @@ async function inicializarAppCorus() {
 
     appCorusInicializando = true;
 
+
+    if (
+        !obtenerAccesoCoroGuardado()
+    ) {
+
+        await mostrarPantallaAccesoCoro();
+
+        appCorusInicializando =
+            false;
+
+        return;
+
+    }
+
+
     const contenedorInicio =
         document.getElementById(
             "inicioEventos"
@@ -9500,6 +12386,13 @@ async function inicializarAppCorus() {
         // Una sola consulta para toda la app.
         const data =
             await obtenerDatosApp();
+
+
+        // Actualiza el nombre visible según el coro cargado.
+        actualizarIdentidadCoro(
+            data
+        );
+
 
         // Prioridad absoluta: Inicio.
         renderizarInicio(
@@ -9557,6 +12450,24 @@ async function inicializarAppCorus() {
             "Error cargando AppCorus:",
             error
         );
+
+
+        if (
+            error &&
+            error.codigo ===
+                "ACCESO_CORO"
+        ) {
+
+            limpiarAccesoCoro();
+
+            cerrarPantallaAccesoCoro();
+
+            await mostrarPantallaAccesoCoro();
+
+            return;
+
+        }
+
 
         if (contenedorInicio) {
 
@@ -14314,7 +17225,21 @@ async function registrarTokenPushEnBackend(
                                 "registrarDispositivoPush",
 
                             token:
-                                tokenLimpio
+                                tokenLimpio,
+
+                            idCoro:
+                                (
+                                    obtenerAccesoCoroGuardado() ||
+                                    {}
+                                ).idCoro ||
+                                "",
+
+                            clave:
+                                (
+                                    obtenerAccesoCoroGuardado() ||
+                                    {}
+                                ).clave ||
+                                ""
 
                         })
                 }
@@ -14341,7 +17266,10 @@ async function registrarTokenPushEnBackend(
             resultado.existente
                 ? "✅ Dispositivo push actualizado"
                 : "✅ Dispositivo push registrado",
-            resultado.idDispositivo || ""
+            resultado.idDispositivo || "",
+            resultado.idCoro
+                ? `→ ${resultado.idCoro}`
+                : ""
         );
 
 
@@ -15082,3 +18010,85 @@ console.log(
     "✅ AppCorus V3.6 - Firebase Push listo (foreground + background)"
 );
 
+
+
+// ======================================================
+// APPCORUS UX - BARRA DE PROCESO REUTILIZABLE
+// Se activa solo en ventanas con varias etapas.
+// ======================================================
+
+function appCorusInicializarProcesosUX(raiz = document) {
+    raiz.querySelectorAll?.("[data-appcorus-proceso]").forEach(barra => {
+        if (barra.dataset.appcorusInicializado === "1") return;
+        barra.dataset.appcorusInicializado = "1";
+
+        const botones = Array.from(barra.querySelectorAll(".appcorus-proceso-paso[data-target]"));
+        const contenedor = barra.closest("form, .admin-formulario-evento, #appCorusCrearCoroFormulario") || document;
+
+        botones.forEach(boton => {
+            boton.addEventListener("click", () => {
+                const objetivo = document.getElementById(boton.dataset.target || "");
+                if (!objetivo) return;
+                const altura = barra.offsetHeight + 14;
+                const y = objetivo.getBoundingClientRect().top + window.scrollY - altura;
+                window.scrollTo({ top: Math.max(0,y), behavior:"smooth" });
+            });
+        });
+
+        let pendiente = false;
+        const actualizar = () => {
+            if (pendiente) return;
+            pendiente = true;
+            requestAnimationFrame(() => {
+                const altura = barra.offsetHeight + 24;
+                const secciones = Array.from(contenedor.querySelectorAll(".appcorus-proceso-seccion[data-proceso-paso]"))
+                    .filter(item => item.offsetParent !== null);
+                let actual = secciones.length ? Number(secciones[0].dataset.procesoPaso || 1) : 1;
+
+                secciones.forEach(seccion => {
+                    if (seccion.getBoundingClientRect().top <= altura) {
+                        actual = Number(seccion.dataset.procesoPaso || actual);
+                    }
+                });
+
+                botones.forEach((boton, indice) => {
+                    const numero = indice + 1;
+                    boton.classList.toggle("activo", numero === actual);
+                    boton.classList.toggle("completo", numero < actual);
+                });
+                pendiente = false;
+            });
+        };
+
+        window.addEventListener("scroll", actualizar, { passive:true });
+        window.addEventListener("resize", actualizar);
+        actualizar();
+    });
+}
+
+function appCorusInstalarProcesosUX() {
+    appCorusInicializarProcesosUX(document);
+
+    if (window.appCorusObservadorProcesosUX) return;
+    window.appCorusObservadorProcesosUX = new MutationObserver(cambios => {
+        cambios.forEach(cambio => {
+            cambio.addedNodes.forEach(nodo => {
+                if (nodo.nodeType === 1) {
+                    if (nodo.matches?.("[data-appcorus-proceso]")) {
+                        appCorusInicializarProcesosUX(nodo.parentElement || document);
+                    } else if (nodo.querySelector?.("[data-appcorus-proceso]")) {
+                        appCorusInicializarProcesosUX(nodo);
+                    }
+                }
+            });
+        });
+    });
+
+    window.appCorusObservadorProcesosUX.observe(document.body, { childList:true, subtree:true });
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", appCorusInstalarProcesosUX, { once:true });
+} else {
+    appCorusInstalarProcesosUX();
+}

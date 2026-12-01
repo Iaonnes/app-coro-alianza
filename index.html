@@ -7,9 +7,12 @@
 
     <meta
         name="viewport"
-        content="width=device-width, initial-scale=1.0">
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>AppCorus</title>
+
+    <meta name="theme-color" content="#0f5fb8">
+    <meta name="color-scheme" content="light">
 
 
     <!-- =========================
@@ -53,6 +56,8 @@
 
 
 <body>
+
+    <div id="appCorusA11yStatus" class="appcorus-sr-only" aria-live="polite" aria-atomic="true"></div>
 
 
     <!-- =====================================================
@@ -405,6 +410,15 @@
 
                 <div id="adminMensaje"></div>
 
+                <div
+                    id="appCorusAyudaOAuthLocal"
+                    class="appcorus-oauth-local-ayuda"
+                    hidden>
+                    <strong>Prueba local:</strong> para entrar a Administración,
+                    el cliente OAuth de AppCorus debe tener autorizado
+                    <code>http://localhost:5500</code>.
+                </div>
+
 
             </div>
 
@@ -577,7 +591,15 @@
         <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"></script>
         <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-messaging-compat.js"></script>
 
-        <script src="js/boot.js"></script>
+        <script>
+        (function(){
+            const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+            const ayuda = document.getElementById("appCorusAyudaOAuthLocal");
+            if (ayuda && local) ayuda.hidden = false;
+        })();
+    </script>
+
+    <script src="js/boot.js"></script>
         <script src="js/afinador.js"></script>
 
 
