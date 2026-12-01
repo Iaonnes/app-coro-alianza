@@ -19342,3 +19342,933 @@ try {
 } catch(error) {}
 
 console.log("✅ AppCorus V3.7.8 - Calendario operativo y Biblioteca musical activos");
+
+
+// ======================================================
+// APPCORUS V3.7.9 - CANTORAL PRACTICO + ESCALAS VISUALES
+// ======================================================
+
+const APPCORUS_CANTORAL_PDF =
+    "./assets/cantoral/Cantoral_Nueva_Alianza.pdf";
+
+const APPCORUS_CANTORAL = [{"codigo":"C156","titulo":"A ti, virgencita","pagina":1,"paginaPdf":11,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C152","titulo":"Aclama al Señor, tierra entera","pagina":3,"paginaPdf":13,"tiempo":"Cristo Rey / Tiempo Ordinario","uso":"Cristo Rey","momentos":["Cristo Rey"],"tiempos":["Cristo Rey","Tiempo Ordinario"]},{"codigo":"C099","titulo":"Ahí nacerá Jesús","pagina":4,"paginaPdf":14,"tiempo":"Navidad / Adviento","uso":"Comunión","momentos":["Comunión"],"tiempos":["Adviento","Navidad"]},{"codigo":"C159","titulo":"Alégrate María","pagina":5,"paginaPdf":15,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C024","titulo":"Alegre la mañana (Pascua)","pagina":6,"paginaPdf":16,"tiempo":"Pascua / Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Pascua","Tiempo Ordinario"]},{"codigo":"C068","titulo":"Alegres vamos a tu altar (Ofertorio)","pagina":7,"paginaPdf":17,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C102","titulo":"Alegría de esperar (Adviento)","pagina":8,"paginaPdf":18,"tiempo":"Adviento","uso":"Comunión","momentos":["Comunión"],"tiempos":["Adviento"]},{"codigo":"C052","titulo":"Aleluya círculo Sol","pagina":9,"paginaPdf":19,"tiempo":"Todo el año, excepto Cuaresma","uso":"Aclamación antes del Evangelio","momentos":["Aleluya / Aclamación"],"tiempos":["Todo el año"]},{"codigo":"C049","titulo":"Aleluya IA Villalobos 2","pagina":9,"paginaPdf":19,"tiempo":"Todo el año, excepto Cuaresma","uso":"Aclamación antes del Evangelio","momentos":["Aleluya / Aclamación"],"tiempos":["Todo el año"]},{"codigo":"C048","titulo":"Aleluya Jesed","pagina":9,"paginaPdf":19,"tiempo":"Todo el año, excepto Cuaresma","uso":"Aclamación antes del Evangelio","momentos":["Aleluya / Aclamación"],"tiempos":["Todo el año"]},{"codigo":"C050","titulo":"Aleluya Mari Frances","pagina":9,"paginaPdf":19,"tiempo":"Todo el año, excepto Cuaresma","uso":"Aclamación antes del Evangelio","momentos":["Aleluya / Aclamación"],"tiempos":["Todo el año"]},{"codigo":"C054","titulo":"Aleluya Visión","pagina":9,"paginaPdf":19,"tiempo":"Todo el año, excepto Cuaresma","uso":"Aclamación antes del Evangelio","momentos":["Aleluya / Aclamación"],"tiempos":["Todo el año"]},{"codigo":"C140","titulo":"Alrededor de tu mesa","pagina":10,"paginaPdf":20,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C006","titulo":"Amor de los Amores","pagina":11,"paginaPdf":21,"tiempo":"Tiempo Ordinario","uso":"Comunión · También: Adoración","momentos":["Comunión","Adoración"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C112","titulo":"Angeles bajando Padre Abba","pagina":12,"paginaPdf":22,"tiempo":"Tiempo Ordinario","uso":"Acción de gracias / poscomunión · También: Adoración","momentos":["Acción de gracias","Adoración"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C127","titulo":"Ante tu presencia (Manuel Diaz)","pagina":13,"paginaPdf":23,"tiempo":"Tiempo Ordinario","uso":"Acción de gracias / poscomunión · También: Adoración","momentos":["Acción de gracias","Adoración"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C003","titulo":"Aquí estamos señor","pagina":14,"paginaPdf":24,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C114","titulo":"Aquí estoy (XV Años)","pagina":15,"paginaPdf":25,"tiempo":"Celebración de XV años","uso":"Acción de gracias / poscomunión","momentos":["Acción de gracias"],"tiempos":["Celebraciones especiales"]},{"codigo":"C094","titulo":"BANQUETE CELESTIAL","pagina":16,"paginaPdf":26,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C130","titulo":"Bendito pan Padre Shego","pagina":17,"paginaPdf":27,"tiempo":"Sin tiempo litúrgico específico","uso":"Adoración eucarística","momentos":["Adoración"],"tiempos":["Sin tiempo específico"]},{"codigo":"C060","titulo":"Bendito seas Señor (Adviento)","pagina":18,"paginaPdf":28,"tiempo":"Adviento / Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Adviento","Tiempo Ordinario"]},{"codigo":"C064","titulo":"Bendito seas señor (Jimena Muñoz)","pagina":19,"paginaPdf":29,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C065","titulo":"Bendito seas señor (Juan / Emilio Bravo)","pagina":20,"paginaPdf":30,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C104","titulo":"Cada vez que te recibo señor","pagina":21,"paginaPdf":31,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C023","titulo":"Caminaré (cuaresma)","pagina":22,"paginaPdf":32,"tiempo":"Cuaresma / Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Cuaresma","Tiempo Ordinario"]},{"codigo":"C010","titulo":"Cantale a Jesús (Entrada)","pagina":23,"paginaPdf":33,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C014","titulo":"CANTANDO LA ALEGRÍA DE VIVIR (entrada pascua)","pagina":24,"paginaPdf":34,"tiempo":"Pascua / Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Pascua","Tiempo Ordinario"]},{"codigo":"C045","titulo":"Cantemos la grandeza del Señor","pagina":25,"paginaPdf":35,"tiempo":"Según la celebración","uso":"Salmo responsorial","momentos":["Salmo responsorial"],"tiempos":["Según la celebración"]},{"codigo":"C055","titulo":"Canto de Aleluya","pagina":9,"paginaPdf":19,"tiempo":"Todo el año, excepto Cuaresma","uso":"Aclamación antes del Evangelio","momentos":["Aleluya / Aclamación"],"tiempos":["Todo el año"]},{"codigo":"C085","titulo":"Cordero de Dios","pagina":26,"paginaPdf":36,"tiempo":"Todos los tiempos litúrgicos","uso":"Cordero de dios","momentos":["Cordero de Dios"],"tiempos":["Todos los tiempos"]},{"codigo":"C138","titulo":"Cordero de Dios (A. Mejía)","pagina":27,"paginaPdf":37,"tiempo":"Todos los tiempos litúrgicos","uso":"Cordero de Dios","momentos":["Cordero de Dios"],"tiempos":["Todos los tiempos"]},{"codigo":"C081","titulo":"Cordero de Dios Tres Voces","pagina":28,"paginaPdf":38,"tiempo":"Todos los tiempos litúrgicos","uso":"Cordero de dios","momentos":["Cordero de Dios"],"tiempos":["Todos los tiempos"]},{"codigo":"C084","titulo":"Cordero Guadalupano","pagina":29,"paginaPdf":39,"tiempo":"Todos los tiempos litúrgicos","uso":"Cordero de dios","momentos":["Cordero de Dios"],"tiempos":["Todos los tiempos"]},{"codigo":"C083","titulo":"Cordero Manuel (Facio)","pagina":30,"paginaPdf":40,"tiempo":"Todos los tiempos litúrgicos","uso":"Cordero de dios","momentos":["Cordero de Dios"],"tiempos":["Todos los tiempos"]},{"codigo":"C082","titulo":"Cordero SIm Mi","pagina":31,"paginaPdf":41,"tiempo":"Todos los tiempos litúrgicos","uso":"Cordero de dios","momentos":["Cordero de Dios"],"tiempos":["Todos los tiempos"]},{"codigo":"C025","titulo":"Cuanto gozo (Canto de entrada)","pagina":32,"paginaPdf":42,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C153","titulo":"Del cielo bajó","pagina":33,"paginaPdf":43,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C009","titulo":"Den al señor sus alabanzas","pagina":34,"paginaPdf":44,"tiempo":"Tiempo Ordinario","uso":"Entrada · También: Alabanza","momentos":["Entrada","Alabanza"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C134","titulo":"Derrama","pagina":35,"paginaPdf":45,"tiempo":"Pentecostés / celebraciones al Espíritu Santo","uso":"Espíritu Santo","momentos":["Espíritu Santo"],"tiempos":["Espíritu Santo / Pentecostés"]},{"codigo":"C150","titulo":"Derrama mi agua","pagina":36,"paginaPdf":46,"tiempo":"Según la celebración","uso":"Aspersión de agua","momentos":["Aspersión de agua"],"tiempos":["Según la celebración"]},{"codigo":"C148","titulo":"Derramaré sobre vosotros","pagina":37,"paginaPdf":47,"tiempo":"Según la celebración","uso":"Aspersión de agua","momentos":["Aspersión de agua"],"tiempos":["Según la celebración"]},{"codigo":"C143","titulo":"Dichoso el que teme al Señor","pagina":25,"paginaPdf":35,"tiempo":"Según la celebración","uso":"Salmo responsorial","momentos":["Salmo responsorial"],"tiempos":["Según la celebración"]},{"codigo":"C146","titulo":"Digno de alabanza","pagina":38,"paginaPdf":48,"tiempo":"Sin tiempo litúrgico específico","uso":"Alabanza","momentos":["Alabanza"],"tiempos":["Sin tiempo específico"]},{"codigo":"C126","titulo":"Dios está aqui","pagina":39,"paginaPdf":49,"tiempo":"Sin tiempo litúrgico específico","uso":"Adoración eucarística","momentos":["Adoración"],"tiempos":["Sin tiempo específico"]},{"codigo":"C155","titulo":"Dios te salve María","pagina":40,"paginaPdf":50,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C007","titulo":"Dios trino de amor (Entrada)","pagina":41,"paginaPdf":51,"tiempo":"Santísima Trinidad / Tiempo Ordinario","uso":"Entrada · También: Alabanza","momentos":["Entrada","Alabanza"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C124","titulo":"El cielo canta alegria Aleluya (salida)","pagina":42,"paginaPdf":52,"tiempo":"Pascua / Tiempo Ordinario","uso":"Salida","momentos":["Salida"],"tiempos":["Pascua","Tiempo Ordinario"]},{"codigo":"C107","titulo":"El pan sabroso","pagina":43,"paginaPdf":53,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C047","titulo":"El Señor es compasivo y misericordioso","pagina":25,"paginaPdf":35,"tiempo":"Según la celebración","uso":"Salmo responsorial","momentos":["Salmo responsorial"],"tiempos":["Según la celebración"]},{"codigo":"C098","titulo":"El Señor nos dejó su amor","pagina":44,"paginaPdf":54,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C101","titulo":"En el Adviento","pagina":45,"paginaPdf":55,"tiempo":"Adviento","uso":"Comunión","momentos":["Comunión"],"tiempos":["Adviento"]},{"codigo":"C067","titulo":"En tu altar Señor","pagina":46,"paginaPdf":56,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C058","titulo":"En tus manos (Cuaresma Coro Santa maria niña)","pagina":47,"paginaPdf":57,"tiempo":"Cuaresma","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Cuaresma"]},{"codigo":"C154","titulo":"En una vistosa nube","pagina":48,"paginaPdf":58,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C139","titulo":"Eres Jesús Eucaristía","pagina":50,"paginaPdf":60,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C133","titulo":"Espíritu de Dios llena mi vida","pagina":51,"paginaPdf":61,"tiempo":"Pentecostés / celebraciones al Espíritu Santo","uso":"Espíritu Santo","momentos":["Espíritu Santo"],"tiempos":["Espíritu Santo / Pentecostés"]},{"codigo":"C111","titulo":"Estás aquí","pagina":52,"paginaPdf":62,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C123","titulo":"Este es el día que hizo el señor","pagina":53,"paginaPdf":63,"tiempo":"Tiempo Ordinario","uso":"Salida","momentos":["Salida"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C103","titulo":"Eucaristia milagro de amor","pagina":54,"paginaPdf":64,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C043","titulo":"Gloria (Coro Sinaí Jesús Peralta","pagina":55,"paginaPdf":65,"tiempo":"Según rúbricas; no domingos de Adviento/Cuaresma","uso":"Gloria","momentos":["Gloria"],"tiempos":["Según la celebración"]},{"codigo":"C041","titulo":"Gloria (Emmanuel Roqué)","pagina":56,"paginaPdf":66,"tiempo":"Según rúbricas; no domingos de Adviento/Cuaresma","uso":"Gloria","momentos":["Gloria"],"tiempos":["Según la celebración"]},{"codigo":"C036","titulo":"Gloria a Dios Congreso eucaristico 2000","pagina":57,"paginaPdf":67,"tiempo":"Según rúbricas; no domingos de Adviento/Cuaresma","uso":"Gloria","momentos":["Gloria"],"tiempos":["Según la celebración"]},{"codigo":"C042","titulo":"Gloria Alturas (Adaptación JA)","pagina":58,"paginaPdf":68,"tiempo":"Según rúbricas; no domingos de Adviento/Cuaresma","uso":"Gloria","momentos":["Gloria"],"tiempos":["Según la celebración"]},{"codigo":"C037","titulo":"Gloria Beto Cervantes","pagina":59,"paginaPdf":69,"tiempo":"Según rúbricas; no domingos de Adviento/Cuaresma","uso":"Gloria","momentos":["Gloria"],"tiempos":["Según la celebración"]},{"codigo":"C039","titulo":"Gloria JA","pagina":60,"paginaPdf":70,"tiempo":"Según rúbricas; no domingos de Adviento/Cuaresma","uso":"Gloria","momentos":["Gloria"],"tiempos":["Según la celebración"]},{"codigo":"C040","titulo":"Gloria JA Ritmico","pagina":61,"paginaPdf":71,"tiempo":"Según rúbricas; no domingos de Adviento/Cuaresma","uso":"Gloria","momentos":["Gloria"],"tiempos":["Según la celebración"]},{"codigo":"C038","titulo":"Gloria Mejia","pagina":62,"paginaPdf":72,"tiempo":"Según rúbricas; no domingos de Adviento/Cuaresma","uso":"Gloria","momentos":["Gloria"],"tiempos":["Según la celebración"]},{"codigo":"C119","titulo":"Gracias te doy Señor (XV años de vida)","pagina":63,"paginaPdf":73,"tiempo":"Celebración de XV años","uso":"Salida","momentos":["Salida"],"tiempos":["Celebraciones especiales"]},{"codigo":"C004","titulo":"Ha vencido el cordero (Pascua, Rey de reyes)","pagina":64,"paginaPdf":74,"tiempo":"Pascua","uso":"Entrada","momentos":["Entrada"],"tiempos":["Pascua"]},{"codigo":"C022","titulo":"Hacia A ti morada santa (Cuaresma)","pagina":65,"paginaPdf":75,"tiempo":"Cuaresma / Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Cuaresma","Tiempo Ordinario"]},{"codigo":"C059","titulo":"Hemos entregado","pagina":66,"paginaPdf":76,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C118","titulo":"Hoy en oración","pagina":67,"paginaPdf":77,"tiempo":"Tiempo Ordinario","uso":"Salida","momentos":["Salida"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C002","titulo":"Hoy estamos de fiesta (XV Años )","pagina":68,"paginaPdf":78,"tiempo":"Celebración de XV años","uso":"Entrada","momentos":["Entrada"],"tiempos":["Celebraciones especiales"]},{"codigo":"C057","titulo":"Hoy te traigo señor (XV años)","pagina":69,"paginaPdf":79,"tiempo":"Celebración de XV años","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Celebraciones especiales"]},{"codigo":"C016","titulo":"Iglesia Peregrina","pagina":70,"paginaPdf":80,"tiempo":"Pascua / Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Pascua","Tiempo Ordinario"]},{"codigo":"C109","titulo":"In persona Christi Jesed","pagina":71,"paginaPdf":81,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C096","titulo":"Jesús Amigo","pagina":72,"paginaPdf":82,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C106","titulo":"Jesús está vivo (Pascua)","pagina":73,"paginaPdf":83,"tiempo":"Pascua / Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Pascua","Tiempo Ordinario"]},{"codigo":"C087","titulo":"Jesús Eucaristía","pagina":74,"paginaPdf":84,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C161","titulo":"Junto a ti María","pagina":75,"paginaPdf":85,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C113","titulo":"Junto mis manos en oracion","pagina":76,"paginaPdf":86,"tiempo":"Tiempo Ordinario","uso":"Acción de gracias / poscomunión","momentos":["Acción de gracias"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C001","titulo":"Juntos cantando la alegría","pagina":77,"paginaPdf":87,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C017","titulo":"Juntos como hermanos (Cuaresma)","pagina":78,"paginaPdf":88,"tiempo":"Cuaresma / Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Cuaresma","Tiempo Ordinario"]},{"codigo":"C066","titulo":"Juntos nos acercamos","pagina":79,"paginaPdf":89,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C157","titulo":"La Elegida","pagina":80,"paginaPdf":90,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C018","titulo":"La misa es una fiesta","pagina":81,"paginaPdf":91,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C088","titulo":"La samaritana Cuaresma","pagina":82,"paginaPdf":92,"tiempo":"Cuaresma","uso":"Comunión","momentos":["Comunión"],"tiempos":["Cuaresma"]},{"codigo":"C105","titulo":"La última cena ( Pbro. Erick Preciado Santana)","pagina":83,"paginaPdf":93,"tiempo":"Jueves Santo / Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Semana Santa / Triduo","Tiempo Ordinario"]},{"codigo":"C046","titulo":"La viña del Señor es la casa de Israel","pagina":25,"paginaPdf":35,"tiempo":"Según la celebración","uso":"Salmo responsorial","momentos":["Salmo responsorial"],"tiempos":["Según la celebración"]},{"codigo":"C011","titulo":"La virgen sueña caminos (Adviento)","pagina":84,"paginaPdf":94,"tiempo":"Adviento","uso":"Entrada · También: Mariano","momentos":["Entrada","Mariano"],"tiempos":["Adviento"]},{"codigo":"C158","titulo":"Madre eres ternura","pagina":85,"paginaPdf":95,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C162","titulo":"María mírame","pagina":86,"paginaPdf":96,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C120","titulo":"Maria Reina de los mártires, Maria","pagina":87,"paginaPdf":97,"tiempo":"Fiestas marianas","uso":"Salida · También: Mariano","momentos":["Salida","Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C164","titulo":"María, madre de amor","pagina":88,"paginaPdf":98,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C163","titulo":"María, música de Dios","pagina":89,"paginaPdf":99,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C160","titulo":"Más blanca que la nieve","pagina":90,"paginaPdf":100,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C129","titulo":"Me has seducido señor","pagina":91,"paginaPdf":101,"tiempo":"Sin tiempo litúrgico específico","uso":"Adoración y oración","momentos":["Adoración"],"tiempos":["Sin tiempo específico"]},{"codigo":"C051","titulo":"Mi canto","pagina":9,"paginaPdf":19,"tiempo":"Todo el año, excepto Cuaresma","uso":"Aclamación antes del Evangelio","momentos":["Aleluya / Aclamación"],"tiempos":["Todo el año"]},{"codigo":"C132","titulo":"Mi señor mi Dios","pagina":92,"paginaPdf":102,"tiempo":"Sin tiempo litúrgico específico","uso":"Alabanza","momentos":["Alabanza"],"tiempos":["Sin tiempo específico"]},{"codigo":"C095","titulo":"Milagro de amor","pagina":93,"paginaPdf":103,"tiempo":"Tiempo Ordinario","uso":"Comunión · También: Adoración","momentos":["Comunión","Adoración"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C165","titulo":"Niña","pagina":94,"paginaPdf":104,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C093","titulo":"No puedo creer","pagina":95,"paginaPdf":105,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C056","titulo":"Ofrendas de amor","pagina":96,"paginaPdf":106,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C090","titulo":"Oh señor delante de ti (Carmelo Endorzain)","pagina":97,"paginaPdf":107,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C145","titulo":"Pacto de esperanza","pagina":98,"paginaPdf":108,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C147","titulo":"Padre nuestro","pagina":99,"paginaPdf":109,"tiempo":"Todos los tiempos litúrgicos","uso":"Padre nuestro","momentos":["Padre nuestro"],"tiempos":["Todos los tiempos"]},{"codigo":"C070","titulo":"Padre recibe (ofertorio Cuaresma)","pagina":100,"paginaPdf":110,"tiempo":"Cuaresma","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Cuaresma"]},{"codigo":"C062","titulo":"Para ti señor (Adaptación JA)","pagina":101,"paginaPdf":111,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C110","titulo":"Pase lo que pase","pagina":102,"paginaPdf":112,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C021","titulo":"Pueblo de Reyes","pagina":103,"paginaPdf":113,"tiempo":"Tiempo Ordinario","uso":"Entrada · También: Alabanza","momentos":["Entrada","Alabanza"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C015","titulo":"Que Alegria es venir (Entrada)","pagina":105,"paginaPdf":115,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C117","titulo":"Quédate aquí señor (acción de gracias)","pagina":106,"paginaPdf":116,"tiempo":"Tiempo Ordinario","uso":"Acción de gracias / poscomunión","momentos":["Acción de gracias"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C144","titulo":"Quiero estar, Señor, en tu presencia","pagina":107,"paginaPdf":117,"tiempo":"Tiempo Ordinario","uso":"Ofertorio","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C116","titulo":"Quiero ser un vaso nuevo","pagina":108,"paginaPdf":118,"tiempo":"Tiempo Ordinario","uso":"Acción de gracias / poscomunión","momentos":["Acción de gracias"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C013","titulo":"REUNIDOS EN EL NOMBRE DEL SEÑOR","pagina":109,"paginaPdf":119,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C080","titulo":"Santo (Coro Ebanezer)","pagina":110,"paginaPdf":120,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C137","titulo":"Santo (Santa María Niña, adaptación)","pagina":111,"paginaPdf":121,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C074","titulo":"Santo Alfonso Luna","pagina":112,"paginaPdf":122,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C071","titulo":"Santo Cesario Gabarain (Génesis)","pagina":113,"paginaPdf":123,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C078","titulo":"Santo Cristobal fones","pagina":114,"paginaPdf":124,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C076","titulo":"Santo FJA","pagina":115,"paginaPdf":125,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C077","titulo":"Santo Grosso","pagina":116,"paginaPdf":126,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C072","titulo":"Santo Jesús Peralta","pagina":117,"paginaPdf":127,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C073","titulo":"Santo popular 2","pagina":118,"paginaPdf":128,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C075","titulo":"Santo popular círculo Do","pagina":119,"paginaPdf":129,"tiempo":"Todos los tiempos litúrgicos","uso":"Santo","momentos":["Santo"],"tiempos":["Todos los tiempos"]},{"codigo":"C128","titulo":"Se mi farol (MSP)","pagina":120,"paginaPdf":130,"tiempo":"Sin tiempo litúrgico específico","uso":"Adoración y oración","momentos":["Adoración"],"tiempos":["Sin tiempo específico"]},{"codigo":"C028","titulo":"Señor ten Piedad (Coro Ebenezer)","pagina":121,"paginaPdf":131,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C141","titulo":"Señor ten piedad (Fernando Leiva)","pagina":122,"paginaPdf":132,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor ten piedad","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C031","titulo":"Señor ten piedad (Francisco Leyva)","pagina":123,"paginaPdf":133,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C142","titulo":"Señor ten piedad (Mary Frances)","pagina":124,"paginaPdf":134,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor ten piedad","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C136","titulo":"Señor ten piedad (Santa María Niña, adaptación)","pagina":125,"paginaPdf":135,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor ten piedad","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C029","titulo":"Señor ten piedad (Tan tan tan)","pagina":126,"paginaPdf":136,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C034","titulo":"Señor ten piedad 1 Re","pagina":127,"paginaPdf":137,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C032","titulo":"Señor Ten piedad Cristobal Fones","pagina":128,"paginaPdf":138,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C030","titulo":"Señor ten piedad popular","pagina":129,"paginaPdf":139,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C027","titulo":"SEÑOR TEN PIEDAD REM","pagina":130,"paginaPdf":140,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C026","titulo":"Señor tres voces (amigos de jesús)","pagina":131,"paginaPdf":141,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C035","titulo":"Señor tres voces (Popeye)","pagina":132,"paginaPdf":142,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C097","titulo":"SEÑOR, TÚ ERES MI AMOR","pagina":133,"paginaPdf":143,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C125","titulo":"Serenata Virgen de Talpa (presentación)","pagina":134,"paginaPdf":144,"tiempo":"Fiestas marianas / devoción","uso":"Mariano","momentos":["Mariano"],"tiempos":["Fiestas marianas"]},{"codigo":"C108","titulo":"Sois la semilla (Canto específico)","pagina":135,"paginaPdf":145,"tiempo":"Tiempo Ordinario","uso":"Salida","momentos":["Salida"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C020","titulo":"Somos un pueblo que camina (Adviento)","pagina":136,"paginaPdf":146,"tiempo":"Adviento / Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Adviento","Tiempo Ordinario"]},{"codigo":"C091","titulo":"Su rostro en el pan","pagina":137,"paginaPdf":147,"tiempo":"Tiempo Ordinario","uso":"Comunión · También: Adoración","momentos":["Comunión","Adoración"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C121","titulo":"Te den gracias todos los pueblos","pagina":138,"paginaPdf":148,"tiempo":"Tiempo Ordinario","uso":"Salida","momentos":["Salida"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C122","titulo":"Te doy gracias Jesús","pagina":139,"paginaPdf":149,"tiempo":"Tiempo Ordinario","uso":"Salida","momentos":["Salida"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C069","titulo":"TE OFRECEMOS PADRE ETERNO Ofertorio Cuaresma","pagina":140,"paginaPdf":150,"tiempo":"Cuaresma","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Cuaresma"]},{"codigo":"C063","titulo":"Te presentamos Padre","pagina":141,"paginaPdf":151,"tiempo":"Tiempo Ordinario","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C079","titulo":"Te presentamos señor (Ofertorio: Ordinario, Navidad y Pascual)","pagina":142,"paginaPdf":152,"tiempo":"Tiempo Ordinario / Navidad / Pascua","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Navidad","Pascua","Tiempo Ordinario"]},{"codigo":"C086","titulo":"Te recibo hoy","pagina":143,"paginaPdf":153,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C089","titulo":"Temblando de amor","pagina":144,"paginaPdf":154,"tiempo":"Tiempo Ordinario","uso":"Comunión","momentos":["Comunión"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C033","titulo":"Ten piedad 10 Miguel Manzano","pagina":145,"paginaPdf":155,"tiempo":"Todos los tiempos litúrgicos","uso":"Señor, ten piedad (Kyrie)","momentos":["Señor ten piedad"],"tiempos":["Todos los tiempos"]},{"codigo":"C005","titulo":"Toda la tierra (Adviento)","pagina":146,"paginaPdf":156,"tiempo":"Adviento","uso":"Entrada","momentos":["Entrada"],"tiempos":["Adviento"]},{"codigo":"C053","titulo":"Tortugas Ninja","pagina":9,"paginaPdf":19,"tiempo":"Todo el año, excepto Cuaresma","uso":"Aclamación antes del Evangelio","momentos":["Aleluya / Aclamación"],"tiempos":["Todo el año"]},{"codigo":"C044","titulo":"Tú eres, Señor, mi refugio","pagina":25,"paginaPdf":35,"tiempo":"Según la celebración","uso":"Salmo responsorial","momentos":["Salmo responsorial"],"tiempos":["Según la celebración"]},{"codigo":"C115","titulo":"Tus huellas (XV años)","pagina":147,"paginaPdf":157,"tiempo":"Celebración de XV años","uso":"Acción de gracias / poscomunión","momentos":["Acción de gracias"],"tiempos":["Celebraciones especiales"]},{"codigo":"C135","titulo":"Un pueblo que camina por el mundo (Adviento)","pagina":148,"paginaPdf":158,"tiempo":"Adviento","uso":"Entrada","momentos":["Entrada"],"tiempos":["Adviento"]},{"codigo":"C151","titulo":"Un solo Señor, una sola fe","pagina":149,"paginaPdf":159,"tiempo":"Según la celebración","uso":"Aspersión de agua","momentos":["Aspersión de agua"],"tiempos":["Según la celebración"]},{"codigo":"C012","titulo":"Ven a la fiesta","pagina":150,"paginaPdf":160,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C061","titulo":"Ven al altar (Adviento)","pagina":151,"paginaPdf":161,"tiempo":"Adviento","uso":"Ofertorio (presentación de dones)","momentos":["Ofertorio"],"tiempos":["Adviento"]},{"codigo":"C100","titulo":"Ven Jesús ven Emmanuel (Adviento)","pagina":152,"paginaPdf":162,"tiempo":"Adviento","uso":"Comunión","momentos":["Comunión"],"tiempos":["Adviento"]},{"codigo":"C008","titulo":"Ven señor no tardes más (Adviento)","pagina":153,"paginaPdf":163,"tiempo":"Adviento","uso":"Entrada","momentos":["Entrada"],"tiempos":["Adviento"]},{"codigo":"C019","titulo":"Vienen con alegría","pagina":154,"paginaPdf":164,"tiempo":"Tiempo Ordinario","uso":"Entrada","momentos":["Entrada"],"tiempos":["Tiempo Ordinario"]},{"codigo":"C131","titulo":"Vuelve a casa","pagina":155,"paginaPdf":165,"tiempo":"Cuaresma (devocional) / otros momentos","uso":"Alabanza / canto devocional","momentos":["Alabanza"],"tiempos":["Cuaresma"]},{"codigo":"C149","titulo":"Yo soy el agua viva","pagina":156,"paginaPdf":166,"tiempo":"Según la celebración","uso":"Aspersión de agua","momentos":["Aspersión de agua"],"tiempos":["Según la celebración"]}];
+
+const APPCORUS_CANTORAL_MOMENTOS = [
+    "Entrada",
+    "Señor ten piedad",
+    "Gloria",
+    "Salmo responsorial",
+    "Aleluya / Aclamación",
+    "Aspersión de agua",
+    "Ofertorio",
+    "Santo",
+    "Padre nuestro",
+    "Cordero de Dios",
+    "Comunión",
+    "Acción de gracias",
+    "Salida",
+    "Adoración",
+    "Alabanza",
+    "Mariano",
+    "Espíritu Santo",
+    "Cristo Rey"
+];
+
+const APPCORUS_CANTORAL_TIEMPOS = [
+    "Adviento",
+    "Navidad",
+    "Cuaresma",
+    "Semana Santa / Triduo",
+    "Pascua",
+    "Tiempo Ordinario",
+    "Fiestas marianas",
+    "Espíritu Santo / Pentecostés",
+    "Cristo Rey",
+    "Celebraciones especiales",
+    "Según la celebración",
+    "Todo el año",
+    "Todos los tiempos",
+    "Sin tiempo específico"
+];
+
+let appCorusCantoralModoTodos = false;
+
+function appCorusCantoralNormalizar(texto) {
+    return String(texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
+
+function appCorusCantoralInicializar() {
+    const momento = document.getElementById("cantoralMomento");
+    const tiempo = document.getElementById("cantoralTiempo");
+
+    if (momento && momento.dataset.inicializado !== "1") {
+        momento.dataset.inicializado = "1";
+        momento.insertAdjacentHTML(
+            "beforeend",
+            APPCORUS_CANTORAL_MOMENTOS
+                .map(valor => `<option value="${escaparHtml(valor)}">${escaparHtml(valor)}</option>`)
+                .join("")
+        );
+    }
+
+    if (tiempo && tiempo.dataset.inicializado !== "1") {
+        tiempo.dataset.inicializado = "1";
+        tiempo.insertAdjacentHTML(
+            "beforeend",
+            APPCORUS_CANTORAL_TIEMPOS
+                .map(valor => `<option value="${escaparHtml(valor)}">${escaparHtml(valor)}</option>`)
+                .join("")
+        );
+    }
+
+    appCorusCantoralAplicarFiltros();
+}
+
+function appCorusCantoralCambioFiltro(tipo) {
+    const momento = document.getElementById("cantoralMomento");
+    const tiempo = document.getElementById("cantoralTiempo");
+
+    appCorusCantoralModoTodos = false;
+
+    if (tipo === "momento" && momento?.value && tiempo) tiempo.value = "";
+    if (tipo === "tiempo" && tiempo?.value && momento) momento.value = "";
+
+    appCorusCantoralAplicarFiltros();
+}
+
+function appCorusCantoralMostrarTodos() {
+    const momento = document.getElementById("cantoralMomento");
+    const tiempo = document.getElementById("cantoralTiempo");
+    const buscar = document.getElementById("cantoralBuscar");
+
+    if (momento) momento.value = "";
+    if (tiempo) tiempo.value = "";
+    if (buscar) buscar.value = "";
+
+    appCorusCantoralModoTodos = true;
+    appCorusCantoralAplicarFiltros();
+}
+
+function appCorusCantoralLimpiar() {
+    const momento = document.getElementById("cantoralMomento");
+    const tiempo = document.getElementById("cantoralTiempo");
+    const buscar = document.getElementById("cantoralBuscar");
+
+    if (momento) momento.value = "";
+    if (tiempo) tiempo.value = "";
+    if (buscar) buscar.value = "";
+
+    appCorusCantoralModoTodos = false;
+    appCorusCantoralAplicarFiltros();
+}
+
+function appCorusCantoralAplicarFiltros() {
+    const contenedor = document.getElementById("cantoralIndice");
+    const resumen = document.getElementById("cantoralResumen");
+    const btnLimpiar = document.getElementById("cantoralBtnLimpiar");
+
+    if (!contenedor || !resumen) return;
+
+    const busqueda = appCorusCantoralNormalizar(
+        document.getElementById("cantoralBuscar")?.value
+    );
+    const momento = document.getElementById("cantoralMomento")?.value || "";
+    const tiempo = document.getElementById("cantoralTiempo")?.value || "";
+
+    const hayFiltro = Boolean(
+        busqueda ||
+        momento ||
+        tiempo ||
+        appCorusCantoralModoTodos
+    );
+
+    if (btnLimpiar) btnLimpiar.hidden = !hayFiltro;
+
+    if (!hayFiltro) {
+        contenedor.innerHTML = "";
+        resumen.textContent =
+            "Elige una opción para encontrar rápidamente el canto que necesitas.";
+        return;
+    }
+
+    const lista = APPCORUS_CANTORAL.filter(canto => {
+        if (busqueda) {
+            const texto = appCorusCantoralNormalizar(
+                `${canto.codigo} ${canto.titulo} ${canto.uso} ${canto.tiempo}`
+            );
+
+            if (!texto.includes(busqueda)) return false;
+        }
+
+        if (
+            momento &&
+            !canto.momentos.includes(momento)
+        ) {
+            return false;
+        }
+
+        if (
+            tiempo &&
+            !canto.tiempos.includes(tiempo)
+        ) {
+            return false;
+        }
+
+        return true;
+    });
+
+    let contexto = "Índice A–Z";
+
+    if (momento) {
+        contexto = momento;
+    }
+    else if (tiempo) {
+        contexto = tiempo;
+    }
+    else if (busqueda) {
+        contexto =
+            `Resultados para “${document.getElementById("cantoralBuscar")?.value || ""}”`;
+    }
+
+    resumen.innerHTML = `
+        <strong>${escaparHtml(contexto)}</strong>
+        <span>
+            ${lista.length}
+            canto${lista.length === 1 ? "" : "s"}
+        </span>
+    `;
+
+    if (!lista.length) {
+        contenedor.innerHTML = `
+            <div class="cantoral-vacio">
+                <div>🎵</div>
+                <strong>No encontré cantos con esa selección.</strong>
+                <span>
+                    Prueba otro momento, tiempo litúrgico o nombre.
+                </span>
+            </div>
+        `;
+
+        return;
+    }
+
+    appCorusCantoralRenderLista(
+        lista,
+        Boolean(
+            appCorusCantoralModoTodos &&
+            !busqueda
+        )
+    );
+}
+
+function appCorusCantoralInicial(titulo) {
+    const limpio =
+        appCorusCantoralNormalizar(titulo)
+            .replace(/^[^a-z0-9]+/i, "");
+
+    return (
+        limpio.charAt(0) ||
+        "#"
+    ).toUpperCase();
+}
+
+function appCorusCantoralRenderLista(
+    lista,
+    agruparAZ = false
+) {
+    const contenedor =
+        document.getElementById(
+            "cantoralIndice"
+        );
+
+    if (!contenedor) return;
+
+    let html = "";
+    let letraActual = "";
+
+    lista.forEach(canto => {
+
+        if (agruparAZ) {
+            const letra =
+                appCorusCantoralInicial(
+                    canto.titulo
+                );
+
+            if (letra !== letraActual) {
+                letraActual = letra;
+
+                html += `
+                    <div class="cantoral-letra">
+                        ${escaparHtml(letra)}
+                    </div>
+                `;
+            }
+        }
+
+        html += `
+            <button
+                type="button"
+                class="cantoral-canto"
+                onclick="appCorusCantoralAbrir('${escaparHtml(canto.codigo)}')">
+
+                <span class="cantoral-codigo">
+                    ${escaparHtml(canto.codigo)}
+                </span>
+
+                <span class="cantoral-canto-info">
+                    <strong>
+                        ${escaparHtml(canto.titulo)}
+                    </strong>
+
+                    <small>
+                        ${escaparHtml(canto.uso)}
+                    </small>
+                </span>
+
+                <span class="cantoral-ver">
+                    Ver canto ›
+                </span>
+
+            </button>
+        `;
+    });
+
+    contenedor.innerHTML = html;
+}
+
+function appCorusCantoralAbrir(codigo) {
+    const canto =
+        APPCORUS_CANTORAL.find(
+            item =>
+                item.codigo ===
+                codigo
+        );
+
+    if (!canto) return;
+
+    const panel =
+        document.getElementById(
+            "cantoralPanelIndice"
+        );
+
+    const visor =
+        document.getElementById(
+            "cantoralVisor"
+        );
+
+    if (
+        !panel ||
+        !visor
+    ) {
+        return;
+    }
+
+    const url =
+        `${APPCORUS_CANTORAL_PDF}` +
+        `#page=${canto.paginaPdf}` +
+        `&view=FitH`;
+
+    visor.innerHTML = `
+        <div class="cantoral-visor-cabecera">
+
+            <button
+                type="button"
+                class="cantoral-volver"
+                onclick="appCorusCantoralCerrar()">
+                ← Volver al índice
+            </button>
+
+            <div>
+                <span>
+                    ${escaparHtml(canto.codigo)}
+                    · pág. ${canto.pagina}
+                </span>
+
+                <h3>
+                    ${escaparHtml(canto.titulo)}
+                </h3>
+
+                <p>
+                    ${escaparHtml(canto.uso)}
+                    ·
+                    ${escaparHtml(canto.tiempo)}
+                </p>
+            </div>
+
+            <a
+                class="cantoral-pantalla-completa"
+                href="${url}"
+                target="_blank"
+                rel="noopener noreferrer">
+                Abrir completo ↗
+            </a>
+
+        </div>
+
+        <div class="cantoral-pdf-contenedor">
+
+            <iframe
+                class="cantoral-pdf"
+                src="${url}"
+                title="${escaparHtml(canto.titulo)}"
+                loading="lazy">
+            </iframe>
+
+            <div class="cantoral-pdf-ayuda">
+                Si tu teléfono no muestra el canto aquí,
+                usa <strong>Abrir completo</strong>.
+            </div>
+
+        </div>
+    `;
+
+    panel.hidden = true;
+    visor.hidden = false;
+
+    visor.scrollIntoView({
+        behavior:
+            "smooth",
+        block:
+            "start"
+    });
+}
+
+function appCorusCantoralCerrar() {
+    const panel =
+        document.getElementById(
+            "cantoralPanelIndice"
+        );
+
+    const visor =
+        document.getElementById(
+            "cantoralVisor"
+        );
+
+    if (visor) {
+        visor.hidden = true;
+        visor.innerHTML = "";
+    }
+
+    if (panel) {
+        panel.hidden = false;
+
+        panel.scrollIntoView({
+            behavior:
+                "smooth",
+            block:
+                "start"
+        });
+    }
+}
+
+
+// ======================================================
+// ESCALAS - DIAGRAMA REAL SOBRE EL MASTIL
+// ======================================================
+
+const APPCORUS_ESCALA_AFINACIONES = {
+
+    guitarra: {
+        nombre:
+            "Guitarra",
+
+        afinacion:
+            "Mi · La · Re · Sol · Si · Mi",
+
+        cuerdas: [
+            { nombre:"Mi", semitono:4 },
+            { nombre:"La", semitono:9 },
+            { nombre:"Re", semitono:2 },
+            { nombre:"Sol", semitono:7 },
+            { nombre:"Si", semitono:11 },
+            { nombre:"Mi", semitono:4 }
+        ]
+    },
+
+    mandolina: {
+        nombre:
+            "Mandolina",
+
+        afinacion:
+            "Sol · Re · La · Mi",
+
+        cuerdas: [
+            { nombre:"Sol", semitono:7 },
+            { nombre:"Re", semitono:2 },
+            { nombre:"La", semitono:9 },
+            { nombre:"Mi", semitono:4 }
+        ]
+    }
+
+};
+
+function appCorusBibliotecaDiagramaEscala(
+    instrumento,
+    tonica,
+    calidad
+) {
+    const datos =
+        APPCORUS_ESCALA_AFINACIONES[
+            instrumento
+        ];
+
+    if (!datos) {
+        return "";
+    }
+
+    const tonicaIndice =
+        APPCORUS_NOTAS_CROMATICAS
+            .indexOf(
+                tonica
+            );
+
+    if (
+        tonicaIndice <
+        0
+    ) {
+        return "";
+    }
+
+    const intervalos =
+        APPCORUS_ESCALA_INTERVALOS[
+            calidad
+        ] ||
+        APPCORUS_ESCALA_INTERVALOS
+            .mayor;
+
+    const escala =
+        new Set(
+            intervalos.map(
+                intervalo =>
+                    (
+                        tonicaIndice +
+                        intervalo
+                    ) %
+                    12
+            )
+        );
+
+    const trastes =
+        12;
+
+    const ancho =
+        930;
+
+    const margenIzq =
+        68;
+
+    const margenDer =
+        22;
+
+    const margenTop =
+        42;
+
+    const pasoTraste =
+        (
+            ancho -
+            margenIzq -
+            margenDer
+        ) /
+        trastes;
+
+    const pasoCuerda =
+        54;
+
+    const alto =
+        margenTop +
+        (
+            (
+                datos.cuerdas.length -
+                1
+            ) *
+            pasoCuerda
+        ) +
+        54;
+
+    const xNut =
+        margenIzq;
+
+    let svg = `
+        <svg
+            class="biblioteca-escala-svg"
+            viewBox="0 0 ${ancho} ${alto}"
+            role="img"
+            aria-label="Escala de ${escaparHtml(tonica)} ${calidad} en ${escaparHtml(datos.nombre)}">
+    `;
+
+    svg += `
+        <text
+            x="28"
+            y="26"
+            class="biblioteca-escala-traste-num">
+            0
+        </text>
+    `;
+
+    for (
+        let fret = 1;
+        fret <= trastes;
+        fret++
+    ) {
+        const x =
+            xNut +
+            (
+                (
+                    fret -
+                    0.5
+                ) *
+                pasoTraste
+            );
+
+        svg += `
+            <text
+                x="${x}"
+                y="26"
+                text-anchor="middle"
+                class="biblioteca-escala-traste-num">
+                ${fret}
+            </text>
+        `;
+    }
+
+    svg += `
+        <line
+            x1="${xNut}"
+            y1="${margenTop - 16}"
+            x2="${xNut}"
+            y2="${alto - 30}"
+            class="biblioteca-escala-nut"/>
+    `;
+
+    for (
+        let fret = 1;
+        fret <= trastes;
+        fret++
+    ) {
+        const x =
+            xNut +
+            (
+                fret *
+                pasoTraste
+            );
+
+        svg += `
+            <line
+                x1="${x}"
+                y1="${margenTop - 16}"
+                x2="${x}"
+                y2="${alto - 30}"
+                class="biblioteca-escala-fret"/>
+        `;
+    }
+
+    datos.cuerdas.forEach(
+        (
+            cuerda,
+            indiceCuerda
+        ) => {
+
+            const y =
+                margenTop +
+                (
+                    indiceCuerda *
+                    pasoCuerda
+                );
+
+            svg += `
+                <text
+                    x="8"
+                    y="${y + 5}"
+                    class="biblioteca-escala-cuerda-label">
+                    ${cuerda.nombre}
+                </text>
+            `;
+
+            svg += `
+                <line
+                    x1="45"
+                    y1="${y}"
+                    x2="${ancho - margenDer}"
+                    y2="${y}"
+                    class="biblioteca-escala-string"/>
+            `;
+
+            for (
+                let fret = 0;
+                fret <= trastes;
+                fret++
+            ) {
+                const semitono =
+                    (
+                        cuerda.semitono +
+                        fret
+                    ) %
+                    12;
+
+                if (
+                    !escala.has(
+                        semitono
+                    )
+                ) {
+                    continue;
+                }
+
+                const x =
+                    fret === 0
+
+                        ? xNut - 24
+
+                        : xNut +
+                          (
+                            (
+                                fret -
+                                0.5
+                            ) *
+                            pasoTraste
+                          );
+
+                const esTonica =
+                    semitono ===
+                    tonicaIndice;
+
+                const nota =
+                    APPCORUS_NOTAS_CROMATICAS[
+                        semitono
+                    ];
+
+                svg += `
+                    <circle
+                        cx="${x}"
+                        cy="${y}"
+                        r="15"
+                        class="biblioteca-escala-nota ${esTonica ? "tonica" : ""}"/>
+
+                    <text
+                        x="${x}"
+                        y="${y + 4}"
+                        text-anchor="middle"
+                        class="biblioteca-escala-nota-texto">
+                        ${escaparHtml(nota)}
+                    </text>
+                `;
+            }
+        }
+    );
+
+    svg += `
+        </svg>
+    `;
+
+    return `
+        <div class="biblioteca-escala-leyenda">
+
+            <span>
+                <i class="tonica"></i>
+                Tónica
+            </span>
+
+            <span>
+                <i></i>
+                Nota de la escala
+            </span>
+
+        </div>
+
+        <div class="biblioteca-escala-scroll">
+            ${svg}
+        </div>
+
+        <p class="biblioteca-escala-desliza">
+            En pantalla pequeña puedes deslizar
+            el diagrama hacia los lados.
+        </p>
+    `;
+}
+
+appCorusBibliotecaRenderResultado =
+    function() {
+
+        const instrumento =
+            document.getElementById(
+                "bibliotecaInstrumento"
+            )?.value ||
+            "guitarra";
+
+        const modo =
+            document.getElementById(
+                "bibliotecaModo"
+            )?.value ||
+            "acorde";
+
+        const nota =
+            document.getElementById(
+                "bibliotecaNota"
+            )?.value ||
+            "Do";
+
+        const calidad =
+            document.getElementById(
+                "bibliotecaCalidad"
+            )?.value ||
+            "mayor";
+
+        const resultado =
+            document.getElementById(
+                "bibliotecaResultado"
+            );
+
+        if (!resultado) {
+            return;
+        }
+
+        const datosInstrumento =
+            APPCORUS_BIBLIOTECA_ACORDES[
+                instrumento
+            ];
+
+        if (
+            modo ===
+            "escala"
+        ) {
+
+            const notas =
+                appCorusBibliotecaNotasEscala(
+                    nota,
+                    calidad
+                );
+
+            const afinacion =
+                APPCORUS_ESCALA_AFINACIONES[
+                    instrumento
+                ]?.afinacion ||
+                datosInstrumento?.afinacion ||
+                "";
+
+            resultado.innerHTML = `
+                <div class="biblioteca-resultado-cabecera">
+
+                    <div>
+                        <span>
+                            Escala
+                        </span>
+
+                        <h3>
+                            ${escaparHtml(nota)}
+                            ${calidad === "menor" ? "menor" : "mayor"}
+                        </h3>
+                    </div>
+
+                    <small>
+                        ${instrumento === "mandolina" ? "Mandolina" : "Guitarra"}
+                        · afinación
+                        ${escaparHtml(afinacion)}
+                    </small>
+
+                </div>
+
+                <div class="biblioteca-notas-escala">
+
+                    ${notas.map(
+                        (
+                            n,
+                            i
+                        ) =>
+                            `
+                                <span
+                                    class="${i === 0 ? "tonica" : ""}">
+                                    ${escaparHtml(n)}
+                                </span>
+                            `
+                    ).join("")}
+
+                </div>
+
+                ${
+                    appCorusBibliotecaDiagramaEscala(
+                        instrumento,
+                        nota,
+                        calidad
+                    )
+                }
+            `;
+
+            return;
+        }
+
+        resultado.innerHTML = `
+            <div class="biblioteca-resultado-cabecera">
+
+                <div>
+                    <span>
+                        Acorde
+                    </span>
+
+                    <h3>
+                        ${
+                            escaparHtml(
+                                appCorusBibliotecaNombreAcorde(
+                                    nota,
+                                    calidad
+                                )
+                            )
+                        }
+                    </h3>
+                </div>
+
+                <small>
+                    ${instrumento === "mandolina" ? "Mandolina" : "Guitarra"}
+                    · afinación
+                    ${datosInstrumento.afinacion}
+                </small>
+
+            </div>
+
+            ${
+                appCorusBibliotecaDiagramaAcorde(
+                    instrumento,
+                    nota,
+                    calidad
+                )
+            }
+        `;
+    };
+
+
+// Sustituye la lista de carpetas por el índice práctico.
+// Los datos existentes de Drive siguen intactos en backend.
+renderizarCantos =
+    function(data) {
+
+        const nav =
+            document.querySelector(
+                '.bottom-nav .nav-item[data-seccion="cantos"] span'
+            );
+
+        if (nav) {
+            nav.textContent =
+                "Biblioteca";
+        }
+
+        const navBiblioteca =
+            document.querySelector(
+                '.bottom-nav .nav-item[data-seccion="cantos"]'
+            );
+
+        if (navBiblioteca) {
+            navBiblioteca.setAttribute(
+                "aria-label",
+                "Biblioteca"
+            );
+        }
+
+        appCorusCantoralInicializar();
+    };
+
+console.log(
+    "✅ AppCorus V3.7.9 - Cantoral práctico y escalas visuales activos"
+);
+

@@ -345,7 +345,7 @@
                     role="tab"
                     aria-selected="true"
                     onclick="appCorusBibliotecaMostrar('cantos')">
-                    🎵 Cantos
+                    📖 Cantoral
                 </button>
 
                 <button
@@ -360,21 +360,68 @@
             </div>
 
             <div id="bibliotecaPanelCantos" class="biblioteca-panel activo" role="tabpanel">
-                <div class="cantos-encabezado biblioteca-cantos-intro">
-                    <h3>Repertorio del coro</h3>
-                    <p>Abre las carpetas de Google Drive que ya utilizamos para consultar los cantos.</p>
+
+                <div id="cantoralPanelIndice">
+
+                    <div class="cantos-encabezado biblioteca-cantos-intro">
+                        <h3>Cantoral Nueva Alianza</h3>
+                        <p>Busca un canto o elige dónde lo necesitas. No tienes que recorrer todo el cantoral.</p>
+                    </div>
+
+                    <div class="buscador cantos-buscador cantoral-buscador">
+                        <span class="buscador-icono">🔎</span>
+                        <input
+                            type="search"
+                            id="cantoralBuscar"
+                            autocomplete="off"
+                            placeholder="Buscar por nombre o código..."
+                            oninput="appCorusCantoralAplicarFiltros()">
+                    </div>
+
+                    <div class="cantoral-accesos">
+                        <label class="cantoral-selector">
+                            <span class="cantoral-selector-icono">⛪</span>
+                            <span class="cantoral-selector-texto">
+                                <strong>Momento de la misa</strong>
+                                <small>Entrada, Comunión, Salida...</small>
+                            </span>
+                            <select id="cantoralMomento" onchange="appCorusCantoralCambioFiltro('momento')">
+                                <option value="">Elige un momento</option>
+                            </select>
+                        </label>
+
+                        <label class="cantoral-selector">
+                            <span class="cantoral-selector-icono">📅</span>
+                            <span class="cantoral-selector-texto">
+                                <strong>Tiempo litúrgico</strong>
+                                <small>Adviento, Cuaresma, Pascua...</small>
+                            </span>
+                            <select id="cantoralTiempo" onchange="appCorusCantoralCambioFiltro('tiempo')">
+                                <option value="">Elige un tiempo</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="cantoral-acciones-indice">
+                        <button type="button" class="cantoral-btn-secundario" onclick="appCorusCantoralMostrarTodos()">
+                            🔤 Ver índice A–Z
+                        </button>
+
+                        <button id="cantoralBtnLimpiar" type="button" class="cantoral-btn-limpiar" onclick="appCorusCantoralLimpiar()" hidden>
+                            Limpiar selección
+                        </button>
+                    </div>
+
+                    <div id="cantoralResumen" class="cantoral-resumen">
+                        Elige una opción para encontrar rápidamente el canto que necesitas.
+                    </div>
+
+                    <div id="cantoralIndice" class="cantoral-indice"></div>
+
                 </div>
 
-                <div class="buscador cantos-buscador">
-                    <span class="buscador-icono">🔎</span>
-                    <input
-                        type="text"
-                        id="buscarCanto"
-                        placeholder="Buscar categoría..."
-                        onkeyup="filtrarCantos()">
-                </div>
+                <div id="cantoralVisor" class="cantoral-visor" hidden></div>
 
-                <ul id="listaCantos"></ul>
             </div>
 
             <div id="bibliotecaPanelTeoria" class="biblioteca-panel" role="tabpanel" hidden>
@@ -615,4 +662,4 @@
 
 </body>
 
-</html>
+</html>#test

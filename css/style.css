@@ -7292,3 +7292,414 @@ header .logo{
 .biblioteca-openmute{fill:#52657b;font-size:20px;font-weight:800}
 .biblioteca-string-label{fill:#6b7c90;font-size:13px;font-weight:800}
 .biblioteca-fret-num{fill:#8a98a9;font-size:11px;font-weight:700}
+
+
+
+/* ======================================================
+   APPCORUS V3.7.9 - CANTORAL PRACTICO
+   ====================================================== */
+
+.cantoral-buscador{margin:12px 0 14px}
+
+.cantoral-accesos{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.cantoral-selector{
+    position:relative;
+    display:grid;
+    grid-template-columns:44px 1fr;
+    gap:10px;
+    align-items:center;
+    min-height:92px;
+    padding:14px;
+    border:1px solid #dce5ef;
+    border-radius:16px;
+    background:#fff;
+    box-shadow:0 5px 15px rgba(31,66,110,.05);
+}
+
+.cantoral-selector-icono{
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    border-radius:13px;
+    background:#eef5ff;
+    font-size:1.25rem;
+}
+
+.cantoral-selector-texto{
+    display:grid;
+    gap:2px;
+    padding-right:4px;
+}
+
+.cantoral-selector-texto strong{
+    color:#243c59;
+    font-size:.9rem;
+}
+
+.cantoral-selector-texto small{
+    color:#7a899c;
+    font-size:.72rem;
+}
+
+.cantoral-selector select{
+    grid-column:1 / -1;
+    width:100%;
+    min-height:44px;
+    border:1px solid #cfdbe8;
+    border-radius:11px;
+    padding:0 12px;
+    background:#fff;
+    color:#263e5a;
+    font:inherit;
+    font-size:.84rem;
+    font-weight:700;
+}
+
+.cantoral-acciones-indice{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin:12px 0;
+}
+
+.cantoral-btn-secundario,
+.cantoral-btn-limpiar{
+    min-height:42px;
+    border-radius:11px;
+    padding:0 14px;
+    font:inherit;
+    font-size:.8rem;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.cantoral-btn-secundario{
+    border:1px solid #b9cce2;
+    background:#f7fbff;
+    color:#174f8d;
+}
+
+.cantoral-btn-limpiar{
+    border:0;
+    background:transparent;
+    color:#697b90;
+}
+
+.cantoral-resumen{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    align-items:center;
+    min-height:44px;
+    margin:10px 0;
+    padding:10px 12px;
+    border-radius:12px;
+    background:#f4f7fa;
+    color:#62758b;
+    font-size:.78rem;
+}
+
+.cantoral-resumen strong{color:#29496d}
+.cantoral-resumen span{white-space:nowrap}
+
+.cantoral-indice{
+    display:grid;
+    gap:7px;
+}
+
+.cantoral-letra{
+    position:sticky;
+    top:0;
+    z-index:2;
+    margin-top:10px;
+    padding:7px 10px;
+    border-radius:9px;
+    background:#eaf2fb;
+    color:#174c86;
+    font-size:.8rem;
+    font-weight:900;
+}
+
+.cantoral-canto{
+    display:grid;
+    grid-template-columns:62px 1fr auto;
+    gap:10px;
+    align-items:center;
+    width:100%;
+    border:1px solid #e0e7ef;
+    border-radius:13px;
+    padding:11px 12px;
+    background:#fff;
+    color:inherit;
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.cantoral-canto:hover,
+.cantoral-canto:focus-visible{
+    border-color:#a9c4e3;
+    background:#fbfdff;
+}
+
+.cantoral-codigo{
+    display:inline-flex;
+    justify-content:center;
+    border-radius:8px;
+    padding:5px 7px;
+    background:#edf4fb;
+    color:#24578f;
+    font-size:.7rem;
+    font-weight:900;
+}
+
+.cantoral-canto-info{
+    display:grid;
+    gap:3px;
+    min-width:0;
+}
+
+.cantoral-canto-info strong{
+    overflow:hidden;
+    color:#233b57;
+    font-size:.86rem;
+    text-overflow:ellipsis;
+}
+
+.cantoral-canto-info small{
+    color:#7a899a;
+    font-size:.7rem;
+}
+
+.cantoral-ver{
+    color:#0d57a6;
+    font-size:.72rem;
+    font-weight:900;
+    white-space:nowrap;
+}
+
+.cantoral-vacio{
+    display:grid;
+    gap:5px;
+    justify-items:center;
+    padding:28px 16px;
+    color:#76879a;
+    text-align:center;
+}
+
+.cantoral-vacio div{font-size:1.8rem}
+.cantoral-vacio strong{color:#405872}
+.cantoral-vacio span{font-size:.78rem}
+
+.cantoral-visor-cabecera{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    gap:14px;
+    align-items:center;
+    margin-bottom:12px;
+}
+
+.cantoral-visor-cabecera h3{
+    margin:2px 0;
+    color:#203b5c;
+    font-size:1rem;
+}
+
+.cantoral-visor-cabecera span,
+.cantoral-visor-cabecera p{
+    margin:0;
+    color:#718296;
+    font-size:.72rem;
+}
+
+.cantoral-volver,
+.cantoral-pantalla-completa{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:40px;
+    border-radius:10px;
+    padding:0 12px;
+    font:inherit;
+    font-size:.76rem;
+    font-weight:800;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.cantoral-volver{
+    border:1px solid #d1dce8;
+    background:#fff;
+    color:#38546f;
+}
+
+.cantoral-pantalla-completa{
+    border:0;
+    background:#0d57a6;
+    color:#fff;
+}
+
+.cantoral-pdf-contenedor{
+    overflow:hidden;
+    border:1px solid #dfe7f0;
+    border-radius:14px;
+    background:#f5f7fa;
+}
+
+.cantoral-pdf{
+    display:block;
+    width:100%;
+    height:68vh;
+    min-height:560px;
+    border:0;
+    background:#fff;
+}
+
+.cantoral-pdf-ayuda{
+    padding:8px 12px;
+    color:#778699;
+    font-size:.7rem;
+    text-align:center;
+}
+
+
+/* ======================================================
+   APPCORUS V3.7.9 - DIAGRAMA DE ESCALAS
+   ====================================================== */
+
+.biblioteca-escala-leyenda{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    flex-wrap:wrap;
+    margin:8px 0 10px;
+    color:#66798e;
+    font-size:.72rem;
+    font-weight:700;
+}
+
+.biblioteca-escala-leyenda span{
+    display:inline-flex;
+    gap:6px;
+    align-items:center;
+}
+
+.biblioteca-escala-leyenda i{
+    display:inline-block;
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#356fba;
+}
+
+.biblioteca-escala-leyenda i.tonica{background:#d28b13}
+
+.biblioteca-escala-scroll{
+    overflow-x:auto;
+    padding:6px 0 4px;
+    -webkit-overflow-scrolling:touch;
+}
+
+.biblioteca-escala-svg{
+    display:block;
+    min-width:760px;
+    width:100%;
+    height:auto;
+}
+
+.biblioteca-escala-fret{
+    stroke:#c3ccd7;
+    stroke-width:1.2;
+}
+
+.biblioteca-escala-nut{
+    stroke:#33475e;
+    stroke-width:5;
+}
+
+.biblioteca-escala-string{
+    stroke:#64788e;
+    stroke-width:1.6;
+}
+
+.biblioteca-escala-traste-num{
+    fill:#8794a3;
+    font-size:12px;
+    font-weight:700;
+}
+
+.biblioteca-escala-cuerda-label{
+    fill:#435a72;
+    font-size:13px;
+    font-weight:900;
+}
+
+.biblioteca-escala-nota{
+    fill:#356fba;
+    stroke:#fff;
+    stroke-width:2;
+}
+
+.biblioteca-escala-nota.tonica{fill:#d28b13}
+
+.biblioteca-escala-nota-texto{
+    fill:#fff;
+    font-size:10px;
+    font-weight:900;
+    pointer-events:none;
+}
+
+.biblioteca-escala-desliza{
+    display:none;
+    margin:7px 0 0;
+    color:#8793a2;
+    font-size:.68rem;
+    text-align:center;
+}
+
+@media (max-width:720px){
+    .cantoral-accesos{grid-template-columns:1fr}
+
+    .cantoral-canto{
+        grid-template-columns:54px 1fr;
+    }
+
+    .cantoral-ver{
+        grid-column:2;
+        justify-self:start;
+    }
+
+    .cantoral-visor-cabecera{
+        grid-template-columns:1fr;
+        align-items:stretch;
+    }
+
+    .cantoral-volver,
+    .cantoral-pantalla-completa{
+        width:100%;
+    }
+
+    .cantoral-pdf{
+        min-height:480px;
+        height:65vh;
+    }
+
+    .biblioteca-escala-desliza{display:block}
+}
+
+@media (max-width:430px){
+    .cantoral-resumen{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .cantoral-canto-info small{white-space:normal}
+}
+

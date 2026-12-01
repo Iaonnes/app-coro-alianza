@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.8-calendario-biblioteca";
+    "appcorus-shell-v3.7.9-cantoral-escalas";
 
 
 const APPCORUS_SHELL = [

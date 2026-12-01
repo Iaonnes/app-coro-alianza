@@ -8,7 +8,7 @@
     // Revisión técnica de archivos del frontend.
     // No cambia la versión funcional de AppCorus.
     const revision =
-        "3.7.8-calendario-biblioteca";
+        "3.7.9-cantoral-escalas";
 
 
     window.APPCORUS_REVISION =
