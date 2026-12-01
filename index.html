@@ -385,8 +385,8 @@
                                 <strong>Momento de la misa</strong>
                                 <small>Entrada, Comunión, Salida...</small>
                             </span>
-                            <select id="cantoralMomento" onchange="appCorusCantoralCambioFiltro('momento')">
-                                <option value="">Elige un momento</option>
+                            <select id="cantoralMomento" onchange="appCorusCantoralCambioFiltro()">
+                                <option value="">Todos los momentos</option>
                             </select>
                         </label>
 
@@ -396,8 +396,8 @@
                                 <strong>Tiempo litúrgico</strong>
                                 <small>Adviento, Cuaresma, Pascua...</small>
                             </span>
-                            <select id="cantoralTiempo" onchange="appCorusCantoralCambioFiltro('tiempo')">
-                                <option value="">Elige un tiempo</option>
+                            <select id="cantoralTiempo" onchange="appCorusCantoralCambioFiltro()">
+                                <option value="">Todos los tiempos</option>
                             </select>
                         </label>
                     </div>
@@ -656,10 +656,13 @@
         })();
     </script>
 
+    <!-- PDF.js: renderiza las páginas del cantoral dentro de AppCorus, sin visor PDF del navegador -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
     <script src="js/boot.js"></script>
         <script src="js/afinador.js"></script>
 
 
 </body>
 
-</html>#test
+</html>

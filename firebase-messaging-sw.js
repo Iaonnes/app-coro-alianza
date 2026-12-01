@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9-cantoral-escalas";
+    "appcorus-shell-v3.7.9.1-cantoral-movil-filtros";
 
 
 const APPCORUS_SHELL = [

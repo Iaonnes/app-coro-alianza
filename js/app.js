@@ -20272,3 +20272,342 @@ console.log(
     "✅ AppCorus V3.7.9 - Cantoral práctico y escalas visuales activos"
 );
 
+
+
+// ======================================================
+// APPCORUS V3.7.9.1 - CANTORAL MOVIL + FILTROS COMBINADOS
+// ======================================================
+
+let appCorusCantoralPdfDocumento = null;
+let appCorusCantoralRenderToken = 0;
+let appCorusCantoralCodigoActual = "";
+let appCorusCantoralResizeTimer = null;
+
+// Los dos selectores permanecen activos.
+// Momento + Tiempo + texto de búsqueda se combinan con lógica Y.
+appCorusCantoralCambioFiltro = function() {
+    appCorusCantoralModoTodos = false;
+    appCorusCantoralAplicarFiltros();
+};
+
+appCorusCantoralAplicarFiltros = function() {
+    const contenedor = document.getElementById("cantoralIndice");
+    const resumen = document.getElementById("cantoralResumen");
+    const btnLimpiar = document.getElementById("cantoralBtnLimpiar");
+
+    if (!contenedor || !resumen) return;
+
+    const campoBuscar = document.getElementById("cantoralBuscar");
+    const busquedaVisible = String(campoBuscar?.value || "").trim();
+    const busqueda = appCorusCantoralNormalizar(busquedaVisible);
+    const momento = document.getElementById("cantoralMomento")?.value || "";
+    const tiempo = document.getElementById("cantoralTiempo")?.value || "";
+
+    const hayFiltro = Boolean(
+        busqueda ||
+        momento ||
+        tiempo ||
+        appCorusCantoralModoTodos
+    );
+
+    if (btnLimpiar) btnLimpiar.hidden = !hayFiltro;
+
+    if (!hayFiltro) {
+        contenedor.innerHTML = "";
+        resumen.textContent =
+            "Elige un momento, un tiempo litúrgico o escribe el nombre del canto.";
+        return;
+    }
+
+    const lista = APPCORUS_CANTORAL.filter(canto => {
+        if (busqueda) {
+            const texto = appCorusCantoralNormalizar(
+                `${canto.codigo} ${canto.titulo} ${canto.uso} ${canto.tiempo}`
+            );
+
+            if (!texto.includes(busqueda)) return false;
+        }
+
+        if (momento && !canto.momentos.includes(momento)) {
+            return false;
+        }
+
+        if (tiempo && !canto.tiempos.includes(tiempo)) {
+            return false;
+        }
+
+        return true;
+    });
+
+    const partesContexto = [];
+
+    if (tiempo) partesContexto.push(tiempo);
+    if (momento) partesContexto.push(momento);
+    if (busquedaVisible) partesContexto.push(`“${busquedaVisible}”`);
+
+    const contexto =
+        partesContexto.length
+            ? partesContexto.join(" · ")
+            : "Índice A–Z";
+
+    resumen.innerHTML = `
+        <strong>${escaparHtml(contexto)}</strong>
+        <span>
+            ${lista.length}
+            canto${lista.length === 1 ? "" : "s"}
+        </span>
+    `;
+
+    if (!lista.length) {
+        contenedor.innerHTML = `
+            <div class="cantoral-vacio">
+                <div>🎵</div>
+                <strong>No encontré cantos con esos filtros.</strong>
+                <span>
+                    Cambia uno de los filtros o usa “Limpiar selección”.
+                </span>
+            </div>
+        `;
+        return;
+    }
+
+    appCorusCantoralRenderLista(
+        lista,
+        Boolean(
+            appCorusCantoralModoTodos &&
+            !busqueda &&
+            !momento &&
+            !tiempo
+        )
+    );
+};
+
+function appCorusCantoralObtenerPaginas(canto) {
+    const inicio = Number(canto?.paginaPdf || 1);
+
+    const siguientes = Array.from(
+        new Set(
+            APPCORUS_CANTORAL
+                .map(item => Number(item.paginaPdf || 0))
+                .filter(pagina => pagina > inicio)
+        )
+    ).sort((a, b) => a - b);
+
+    let fin = siguientes.length
+        ? siguientes[0] - 1
+        : inicio;
+
+    // Protección: un canto normal no debería arrastrar muchas páginas
+    // si en el futuro queda un hueco en el índice.
+    fin = Math.max(inicio, Math.min(fin, inicio + 3));
+
+    const paginas = [];
+    for (let pagina = inicio; pagina <= fin; pagina += 1) {
+        paginas.push(pagina);
+    }
+
+    return paginas;
+}
+
+async function appCorusCantoralObtenerPdf() {
+    if (appCorusCantoralPdfDocumento) {
+        return appCorusCantoralPdfDocumento;
+    }
+
+    if (!window.pdfjsLib) {
+        throw new Error("No se pudo cargar el visor de cantos.");
+    }
+
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    appCorusCantoralPdfDocumento = await window.pdfjsLib
+        .getDocument(APPCORUS_CANTORAL_PDF)
+        .promise;
+
+    return appCorusCantoralPdfDocumento;
+}
+
+async function appCorusCantoralRenderizarPagina(pdf, numeroPagina, contenedor, token, indice) {
+    if (token !== appCorusCantoralRenderToken) return;
+
+    const pagina = await pdf.getPage(numeroPagina);
+    if (token !== appCorusCantoralRenderToken) return;
+
+    const viewportBase = pagina.getViewport({ scale: 1 });
+    const anchoContenedor = Math.max(280, contenedor.clientWidth || 320);
+    const anchoObjetivo = Math.min(anchoContenedor, 900);
+    const escalaCss = anchoObjetivo / viewportBase.width;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const viewportRender = pagina.getViewport({ scale: escalaCss * dpr });
+
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "cantoral-pagina";
+
+    if (indice > 0) {
+        const continuacion = document.createElement("div");
+        continuacion.className = "cantoral-continuacion";
+        continuacion.textContent = "Continuación";
+        tarjeta.appendChild(continuacion);
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "cantoral-canvas";
+    canvas.width = Math.floor(viewportRender.width);
+    canvas.height = Math.floor(viewportRender.height);
+    canvas.style.width = `${Math.floor(viewportBase.width * escalaCss)}px`;
+    canvas.style.height = `${Math.floor(viewportBase.height * escalaCss)}px`;
+    canvas.setAttribute("aria-label", `Página ${numeroPagina} del canto`);
+
+    tarjeta.appendChild(canvas);
+    contenedor.appendChild(tarjeta);
+
+    const contexto = canvas.getContext("2d", { alpha: false });
+    contexto.save();
+    contexto.fillStyle = "#ffffff";
+    contexto.fillRect(0, 0, canvas.width, canvas.height);
+    contexto.restore();
+
+    await pagina.render({
+        canvasContext: contexto,
+        viewport: viewportRender
+    }).promise;
+}
+
+async function appCorusCantoralRenderizarCanto(canto) {
+    const contenedor = document.getElementById("cantoralPaginas");
+    const estado = document.getElementById("cantoralRenderEstado");
+
+    if (!contenedor) return;
+
+    const token = ++appCorusCantoralRenderToken;
+    contenedor.innerHTML = "";
+
+    if (estado) {
+        estado.hidden = false;
+        estado.textContent = "Cargando canto…";
+    }
+
+    try {
+        const pdf = await appCorusCantoralObtenerPdf();
+        if (token !== appCorusCantoralRenderToken) return;
+
+        const paginas = appCorusCantoralObtenerPaginas(canto)
+            .filter(numero => numero >= 1 && numero <= pdf.numPages);
+
+        for (let i = 0; i < paginas.length; i += 1) {
+            await appCorusCantoralRenderizarPagina(
+                pdf,
+                paginas[i],
+                contenedor,
+                token,
+                i
+            );
+        }
+
+        if (estado && token === appCorusCantoralRenderToken) {
+            estado.hidden = true;
+        }
+    }
+    catch(error) {
+        console.error("Error mostrando canto del cantoral:", error);
+
+        if (token !== appCorusCantoralRenderToken) return;
+
+        if (estado) {
+            estado.hidden = false;
+            estado.innerHTML = `
+                <strong>No pude mostrar el canto dentro de AppCorus.</strong>
+                <span>Usa “Abrir PDF original” como alternativa.</span>
+            `;
+        }
+    }
+}
+
+appCorusCantoralAbrir = function(codigo) {
+    const canto = APPCORUS_CANTORAL.find(item => item.codigo === codigo);
+    if (!canto) return;
+
+    const panel = document.getElementById("cantoralPanelIndice");
+    const visor = document.getElementById("cantoralVisor");
+    if (!panel || !visor) return;
+
+    appCorusCantoralCodigoActual = canto.codigo;
+
+    const urlOriginal =
+        `${APPCORUS_CANTORAL_PDF}#page=${canto.paginaPdf}&view=FitH`;
+
+    visor.innerHTML = `
+        <div class="cantoral-visor-cabecera cantoral-visor-cabecera-movil">
+            <button
+                type="button"
+                class="cantoral-volver"
+                onclick="appCorusCantoralCerrar()">
+                ← Volver al Cantoral
+            </button>
+
+            <div class="cantoral-titulo-canto">
+                <span>${escaparHtml(canto.codigo)} · pág. ${canto.pagina}</span>
+                <h3>${escaparHtml(canto.titulo)}</h3>
+                <p>${escaparHtml(canto.uso)} · ${escaparHtml(canto.tiempo)}</p>
+            </div>
+
+            <a
+                class="cantoral-pdf-original"
+                href="${urlOriginal}"
+                target="_blank"
+                rel="noopener noreferrer">
+                PDF original ↗
+            </a>
+        </div>
+
+        <div class="cantoral-lector">
+            <div id="cantoralRenderEstado" class="cantoral-render-estado" role="status">
+                Cargando canto…
+            </div>
+            <div id="cantoralPaginas" class="cantoral-paginas"></div>
+            <div class="cantoral-zoom-ayuda">
+                En el celular puedes ampliar con dos dedos si necesitas ver un acorde con más detalle.
+            </div>
+        </div>
+    `;
+
+    panel.hidden = true;
+    visor.hidden = false;
+
+    visor.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    requestAnimationFrame(() => {
+        appCorusCantoralRenderizarCanto(canto);
+    });
+};
+
+const appCorusCantoralCerrarV379 = appCorusCantoralCerrar;
+appCorusCantoralCerrar = function() {
+    ++appCorusCantoralRenderToken;
+    appCorusCantoralCodigoActual = "";
+    appCorusCantoralCerrarV379();
+};
+
+// Si el usuario gira el teléfono, vuelve a ajustar el canto al ancho disponible.
+window.addEventListener("resize", () => {
+    if (!appCorusCantoralCodigoActual) return;
+
+    clearTimeout(appCorusCantoralResizeTimer);
+    appCorusCantoralResizeTimer = setTimeout(() => {
+        const canto = APPCORUS_CANTORAL.find(
+            item => item.codigo === appCorusCantoralCodigoActual
+        );
+
+        if (canto && !document.getElementById("cantoralVisor")?.hidden) {
+            appCorusCantoralRenderizarCanto(canto);
+        }
+    }, 220);
+});
+
+console.log(
+    "✅ AppCorus V3.7.9.1 - visor móvil y filtros combinados activos"
+);

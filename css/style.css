@@ -7703,3 +7703,155 @@ header .logo{
     .cantoral-canto-info small{white-space:normal}
 }
 
+\n\n/* ======================================================\n   APPCORUS V3.7.9.1 - LECTOR MOVIL DEL CANTORAL
+   ====================================================== */
+
+.cantoral-visor-cabecera-movil{
+    position:sticky;
+    top:8px;
+    z-index:8;
+    padding:10px;
+    border:1px solid #dfe7f0;
+    border-radius:14px;
+    background:rgba(255,255,255,.96);
+    box-shadow:0 8px 24px rgba(31,55,82,.09);
+    backdrop-filter:blur(8px);
+}
+
+.cantoral-titulo-canto{
+    min-width:0;
+}
+
+.cantoral-titulo-canto h3{
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.cantoral-pdf-original{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:40px;
+    padding:0 11px;
+    border:1px solid #d5e0eb;
+    border-radius:10px;
+    background:#f8fafc;
+    color:#49647f;
+    font-size:.7rem;
+    font-weight:800;
+    text-decoration:none;
+    white-space:nowrap;
+}
+
+.cantoral-lector{
+    display:grid;
+    gap:10px;
+}
+
+.cantoral-render-estado{
+    display:grid;
+    gap:4px;
+    justify-items:center;
+    padding:26px 14px;
+    border:1px solid #e0e7ef;
+    border-radius:14px;
+    background:#f7f9fc;
+    color:#64788e;
+    font-size:.8rem;
+    text-align:center;
+}
+
+.cantoral-render-estado[hidden]{
+    display:none !important;
+}
+
+.cantoral-render-estado strong{
+    color:#3f5872;
+}
+
+.cantoral-render-estado span{
+    font-size:.72rem;
+}
+
+.cantoral-paginas{
+    display:grid;
+    gap:14px;
+    width:100%;
+}
+
+.cantoral-pagina{
+    display:grid;
+    justify-items:center;
+    width:100%;
+    overflow:hidden;
+    border:1px solid #dfe6ee;
+    border-radius:14px;
+    background:#fff;
+    box-shadow:0 6px 20px rgba(37,56,78,.06);
+}
+
+.cantoral-canvas{
+    display:block;
+    max-width:100%;
+    height:auto;
+    background:#fff;
+}
+
+.cantoral-continuacion{
+    width:100%;
+    padding:8px 12px;
+    border-bottom:1px solid #e8edf3;
+    background:#f8fafc;
+    color:#728398;
+    font-size:.68rem;
+    font-weight:800;
+    text-align:center;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+}
+
+.cantoral-zoom-ayuda{
+    padding:3px 12px 10px;
+    color:#8794a3;
+    font-size:.68rem;
+    text-align:center;
+}
+
+@media (max-width:720px){
+    .cantoral-visor-cabecera-movil{
+        top:6px;
+        grid-template-columns:1fr auto;
+        gap:8px;
+    }
+
+    .cantoral-visor-cabecera-movil .cantoral-volver{
+        grid-column:1 / -1;
+        width:100%;
+    }
+
+    .cantoral-titulo-canto{
+        padding:2px 3px;
+    }
+
+    .cantoral-titulo-canto h3{
+        white-space:normal;
+    }
+
+    .cantoral-pdf-original{
+        align-self:center;
+    }
+
+    .cantoral-pagina{
+        border-radius:10px;
+    }
+}
+
+@media (max-width:430px){
+    .cantoral-visor-cabecera-movil{
+        grid-template-columns:1fr;
+    }
+
+    .cantoral-pdf-original{
+        width:100%;
+    }
+}
