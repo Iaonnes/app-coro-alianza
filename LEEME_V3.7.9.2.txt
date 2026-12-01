@@ -1,0 +1,24 @@
+APPCORUS V3.7.9.2 - ACTUALIZACIONES AUTOMATICAS
+
+Reemplazar/subir:
+- js/app.js
+- js/boot.js
+- css/style.css
+- firebase-messaging-sw.js
+- version.json (nuevo, en la raíz del repositorio)
+
+NO modificar Codigo.gs.
+
+Comportamiento:
+- AppCorus consulta version.json al abrirse.
+- Vuelve a revisar al regresar del segundo plano, al recuperar internet y periódicamente mientras está abierta.
+- Si hay una versión nueva muestra "Nueva versión disponible" y el botón "Actualizar ahora".
+- También deja "Buscar actualización" para una revisión manual.
+- Al actualizar fuerza la renovación del Service Worker y limpia únicamente los cachés appcorus-shell-* antes de recargar.
+
+IMPORTANTE PARA VERSIONES FUTURAS:
+Cada nueva publicación debe cambiar:
+1) revision en js/boot.js
+2) APPCORUS_CACHE en firebase-messaging-sw.js
+3) version/revision en version.json
+4) APPCORUS_VERSION en js/app.js

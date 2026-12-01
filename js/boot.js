@@ -8,7 +8,7 @@
     // Revisión técnica de archivos del frontend.
     // No cambia la versión funcional de AppCorus.
     const revision =
-        "3.7.9.1-cantoral-movil-filtros";
+        "3.7.9.2-autoactualizacion";
 
 
     window.APPCORUS_REVISION =

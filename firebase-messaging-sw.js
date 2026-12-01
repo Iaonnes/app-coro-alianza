@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9.1-cantoral-movil-filtros";
+    "appcorus-shell-v3.7.9.2-autoactualizacion";
 
 
 const APPCORUS_SHELL = [
@@ -249,6 +249,30 @@ function guardarEnCache(
         );
 
 }
+
+
+// ======================================================
+// ACTUALIZACIÓN MANUAL / INMEDIATA
+// ======================================================
+
+self.addEventListener(
+    "message",
+    event => {
+
+        const data =
+            event.data || {};
+
+        if (
+            data.tipo ===
+            "APPCORUS_ACTIVAR_ACTUALIZACION"
+        ) {
+
+            self.skipWaiting();
+
+        }
+
+    }
+);
 
 
 // ======================================================

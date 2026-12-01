@@ -377,7 +377,8 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = {
     major: 3,
     minor: 7,
-    patch: 7
+    patch: 9,
+    build: 2
 };
 
 function obtenerVersionAppCorus() {
@@ -388,7 +389,9 @@ function obtenerVersionAppCorus() {
         "." +
         APPCORUS_VERSION.minor +
         "." +
-        APPCORUS_VERSION.patch
+        APPCORUS_VERSION.patch +
+        "." +
+        APPCORUS_VERSION.build
     );
 
 }
@@ -20611,3 +20614,397 @@ window.addEventListener("resize", () => {
 console.log(
     "✅ AppCorus V3.7.9.1 - visor móvil y filtros combinados activos"
 );
+
+
+// ======================================================
+// APPCORUS V3.7.9.2 - ACTUALIZACIONES AUTOMÁTICAS
+// ======================================================
+
+const APPCORUS_ACTUALIZACION = {
+    urlVersion: "./version.json",
+    intervaloMinimoMs: 5 * 60 * 1000,
+    revisionActual: () => String(window.APPCORUS_REVISION || "")
+};
+
+let appCorusUltimaRevisionActualizacion = 0;
+let appCorusVersionRemota = null;
+let appCorusActualizando = false;
+
+function appCorusAsegurarUIActualizacion() {
+
+    const version = document.getElementById("appVersion");
+
+    if (
+        !version ||
+        document.getElementById("appCorusBtnBuscarActualizacion")
+    ) {
+        return;
+    }
+
+    const contenedor = document.createElement("div");
+    contenedor.className = "appcorus-actualizacion-wrap";
+
+    const botonBuscar = document.createElement("button");
+    botonBuscar.type = "button";
+    botonBuscar.id = "appCorusBtnBuscarActualizacion";
+    botonBuscar.className = "appcorus-btn-buscar-actualizacion";
+    botonBuscar.innerHTML = "↻ Buscar actualización";
+    botonBuscar.setAttribute("aria-label", "Buscar una nueva versión de AppCorus");
+
+    const aviso = document.createElement("div");
+    aviso.id = "appCorusAvisoActualizacion";
+    aviso.className = "appcorus-aviso-actualizacion";
+    aviso.hidden = true;
+    aviso.setAttribute("role", "status");
+    aviso.setAttribute("aria-live", "polite");
+
+    contenedor.appendChild(botonBuscar);
+    contenedor.appendChild(aviso);
+
+    version.insertAdjacentElement("afterend", contenedor);
+
+    botonBuscar.addEventListener("click", () => {
+        appCorusBuscarActualizacion(true);
+    });
+}
+
+function appCorusMostrarEstadoActualizacion(texto, tipo = "info") {
+
+    const aviso = document.getElementById("appCorusAvisoActualizacion");
+
+    if (!aviso) {
+        return;
+    }
+
+    aviso.hidden = false;
+    aviso.className = `appcorus-aviso-actualizacion appcorus-aviso-${tipo}`;
+    aviso.innerHTML = `<span>${escaparHtml(String(texto || ""))}</span>`;
+}
+
+function appCorusOcultarEstadoActualizacion() {
+
+    const aviso = document.getElementById("appCorusAvisoActualizacion");
+
+    if (!aviso) {
+        return;
+    }
+
+    aviso.hidden = true;
+    aviso.innerHTML = "";
+}
+
+function appCorusMostrarNuevaVersion(info) {
+
+    const aviso = document.getElementById("appCorusAvisoActualizacion");
+
+    if (!aviso) {
+        return;
+    }
+
+    const versionVisible = String(info?.version || "Nueva versión");
+
+    aviso.hidden = false;
+    aviso.className = "appcorus-aviso-actualizacion appcorus-aviso-nueva-version";
+    aviso.innerHTML = `
+        <div class="appcorus-aviso-actualizacion-texto">
+            <strong>Nueva versión disponible</strong>
+            <span>${escaparHtml(versionVisible)}</span>
+        </div>
+        <button
+            type="button"
+            id="appCorusBtnActualizarAhora"
+            class="appcorus-btn-actualizar-ahora">
+            Actualizar ahora
+        </button>
+    `;
+
+    document
+        .getElementById("appCorusBtnActualizarAhora")
+        ?.addEventListener("click", appCorusActualizarAhora);
+}
+
+async function appCorusLeerVersionPublicada() {
+
+    const url =
+        APPCORUS_ACTUALIZACION.urlVersion +
+        "?t=" +
+        Date.now();
+
+    const respuesta = await fetch(
+        url,
+        {
+            cache: "no-store",
+            headers: {
+                "Cache-Control": "no-cache"
+            }
+        }
+    );
+
+    if (!respuesta.ok) {
+        throw new Error("No se pudo consultar la versión publicada.");
+    }
+
+    return respuesta.json();
+}
+
+async function appCorusBuscarActualizacion(manual = false) {
+
+    if (appCorusActualizando) {
+        return;
+    }
+
+    const ahora = Date.now();
+
+    if (
+        !manual &&
+        ahora - appCorusUltimaRevisionActualizacion <
+            APPCORUS_ACTUALIZACION.intervaloMinimoMs
+    ) {
+        return;
+    }
+
+    appCorusUltimaRevisionActualizacion = ahora;
+
+    const boton = document.getElementById("appCorusBtnBuscarActualizacion");
+
+    if (manual && boton) {
+        boton.disabled = true;
+        boton.textContent = "Buscando...";
+    }
+
+    try {
+
+        const info = await appCorusLeerVersionPublicada();
+        appCorusVersionRemota = info;
+
+        const revisionRemota = String(info?.revision || "").trim();
+        const revisionActual = APPCORUS_ACTUALIZACION.revisionActual().trim();
+
+        if (
+            revisionRemota &&
+            revisionRemota !== revisionActual
+        ) {
+
+            appCorusMostrarNuevaVersion(info);
+
+            if (
+                "serviceWorker" in navigator
+            ) {
+                const registro = await navigator.serviceWorker.getRegistration();
+                registro?.update().catch(() => {});
+            }
+
+            return true;
+        }
+
+        if (manual) {
+            appCorusMostrarEstadoActualizacion(
+                "Ya tienes la última versión de AppCorus.",
+                "ok"
+            );
+        } else {
+            appCorusOcultarEstadoActualizacion();
+        }
+
+        return false;
+
+    } catch(error) {
+
+        console.warn("No fue posible comprobar actualizaciones:", error);
+
+        if (manual) {
+            appCorusMostrarEstadoActualizacion(
+                "No se pudo revisar la actualización. Verifica tu conexión.",
+                "error"
+            );
+        }
+
+        return false;
+
+    } finally {
+
+        if (manual && boton) {
+            boton.disabled = false;
+            boton.innerHTML = "↻ Buscar actualización";
+        }
+    }
+}
+
+async function appCorusLimpiarCachesAntiguos() {
+
+    if (!("caches" in window)) {
+        return;
+    }
+
+    const nombres = await caches.keys();
+
+    await Promise.all(
+        nombres
+            .filter(nombre => nombre.startsWith("appcorus-shell-"))
+            .map(nombre => caches.delete(nombre))
+    );
+}
+
+async function appCorusEsperarCambioServiceWorker(ms = 4500) {
+
+    if (!("serviceWorker" in navigator)) {
+        return false;
+    }
+
+    return new Promise(resolve => {
+
+        let terminado = false;
+
+        const finalizar = valor => {
+            if (terminado) return;
+            terminado = true;
+            resolve(valor);
+        };
+
+        navigator.serviceWorker.addEventListener(
+            "controllerchange",
+            () => finalizar(true),
+            { once: true }
+        );
+
+        setTimeout(() => finalizar(false), ms);
+    });
+}
+
+async function appCorusActualizarAhora() {
+
+    if (appCorusActualizando) {
+        return;
+    }
+
+    appCorusActualizando = true;
+
+    const botonAhora = document.getElementById("appCorusBtnActualizarAhora");
+    const botonBuscar = document.getElementById("appCorusBtnBuscarActualizacion");
+
+    if (botonAhora) {
+        botonAhora.disabled = true;
+        botonAhora.textContent = "Actualizando...";
+    }
+
+    if (botonBuscar) {
+        botonBuscar.disabled = true;
+    }
+
+    try {
+
+        appCorusMostrarEstadoActualizacion(
+            "Actualizando AppCorus...",
+            "info"
+        );
+
+        let cambioControl = Promise.resolve(false);
+
+        if ("serviceWorker" in navigator) {
+
+            const registro =
+                await navigator.serviceWorker.register(
+                    "./firebase-messaging-sw.js",
+                    { updateViaCache: "none" }
+                );
+
+            cambioControl = appCorusEsperarCambioServiceWorker();
+
+            await registro.update();
+
+            if (registro.waiting) {
+                registro.waiting.postMessage({
+                    tipo: "APPCORUS_ACTIVAR_ACTUALIZACION"
+                });
+            }
+
+            if (registro.installing) {
+                registro.installing.addEventListener(
+                    "statechange",
+                    () => {
+                        if (
+                            registro.waiting
+                        ) {
+                            registro.waiting.postMessage({
+                                tipo: "APPCORUS_ACTIVAR_ACTUALIZACION"
+                            });
+                        }
+                    }
+                );
+            }
+        }
+
+        await cambioControl;
+        await appCorusLimpiarCachesAntiguos();
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("actualizado", Date.now());
+
+        window.location.replace(url.toString());
+
+    } catch(error) {
+
+        console.error("Error actualizando AppCorus:", error);
+
+        appCorusMostrarEstadoActualizacion(
+            "No fue posible actualizar automáticamente. Intenta de nuevo.",
+            "error"
+        );
+
+        appCorusActualizando = false;
+
+        if (botonAhora) {
+            botonAhora.disabled = false;
+            botonAhora.textContent = "Actualizar ahora";
+        }
+
+        if (botonBuscar) {
+            botonBuscar.disabled = false;
+        }
+    }
+}
+
+function appCorusInicializarActualizaciones() {
+
+    appCorusAsegurarUIActualizacion();
+
+    setTimeout(
+        () => appCorusBuscarActualizacion(false),
+        1200
+    );
+
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+            if (!document.hidden) {
+                appCorusBuscarActualizacion(false);
+            }
+        }
+    );
+
+    window.addEventListener(
+        "online",
+        () => appCorusBuscarActualizacion(false)
+    );
+
+    setInterval(
+        () => {
+            if (!document.hidden) {
+                appCorusBuscarActualizacion(false);
+            }
+        },
+        10 * 60 * 1000
+    );
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        appCorusInicializarActualizaciones,
+        { once: true }
+    );
+} else {
+    appCorusInicializarActualizaciones();
+}
+
+console.log("✅ AppCorus V3.7.9.2 - actualizaciones automáticas activas");
