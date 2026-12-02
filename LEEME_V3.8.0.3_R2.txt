@@ -1,9 +1,0 @@
-APPCORUS V3.8.0.3 - REVISION TECNICA R2
-
-Correccion del detector de actualizaciones:
-- app.js ahora reporta V3.8.0.3 correctamente.
-- boot.js usa revision 3.8.0.3-edicion-estructura-r2.
-- Service Worker usa cache r2.
-- index.html carga boot.js con revision r2 para evitar cache obsoleta.
-
-No cambia el backend funcional ni requiere cambios en Google Cloud.
