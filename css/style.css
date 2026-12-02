@@ -8245,7 +8245,7 @@ button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
 .appcorus-ios-install-top{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:#eef7ff;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#244a6b;font-size:.86rem}.appcorus-ios-install-top button{border:0;border-radius:999px;background:#0f5fb8;color:#fff;padding:8px 12px;font-weight:700;white-space:nowrap;cursor:pointer}
 
 /* ======================================================
-   APPCORUS V3.8.0.9 - UX ADMINISTRATIVA / PERFILES / MÓVIL
+   APPCORUS V3.8.0.8 - UX ADMINISTRATIVA / PERFILES / MÓVIL
    ====================================================== */
 .appcorus-v3803-card-actions{
   display:flex;
@@ -8271,7 +8271,7 @@ button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
 }
 
 /* =========================================================
-   APPCORUS V3.8.0.9 - UX MÓVIL + ADMINISTRACIÓN
+   APPCORUS V3.8.0.8 - UX MÓVIL + ADMINISTRACIÓN
    Corrección: formularios con formato y acciones de sesión sin solapamiento.
    ========================================================= */
 
