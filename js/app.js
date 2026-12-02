@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 0,
-    build: 2
+    build: 3
 };
 
 function obtenerVersionAppCorus() {
