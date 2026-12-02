@@ -8177,3 +8177,69 @@ button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
 
 /* AppCorus V3.8.0.1 - estructura de coros y coordinadores */
 .appcorus-v3801-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}.appcorus-v3801-listado{margin-top:22px}.appcorus-v3801-coro-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.appcorus-v3801-coro-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid rgba(0,0,0,.1);border-radius:16px;background:var(--card-bg,#fff)}.appcorus-v3801-coro-card>div{display:flex;flex-direction:column;gap:3px}.appcorus-v3801-coro-card span,.appcorus-v3801-coro-card small{font-size:.8rem;opacity:.7}.appcorus-v3801-coro-card.inactivo{opacity:.55}.appcorus-v3801-estructura .appcorus-v38-user-form{align-self:start}@media(max-width:760px){.appcorus-v3801-grid{grid-template-columns:1fr}.appcorus-v3801-coro-list{grid-template-columns:1fr}}
+
+
+/* ======================================================
+   APPCORUS V3.8.0.2 - iPHONE / iPAD
+   ====================================================== */
+.appcorus-ios-login-info{
+    margin:14px 0;
+    padding:14px 15px;
+    border:1px solid #d8e6f7;
+    border-radius:16px;
+    background:#f7fbff;
+    display:grid;
+    gap:6px;
+    color:#27445f;
+}
+.appcorus-ios-login-info strong{font-size:.95rem;color:#173a5e}
+.appcorus-ios-login-info span{font-size:.86rem;line-height:1.45}
+.appcorus-ios-login-info button{
+    justify-self:start;
+    border:0;
+    background:transparent;
+    color:#0f5fb8;
+    font-weight:700;
+    padding:5px 0;
+    cursor:pointer;
+}
+.appcorus-ios-modal{
+    position:fixed;
+    inset:0;
+    z-index:100000;
+    background:rgba(5,18,32,.58);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    padding:max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+}
+.appcorus-ios-card{
+    position:relative;
+    width:min(100%,520px);
+    max-height:88vh;
+    overflow:auto;
+    border-radius:24px;
+    background:#fff;
+    padding:24px 20px 20px;
+    box-shadow:0 24px 70px rgba(0,0,0,.28);
+}
+.appcorus-ios-cerrar{
+    position:absolute;
+    right:14px;
+    top:12px;
+    border:0;
+    background:#eef3f8;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    font-size:24px;
+    cursor:pointer;
+}
+.appcorus-ios-icono{font-size:38px;margin-bottom:6px}
+.appcorus-ios-card h2{margin:0 42px 14px 0;font-size:1.35rem;color:#163653}
+.appcorus-ios-card ol{margin:0 0 16px;padding-left:22px;display:grid;gap:11px;color:#334e68;line-height:1.45}
+.appcorus-ios-nota{margin:14px 0;padding:12px 14px;border-radius:14px;background:#fff8e6;color:#694d13;font-size:.9rem;line-height:1.45}
+.appcorus-ios-entendido{width:100%}
+@media (min-width:700px){.appcorus-ios-modal{align-items:center}}
+
+.appcorus-ios-install-top{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:#eef7ff;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#244a6b;font-size:.86rem}.appcorus-ios-install-top button{border:0;border-radius:999px;background:#0f5fb8;color:#fff;padding:8px 12px;font-weight:700;white-space:nowrap;cursor:pointer}

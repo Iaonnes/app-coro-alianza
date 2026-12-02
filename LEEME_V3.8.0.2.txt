@@ -1,0 +1,77 @@
+APPCORUS V3.8.0.2 - iPHONE / iPAD + COORDINADORES
+=====================================================
+
+BASE
+----
+Esta versión parte de V3.8.0.1 completa y conserva:
+- Miembro: Coro + clave compartida, solo consulta.
+- Coordinador de coro: Google + administración de su coro.
+- Coordinador General: Google + administración global.
+- Superadministrador: Google + control total.
+- Miembros y acceso.
+- Coros y coordinadores.
+- Calendario, esquemas, Cantoral, compartir, imprimir, YouTube y notificaciones.
+
+NOVEDADES V3.8.0.2
+-----------------
+- Detección de iPhone/iPad.
+- Guía integrada para instalar AppCorus desde Safari como app web.
+- Metadatos específicos de iOS.
+- Manifest reforzado para modo standalone.
+- Acceso Google de coordinadores en iOS mediante redirect seguro.
+- Apps Script recibe temporalmente la credencial de Google y devuelve un código de un solo uso.
+- El token de sesión de AppCorus NO viaja en la URL.
+- Se conserva la pantalla/canto desde donde comenzó el acceso cuando es posible.
+- En iPhone, AppCorus avisa que debe instalarse en Inicio antes de activar notificaciones.
+
+PASO 1 - APPS SCRIPT
+--------------------
+Reemplaza Codigo.gs por:
+Codigo_AppCorus_v3.8.0.2_iPhone_Coordinadores.gs
+
+Guardar -> Implementar -> Gestionar implementaciones -> Editar -> Nueva versión -> Implementar.
+NO ejecutes funciones manualmente.
+
+IMPORTANTE: conserva la misma URL /exec de la implementación actual.
+
+PASO 2 - GOOGLE CLOUD (UNA SOLA VEZ)
+-------------------------------------
+En el cliente OAuth 2.0 que usa AppCorus, agrega en "URI de redirección autorizados" EXACTAMENTE:
+
+https://script.google.com/macros/s/AKfycbx7IkTSR91bHhRS0OL_48OUBM7GNkvBkgZY5casEGFqYUN2vM2W6ylUlYiR-LLxF112/exec
+
+No hace falta crear otro Client ID.
+
+PASO 3 - FRONTEND
+-----------------
+Reemplaza/sube:
+- index.html
+- actualizar.html
+- Manifest.json
+- css/style.css
+- js/app.js
+- js/boot.js
+- firebase-messaging-sw.js
+- version.json
+
+PASO 4 - PRUEBA EN iPHONE
+--------------------------
+1. Abre AppCorus en Safari.
+2. Compartir -> Agregar a Inicio -> Abrir como app web -> Agregar.
+3. Abre AppCorus desde el icono.
+4. Coordinador -> Continuar con Google.
+5. Elige exactamente el correo registrado en Coros y coordinadores.
+6. Debe volver automáticamente a AppCorus con Administración habilitada.
+
+MANUAL
+------
+Incluidos:
+- Manual_AppCorus_iPhone_Coordinadores_V3.8.0.2.pdf
+- Manual_AppCorus_iPhone_Coordinadores_V3.8.0.2.docx
+
+DOMINIO FUTURO
+--------------
+Cuando appcorus.devsist.mx esté listo, configura la Script Property:
+APPCORUS_PUBLIC_URL = https://appcorus.devsist.mx/
+
+y agrega/ajusta los orígenes y URI necesarios en Google Cloud.

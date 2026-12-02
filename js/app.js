@@ -10,6 +10,167 @@
 const URL_API =
 "https://script.google.com/macros/s/AKfycbx7IkTSR91bHhRS0OL_48OUBM7GNkvBkgZY5casEGFqYUN2vM2W6ylUlYiR-LLxF112/exec";
 
+// ======================================================
+// APPCORUS V3.8.0.2 - COMPATIBILIDAD iPHONE / iPAD
+// ======================================================
+const APPCORUS_IOS_RETORNO_LOGIN = "appcorus_ios_retorno_login";
+const APPCORUS_IOS_RECORDAR_LOGIN = "appcorus_ios_recordar_login";
+const APPCORUS_IOS_ERROR_LOGIN = "appcorus_ios_error_login";
+
+function appCorusEsIOS() {
+    const ua = String(navigator.userAgent || "");
+    return /iPad|iPhone|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && Number(navigator.maxTouchPoints || 0) > 1);
+}
+
+function appCorusEsWebAppInstalada() {
+    return Boolean(
+        window.matchMedia?.("(display-mode: standalone)")?.matches ||
+        window.navigator.standalone === true
+    );
+}
+
+function appCorusV3802GuardarRetornoIOS() {
+    try {
+        const actual = new URL(window.location.href);
+        actual.searchParams.delete("ios_google_code");
+        actual.searchParams.delete("ios_google_error");
+        sessionStorage.setItem(
+            APPCORUS_IOS_RETORNO_LOGIN,
+            actual.pathname + actual.search + actual.hash
+        );
+        const recordar = document.getElementById("appCorusV38RecordarGoogle")?.checked ?? true;
+        sessionStorage.setItem(APPCORUS_IOS_RECORDAR_LOGIN, recordar ? "1" : "0");
+    } catch(error) {
+        console.warn("No fue posible guardar el retorno de Google en iOS:", error);
+    }
+}
+
+function appCorusV3802RestaurarUrlIOS() {
+    const guardada = sessionStorage.getItem(APPCORUS_IOS_RETORNO_LOGIN) || "";
+    sessionStorage.removeItem(APPCORUS_IOS_RETORNO_LOGIN);
+    try {
+        if (guardada) {
+            const destino = new URL(guardada, window.location.origin);
+            if (destino.origin === window.location.origin) {
+                window.history.replaceState({}, "", destino.pathname + destino.search + destino.hash);
+                return;
+            }
+        }
+        const actual = new URL(window.location.href);
+        actual.searchParams.delete("ios_google_code");
+        actual.searchParams.delete("ios_google_error");
+        window.history.replaceState({}, "", actual.toString());
+    } catch(error) {}
+}
+
+async function appCorusV3802ProcesarRetornoGoogleIOS() {
+    const parametros = new URL(window.location.href).searchParams;
+    const codigo = String(parametros.get("ios_google_code") || "").trim();
+    if (!codigo) return false;
+
+    const recordar = sessionStorage.getItem(APPCORUS_IOS_RECORDAR_LOGIN) !== "0";
+    sessionStorage.removeItem(APPCORUS_IOS_RECORDAR_LOGIN);
+
+    try {
+        const respuesta = await fetch(URL_API, {
+            method: "POST",
+            body: JSON.stringify({
+                accion: "canjearLoginGoogleIOS",
+                codigo,
+                recordar
+            })
+        });
+        const data = await respuesta.json();
+        if (!data.ok) throw new Error(data.error || "No fue posible completar el acceso con Google.");
+
+        appCorusV38GuardarSesion(data, recordar);
+        appCorusV38SincronizarGlobals();
+        appCorusV3802RestaurarUrlIOS();
+        return true;
+    } catch(error) {
+        sessionStorage.setItem(
+            APPCORUS_IOS_ERROR_LOGIN,
+            error.message || "No fue posible iniciar sesión con Google en este iPhone."
+        );
+        appCorusV3802RestaurarUrlIOS();
+        return false;
+    }
+}
+
+function appCorusV3802MostrarGuiaIOS() {
+    document.getElementById("appCorusV3802GuiaIOS")?.remove();
+    const modal = document.createElement("div");
+    modal.id = "appCorusV3802GuiaIOS";
+    modal.className = "appcorus-ios-modal";
+    modal.innerHTML = `
+      <div class="appcorus-ios-card" role="dialog" aria-modal="true" aria-labelledby="appCorusIosTitulo">
+        <button type="button" class="appcorus-ios-cerrar" aria-label="Cerrar">×</button>
+        <div class="appcorus-ios-icono">📱</div>
+        <h2 id="appCorusIosTitulo">Instalar AppCorus en iPhone</h2>
+        <ol>
+          <li>Abre AppCorus en <strong>Safari</strong>.</li>
+          <li>Toca <strong>Compartir</strong> (el cuadro con flecha hacia arriba).</li>
+          <li>Elige <strong>Agregar a Inicio</strong>.</li>
+          <li>Deja activado <strong>Abrir como app web</strong> si aparece.</li>
+          <li>Toca <strong>Agregar</strong> y después abre AppCorus desde el ícono de tu pantalla.</li>
+        </ol>
+        <div class="appcorus-ios-nota">Para recibir notificaciones en iPhone, activa las notificaciones desde AppCorus después de instalarla en Inicio.</div>
+        <button type="button" class="appcorus-v38-primary appcorus-ios-entendido">Entendido</button>
+      </div>`;
+    document.body.appendChild(modal);
+    const cerrar = () => modal.remove();
+    modal.querySelector(".appcorus-ios-cerrar")?.addEventListener("click", cerrar);
+    modal.querySelector(".appcorus-ios-entendido")?.addEventListener("click", cerrar);
+    modal.addEventListener("click", e => { if (e.target === modal) cerrar(); });
+}
+
+function appCorusV3802PrepararUIIOSLogin() {
+    if (!appCorusEsIOS()) return;
+
+    const tarjeta = document.querySelector(".appcorus-v38-login-card");
+    if (tarjeta && !appCorusEsWebAppInstalada() && !tarjeta.querySelector(".appcorus-ios-install-top")) {
+        const aviso = document.createElement("div");
+        aviso.className = "appcorus-ios-install-top";
+        aviso.innerHTML = `<span>📱 Puedes instalar AppCorus en este iPhone.</span><button type="button">Ver pasos</button>`;
+        tarjeta.querySelector(".appcorus-v38-login-brand")?.insertAdjacentElement("afterend", aviso);
+        aviso.querySelector("button")?.addEventListener("click", appCorusV3802MostrarGuiaIOS);
+    }
+
+    const panel = document.getElementById("appCorusV38TabGoogle");
+    if (!panel || panel.querySelector(".appcorus-ios-login-info")) return;
+    const info = document.createElement("div");
+    info.className = "appcorus-ios-login-info";
+    info.innerHTML = `
+      <strong>🍎 Acceso desde iPhone/iPad</strong>
+      <span>Al tocar “Continuar con Google” saldrás un momento a la pantalla segura de Google y volverás automáticamente a AppCorus.</span>
+      ${!appCorusEsWebAppInstalada() ? `<button type="button" id="appCorusV3802InstalarIOS">Cómo instalar AppCorus</button>` : ""}
+    `;
+    panel.insertBefore(info, document.getElementById("appCorusV38GoogleButton"));
+    document.getElementById("appCorusV3802InstalarIOS")?.addEventListener("click", appCorusV3802MostrarGuiaIOS);
+}
+
+function appCorusV3802MostrarErrorPendienteIOS() {
+    const texto = sessionStorage.getItem(APPCORUS_IOS_ERROR_LOGIN);
+    if (!texto) return;
+    sessionStorage.removeItem(APPCORUS_IOS_ERROR_LOGIN);
+
+    document.querySelectorAll("[data-v38-tab]").forEach(b =>
+        b.classList.toggle("activo", b.dataset.v38Tab === "google")
+    );
+    const miembro = document.getElementById("appCorusV38TabMiembro");
+    const googlePanel = document.getElementById("appCorusV38TabGoogle");
+    if (miembro) miembro.hidden = true;
+    if (googlePanel) googlePanel.hidden = false;
+    setTimeout(appCorusV38RenderGoogleLogin, 0);
+
+    const e = document.getElementById("appCorusAccesoError");
+    if (e) {
+        e.textContent = texto;
+        e.hidden = false;
+    }
+}
+
 
 // ======================================================
 // MULTI-CORO
@@ -401,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 0,
-    build: 1
+    build: 2
 };
 
 function obtenerVersionAppCorus() {
@@ -773,15 +934,35 @@ function asegurarGoogleIdentityInicializada() {
     }
 
 
-    google.accounts.id.initialize({
+    const configuracionGoogle = {
 
         client_id:
-            GOOGLE_CLIENT_ID,
+            GOOGLE_CLIENT_ID
 
-        callback:
-            manejarRespuestaGoogleCompartida
+    };
 
-    });
+
+    if (appCorusEsIOS()) {
+
+        configuracionGoogle.ux_mode =
+            "redirect";
+
+        // Google exige redirect en iOS por ITP. Apps Script recibe
+        // temporalmente la credencial y devuelve un código de un solo uso.
+        configuracionGoogle.login_uri =
+            URL_API;
+
+    } else {
+
+        configuracionGoogle.callback =
+            manejarRespuestaGoogleCompartida;
+
+    }
+
+
+    google.accounts.id.initialize(
+        configuracionGoogle
+    );
 
 
     googleIdentityInicializada =
@@ -11588,6 +11769,9 @@ async function mostrarPantallaAccesoCoro() {
       </div>`;
     document.body.appendChild(overlay);
 
+    appCorusV3802PrepararUIIOSLogin();
+    appCorusV3802MostrarErrorPendienteIOS();
+
     const mostrarError = texto => {
       const e = document.getElementById("appCorusAccesoError");
       if (!e) return;
@@ -11677,6 +11861,13 @@ let appCorusInicializando = false;
 let appCorusInicializada = false;
 
 async function inicializarAppCorus() {
+
+    if (new URL(window.location.href).searchParams.get("ios_google_code")) {
+        const procesadoIOS = await appCorusV3802ProcesarRetornoGoogleIOS();
+        if (procesadoIOS) {
+            // La sesión ya quedó guardada; continúa la carga normal.
+        }
+    }
 
     if (
         appCorusInicializando ||
@@ -17082,6 +17273,13 @@ async function activarNotificacionesAppCorus() {
 
     try {
 
+        if (appCorusEsIOS() && !appCorusEsWebAppInstalada()) {
+            appCorusV3802MostrarGuiaIOS();
+            throw new Error(
+                "En iPhone, instala AppCorus en la pantalla de inicio antes de activar notificaciones."
+            );
+        }
+
         if (
             !("Notification" in window) ||
             !("serviceWorker" in navigator)
@@ -20925,9 +21123,23 @@ function appCorusV38RenderGoogleLogin() {
         setTimeout(appCorusV38RenderGoogleLogin, 400);
         return;
     }
+
+    if (appCorusEsIOS()) {
+        // Se guarda antes de mostrar el botón para que el retorno sobreviva
+        // incluso si WebKit no ejecuta click_listener antes de redirigir.
+        appCorusV3802GuardarRetornoIOS();
+        document.getElementById("appCorusV38RecordarGoogle")?.addEventListener(
+            "change",
+            appCorusV3802GuardarRetornoIOS
+        );
+    }
+
     google.accounts.id.renderButton(contenedor, {
         theme:"outline", size:"large", shape:"pill", text:"continue_with", width:300,
-        click_listener:() => { googleLoginContexto = "sesionV38"; }
+        click_listener:() => {
+            googleLoginContexto = "sesionV38";
+            if (appCorusEsIOS()) appCorusV3802GuardarRetornoIOS();
+        }
     });
     contenedor.dataset.renderizado = "1";
 }
@@ -21256,3 +21468,6 @@ document.addEventListener("click", event => {
 });
 
 console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");
+
+
+console.log("✅ AppCorus V3.8.0.2 - iPhone/iPad + Google redirect + guía de instalación activos");

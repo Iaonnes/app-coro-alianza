@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.0.1",
-  "revision": "3.8.0.1-estructura-superadmin-r1",
+  "version": "V3.8.0.2",
+  "revision": "3.8.0.2-ios-coordinadores-r1",
   "fecha": "2026-12-01",
-  "mensaje": "Perfiles y Miembros + creación de coros, asignación de coordinadores y perfil Superadministrador"
+  "mensaje": "Compatibilidad iPhone/iPad, acceso Google de coordinadores por redirección segura, instalación PWA y notificaciones iOS"
 }

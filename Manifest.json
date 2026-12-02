@@ -1,13 +1,19 @@
 {
+  "id": "./",
   "name": "AppCorus",
   "short_name": "AppCorus",
+  "description": "Calendario, esquemas y cantoral para coros.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f5fb8",
   "icons": [
     {
       "src": "assets/logoAppCorus.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
