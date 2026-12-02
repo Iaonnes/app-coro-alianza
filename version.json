@@ -1,6 +1,6 @@
 {
-  "version": "V3.7.9.9",
-  "revision": "3.7.9.9-esquema-cantoral-r2",
+  "version": "V3.8.0.0",
+  "revision": "3.8.0.0-sesion-unificada-r1",
   "fecha": "2026-12-01",
-  "mensaje": "Misma V3.7.9.9: esquema abre Cantoral + detección por revisión técnica"
+  "mensaje": "Sesión única, usuarios individuales y administración sin segundo login"
 }

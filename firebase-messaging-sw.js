@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.7.9.9-esquema-cantoral-r2";
+    "appcorus-shell-v3.8.0.0-sesion-unificada-r1";
 
 
 const APPCORUS_SHELL = [

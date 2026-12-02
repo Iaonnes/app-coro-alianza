@@ -19,76 +19,90 @@ const CORO_PREDETERMINADO =
     "COR000001";
 
 
+
+// ======================================================
+// APPCORUS V3.8.0.0 - SESIÓN ÚNICA
+// ======================================================
+const APPCORUS_V38_SESION_LOCAL = "appcorus_v38_sesion_local";
+const APPCORUS_V38_SESION_TEMP = "appcorus_v38_sesion_temp";
+let appCorusUsuarioActual = null;
+
+function appCorusV38LeerSesion() {
+    const leer = storage => {
+        try {
+            const raw = storage.getItem(storage === localStorage ? APPCORUS_V38_SESION_LOCAL : APPCORUS_V38_SESION_TEMP);
+            if (!raw) return null;
+            const s = JSON.parse(raw);
+            if (!s?.sessionToken || !s?.usuario || !s?.expiraEn || Number(s.expiraEn) <= Date.now()) return null;
+            return s;
+        } catch(error) { return null; }
+    };
+    return leer(localStorage) || leer(sessionStorage);
+}
+
+function appCorusV38GuardarSesion(resultado, recordar = false) {
+    const sesion = {
+        sessionToken: resultado.sessionToken,
+        expiraEn: Number(resultado.expiraEn || 0),
+        usuario: resultado.usuario || {},
+        idCoroActual: String(resultado.idCoroActual || resultado.usuario?.idCoro || obtenerIdCoroActual?.() || CORO_PREDETERMINADO).trim().toUpperCase(),
+        recordar: !!recordar
+    };
+    localStorage.removeItem(APPCORUS_V38_SESION_LOCAL);
+    sessionStorage.removeItem(APPCORUS_V38_SESION_TEMP);
+    (recordar ? localStorage : sessionStorage).setItem(recordar ? APPCORUS_V38_SESION_LOCAL : APPCORUS_V38_SESION_TEMP, JSON.stringify(sesion));
+    appCorusUsuarioActual = sesion.usuario;
+    return sesion;
+}
+
+function appCorusV38GuardarSesionActualizada(sesion) {
+    if (!sesion) return;
+    const key = sesion.recordar ? APPCORUS_V38_SESION_LOCAL : APPCORUS_V38_SESION_TEMP;
+    const storage = sesion.recordar ? localStorage : sessionStorage;
+    storage.setItem(key, JSON.stringify(sesion));
+}
+
+function appCorusV38CerrarSesion() {
+    localStorage.removeItem(APPCORUS_V38_SESION_LOCAL);
+    sessionStorage.removeItem(APPCORUS_V38_SESION_TEMP);
+    sessionStorage.removeItem("appcorus_acceso_coro_sesion");
+    appCorusUsuarioActual = null;
+    adminUsuario = null;
+    adminCredential = null;
+    invalidarDatosApp();
+    invalidarDatosAdminEsquemas?.();
+    const url = new URL(window.location.href);
+    url.searchParams.delete("coro");
+    window.location.href = url.toString();
+}
+
+function appCorusV38EsAdmin(usuario = appCorusUsuarioActual) {
+    const rol = String(usuario?.rol || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return rol === "coordinador" || rol === "administrador de coro" || rol === "administrador general";
+}
+
+function appCorusV38SincronizarGlobals() {
+    const sesion = appCorusV38LeerSesion();
+    appCorusUsuarioActual = sesion?.usuario || null;
+    if (sesion && appCorusV38EsAdmin(sesion.usuario)) {
+        adminUsuario = sesion.usuario;
+        adminCredential = sesion.sessionToken;
+    } else {
+        adminUsuario = null;
+        adminCredential = null;
+    }
+    return sesion;
+}
+
 const APPCORUS_ACCESO_CORO_STORAGE =
     "appcorus_acceso_coro_sesion";
 
 
 function obtenerAccesoCoroGuardado() {
-
-    try {
-
-        const texto =
-            sessionStorage.getItem(
-                APPCORUS_ACCESO_CORO_STORAGE
-            );
-
-
-        if (!texto) {
-
-            return null;
-
-        }
-
-
-        const acceso =
-            JSON.parse(
-                texto
-            );
-
-
-        const idCoro =
-            String(
-                acceso &&
-                acceso.idCoro ||
-                ""
-            )
-            .trim()
-            .toUpperCase();
-
-
-        const clave =
-            String(
-                acceso &&
-                acceso.clave ||
-                ""
-            )
-            .trim();
-
-
-        if (
-            !/^COR\d{6}$/.test(
-                idCoro
-            ) ||
-            !clave
-        ) {
-
-            return null;
-
-        }
-
-
-        return {
-            idCoro,
-            clave
-        };
-
-
-    } catch(error) {
-
-        return null;
-
-    }
-
+    const sesion = appCorusV38LeerSesion();
+    if (!sesion) return null;
+    const idCoro = String(sesion.idCoroActual || sesion.usuario?.idCoro || CORO_PREDETERMINADO).trim().toUpperCase();
+    return { idCoro, clave:"", sessionToken:sesion.sessionToken, usuario:sesion.usuario, tipo:"SESION_V38" };
 }
 
 
@@ -128,11 +142,13 @@ function guardarAccesoCoro(
 
 
 function limpiarAccesoCoro() {
-
-    sessionStorage.removeItem(
-        APPCORUS_ACCESO_CORO_STORAGE
-    );
-
+    localStorage.removeItem(APPCORUS_V38_SESION_LOCAL);
+    sessionStorage.removeItem(APPCORUS_V38_SESION_TEMP);
+    sessionStorage.removeItem(APPCORUS_ACCESO_CORO_STORAGE);
+    appCorusUsuarioActual = null;
+    adminUsuario = null;
+    adminCredential = null;
+    invalidarDatosApp();
 }
 
 
@@ -376,9 +392,9 @@ const GOOGLE_CLIENT_ID =
 
 const APPCORUS_VERSION = {
     major: 3,
-    minor: 7,
-    patch: 9,
-    build: 9
+    minor: 8,
+    patch: 0,
+    build: 0
 };
 
 function obtenerVersionAppCorus() {
@@ -593,170 +609,42 @@ let appDataGeneracion = 0;
 // OBTENER DATOS
 // ======================================================
 
-async function obtenerDatosApp(
-    forzar = false
-) {
-
-    // Ya tenemos datos en memoria.
-    if (
-        !forzar &&
-        appDataCache
-    ) {
-
-        return appDataCache;
-
-    }
-
-
-    // Ya existe una consulta en proceso.
-    if (
-        !forzar &&
-        appDataPromise
-    ) {
-
-        return appDataPromise;
-
-    }
-
-
-    const generacion =
-        ++appDataGeneracion;
-
-
-    const acceso =
-        obtenerAccesoCoroGuardado();
-
-
-    if (!acceso) {
-
-        const error =
-            new Error(
-                "Selecciona tu coro para continuar."
-            );
-
-        error.codigo =
-            "ACCESO_CORO";
-
+async function obtenerDatosApp(forzar = false) {
+    if (!forzar && appDataCache) return appDataCache;
+    if (!forzar && appDataPromise) return appDataPromise;
+    const sesion = appCorusV38LeerSesion();
+    if (!sesion) {
+        const error = new Error("Inicia sesión para continuar.");
+        error.codigo = "ACCESO_CORO";
         throw error;
-
     }
-
-
-    const consulta =
-        fetch(
-
-            URL_API,
-
-            {
-                method:
-                    "POST",
-
-                cache:
-                    "no-store",
-
-                body:
-                    JSON.stringify({
-
-                        accion:
-                            "obtenerDatosCoro",
-
-                        idCoro:
-                            acceso.idCoro,
-
-                        clave:
-                            acceso.clave
-
-                    })
-            }
-
-        )
-        .then(
-            async respuesta => {
-
-                if (
-                    !respuesta.ok
-                ) {
-
-                    throw new Error(
-                        "Error HTTP " +
-                        respuesta.status
-                    );
-
-                }
-
-
-                const data =
-                    await respuesta.json();
-
-
-                if (
-                    data.meta &&
-                    data.meta.ok === false
-                ) {
-
-                    const error =
-                        new Error(
-                            data.meta.error ||
-                            "La API devolvió un error."
-                        );
-
-
-                    error.codigo =
-                        data.meta.codigo ||
-                        "";
-
-
-                    throw error;
-
-                }
-
-
-                return data;
-
-            }
-        );
-
-
-    appDataPromise =
-        consulta;
-
-
-    try {
-
-        const data =
-            await consulta;
-
-
-        // Evita que una consulta vieja reemplace
-        // datos obtenidos por una consulta más nueva.
-        if (
-            generacion ===
-            appDataGeneracion
-        ) {
-
-            appDataCache =
-                data;
-
+    const generacion = ++appDataGeneracion;
+    const idCoro = String(sesion.idCoroActual || sesion.usuario?.idCoro || CORO_PREDETERMINADO).trim().toUpperCase();
+    const consulta = fetch(URL_API, {
+        method:"POST", cache:"no-store",
+        body:JSON.stringify({ accion:"obtenerDatosCoro", sessionToken:sesion.sessionToken, idCoro })
+    }).then(async respuesta => {
+        if (!respuesta.ok) throw new Error("Error HTTP " + respuesta.status);
+        const data = await respuesta.json();
+        if (data.meta?.ok === false) {
+            const error = new Error(data.meta.error || "La API devolvió un error.");
+            error.codigo = data.meta.codigo || "";
+            throw error;
         }
-
-
+        if (data.sesion?.idCoroActual && data.sesion.idCoroActual !== sesion.idCoroActual) {
+            sesion.idCoroActual = data.sesion.idCoroActual;
+            appCorusV38GuardarSesionActualizada(sesion);
+        }
         return data;
-
-
+    });
+    appDataPromise = consulta;
+    try {
+        const data = await consulta;
+        if (generacion === appDataGeneracion) appDataCache = data;
+        return data;
     } finally {
-
-        if (
-            appDataPromise ===
-            consulta
-        ) {
-
-            appDataPromise =
-                null;
-
-        }
-
+        if (appDataPromise === consulta) appDataPromise = null;
     }
-
 }
 
 
@@ -811,34 +699,33 @@ let adminCredential =
 let adminUsuario =
     null;
 
+// Restaurar la sesión única antes de usar Administración.
+appCorusV38SincronizarGlobals();
+
 
 // ======================================================
 // ABRIR ADMINISTRACIÓN
 // ======================================================
 
 function abrirAccesoAdministracion() {
-
-    mostrarSeccion(
-        "administracion"
-    );
-
-
-    if (
-        adminUsuario
-    ) {
-
-        mostrarPanelAdministracion(
-            adminUsuario
-        );
-
-
+    mostrarSeccion("administracion");
+    appCorusV38SincronizarGlobals();
+    const seccion = document.getElementById("administracion");
+    if (adminUsuario && adminCredential) {
+        mostrarPanelAdministracion(adminUsuario);
         return;
-
     }
-
-
-    inicializarGoogleLogin();
-
+    if (seccion) {
+        seccion.innerHTML = `
+            <div class="admin-panel appcorus-v38-sin-permiso">
+                <div class="admin-usuario"><span class="admin-avatar">👤</span><div>
+                    <h2>${escaparHtml(appCorusUsuarioActual?.nombre || "Integrante")}</h2>
+                    <p>${escaparHtml(appCorusUsuarioActual?.rol || "Integrante")}</p>
+                    <small>Tu sesión está activa, pero este rol no tiene permisos de administración.</small>
+                </div></div>
+                <button class="admin-btn-cancelar" type="button" onclick="mostrarSeccion('inicio')">← Volver a Inicio</button>
+            </div>`;
+    }
 }
 
 
@@ -899,36 +786,18 @@ function asegurarGoogleIdentityInicializada() {
 }
 
 
-function manejarRespuestaGoogleCompartida(
-    respuestaGoogle
-) {
-
-    const contexto =
-        googleLoginContexto;
-
-
-    googleLoginContexto =
-        "admin";
-
-
-    if (
-        contexto ===
-        "crearCoro"
-    ) {
-
-        manejarIdentidadGoogleNuevoCoro(
-            respuestaGoogle
-        );
-
+function manejarRespuestaGoogleCompartida(respuestaGoogle) {
+    const contexto = googleLoginContexto;
+    googleLoginContexto = "admin";
+    if (contexto === "crearCoro") {
+        manejarIdentidadGoogleNuevoCoro(respuestaGoogle);
         return;
-
     }
-
-
-    manejarLoginGoogle(
-        respuestaGoogle
-    );
-
+    if (contexto === "sesionV38") {
+        appCorusV38ManejarLoginGoogle(respuestaGoogle);
+        return;
+    }
+    manejarLoginGoogle(respuestaGoogle);
 }
 
 
@@ -1333,143 +1202,8 @@ function inicializarGoogleLogin() {
 // PROCESAR LOGIN GOOGLE
 // ======================================================
 
-async function manejarLoginGoogle(
-    respuestaGoogle
-) {
-
-    const mensaje =
-        document.getElementById(
-            "adminMensaje"
-        );
-
-
-    if (mensaje) {
-
-        mensaje.innerHTML = `
-
-            <div class="admin-validando">
-
-                Validando cuenta...
-
-            </div>
-
-        `;
-
-    }
-
-
-    try {
-
-        const respuesta =
-            await fetch(
-
-                URL_API,
-
-                {
-
-                    method:
-                        "POST",
-
-                    body:
-                        JSON.stringify({
-
-                            accion:
-                                "validarAdmin",
-
-                            credential:
-                                respuestaGoogle.credential
-
-                        })
-
-                }
-
-            );
-
-
-        const resultado =
-            await respuesta.json();
-
-
-        if (
-            !resultado.ok
-        ) {
-
-            if (mensaje) {
-
-                mensaje.innerHTML = `
-
-                    <div class="admin-error">
-
-                        ⛔ ${
-                            escaparHtml(
-                                resultado.error ||
-                                "Cuenta no autorizada"
-                            )
-                        }
-
-                    </div>
-
-                `;
-
-            }
-
-
-            return;
-
-        }
-
-
-        adminCredential =
-            respuestaGoogle.credential;
-
-
-        adminUsuario =
-            resultado.usuario;
-
-
-        // El caché de esquemas depende del alcance del usuario autenticado.
-        invalidarDatosAdminEsquemas();
-
-
-        /*
-           Administración nunca debe heredar el coro que estaba
-           abierto públicamente. El backend ya validó el idCoro
-           del coordinador; usamos ese mismo coro como contexto.
-        */
-        sincronizarCoroAdministrador(
-            adminUsuario
-        );
-
-
-        mostrarPanelAdministracion(
-            resultado.usuario
-        );
-
-
-    } catch(error) {
-
-        console.error(
-            "Error validando administrador:",
-            error
-        );
-
-
-        if (mensaje) {
-
-            mensaje.innerHTML = `
-
-                <div class="admin-error">
-
-                    No fue posible validar la cuenta.
-
-                </div>
-
-            `;
-
-        }
-
-    }
-
+async function manejarLoginGoogle(respuestaGoogle) {
+    return appCorusV38ManejarLoginGoogle(respuestaGoogle);
 }
 
 
@@ -1592,6 +1326,16 @@ function mostrarPanelAdministracion(
                         ›
                     </span>
 
+                </button>
+
+
+                <button
+                    id="btnAdminUsuariosV38"
+                    class="admin-card"
+                    type="button">
+                    <span class="admin-card-icono">👥</span>
+                    <div><strong>Usuarios</strong><small>Integrantes, coordinadores y sesiones</small></div>
+                    <span>›</span>
                 </button>
 
 
@@ -11785,997 +11529,142 @@ function mostrarErrorAccesoCoro(
 
 
 async function mostrarPantallaAccesoCoro() {
-
-    if (
-        document.getElementById(
-            "appCorusAccesoCoro"
-        )
-    ) {
-
-        return;
-
-    }
-
-
-    const overlay =
-        document.createElement(
-            "div"
-        );
-
-
-    overlay.id =
-        "appCorusAccesoCoro";
-
-
-    overlay.style.cssText = `
-        position: fixed;
-        inset: 0;
-        z-index: 999999;
-        background: #eef3f9;
-        overflow-y: auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 24px;
-        font-family: 'Poppins', sans-serif;
-    `;
-
-
+    if (document.getElementById("appCorusAccesoCoro")) return;
+    const overlay = document.createElement("div");
+    overlay.id = "appCorusAccesoCoro";
+    overlay.className = "appcorus-v38-login-overlay";
     overlay.innerHTML = `
-
-        <div
-            style="
-                width:min(430px,100%);
-                background:#fff;
-                border-radius:26px;
-                padding:28px 24px;
-                box-shadow:0 18px 50px rgba(30,70,120,.14);
-            ">
-
-            <div style="text-align:center;margin-bottom:24px;">
-
-                <img
-                    src="assets/logoAppCorus.png"
-                    alt="AppCorus"
-                    style="
-                        width:100px;
-                        height:100px;
-                        object-fit:contain;
-                        margin-bottom:8px;
-                    ">
-
-                <h1
-                    style="
-                        margin:0;
-                        font-size:1.7rem;
-                        color:#0d47a1;
-                    ">
-                    Bienvenido a AppCorus
-                </h1>
-
-                <p
-                    style="
-                        margin:8px 0 0;
-                        color:#607d8b;
-                        line-height:1.45;
-                    ">
-                    Selecciona tu coro e ingresa su clave.
-                </p>
-
-            </div>
-
-
-            <div id="appCorusAccesoFormulario">
-
-                <label
-                    for="appCorusAccesoSelect"
-                    style="
-                        display:block;
-                        font-weight:600;
-                        margin-bottom:7px;
-                    ">
-                    Coro
-                </label>
-
-                <select
-                    id="appCorusAccesoSelect"
-                    style="
-                        width:100%;
-                        min-height:48px;
-                        border:1px solid #cfd8e3;
-                        border-radius:14px;
-                        padding:0 14px;
-                        font:inherit;
-                        background:#fff;
-                        margin-bottom:16px;
-                    ">
-
-                    <option value="">
-                        Cargando coros...
-                    </option>
-
-                </select>
-
-
-                <label
-                    for="appCorusAccesoClave"
-                    style="
-                        display:block;
-                        font-weight:600;
-                        margin-bottom:7px;
-                    ">
-                    Clave del coro
-                </label>
-
-                <input
-                    id="appCorusAccesoClave"
-                    type="password"
-                    inputmode="numeric"
-                    maxlength="6"
-                    autocomplete="off"
-                    placeholder="••••"
-                    style="
-                        width:100%;
-                        min-height:48px;
-                        border:1px solid #cfd8e3;
-                        border-radius:14px;
-                        padding:0 14px;
-                        font:inherit;
-                        box-sizing:border-box;
-                    ">
-
-
-                <div
-                    id="appCorusAccesoError"
-                    style="
-                        display:none;
-                        margin-top:14px;
-                        padding:11px 12px;
-                        border-radius:12px;
-                        background:#ffebee;
-                        color:#c62828;
-                        font-size:.92rem;
-                    ">
-                </div>
-
-
-                <button
-                    id="appCorusAccesoEntrar"
-                    type="button"
-                    style="
-                        width:100%;
-                        min-height:50px;
-                        border:0;
-                        border-radius:15px;
-                        margin-top:18px;
-                        background:#1976d2;
-                        color:#fff;
-                        font:inherit;
-                        font-weight:700;
-                        cursor:pointer;
-                    ">
-                    Entrar
-                </button>
-
-
-                <button
-                    id="appCorusMostrarCrearCoro"
-                    type="button"
-                    style="
-                        width:100%;
-                        border:0;
-                        background:transparent;
-                        color:#1565c0;
-                        font:inherit;
-                        font-weight:600;
-                        margin-top:16px;
-                        cursor:pointer;
-                    ">
-                    ¿Tu coro no aparece? Crear coro
-                </button>
-
-            </div>
-
-
-            <div
-                id="appCorusCrearCoroFormulario"
-                style="display:none;">
-
-                <nav class="appcorus-proceso appcorus-proceso-coro" data-appcorus-proceso aria-label="Progreso de creación de coro">
-                    <button type="button" class="appcorus-proceso-paso activo" data-target="crearCoroPaso1">
-                        <span>1</span><div><strong>Datos</strong><small>Nombre y clave</small></div>
-                    </button>
-                    <button type="button" class="appcorus-proceso-paso" data-target="crearCoroPaso2">
-                        <span>2</span><div><strong>Coordinador</strong><small>Cuenta Google</small></div>
-                    </button>
-                    <button type="button" class="appcorus-proceso-paso" data-target="crearCoroPaso3">
-                        <span>3</span><div><strong>Crear</strong><small>Confirmar</small></div>
-                    </button>
-                </nav>
-
-                <h2
-                    style="
-                        margin:0 0 6px;
-                        color:#0d47a1;
-                        font-size:1.35rem;
-                    ">
-                    Crear coro
-                </h2>
-
-                <p
-                    style="
-                        margin:0 0 18px;
-                        color:#607d8b;
-                    ">
-                    Elige el nombre, una clave y confirma tu cuenta de Google.
-                    Esa cuenta quedará como Coordinador del coro.
-                </p>
-
-
-                <section id="crearCoroPaso1" class="appcorus-proceso-seccion" data-proceso-paso="1">
-
-                <label
-                    for="appCorusNuevoCoroNombre"
-                    style="
-                        display:block;
-                        font-weight:600;
-                        margin-bottom:7px;
-                    ">
-                    Nombre del coro
-                </label>
-
-                <input
-                    id="appCorusNuevoCoroNombre"
-                    type="text"
-                    maxlength="80"
-                    placeholder="Ej. Coro San José"
-                    style="
-                        width:100%;
-                        min-height:48px;
-                        border:1px solid #cfd8e3;
-                        border-radius:14px;
-                        padding:0 14px;
-                        font:inherit;
-                        box-sizing:border-box;
-                        margin-bottom:16px;
-                    ">
-
-
-                <label
-                    for="appCorusNuevoCoroClave"
-                    style="
-                        display:block;
-                        font-weight:600;
-                        margin-bottom:7px;
-                    ">
-                    Clave
-                </label>
-
-                <input
-                    id="appCorusNuevoCoroClave"
-                    type="text"
-                    inputmode="numeric"
-                    maxlength="6"
-                    autocomplete="off"
-                    placeholder="4 a 6 dígitos"
-                    style="
-                        width:100%;
-                        min-height:48px;
-                        border:1px solid #cfd8e3;
-                        border-radius:14px;
-                        padding:0 14px;
-                        font:inherit;
-                        box-sizing:border-box;
-                    ">
-
-
-                </section>
-
-                <section id="crearCoroPaso2" class="appcorus-proceso-seccion" data-proceso-paso="2">
-
-                <div
-                    style="
-                        margin-top:18px;
-                        padding:14px 12px;
-                        border:1px solid #e0e6ed;
-                        border-radius:14px;
-                        background:#f8fbff;
-                        text-align:center;
-                    ">
-
-                    <div
-                        style="
-                            font-weight:700;
-                            color:#37474f;
-                            margin-bottom:8px;
-                        ">
-                        Cuenta del coordinador
-                    </div>
-
-                    <div
-                        id="appCorusNuevoCoroGoogleButton"
-                        style="
-                            display:flex;
-                            justify-content:center;
-                            min-height:44px;
-                        ">
-                    </div>
-
-                    <div
-                        id="appCorusNuevoCoroGoogleEstado"
-                        style="
-                            margin-top:8px;
-                            color:#607d8b;
-                            font-size:.84rem;
-                            line-height:1.35;
-                        ">
-                        Confirma con Google la cuenta que administrará este coro.
-                    </div>
-
-                </div>
-
-
-                </section>
-
-                <section id="crearCoroPaso3" class="appcorus-proceso-seccion" data-proceso-paso="3">
-
-                <button
-                    id="appCorusCrearCoro"
-                    type="button"
-                    style="
-                        width:100%;
-                        min-height:50px;
-                        border:0;
-                        border-radius:15px;
-                        margin-top:18px;
-                        background:#1976d2;
-                        color:#fff;
-                        font:inherit;
-                        font-weight:700;
-                        cursor:pointer;
-                    ">
-                    Crear y entrar
-                </button>
-
-
-                <button
-                    id="appCorusCancelarCrearCoro"
-                    type="button"
-                    style="
-                        width:100%;
-                        border:0;
-                        background:transparent;
-                        color:#607d8b;
-                        font:inherit;
-                        font-weight:600;
-                        margin-top:14px;
-                        cursor:pointer;
-                    ">
-                    ← Volver
-                </button>
-
-                </section>
-
-            </div>
-
+      <div class="appcorus-v38-login-card">
+        <div class="appcorus-v38-login-brand">
+          <img src="assets/logoAppCorus.png" alt="AppCorus">
+          <h1>AppCorus</h1>
+          <p>Tu coro, calendario, esquemas y cantoral en una sola sesión.</p>
         </div>
+        <div id="appCorusAccesoError" class="appcorus-v38-login-error" hidden></div>
+        <div class="appcorus-v38-tabs" role="tablist">
+          <button type="button" class="activo" data-v38-tab="usuario">Usuario</button>
+          <button type="button" data-v38-tab="google">Coordinador</button>
+        </div>
+        <section id="appCorusV38TabUsuario" class="appcorus-v38-tabpanel">
+          <label>Usuario <span>Obligatorio</span><input id="appCorusV38Usuario" autocomplete="username" placeholder="Ej. juan.ahumada"></label>
+          <label>Contraseña <span>Obligatorio</span><input id="appCorusV38Password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>
+          <label class="appcorus-v38-recordar"><input id="appCorusV38Recordar" type="checkbox" checked> Mantener mi sesión iniciada</label>
+          <button id="appCorusV38Entrar" class="appcorus-v38-primary" type="button">Entrar a AppCorus</button>
+        </section>
+        <section id="appCorusV38TabGoogle" class="appcorus-v38-tabpanel" hidden>
+          <div class="appcorus-v38-google-info"><strong>Para coordinadores ya registrados</strong><span>Entra con tu cuenta de Google una sola vez. Después Administración usa esta misma sesión.</span></div>
+          <div id="appCorusV38GoogleButton" class="appcorus-v38-google-button"></div>
+          <label class="appcorus-v38-recordar"><input id="appCorusV38RecordarGoogle" type="checkbox" checked> Mantener mi sesión iniciada</label>
+        </section>
+        <details class="appcorus-v38-legacy">
+          <summary>Entrar temporalmente con la clave del coro</summary>
+          <p>Disponible durante la migración a usuarios individuales.</p>
+          <label>Coro<select id="appCorusAccesoSelect"><option value="">Cargando coros…</option></select></label>
+          <label>Clave<input id="appCorusAccesoClave" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+          <button id="appCorusAccesoEntrar" type="button">Entrar temporalmente</button>
+        </details>
+        <details class="appcorus-v38-legacy" id="appCorusV38CrearCoroBox">
+          <summary>Crear un coro nuevo</summary>
+          <p>El primer coordinador se valida con Google y queda con sesión administrativa.</p>
+          <label>Nombre del coro<input id="appCorusNuevoCoroNombre" maxlength="80" placeholder="Ej. Coro San José"></label>
+          <label>Clave temporal del coro<input id="appCorusNuevoCoroClave" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos"></label>
+          <div id="appCorusNuevoCoroGoogleButton" class="appcorus-v38-google-button"></div>
+          <div id="appCorusNuevoCoroGoogleEstado" class="appcorus-v38-google-info">Confirma con Google la cuenta del coordinador.</div>
+          <button id="appCorusCrearCoro" type="button">Crear coro y entrar</button>
+        </details>
+      </div>`;
+    document.body.appendChild(overlay);
 
-    `;
+    const mostrarError = texto => {
+      const e = document.getElementById("appCorusAccesoError");
+      if (!e) return;
+      e.textContent = texto || "";
+      e.hidden = !texto;
+    };
+    document.querySelectorAll("[data-v38-tab]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-v38-tab]").forEach(x => x.classList.toggle("activo", x === b));
+      const usuario = b.dataset.v38Tab === "usuario";
+      document.getElementById("appCorusV38TabUsuario").hidden = !usuario;
+      document.getElementById("appCorusV38TabGoogle").hidden = usuario;
+      if (!usuario) appCorusV38RenderGoogleLogin();
+      mostrarError("");
+    }));
 
-
-    document.body.appendChild(
-        overlay
-    );
-
-
-    const select =
-        document.getElementById(
-            "appCorusAccesoSelect"
-        );
-
+    const entrarUsuario = async () => {
+      const boton = document.getElementById("appCorusV38Entrar");
+      const usuario = document.getElementById("appCorusV38Usuario")?.value.trim() || "";
+      const password = document.getElementById("appCorusV38Password")?.value || "";
+      if (!usuario || !password) return mostrarError("Escribe tu usuario y contraseña.");
+      boton.disabled = true; boton.textContent = "Entrando…"; mostrarError("");
+      try {
+        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionUsuario",usuario,password,recordar:!!document.getElementById("appCorusV38Recordar")?.checked})});
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.error || "No fue posible iniciar sesión.");
+        await appCorusV38CompletarLogin(data, !!document.getElementById("appCorusV38Recordar")?.checked);
+      } catch(error) { mostrarError(error.message || "No fue posible iniciar sesión."); boton.disabled=false; boton.textContent="Entrar a AppCorus"; }
+    };
+    document.getElementById("appCorusV38Entrar")?.addEventListener("click", entrarUsuario);
+    document.getElementById("appCorusV38Password")?.addEventListener("keydown", e => { if (e.key === "Enter") entrarUsuario(); });
 
     try {
-
-        const coros =
-            await obtenerCorosDisponibles();
-
-
-        select.innerHTML =
-            `
-                <option value="">
-                    Selecciona tu coro
-                </option>
-            ` +
-            coros
-                .map(
-                    coro => `
-                        <option
-                            value="${escaparAccesoCoro(
-                                coro.idCoro
-                            )}">
-                            ${escaparAccesoCoro(
-                                coro.nombreCoro
-                            )}
-                        </option>
-                    `
-                )
-                .join("");
-
-
-    } catch(error) {
-
-        select.innerHTML = `
-            <option value="">
-                No fue posible cargar los coros
-            </option>
-        `;
-
-
-        mostrarErrorAccesoCoro(
-            error.message
-        );
-
-    }
-
-
-    document
-        .getElementById(
-            "appCorusAccesoEntrar"
-        )
-        ?.addEventListener(
-            "click",
-            async () => {
-
-                mostrarErrorAccesoCoro(
-                    ""
-                );
-
-
-                const idCoro =
-                    String(
-                        select.value ||
-                        ""
-                    )
-                    .trim()
-                    .toUpperCase();
-
-
-                const clave =
-                    String(
-                        document
-                            .getElementById(
-                                "appCorusAccesoClave"
-                            )
-                            ?.value ||
-                        ""
-                    )
-                    .trim();
-
-
-                if (!idCoro) {
-
-                    mostrarErrorAccesoCoro(
-                        "Selecciona tu coro."
-                    );
-
-                    return;
-
-                }
-
-
-                if (!clave) {
-
-                    mostrarErrorAccesoCoro(
-                        "Escribe la clave del coro."
-                    );
-
-                    return;
-
-                }
-
-
-                const boton =
-                    document.getElementById(
-                        "appCorusAccesoEntrar"
-                    );
-
-
-                boton.disabled =
-                    true;
-
-                boton.textContent =
-                    "Entrando...";
-
-
-                try {
-
-                    guardarAccesoCoro(
-                        idCoro,
-                        clave
-                    );
-
-
-                    invalidarDatosApp();
-
-
-                    const data =
-                        await obtenerDatosApp(
-                            true
-                        );
-
-
-                    const url =
-                        new URL(
-                            window.location.href
-                        );
-
-
-                    url.searchParams.set(
-                        "coro",
-                        idCoro
-                    );
-
-
-                    window.history.replaceState(
-                        {},
-                        "",
-                        url.toString()
-                    );
-
-
-                    cerrarPantallaAccesoCoro();
-
-
-                    appCorusInicializada =
-                        false;
-
-                    appCorusInicializando =
-                        false;
-
-
-                    await inicializarAppCorus();
-
-
-                } catch(error) {
-
-                    limpiarAccesoCoro();
-
-                    mostrarErrorAccesoCoro(
-                        error.message ||
-                        "No fue posible entrar al coro."
-                    );
-
-
-                    boton.disabled =
-                        false;
-
-                    boton.textContent =
-                        "Entrar";
-
-                }
-
-            }
-        );
-
-
-    document
-        .getElementById(
-            "appCorusAccesoClave"
-        )
-        ?.addEventListener(
-            "keydown",
-            evento => {
-
-                if (
-                    evento.key ===
-                    "Enter"
-                ) {
-
-                    document
-                        .getElementById(
-                            "appCorusAccesoEntrar"
-                        )
-                        ?.click();
-
-                }
-
-            }
-        );
-
-
-    document
-        .getElementById(
-            "appCorusMostrarCrearCoro"
-        )
-        ?.addEventListener(
-            "click",
-            () => {
-
-                mostrarErrorAccesoCoro(
-                    ""
-                );
-
-
-                document
-                    .getElementById(
-                        "appCorusAccesoFormulario"
-                    )
-                    .style.display =
-                        "none";
-
-
-                document
-                    .getElementById(
-                        "appCorusCrearCoroFormulario"
-                    )
-                    .style.display =
-                        "block";
-
-
-                nuevoCoroCredential =
-                    "";
-
-                nuevoCoroGooglePerfil =
-                    null;
-
-
-                const estadoGoogle =
-                    document.getElementById(
-                        "appCorusNuevoCoroGoogleEstado"
-                    );
-
-
-                if (estadoGoogle) {
-
-                    estadoGoogle.textContent =
-                        "Confirma con Google la cuenta que administrará este coro.";
-
-                    estadoGoogle.style.color =
-                        "#607d8b";
-
-                }
-
-
-                inicializarGoogleNuevoCoro();
-
-            }
-        );
-
-
-    document
-        .getElementById(
-            "appCorusCancelarCrearCoro"
-        )
-        ?.addEventListener(
-            "click",
-            () => {
-
-                mostrarErrorAccesoCoro(
-                    ""
-                );
-
-
-                document
-                    .getElementById(
-                        "appCorusCrearCoroFormulario"
-                    )
-                    .style.display =
-                        "none";
-
-
-                document
-                    .getElementById(
-                        "appCorusAccesoFormulario"
-                    )
-                    .style.display =
-                        "block";
-
-
-                nuevoCoroCredential =
-                    "";
-
-                nuevoCoroGooglePerfil =
-                    null;
-
-            }
-        );
-
-
-    document
-        .getElementById(
-            "appCorusCrearCoro"
-        )
-        ?.addEventListener(
-            "click",
-            async () => {
-
-                mostrarErrorAccesoCoro(
-                    ""
-                );
-
-
-                const nombreCoro =
-                    String(
-                        document
-                            .getElementById(
-                                "appCorusNuevoCoroNombre"
-                            )
-                            ?.value ||
-                        ""
-                    )
-                    .trim();
-
-
-                const clave =
-                    String(
-                        document
-                            .getElementById(
-                                "appCorusNuevoCoroClave"
-                            )
-                            ?.value ||
-                        ""
-                    )
-                    .trim();
-
-
-                if (
-                    nombreCoro.length < 3
-                ) {
-
-                    mostrarErrorAccesoCoro(
-                        "Escribe el nombre del coro."
-                    );
-
-                    return;
-
-                }
-
-
-                if (
-                    !/^\d{4,6}$/.test(
-                        clave
-                    )
-                ) {
-
-                    mostrarErrorAccesoCoro(
-                        "La clave debe tener entre 4 y 6 dígitos."
-                    );
-
-                    return;
-
-                }
-
-
-                if (
-                    !nuevoCoroCredential
-                ) {
-
-                    mostrarErrorAccesoCoro(
-                        "Confirma primero tu cuenta de Google. Esa cuenta quedará como Coordinador."
-                    );
-
-                    return;
-
-                }
-
-
-                const boton =
-                    document.getElementById(
-                        "appCorusCrearCoro"
-                    );
-
-
-                boton.disabled =
-                    true;
-
-                boton.textContent =
-                    "Creando...";
-
-
-                try {
-
-                    const respuesta =
-                        await fetch(
-                            URL_API,
-                            {
-                                method:
-                                    "POST",
-
-                                body:
-                                    JSON.stringify({
-
-                                        accion:
-                                            "crearCoro",
-
-                                        nombreCoro:
-                                            nombreCoro,
-
-                                        clave:
-                                            clave,
-
-                                        credential:
-                                            nuevoCoroCredential
-
-                                    })
-                            }
-                        );
-
-
-                    const resultado =
-                        await respuesta.json();
-
-
-                    if (
-                        !resultado.ok
-                    ) {
-
-                        throw new Error(
-                            resultado.error ||
-                            "No fue posible crear el coro."
-                        );
-
-                    }
-
-
-                    guardarAccesoCoro(
-                        resultado.idCoro,
-                        clave
-                    );
-
-
-                    nuevoCoroCredential =
-                        "";
-
-                    nuevoCoroGooglePerfil =
-                        null;
-
-
-                    invalidarDatosApp();
-
-
-                    const url =
-                        new URL(
-                            window.location.href
-                        );
-
-
-                    url.searchParams.set(
-                        "coro",
-                        resultado.idCoro
-                    );
-
-
-                    window.history.replaceState(
-                        {},
-                        "",
-                        url.toString()
-                    );
-
-
-                    cerrarPantallaAccesoCoro();
-
-
-                    appCorusInicializada =
-                        false;
-
-                    appCorusInicializando =
-                        false;
-
-
-                    await inicializarAppCorus();
-
-
-                } catch(error) {
-
-                    mostrarErrorAccesoCoro(
-                        error.message ||
-                        "No fue posible crear el coro."
-                    );
-
-
-                    boton.disabled =
-                        false;
-
-                    boton.textContent =
-                        "Crear y entrar";
-
-                }
-
-            }
-        );
-
+      const coros = await obtenerCorosDisponibles();
+      const select = document.getElementById("appCorusAccesoSelect");
+      if (select) select.innerHTML = `<option value="">Selecciona tu coro</option>` + coros.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
+    } catch(error) { mostrarError(error.message || "No fue posible cargar los coros."); }
+
+    document.getElementById("appCorusAccesoEntrar")?.addEventListener("click", async () => {
+      const boton = document.getElementById("appCorusAccesoEntrar");
+      const idCoro = document.getElementById("appCorusAccesoSelect")?.value || "";
+      const clave = document.getElementById("appCorusAccesoClave")?.value || "";
+      if (!idCoro || !clave) return mostrarError("Selecciona tu coro y escribe la clave.");
+      boton.disabled=true; boton.textContent="Entrando…";
+      try {
+        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionCoroLegacy",idCoro,clave,recordar:true})});
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.error || "No fue posible entrar al coro.");
+        await appCorusV38CompletarLogin(data,true);
+      } catch(error) { mostrarError(error.message || "No fue posible entrar al coro."); boton.disabled=false; boton.textContent="Entrar temporalmente"; }
+    });
+
+    document.getElementById("appCorusV38CrearCoroBox")?.addEventListener("toggle", event => {
+      if (event.currentTarget.open) inicializarGoogleNuevoCoro();
+    });
+    document.getElementById("appCorusCrearCoro")?.addEventListener("click", async () => {
+      const boton=document.getElementById("appCorusCrearCoro");
+      const nombreCoro=document.getElementById("appCorusNuevoCoroNombre")?.value.trim()||"";
+      const clave=document.getElementById("appCorusNuevoCoroClave")?.value.trim()||"";
+      if(nombreCoro.length<3) return mostrarError("Escribe el nombre del coro.");
+      if(!/^\d{4,6}$/.test(clave)) return mostrarError("La clave temporal debe tener entre 4 y 6 dígitos.");
+      if(!nuevoCoroCredential) return mostrarError("Confirma primero la cuenta de Google del coordinador.");
+      boton.disabled=true; boton.textContent="Creando…"; mostrarError("");
+      try {
+        const crear=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"crearCoro",nombreCoro,clave,credential:nuevoCoroCredential})});
+        const creado=await crear.json(); if(!creado.ok) throw new Error(creado.error||"No fue posible crear el coro.");
+        const login=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionGoogle",credential:nuevoCoroCredential,recordar:true})});
+        const sesion=await login.json(); if(!sesion.ok) throw new Error(sesion.error||"El coro se creó, pero no fue posible iniciar la sesión.");
+        sesion.idCoroActual=creado.idCoro;
+        nuevoCoroCredential=""; nuevoCoroGooglePerfil=null;
+        await appCorusV38CompletarLogin(sesion,true);
+      } catch(error) { mostrarError(error.message||"No fue posible crear el coro."); boton.disabled=false; boton.textContent="Crear coro y entrar"; }
+    });
 }
 
 
 function asegurarBotonCambiarCoro() {
-
-    if (
-        document.getElementById(
-            "btnCambiarCoroAppCorus"
-        )
-    ) {
-
-        return;
-
+    let boton = document.getElementById("btnCambiarCoroAppCorus");
+    const identidad = document.querySelector(".header-identidad");
+    if (!identidad) return;
+    if (!boton) {
+        boton = document.createElement("button");
+        boton.id = "btnCambiarCoroAppCorus";
+        boton.type = "button";
+        boton.className = "appcorus-v38-sesion-btn";
+        identidad.appendChild(boton);
     }
-
-
-    const identidad =
-        document.querySelector(
-            ".header-identidad"
-        );
-
-
-    if (!identidad) {
-
-        return;
-
-    }
-
-
-    const boton =
-        document.createElement(
-            "button"
-        );
-
-
-    boton.id =
-        "btnCambiarCoroAppCorus";
-
-
-    boton.type =
-        "button";
-
-
-    boton.textContent =
-        "⇄ Cambiar coro";
-
-
-    boton.style.cssText = `
-        margin-top:10px;
-        border:1px solid rgba(255,255,255,.55);
-        border-radius:999px;
-        background:rgba(255,255,255,.12);
-        color:#fff;
-        padding:6px 13px;
-        font:inherit;
-        font-size:.78rem;
-        font-weight:600;
-        cursor:pointer;
-    `;
-
-
-    boton.addEventListener(
-        "click",
-        () => {
-
-            limpiarAccesoCoro();
-
-            invalidarDatosApp();
-
-
-            const url =
-                new URL(
-                    window.location.href
-                );
-
-
-            url.searchParams.delete(
-                "coro"
-            );
-
-
-            window.location.href =
-                url.toString();
-
-        }
-    );
-
-
-    identidad.appendChild(
-        boton
-    );
-
+    const sesion = appCorusV38LeerSesion();
+    const general = esAdministradorGeneral(sesion?.usuario);
+    boton.textContent = general ? "⇄ Cambiar coro" : `👤 ${sesion?.usuario?.nombre || "Mi sesión"}`;
+    boton.onclick = () => appCorusV38AbrirPanelSesion();
 }
 
 
@@ -17650,105 +16539,20 @@ function registrarRecepcionPushPrimerPlanoAppCorus() {
 // REGISTRAR TOKEN PUSH EN BACKEND
 // ======================================================
 
-async function registrarTokenPushEnBackend(
-    token
-) {
-
-    const tokenLimpio =
-        String(
-            token || ""
-        )
-        .trim();
-
-
-    if (
-        !tokenLimpio
-    ) {
-
-        return false;
-
-    }
-
-
+async function registrarTokenPushEnBackend(token) {
+    const tokenLimpio = String(token || "").trim();
+    const sesion = appCorusV38LeerSesion();
+    if (!tokenLimpio || !sesion) return false;
     try {
-
-        const respuesta =
-            await fetch(
-                URL_API,
-                {
-                    method:
-                        "POST",
-
-                    body:
-                        JSON.stringify({
-
-                            accion:
-                                "registrarDispositivoPush",
-
-                            token:
-                                tokenLimpio,
-
-                            idCoro:
-                                (
-                                    obtenerAccesoCoroGuardado() ||
-                                    {}
-                                ).idCoro ||
-                                "",
-
-                            clave:
-                                (
-                                    obtenerAccesoCoroGuardado() ||
-                                    {}
-                                ).clave ||
-                                ""
-
-                        })
-                }
-            );
-
-
-        const resultado =
-            await respuesta.json();
-
-
-        if (
-            !resultado.ok
-        ) {
-
-            throw new Error(
-                resultado.error ||
-                "No fue posible registrar el dispositivo."
-            );
-
-        }
-
-
-        console.log(
-            resultado.existente
-                ? "✅ Dispositivo push actualizado"
-                : "✅ Dispositivo push registrado",
-            resultado.idDispositivo || "",
-            resultado.idCoro
-                ? `→ ${resultado.idCoro}`
-                : ""
-        );
-
-
+        const respuesta = await fetch(URL_API,{method:"POST",body:JSON.stringify({
+            accion:"registrarDispositivoPush", token:tokenLimpio, sessionToken:sesion.sessionToken,
+            idCoro:String(sesion.idCoroActual || sesion.usuario?.idCoro || "")
+        })});
+        const resultado = await respuesta.json();
+        if (!resultado.ok) throw new Error(resultado.error || "No fue posible registrar el dispositivo.");
+        console.log("✅ Dispositivo push registrado", resultado.idDispositivo || "");
         return true;
-
-
-    } catch(error) {
-
-        console.error(
-            "❌ Error registrando dispositivo push:",
-            error
-        );
-
-
-        return false;
-
-    }
-
+    } catch(error) { console.error("Error registrando push:", error); return false; }
 }
 
 
@@ -22102,3 +20906,136 @@ appCorusCantoralAbrir = function(codigo) {
 console.log("✅ AppCorus V3.7.9.9 - letras del Cantoral accesibles desde Esquemas");
 
 console.log("✅ AppCorus V3.7.9.9 - detector de actualizaciones por versión + revisión técnica activo");
+
+
+// ======================================================
+// APPCORUS V3.8.0.0 - CONTROL DE SESIÓN Y USUARIOS
+// ======================================================
+async function appCorusV38CompletarLogin(resultado, recordar) {
+    const sesion = appCorusV38GuardarSesion(resultado, recordar);
+    if (esAdministradorGeneral(sesion.usuario) && !/^COR\d{6}$/.test(sesion.idCoroActual)) {
+        try {
+            const coros = await obtenerCorosDisponibles();
+            if (coros.length) { sesion.idCoroActual = coros[0].idCoro; appCorusV38GuardarSesionActualizada(sesion); }
+        } catch(error) {}
+    }
+    appCorusV38SincronizarGlobals();
+    invalidarDatosApp();
+    cerrarPantallaAccesoCoro();
+    appCorusInicializada = false;
+    appCorusInicializando = false;
+    const url = new URL(window.location.href);
+    if (sesion.idCoroActual) url.searchParams.set("coro", sesion.idCoroActual);
+    window.history.replaceState({}, "", url.toString());
+    await inicializarAppCorus();
+}
+
+function appCorusV38RenderGoogleLogin() {
+    const contenedor = document.getElementById("appCorusV38GoogleButton");
+    if (!contenedor || contenedor.dataset.renderizado === "1") return;
+    if (!asegurarGoogleIdentityInicializada()) {
+        setTimeout(appCorusV38RenderGoogleLogin, 400);
+        return;
+    }
+    google.accounts.id.renderButton(contenedor, {
+        theme:"outline", size:"large", shape:"pill", text:"continue_with", width:300,
+        click_listener:() => { googleLoginContexto = "sesionV38"; }
+    });
+    contenedor.dataset.renderizado = "1";
+}
+
+async function appCorusV38ManejarLoginGoogle(respuestaGoogle) {
+    const error = document.getElementById("appCorusAccesoError");
+    const mostrar = t => { if(error){ error.textContent=t||""; error.hidden=!t; } };
+    if (!respuestaGoogle?.credential) return mostrar("No fue posible obtener tu cuenta de Google.");
+    try {
+        mostrar("");
+        const recordar = document.getElementById("appCorusV38RecordarGoogle")?.checked ?? true;
+        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionGoogle",credential:respuestaGoogle.credential,recordar})});
+        const data = await r.json();
+        if (!data.ok) throw new Error(data.error || "Cuenta no autorizada.");
+        await appCorusV38CompletarLogin(data,recordar);
+    } catch(e) { mostrar(e.message || "No fue posible iniciar sesión con Google."); }
+}
+
+async function appCorusV38AbrirPanelSesion() {
+    const sesion = appCorusV38LeerSesion();
+    if (!sesion) return appCorusV38CerrarSesion();
+    document.getElementById("appCorusV38SesionPanel")?.remove();
+    const panel = document.createElement("div");
+    panel.id="appCorusV38SesionPanel";
+    panel.className="appcorus-v38-session-overlay";
+    panel.innerHTML=`<div class="appcorus-v38-session-card">
+      <button class="appcorus-v38-session-close" type="button">×</button>
+      <div class="appcorus-v38-session-user"><span>👤</span><div><strong>${escaparHtml(sesion.usuario?.nombre || "Usuario")}</strong><small>${escaparHtml(sesion.usuario?.rol || "Integrante")}</small></div></div>
+      <div id="appCorusV38CoroSelector"></div>
+      ${sesion.usuario?.proveedor === "LEGACY" ? `<div class="appcorus-v38-migration-note">Acceso temporal con clave del coro. Pide a tu coordinador que te cree un usuario individual.</div>` : ""}
+      <button class="appcorus-v38-logout" type="button">Cerrar sesión</button>
+    </div>`;
+    document.body.appendChild(panel);
+    panel.querySelector(".appcorus-v38-session-close")?.addEventListener("click",()=>panel.remove());
+    panel.addEventListener("click",e=>{ if(e.target===panel) panel.remove(); });
+    panel.querySelector(".appcorus-v38-logout")?.addEventListener("click",appCorusV38CerrarSesion);
+    const zona=panel.querySelector("#appCorusV38CoroSelector");
+    if (esAdministradorGeneral(sesion.usuario)) {
+      zona.innerHTML=`<label class="appcorus-v38-session-coro">Coro que estás viendo<select><option>Cargando…</option></select></label>`;
+      try {
+        const coros=await obtenerCorosDisponibles(); const select=zona.querySelector("select");
+        select.innerHTML=coros.map(c=>`<option value="${escaparHtml(c.idCoro)}" ${c.idCoro===sesion.idCoroActual?"selected":""}>${escaparHtml(c.nombreCoro)}</option>`).join("");
+        select.addEventListener("change",async()=>{
+          sesion.idCoroActual=select.value; appCorusV38GuardarSesionActualizada(sesion);
+          const url=new URL(window.location.href); url.searchParams.set("coro",select.value); window.history.replaceState({},"",url.toString());
+          invalidarDatosApp(); appCorusInicializada=false; appCorusInicializando=false; panel.remove(); await inicializarAppCorus();
+        });
+      } catch(e){ zona.textContent="No fue posible cargar los coros."; }
+    } else {
+      zona.innerHTML=`<div class="appcorus-v38-session-coro-fijo"><span>Coro</span><strong>${escaparHtml(sesion.usuario?.nombreCoro || "")}</strong></div>`;
+    }
+}
+
+async function abrirAdminUsuariosV38() {
+    appCorusV38SincronizarGlobals();
+    if (!adminUsuario || !adminCredential) return abrirAccesoAdministracion();
+    const seccion=document.getElementById("administracion"); if(!seccion) return;
+    seccion.innerHTML=`<div class="admin-eventos appcorus-v38-usuarios">
+      <div class="admin-eventos-cabecera"><div><button class="admin-volver" type="button" id="v38UsuariosVolver">← Administración</button><h2>👥 Usuarios</h2><p>Una cuenta por persona. La sesión sirve para toda AppCorus.</p></div></div>
+      <div id="v38UsuariosMensaje"></div>
+      <div class="appcorus-v38-user-grid">
+        <form id="v38UsuarioForm" class="appcorus-v38-user-form" novalidate>
+          <h3>Nuevo usuario</h3>
+          <label>Nombre <span>Obligatorio</span><input id="v38UNombre" required></label>
+          <label>Usuario <span>Obligatorio</span><input id="v38UUsuario" required autocomplete="off" placeholder="ej. juan.ahumada"></label>
+          <label>Contraseña inicial <span>Obligatorio</span><input id="v38UPassword" type="password" minlength="6" required></label>
+          ${esAdministradorGeneral(adminUsuario)?`<label>Coro <span>Obligatorio</span><select id="v38UCoro" required><option value="">Cargando…</option></select></label><label>Rol<select id="v38URol"><option>Integrante</option><option>Coordinador</option></select></label>`:`<div class="appcorus-v38-user-scope">Se creará como <strong>Integrante</strong> de ${escaparHtml(adminUsuario.nombreCoro || "tu coro")}.</div>`}
+          <button class="admin-btn-guardar" type="submit">Crear usuario</button>
+        </form>
+        <div><h3>Usuarios actuales</h3><div id="v38UsuariosLista" class="appcorus-v38-user-list"><div class="admin-validando">Cargando usuarios…</div></div></div>
+      </div>
+    </div>`;
+    document.getElementById("v38UsuariosVolver")?.addEventListener("click",()=>mostrarPanelAdministracion(adminUsuario));
+    if (esAdministradorGeneral(adminUsuario)) {
+      try { const coros=await obtenerCorosDisponibles(); const s=document.getElementById("v38UCoro"); s.innerHTML=`<option value="">Selecciona</option>`+coros.map(c=>`<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join(""); } catch(e){}
+    }
+    const cargar=async()=>{
+      const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"listarUsuariosApp",sessionToken:adminCredential})}); const d=await r.json();
+      const lista=document.getElementById("v38UsuariosLista");
+      if(!d.ok){lista.innerHTML=`<div class="admin-error">${escaparHtml(d.error||"No fue posible cargar usuarios.")}</div>`;return;}
+      lista.innerHTML=d.usuarios.length?d.usuarios.map(u=>`<article class="appcorus-v38-user-card"><div class="appcorus-v38-user-avatar">${String(u.nombre||"U").charAt(0).toUpperCase()}</div><div><strong>${escaparHtml(u.nombre)}</strong><span>@${escaparHtml(u.usuario||"google")}</span><small>${escaparHtml(u.rol)} · ${escaparHtml(u.nombreCoro||"Todos los coros")} · ${escaparHtml(u.proveedor||"")}</small></div></article>`).join(""):`<div class="appcorus-v38-user-empty">Aún no hay usuarios individuales creados.</div>`;
+    };
+    document.getElementById("v38UsuarioForm")?.addEventListener("submit",async e=>{
+      e.preventDefault(); const msg=document.getElementById("v38UsuariosMensaje");
+      const nuevo={nombre:document.getElementById("v38UNombre").value.trim(),usuario:document.getElementById("v38UUsuario").value.trim(),password:document.getElementById("v38UPassword").value,rol:esAdministradorGeneral(adminUsuario)?document.getElementById("v38URol").value:"Integrante",idCoro:esAdministradorGeneral(adminUsuario)?document.getElementById("v38UCoro").value:adminUsuario.idCoro};
+      msg.innerHTML=`<div class="admin-validando">Creando usuario…</div>`;
+      try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"crearUsuarioApp",sessionToken:adminCredential,usuarioNuevo:nuevo})}); const d=await r.json(); if(!d.ok)throw new Error(d.error||"No fue posible crear el usuario."); msg.innerHTML=`<div class="admin-exito">✅ Usuario ${escaparHtml(d.usuario.usuario)} creado correctamente.</div>`; e.target.reset(); await cargar(); } catch(err){ msg.innerHTML=`<div class="admin-error">${escaparHtml(err.message||"No fue posible crear el usuario.")}</div>`; }
+    });
+    await cargar();
+}
+
+document.addEventListener("click", event => {
+    const boton = event.target.closest?.("#btnAdminUsuariosV38");
+    if (boton) { event.preventDefault(); abrirAdminUsuariosV38(); }
+});
+
+// Mantener globals sincronizados cuando la PWA restaura una sesión.
+appCorusV38SincronizarGlobals();
+console.log("✅ AppCorus V3.8.0.0 - sesión unificada activa");

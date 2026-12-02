@@ -1,0 +1,23 @@
+APPCORUS V3.8.0.0 — SESIÓN UNIFICADA
+
+CAMBIO PRINCIPAL
+- Una sola sesión para toda AppCorus.
+- Coordinadores existentes: pueden entrar con Google y ya no vuelven a autenticarse al abrir Administración.
+- Usuarios individuales: usuario + contraseña.
+- Acceso temporal por clave de coro durante la migración.
+- Administrador General puede cambiar el coro que está visualizando sin cerrar sesión.
+- Nuevo módulo Administración > Usuarios.
+
+BACKEND
+1. Reemplaza Código.gs por Codigo_AppCorus_v3.8.0.0_Sesion_Unificada.gs
+2. Guardar.
+3. Implementar > Gestionar implementaciones > Editar > Nueva versión > Implementar.
+4. NO ejecutes funciones manualmente. La hoja Usuarios_App se crea automáticamente.
+
+FRONTEND
+Reemplaza index.html, actualizar.html, js/app.js, js/boot.js, css/style.css, firebase-messaging-sw.js y version.json.
+
+MIGRACIÓN
+- Los coordinadores actuales entran con Google.
+- Los integrantes que aún no tengan usuario pueden usar temporalmente la clave del coro.
+- Desde Administración > Usuarios crea las cuentas individuales.
