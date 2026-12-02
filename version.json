@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.0.9",
-  "revision": "3.8.0.9",
+  "version": "V3.8.1.0",
+  "revision": "3.8.1.0",
   "fecha": "2026-12-02",
-  "descripcion": "Conserva la corrección del Cantoral dinámico de V3.8.0.8 y sincroniza la versión en todos los componentes para corregir el ciclo de actualización."
+  "descripcion": "Integra los cantos nuevos de Cantoral_App en los selectores de Nuevo y Editar esquema, conservando el catálogo histórico y el alcance por coro."
 }

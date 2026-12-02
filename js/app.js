@@ -561,8 +561,8 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
-    patch: 0,
-    build: 9
+    patch: 1,
+    build: 0
 };
 
 function obtenerVersionAppCorus() {
@@ -21657,3 +21657,102 @@ console.log("✅ AppCorus V3.8.0.8 - Cantoral dinámico recarga cantos nuevos y 
 
 
 console.log("✅ AppCorus V3.8.0.9 - versión sincronizada en frontend y PWA");
+
+
+// ======================================================
+// APPCORUS V3.8.1.0 - CANTOS NUEVOS EN ESQUEMAS
+// ======================================================
+// El selector de Nuevo/Editar esquema nació usando únicamente
+// obtenerArchivosCantos (archivos históricos de Drive). Desde esta
+// versión se conserva ese catálogo y se le agregan los cantos actuales
+// de Cantoral_App para que C166+ estén disponibles inmediatamente.
+
+const v3810ObtenerArchivosCantosBase = v35ObtenerArchivosCantos;
+
+function v3810NormalizarCantoEsquema(texto) {
+    return normalizarTextoEsquema(String(texto || ""))
+        .replace(/^c\d{3}\s*[-–—|:._·]*\s*/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function v3810CantoralVisibleEnCoro(item) {
+    const alcance = String(item?.alcance || "GLOBAL").trim().toUpperCase();
+    if (alcance !== "CORO") return true;
+
+    const coroCanto = String(item?.idCoro || item?.id_coro || "").trim();
+    const coroActual = String(obtenerIdCoroActual?.() || "").trim();
+
+    return Boolean(coroCanto && coroActual && coroCanto === coroActual);
+}
+
+function v3810MezclarCantoralEnArchivos(datosArchivos, datosApp) {
+    const base = datosArchivos && typeof datosArchivos === "object"
+        ? { ...datosArchivos }
+        : {};
+
+    const archivos = Array.isArray(datosArchivos?.archivos)
+        ? datosArchivos.archivos.map(item => ({ ...item }))
+        : [];
+
+    const cantoral = Array.isArray(datosApp?.cantoral)
+        ? datosApp.cantoral
+        : [];
+
+    const existentes = new Set(
+        archivos.map(item => {
+            const momento = normalizarTextoEsquema(item?.momento || "");
+            const nombre = v3810NormalizarCantoEsquema(item?.nombre || "");
+            return `${momento}|${nombre}`;
+        })
+    );
+
+    cantoral.forEach(item => {
+        if (!v3810CantoralVisibleEnCoro(item)) return;
+
+        const codigo = String(item?.codigo || "").trim().toUpperCase();
+        const titulo = String(item?.titulo || "").trim();
+        const momento = String(item?.momento || "").trim();
+
+        if (!codigo || !titulo || !momento) return;
+
+        const clave = `${normalizarTextoEsquema(momento)}|${v3810NormalizarCantoEsquema(titulo)}`;
+        if (existentes.has(clave)) return;
+
+        archivos.push({
+            idArchivo: `cantoral:${codigo}`,
+            nombre: `${codigo} · ${titulo}`,
+            momento,
+            codigo,
+            origen: "cantoral_app"
+        });
+        existentes.add(clave);
+    });
+
+    archivos.sort((a, b) => {
+        const momentoA = normalizarTextoEsquema(a?.momento || "");
+        const momentoB = normalizarTextoEsquema(b?.momento || "");
+        if (momentoA !== momentoB) return momentoA.localeCompare(momentoB, "es");
+        return String(a?.nombre || "").localeCompare(String(b?.nombre || ""), "es", { sensitivity: "base" });
+    });
+
+    base.archivos = archivos;
+    base.totalArchivos = archivos.length;
+    return base;
+}
+
+v35ObtenerArchivosCantos = async function(forzar = false) {
+    const datosArchivos = await v3810ObtenerArchivosCantosBase(forzar);
+
+    try {
+        // Siempre se solicita el Cantoral actual al abrir/editar un esquema.
+        // Así un canto recién creado aparece sin esperar el TTL de Drive.
+        const datosApp = await obtenerDatosApp(true);
+        return v3810MezclarCantoralEnArchivos(datosArchivos, datosApp || {});
+    } catch (error) {
+        console.warn("No fue posible integrar Cantoral_App al selector de esquemas:", error);
+        return datosArchivos;
+    }
+};
+
+console.log("✅ AppCorus V3.8.1.0 - cantos nuevos de Cantoral_App disponibles en Nuevo/Editar esquema");
