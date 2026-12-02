@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.0.4",
-  "revision": "3.8.0.4",
-  "fecha": "2026-12-01",
-  "descripcion": "Corrección del retorno de Google en iPhone/iPad y edición de coros/coordinadores."
+  "version": "V3.8.0.6",
+  "revision": "3.8.0.6",
+  "fecha": "2026-12-02",
+  "descripcion": "Coordinador General administra Cantoral; Miembros y acceso permanece restringido por coro."
 }

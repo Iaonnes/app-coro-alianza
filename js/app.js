@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 0,
-    build: 4
+    build: 6
 };
 
 function obtenerVersionAppCorus() {
@@ -11833,10 +11833,26 @@ function asegurarBotonCambiarCoro() {
         boton.className = "appcorus-v38-sesion-btn";
         identidad.appendChild(boton);
     }
+
     const sesion = appCorusV38LeerSesion();
-    const general = esAdministradorGeneral(sesion?.usuario);
-    boton.textContent = general ? "⇄ Cambiar coro" : `👤 ${sesion?.usuario?.nombre || "Mi sesión"}`;
-    boton.onclick = () => appCorusV38AbrirPanelSesion();
+    if (!sesion) {
+        boton.hidden = true;
+        return;
+    }
+
+    boton.hidden = false;
+    const esSuper = appCorusV3801EsSuper(sesion?.usuario);
+
+    if (esSuper) {
+        boton.textContent = "⇄ Cambiar coro";
+        boton.title = "Cambiar el coro que estás administrando";
+        boton.onclick = () => appCorusV38AbrirPanelSesion();
+        return;
+    }
+
+    boton.textContent = "↪ Cerrar sesión";
+    boton.title = "Cerrar sesión de AppCorus";
+    boton.onclick = () => appCorusV38CerrarSesion();
 }
 
 
@@ -21099,7 +21115,7 @@ console.log("✅ AppCorus V3.7.9.9 - detector de actualizaciones por versión + 
 // ======================================================
 async function appCorusV38CompletarLogin(resultado, recordar) {
     const sesion = appCorusV38GuardarSesion(resultado, recordar);
-    if (esAdministradorGeneral(sesion.usuario) && !/^COR\d{6}$/.test(sesion.idCoroActual)) {
+    if (appCorusV3801EsSuper(sesion.usuario) && !/^COR\d{6}$/.test(sesion.idCoroActual)) {
         try {
             const coros = await obtenerCorosDisponibles();
             if (coros.length) { sesion.idCoroActual = coros[0].idCoro; appCorusV38GuardarSesionActualizada(sesion); }
@@ -21176,8 +21192,8 @@ async function appCorusV38AbrirPanelSesion() {
     panel.addEventListener("click",e=>{ if(e.target===panel) panel.remove(); });
     panel.querySelector(".appcorus-v38-logout")?.addEventListener("click",appCorusV38CerrarSesion);
     const zona=panel.querySelector("#appCorusV38CoroSelector");
-    if (esAdministradorGeneral(sesion.usuario)) {
-      zona.innerHTML=`<label class="appcorus-v38-session-coro">Coro que estás viendo<select><option>Cargando…</option></select></label>`;
+    if (appCorusV3801EsSuper(sesion.usuario)) {
+      zona.innerHTML=`<label class="appcorus-v38-session-coro">Coro que estás administrando<select><option>Cargando…</option></select></label>`;
       try {
         const coros=await obtenerCorosDisponibles(); const select=zona.querySelector("select");
         select.innerHTML=coros.map(c=>`<option value="${escaparHtml(c.idCoro)}" ${c.idCoro===sesion.idCoroActual?"selected":""}>${escaparHtml(c.nombreCoro)}</option>`).join("");
@@ -21365,16 +21381,32 @@ function appCorusV3801PuedeEstructura(usuario = appCorusUsuarioActual) {
 const appCorusV3801MostrarPanelAdministracionBase = mostrarPanelAdministracion;
 mostrarPanelAdministracion = function(usuario) {
     appCorusV3801MostrarPanelAdministracionBase(usuario);
-    if (!appCorusV3801PuedeEstructura(usuario)) return;
+
     const opciones = document.querySelector("#administracion .admin-opciones");
-    if (!opciones || document.getElementById("btnAdminEstructuraV3801")) return;
+    const panel = document.querySelector("#administracion .admin-panel");
+    if (!opciones || !panel) return;
+
+    const esSuper = appCorusV3801EsSuper(usuario);
+    const perfil = String(usuario?.perfil || "").trim().toUpperCase();
+    const esGeneral = perfil === "COORDINADOR_GENERAL" || (!esSuper && esAdministradorGeneral(usuario));
+
+    panel.classList.toggle("appcorus-admin-general", esGeneral);
+    panel.classList.toggle("appcorus-admin-super", esSuper);
+
+    // El Coordinador General administra contenido global y la estructura,
+    // pero no el padrón/clave de los coros. El Cantoral sí es parte de su alcance global.
+    if (esGeneral && !esSuper) {
+        document.getElementById("btnAdminMiembrosV38")?.remove();
+    }
+
+    if (!appCorusV3801PuedeEstructura(usuario) || document.getElementById("btnAdminEstructuraV3801")) return;
+
     const boton = document.createElement("button");
     boton.id = "btnAdminEstructuraV3801";
     boton.className = "admin-card";
     boton.type = "button";
     boton.innerHTML = `<span class="admin-card-icono">🏛️</span><div><strong>Coros y coordinadores</strong><small>Crear coros y asignar responsables</small></div><span>›</span>`;
-    const miembros = document.getElementById("btnAdminMiembrosV38");
-    if (miembros?.nextSibling) opciones.insertBefore(boton, miembros.nextSibling); else opciones.appendChild(boton);
+    opciones.appendChild(boton);
 };
 
 async function abrirAdminEstructuraV3801() {
@@ -21391,20 +21423,26 @@ async function abrirAdminEstructuraV3801() {
         <p>${esSuper ? "Superadministración de la estructura completa de AppCorus." : "Crea coros y asigna a cada coordinador su coro correspondiente."}</p>
       </div></div>
       <div id="v3801Mensaje"></div>
-      <div class="appcorus-v3801-grid">
-        <form id="v3801CoroForm" class="appcorus-v38-user-form" novalidate>
-          <h3>Crear coro</h3>
+
+      <div class="appcorus-v3805-acciones" aria-label="Acciones de estructura">
+        <button id="v3805AbrirCoro" class="appcorus-v3805-accion" type="button"><span>＋</span><div><strong>Crear coro</strong><small>Da de alta un coro y su clave de miembros</small></div></button>
+        <button id="v3805AbrirCoord" class="appcorus-v3805-accion" type="button"><span>👤</span><div><strong>Asignar coordinador</strong><small>Registra el correo Google y el coro responsable</small></div></button>
+      </div>
+
+      <div class="appcorus-v3801-grid appcorus-v3805-formularios">
+        <form id="v3801CoroForm" class="appcorus-v38-user-form appcorus-v3805-formulario" novalidate hidden>
+          <div class="appcorus-v3805-form-head"><div><span class="appcorus-v3805-eyebrow">CORO</span><h3>Crear coro</h3><p>Captura solo los datos necesarios. La clave será compartida por los miembros del coro.</p></div><button id="v3805CerrarCoro" type="button" class="appcorus-v3805-cerrar" aria-label="Cerrar formulario">×</button></div>
           <label>Nombre del coro <span>Obligatorio</span><input id="v3801CoroNombre" maxlength="90" placeholder="Ej. Coro San José" required></label>
           <label>Clave de miembros <span>Obligatorio</span><input id="v3801CoroClave" type="password" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos" required></label>
-          <button class="admin-btn-guardar" type="submit">Crear coro</button>
+          <div class="appcorus-v3805-form-actions"><button class="admin-btn-guardar" type="submit">Crear coro</button><button class="admin-btn-secundario" id="v3805CancelarCoro" type="button">Cancelar</button></div>
         </form>
-        <form id="v3801CoordForm" class="appcorus-v38-user-form" novalidate>
-          <h3>Asignar coordinador</h3>
+        <form id="v3801CoordForm" class="appcorus-v38-user-form appcorus-v3805-formulario" novalidate hidden>
+          <div class="appcorus-v3805-form-head"><div><span class="appcorus-v3805-eyebrow">COORDINADOR</span><h3>Asignar coordinador</h3><p>El correo debe ser la Cuenta de Google con la que iniciará sesión en AppCorus.</p></div><button id="v3805CerrarCoord" type="button" class="appcorus-v3805-cerrar" aria-label="Cerrar formulario">×</button></div>
           <label>Nombre <span>Obligatorio</span><input id="v3801CoordNombre" maxlength="100" placeholder="Ej. Juan Pérez" required></label>
           <label>Correo de Google <span>Obligatorio</span><input id="v3801CoordEmail" type="email" maxlength="160" placeholder="correo@gmail.com" required></label>
           <label>Coro <span>Obligatorio</span><select id="v3801CoordCoro" required><option value="">Cargando…</option></select></label>
           ${esSuper ? `<label>Perfil <span>Obligatorio</span><select id="v3801CoordRol"><option>Coordinador de coro</option><option>Coordinador General</option><option>Superadministrador</option></select></label>` : `<input id="v3801CoordRol" type="hidden" value="Coordinador de coro">`}
-          <button class="admin-btn-guardar" type="submit">Guardar coordinador</button>
+          <div class="appcorus-v3805-form-actions"><button class="admin-btn-guardar" type="submit">Guardar coordinador</button><button class="admin-btn-secundario" id="v3805CancelarCoord" type="button">Cancelar</button></div>
         </form>
       </div>
       <section class="appcorus-v3801-listado"><div class="appcorus-v38-member-title"><h3>Coros registrados</h3><span id="v3801CoroConteo"></span></div><div id="v3801CorosLista" class="appcorus-v3801-coro-list"></div></section>
@@ -21419,7 +21457,26 @@ async function abrirAdminEstructuraV3801() {
     let coroEditandoId = "";
     let coordinadorEditandoEmail = "";
 
-    const cancelarEdicionCoro = () => {
+    const cerrarFormulariosEstructura = (excepto = "") => {
+      const formCoro = document.getElementById("v3801CoroForm");
+      const formCoord = document.getElementById("v3801CoordForm");
+      if (formCoro && excepto !== "coro") formCoro.hidden = true;
+      if (formCoord && excepto !== "coord") formCoord.hidden = true;
+    };
+
+    const mostrarFormularioCoro = () => {
+      cerrarFormulariosEstructura("coro");
+      const form = document.getElementById("v3801CoroForm");
+      if (form) { form.hidden = false; form.scrollIntoView({behavior:"smooth",block:"start"}); }
+    };
+
+    const mostrarFormularioCoordinador = () => {
+      cerrarFormulariosEstructura("coord");
+      const form = document.getElementById("v3801CoordForm");
+      if (form) { form.hidden = false; form.scrollIntoView({behavior:"smooth",block:"start"}); }
+    };
+
+    const cancelarEdicionCoro = (cerrar = true) => {
       coroEditandoId = "";
       const form = document.getElementById("v3801CoroForm");
       form?.reset();
@@ -21427,15 +21484,17 @@ async function abrirAdminEstructuraV3801() {
       const boton = form?.querySelector('button[type="submit"]'); if (boton) boton.textContent = "Crear coro";
       const clave = document.getElementById("v3801CoroClave"); if (clave) { clave.required = true; clave.placeholder = "4 a 6 dígitos"; }
       document.getElementById("v3803CancelarCoro")?.remove();
+      if (cerrar) form.hidden = true;
     };
 
-    const cancelarEdicionCoordinador = () => {
+    const cancelarEdicionCoordinador = (cerrar = true) => {
       coordinadorEditandoEmail = "";
       const form = document.getElementById("v3801CoordForm");
       form?.reset();
       const titulo = form?.querySelector("h3"); if (titulo) titulo.textContent = "Asignar coordinador";
       const boton = form?.querySelector('button[type="submit"]'); if (boton) boton.textContent = "Guardar coordinador";
       document.getElementById("v3803CancelarCoord")?.remove();
+      if (cerrar) form.hidden = true;
     };
 
     const render = () => {
@@ -21456,8 +21515,7 @@ async function abrirAdminEstructuraV3801() {
         const form = document.getElementById("v3801CoroForm");
         const titulo = form?.querySelector("h3"); if(titulo) titulo.textContent = `Editar coro · ${coro.idCoro}`;
         const boton = form?.querySelector('button[type="submit"]'); if(boton) boton.textContent = "Guardar cambios";
-        if(form && !document.getElementById("v3803CancelarCoro")){ const c=document.createElement("button"); c.id="v3803CancelarCoro"; c.type="button"; c.className="admin-btn-secundario"; c.textContent="Cancelar edición"; c.addEventListener("click",cancelarEdicionCoro); form.appendChild(c); }
-        form?.scrollIntoView({behavior:"smooth",block:"start"});
+        mostrarFormularioCoro();
       }));
 
       lista?.querySelectorAll(".v3803-edit-coord").forEach(btn=>btn.addEventListener("click",()=>{
@@ -21470,8 +21528,7 @@ async function abrirAdminEstructuraV3801() {
         const form = document.getElementById("v3801CoordForm");
         const titulo = form?.querySelector("h3"); if(titulo) titulo.textContent = "Editar coordinador";
         const boton = form?.querySelector('button[type="submit"]'); if(boton) boton.textContent = "Guardar cambios";
-        if(form && !document.getElementById("v3803CancelarCoord")){ const c=document.createElement("button"); c.id="v3803CancelarCoord"; c.type="button"; c.className="admin-btn-secundario"; c.textContent="Cancelar edición"; c.addEventListener("click",cancelarEdicionCoordinador); form.appendChild(c); }
-        form?.scrollIntoView({behavior:"smooth",block:"start"});
+        mostrarFormularioCoordinador();
       }));
 
       lista?.querySelectorAll(".v3801-coord-state").forEach(btn=>btn.addEventListener("click",async()=>{
@@ -21499,6 +21556,13 @@ async function abrirAdminEstructuraV3801() {
       catch(err){mensaje(`<div class="admin-error">${escaparHtml(err.message||"No fue posible guardar el coro.")}</div>`);}
     });
 
+    document.getElementById("v3805AbrirCoro")?.addEventListener("click",()=>{ cancelarEdicionCoro(false); mostrarFormularioCoro(); });
+    document.getElementById("v3805AbrirCoord")?.addEventListener("click",()=>{ cancelarEdicionCoordinador(false); mostrarFormularioCoordinador(); });
+    document.getElementById("v3805CerrarCoro")?.addEventListener("click",()=>cancelarEdicionCoro(true));
+    document.getElementById("v3805CancelarCoro")?.addEventListener("click",()=>cancelarEdicionCoro(true));
+    document.getElementById("v3805CerrarCoord")?.addEventListener("click",()=>cancelarEdicionCoordinador(true));
+    document.getElementById("v3805CancelarCoord")?.addEventListener("click",()=>cancelarEdicionCoordinador(true));
+
     document.getElementById("v3801CoordRol")?.addEventListener("change", e => {
       if (e.target.value !== "Coordinador General") return;
       const select = document.getElementById("v3801CoordCoro");
@@ -21524,4 +21588,4 @@ document.addEventListener("click", event => {
 console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");
 
 
-console.log("✅ AppCorus V3.8.0.4 - retorno iPhone/iPad corregido + edición de coros y coordinadores");
+console.log("✅ AppCorus V3.8.0.6 - Coordinador General con Cantoral + UX administrativa");
