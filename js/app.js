@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 0,
-    build: 9
+    build: 7
 };
 
 function obtenerVersionAppCorus() {
@@ -21603,7 +21603,7 @@ document.addEventListener("click", event => {
 console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");
 
 
-console.log("✅ AppCorus V3.8.0.9 - UX móvil y formularios administrativos");
+console.log("✅ AppCorus V3.8.0.8 - UX móvil y formularios administrativos");
 
 
 // ======================================================
@@ -21654,6 +21654,3 @@ mostrarSeccion = function(id) {
 };
 
 console.log("✅ AppCorus V3.8.0.8 - Cantoral dinámico recarga cantos nuevos y respeta alcance por coro");
-
-
-console.log("✅ AppCorus V3.8.0.9 - versión sincronizada en frontend y PWA");
