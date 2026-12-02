@@ -8243,3 +8243,29 @@ button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
 @media (min-width:700px){.appcorus-ios-modal{align-items:center}}
 
 .appcorus-ios-install-top{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:#eef7ff;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#244a6b;font-size:.86rem}.appcorus-ios-install-top button{border:0;border-radius:999px;background:#0f5fb8;color:#fff;padding:8px 12px;font-weight:700;white-space:nowrap;cursor:pointer}
+
+/* ======================================================
+   APPCORUS V3.8.0.3 - EDICIÓN COROS / COORDINADORES
+   ====================================================== */
+.appcorus-v3803-card-actions{
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.appcorus-v3803-card-actions small{margin-right:.2rem}
+.admin-btn-secundario{
+  border:1px solid rgba(19,91,165,.24);
+  background:#fff;
+  color:#135ba5;
+  border-radius:12px;
+  padding:.72rem 1rem;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:.65rem;
+}
+.admin-btn-secundario:hover{background:#f3f8ff}
+@media (max-width:700px){
+  .appcorus-v3803-card-actions{width:100%;justify-content:flex-start;margin-top:.45rem}
+}

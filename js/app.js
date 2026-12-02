@@ -21416,15 +21416,64 @@ async function abrirAdminEstructuraV3801() {
     const mensaje = texto => { const e=document.getElementById("v3801Mensaje"); if(e) e.innerHTML=texto; };
     const nombreCoro = id => estructura.coros.find(c=>c.idCoro===id)?.nombreCoro || id || "Sin coro";
 
+    let coroEditandoId = "";
+    let coordinadorEditandoEmail = "";
+
+    const cancelarEdicionCoro = () => {
+      coroEditandoId = "";
+      const form = document.getElementById("v3801CoroForm");
+      form?.reset();
+      const titulo = form?.querySelector("h3"); if (titulo) titulo.textContent = "Crear coro";
+      const boton = form?.querySelector('button[type="submit"]'); if (boton) boton.textContent = "Crear coro";
+      const clave = document.getElementById("v3801CoroClave"); if (clave) { clave.required = true; clave.placeholder = "4 a 6 dígitos"; }
+      document.getElementById("v3803CancelarCoro")?.remove();
+    };
+
+    const cancelarEdicionCoordinador = () => {
+      coordinadorEditandoEmail = "";
+      const form = document.getElementById("v3801CoordForm");
+      form?.reset();
+      const titulo = form?.querySelector("h3"); if (titulo) titulo.textContent = "Asignar coordinador";
+      const boton = form?.querySelector('button[type="submit"]'); if (boton) boton.textContent = "Guardar coordinador";
+      document.getElementById("v3803CancelarCoord")?.remove();
+    };
+
     const render = () => {
       const select=document.getElementById("v3801CoordCoro");
       if(select) select.innerHTML=`<option value="">Selecciona un coro</option>`+estructura.coros.filter(c=>c.activo).map(c=>`<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
       const corosLista=document.getElementById("v3801CorosLista");
-      if(corosLista) corosLista.innerHTML=estructura.coros.map(c=>`<article class="appcorus-v3801-coro-card ${c.activo?"":"inactivo"}"><div><strong>${escaparHtml(c.nombreCoro)}</strong><span>${escaparHtml(c.idCoro)}</span></div><small>${estructura.coordinadores.filter(u=>u.idCoro===c.idCoro&&u.activo).length} coordinador(es)</small></article>`).join("") || `<div class="appcorus-v38-user-empty">No hay coros registrados.</div>`;
+      if(corosLista) corosLista.innerHTML=estructura.coros.map(c=>`<article class="appcorus-v3801-coro-card ${c.activo?"":"inactivo"}"><div><strong>${escaparHtml(c.nombreCoro)}</strong><span>${escaparHtml(c.idCoro)}</span></div><div class="appcorus-v3803-card-actions"><small>${estructura.coordinadores.filter(u=>u.idCoro===c.idCoro&&u.activo).length} coordinador(es)</small><button type="button" class="appcorus-v38-member-state v3803-edit-coro" data-id="${escaparHtml(c.idCoro)}">Editar</button></div></article>`).join("") || `<div class="appcorus-v38-user-empty">No hay coros registrados.</div>`;
       const cc=document.getElementById("v3801CoroConteo"); if(cc) cc.textContent=`${estructura.coros.filter(c=>c.activo).length} activos`;
       const lista=document.getElementById("v3801CoordLista");
-      if(lista) lista.innerHTML=estructura.coordinadores.map(u=>`<article class="appcorus-v38-user-card ${u.activo?"":"inactivo"}"><div class="appcorus-v38-user-avatar">${escaparHtml((u.nombre||u.email||"C").charAt(0).toUpperCase())}</div><div class="appcorus-v38-member-data"><strong>${escaparHtml(u.nombre||u.email)}</strong><span>${escaparHtml(u.rol)} · ${escaparHtml(nombreCoro(u.idCoro))}</span><small>${escaparHtml(u.email)}</small>${!u.activo?`<small>Inactivo</small>`:""}</div><button type="button" class="appcorus-v38-member-state v3801-coord-state" data-email="${escaparHtml(u.email)}" data-activo="${u.activo?"0":"1"}">${u.activo?"Desactivar":"Reactivar"}</button></article>`).join("") || `<div class="appcorus-v38-user-empty">No hay coordinadores registrados.</div>`;
+      if(lista) lista.innerHTML=estructura.coordinadores.map(u=>`<article class="appcorus-v38-user-card ${u.activo?"":"inactivo"}"><div class="appcorus-v38-user-avatar">${escaparHtml((u.nombre||u.email||"C").charAt(0).toUpperCase())}</div><div class="appcorus-v38-member-data"><strong>${escaparHtml(u.nombre||u.email)}</strong><span>${escaparHtml(u.rol)} · ${escaparHtml(nombreCoro(u.idCoro))}</span><small>${escaparHtml(u.email)}</small>${!u.activo?`<small>Inactivo</small>`:""}</div><div class="appcorus-v3803-card-actions"><button type="button" class="appcorus-v38-member-state v3803-edit-coord" data-email="${escaparHtml(u.email)}">Editar</button><button type="button" class="appcorus-v38-member-state v3801-coord-state" data-email="${escaparHtml(u.email)}" data-activo="${u.activo?"0":"1"}">${u.activo?"Desactivar":"Reactivar"}</button></div></article>`).join("") || `<div class="appcorus-v38-user-empty">No hay coordinadores registrados.</div>`;
       const co=document.getElementById("v3801CoordConteo"); if(co) co.textContent=`${estructura.coordinadores.filter(u=>u.activo).length} activos`;
+
+      corosLista?.querySelectorAll(".v3803-edit-coro").forEach(btn=>btn.addEventListener("click",()=>{
+        const coro = estructura.coros.find(c=>c.idCoro===btn.dataset.id); if(!coro) return;
+        coroEditandoId = coro.idCoro;
+        document.getElementById("v3801CoroNombre").value = coro.nombreCoro || "";
+        const clave = document.getElementById("v3801CoroClave"); clave.value = ""; clave.required = false; clave.placeholder = "Deja vacío para conservar la actual";
+        const form = document.getElementById("v3801CoroForm");
+        const titulo = form?.querySelector("h3"); if(titulo) titulo.textContent = `Editar coro · ${coro.idCoro}`;
+        const boton = form?.querySelector('button[type="submit"]'); if(boton) boton.textContent = "Guardar cambios";
+        if(form && !document.getElementById("v3803CancelarCoro")){ const c=document.createElement("button"); c.id="v3803CancelarCoro"; c.type="button"; c.className="admin-btn-secundario"; c.textContent="Cancelar edición"; c.addEventListener("click",cancelarEdicionCoro); form.appendChild(c); }
+        form?.scrollIntoView({behavior:"smooth",block:"start"});
+      }));
+
+      lista?.querySelectorAll(".v3803-edit-coord").forEach(btn=>btn.addEventListener("click",()=>{
+        const u = estructura.coordinadores.find(x=>x.email===btn.dataset.email); if(!u) return;
+        coordinadorEditandoEmail = u.email;
+        document.getElementById("v3801CoordNombre").value = u.nombre || "";
+        document.getElementById("v3801CoordEmail").value = u.email || "";
+        document.getElementById("v3801CoordCoro").value = u.idCoro || "";
+        const rol = document.getElementById("v3801CoordRol"); if(rol && rol.tagName === "SELECT") rol.value = u.rol || "Coordinador de coro";
+        const form = document.getElementById("v3801CoordForm");
+        const titulo = form?.querySelector("h3"); if(titulo) titulo.textContent = "Editar coordinador";
+        const boton = form?.querySelector('button[type="submit"]'); if(boton) boton.textContent = "Guardar cambios";
+        if(form && !document.getElementById("v3803CancelarCoord")){ const c=document.createElement("button"); c.id="v3803CancelarCoord"; c.type="button"; c.className="admin-btn-secundario"; c.textContent="Cancelar edición"; c.addEventListener("click",cancelarEdicionCoordinador); form.appendChild(c); }
+        form?.scrollIntoView({behavior:"smooth",block:"start"});
+      }));
+
       lista?.querySelectorAll(".v3801-coord-state").forEach(btn=>btn.addEventListener("click",async()=>{
         try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"cambiarEstadoCoordinadorAdmin",sessionToken:adminCredential,email:btn.dataset.email,activo:btn.dataset.activo==="1"})}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible actualizar el coordinador."); await cargar(); }
         catch(e){mensaje(`<div class="admin-error">${escaparHtml(e.message||"No fue posible actualizar el coordinador.")}</div>`);}
@@ -21439,10 +21488,15 @@ async function abrirAdminEstructuraV3801() {
     document.getElementById("v3801CoroForm")?.addEventListener("submit",async e=>{
       e.preventDefault(); const nombre=document.getElementById("v3801CoroNombre")?.value.trim()||""; const clave=document.getElementById("v3801CoroClave")?.value.trim()||"";
       if(nombre.length<3) return mensaje(`<div class="admin-error">Escribe el nombre del coro.</div>`);
-      if(!/^\d{4,6}$/.test(clave)) return mensaje(`<div class="admin-error">La clave debe tener entre 4 y 6 dígitos.</div>`);
-      mensaje(`<div class="admin-validando">Creando coro…</div>`);
-      try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"crearCoro",sessionToken:adminCredential,nombreCoro:nombre,clave})}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible crear el coro."); e.target.reset(); mensaje(`<div class="admin-exito">✅ ${escaparHtml(d.coro.nombreCoro)} creado. Ahora puedes asignarle un coordinador.</div>`); await cargar(); }
-      catch(err){mensaje(`<div class="admin-error">${escaparHtml(err.message||"No fue posible crear el coro.")}</div>`);}
+      if(!coroEditandoId && !/^\d{4,6}$/.test(clave)) return mensaje(`<div class="admin-error">La clave debe tener entre 4 y 6 dígitos.</div>`);
+      if(coroEditandoId && clave && !/^\d{4,6}$/.test(clave)) return mensaje(`<div class="admin-error">La nueva clave debe tener entre 4 y 6 dígitos.</div>`);
+      mensaje(`<div class="admin-validando">${coroEditandoId?"Guardando cambios…":"Creando coro…"}</div>`);
+      try {
+        const payload = coroEditandoId ? {accion:"editarCoroAdmin",sessionToken:adminCredential,coro:{idCoro:coroEditandoId,nombreCoro:nombre,clave}} : {accion:"crearCoro",sessionToken:adminCredential,nombreCoro:nombre,clave};
+        const r=await fetch(URL_API,{method:"POST",body:JSON.stringify(payload)}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible guardar el coro.");
+        const nombreGuardado = d.coro?.nombreCoro || nombre; const eraEdicion = !!coroEditandoId; cancelarEdicionCoro(); mensaje(`<div class="admin-exito">✅ ${escaparHtml(nombreGuardado)} ${eraEdicion?"actualizado":"creado"} correctamente.</div>`); await cargar();
+      }
+      catch(err){mensaje(`<div class="admin-error">${escaparHtml(err.message||"No fue posible guardar el coro.")}</div>`);}
     });
 
     document.getElementById("v3801CoordRol")?.addEventListener("change", e => {
@@ -21453,10 +21507,10 @@ async function abrirAdminEstructuraV3801() {
     });
 
     document.getElementById("v3801CoordForm")?.addEventListener("submit",async e=>{
-      e.preventDefault(); const coordinador={nombre:document.getElementById("v3801CoordNombre")?.value.trim()||"",email:document.getElementById("v3801CoordEmail")?.value.trim()||"",idCoro:document.getElementById("v3801CoordCoro")?.value||"",rol:document.getElementById("v3801CoordRol")?.value||"Coordinador de coro"};
+      e.preventDefault(); const coordinador={nombre:document.getElementById("v3801CoordNombre")?.value.trim()||"",email:document.getElementById("v3801CoordEmail")?.value.trim()||"",idCoro:document.getElementById("v3801CoordCoro")?.value||"",rol:document.getElementById("v3801CoordRol")?.value||"Coordinador de coro",emailOriginal:coordinadorEditandoEmail||""};
       if(coordinador.nombre.length<2||!coordinador.email||!coordinador.idCoro) return mensaje(`<div class="admin-error">Completa nombre, correo de Google y coro.</div>`);
       mensaje(`<div class="admin-validando">Guardando coordinador…</div>`);
-      try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"guardarCoordinadorAdmin",sessionToken:adminCredential,coordinador})}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible guardar el coordinador."); e.target.reset(); mensaje(`<div class="admin-exito">✅ Coordinador guardado correctamente.</div>`); await cargar(); }
+      try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"guardarCoordinadorAdmin",sessionToken:adminCredential,coordinador})}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible guardar el coordinador."); cancelarEdicionCoordinador(); mensaje(`<div class="admin-exito">✅ Coordinador guardado correctamente.</div>`); await cargar(); }
       catch(err){mensaje(`<div class="admin-error">${escaparHtml(err.message||"No fue posible guardar el coordinador.")}</div>`);}
     });
     await cargar();
@@ -21470,4 +21524,4 @@ document.addEventListener("click", event => {
 console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");
 
 
-console.log("✅ AppCorus V3.8.0.2 - iPhone/iPad + Google redirect + guía de instalación activos");
+console.log("✅ AppCorus V3.8.0.3 - edición de coros y coordinadores + iPhone/iPad activos");

@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.0.2",
-  "revision": "3.8.0.2-ios-coordinadores-r1",
+  "version": "V3.8.0.3",
+  "revision": "3.8.0.3-edicion-estructura-r1",
   "fecha": "2026-12-01",
-  "mensaje": "Compatibilidad iPhone/iPad, acceso Google de coordinadores por redirección segura, instalación PWA y notificaciones iOS"
+  "mensaje": "Edición segura de coros y coordinadores, conservando soporte iPhone/iPad y perfiles V3.8"
 }
