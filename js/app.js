@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 0,
-    build: 3
+    build: 4
 };
 
 function obtenerVersionAppCorus() {
@@ -21524,4 +21524,4 @@ document.addEventListener("click", event => {
 console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");
 
 
-console.log("✅ AppCorus V3.8.0.3 - edición de coros y coordinadores + iPhone/iPad activos");
+console.log("✅ AppCorus V3.8.0.4 - retorno iPhone/iPad corregido + edición de coros y coordinadores");

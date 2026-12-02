@@ -1,0 +1,20 @@
+APPCORUS V3.8.0.4
+==================
+
+Cambio principal
+----------------
+- Corrige el retorno del inicio de sesión con Google en iPhone/iPad.
+- Apps Script ya no intenta redirigir automáticamente dentro de su iframe.
+- Después de validar Google muestra “Continuar a AppCorus”; el toque del usuario abre AppCorus en la ventana principal y completa la sesión.
+- Conserva edición de coros y coordinadores, perfiles, miembros, Superadministrador y todo V3.8.0.3.
+
+Instalación
+-----------
+1. GitHub: reemplazar index.html, actualizar.html, Manifest.json, version.json, css/style.css, js/app.js, js/boot.js y firebase-messaging-sw.js.
+2. Apps Script: reemplazar Código.gs por Codigo_AppCorus_v3.8.0.4_iPhone_Retorno_Coordinadores.gs.
+3. Guardar y actualizar la implementación existente creando una nueva versión.
+4. No cambiar el cliente OAuth ni la URI de redirección; se conserva la ya configurada.
+
+Regla de versiones
+------------------
+Todo cambio de AppCorus incrementa el último dígito visible. No se reutilizan versiones con r2/hotfix.
