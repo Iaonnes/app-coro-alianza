@@ -1,4 +1,4 @@
-APPCORUS V3.8.0.7
+APPCORUS V3.8.0.8
 
 CAMBIOS
 - Corrige el botón Cerrar sesión / Cambiar coro en móvil: ahora vive en una fila propia debajo de la identidad y no se encima con el encabezado.

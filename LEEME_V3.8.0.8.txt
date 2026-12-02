@@ -1,0 +1,10 @@
+AppCorus V3.8.0.8
+
+Corrección frontend del Cantoral dinámico.
+- Los cantos nuevos de Cantoral_App se vuelven a cargar al entrar al Cantoral.
+- Se eliminan de memoria los cantos dinámicos de un contexto anterior antes de integrar los del coro actual.
+- Se conservan los cantos históricos C001-C165.
+- Los cantos GLOBAL se muestran a todos los coros; los de alcance CORO solo a su coro.
+
+No requiere cambios ni nueva implementación de Código.gs.
+Solo reemplazar los archivos frontend incluidos en GitHub.

@@ -8,7 +8,7 @@
     // Revisión técnica de archivos del frontend.
     // No cambia la versión funcional de AppCorus.
     const revision =
-        "3.8.0.7";
+        "3.8.0.8";
 
 
     window.APPCORUS_REVISION =

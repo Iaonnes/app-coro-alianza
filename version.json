@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.0.7",
-  "revision": "3.8.0.7",
+  "version": "V3.8.0.8",
+  "revision": "3.8.0.8",
   "fecha": "2026-12-02",
-  "descripcion": "Corrección UX móvil: sesión sin solapamiento y formularios administrativos con formato consistente."
+  "descripcion": "Corrección del Cantoral dinámico: muestra cantos nuevos y limpia datos de otros coros al cambiar de contexto."
 }

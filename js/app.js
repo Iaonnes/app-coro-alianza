@@ -21603,4 +21603,54 @@ document.addEventListener("click", event => {
 console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");
 
 
-console.log("✅ AppCorus V3.8.0.7 - UX móvil y formularios administrativos");
+console.log("✅ AppCorus V3.8.0.8 - UX móvil y formularios administrativos");
+
+
+// ======================================================
+// APPCORUS V3.8.0.8 - CANTORAL DINÁMICO SIEMPRE ACTUALIZADO
+// ======================================================
+// Los cantos creados desde Administración viven en Cantoral_App.
+// Antes de integrar la respuesta actual del backend retiramos únicamente
+// los cantos dinámicos de la carga anterior para evitar datos obsoletos
+// al cambiar de coro o de sesión.
+function appCorusCantoralV3808LimpiarDinamicos() {
+    for (let indice = APPCORUS_CANTORAL.length - 1; indice >= 0; indice--) {
+        if (String(APPCORUS_CANTORAL[indice]?.origen || "").toLowerCase() === "app") {
+            APPCORUS_CANTORAL.splice(indice, 1);
+        }
+    }
+    if (appCorusCantoralDinamicos?.clear) {
+        appCorusCantoralDinamicos.clear();
+    }
+}
+
+const appCorusCantoralIntegrarDinamicosV3808Base = appCorusCantoralIntegrarDinamicos;
+appCorusCantoralIntegrarDinamicos = function(data) {
+    appCorusCantoralV3808LimpiarDinamicos();
+    appCorusCantoralIntegrarDinamicosV3808Base(data || {});
+};
+
+async function appCorusCantoralV3808RefrescarVista() {
+    try {
+        // Forzamos una lectura actual del coro para que los cantos recién
+        // creados aparezcan aunque la pantalla tenga datos cacheados.
+        const data = await obtenerDatosApp(true);
+        appCorusCantoralIntegrarDinamicos(data || {});
+        appCorusCantoralAplicarFiltros();
+    } catch (error) {
+        console.warn("No fue posible actualizar el Cantoral dinámico:", error);
+    }
+}
+
+const appCorusMostrarSeccionV3808Base = mostrarSeccion;
+mostrarSeccion = function(id) {
+    const resultado = appCorusMostrarSeccionV3808Base(id);
+    if (id === "cantos") {
+        // La primera pintura usa lo ya disponible; después actualizamos
+        // silenciosamente con el backend para no bloquear la navegación.
+        setTimeout(() => appCorusCantoralV3808RefrescarVista(), 0);
+    }
+    return resultado;
+};
+
+console.log("✅ AppCorus V3.8.0.8 - Cantoral dinámico recarga cantos nuevos y respeta alcance por coro");
