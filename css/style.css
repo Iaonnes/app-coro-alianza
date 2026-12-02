@@ -8245,7 +8245,7 @@ button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
 .appcorus-ios-install-top{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:#eef7ff;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#244a6b;font-size:.86rem}.appcorus-ios-install-top button{border:0;border-radius:999px;background:#0f5fb8;color:#fff;padding:8px 12px;font-weight:700;white-space:nowrap;cursor:pointer}
 
 /* ======================================================
-   APPCORUS V3.8.0.6 - UX ADMINISTRATIVA / PERFILES / MÓVIL
+   APPCORUS V3.8.0.7 - UX ADMINISTRATIVA / PERFILES / MÓVIL
    ====================================================== */
 .appcorus-v3803-card-actions{
   display:flex;
@@ -8269,4 +8269,450 @@ button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
 @media (max-width:700px){
   .appcorus-v3803-card-actions{width:100%;justify-content:flex-start;margin-top:.45rem}
 }
-\n\n/* =========================================================\n   APPCORUS V3.8.0.6 - UX ADMINISTRACIÓN / PERFILES\n   Regla: cero amontonamiento, una acción principal a la vez.\n========================================================= */\n\n#btnCambiarCoroAppCorus{\n    max-width:150px !important;\n}\n\n.admin-panel{\n    width:min(1040px,100%) !important;\n    margin:0 auto !important;\n    padding:clamp(18px,3vw,30px) !important;\n}\n\n.admin-usuario{\n    display:flex !important;\n    align-items:center !important;\n    gap:14px !important;\n    margin-bottom:22px !important;\n}\n\n.admin-opciones{\n    grid-template-columns:repeat(2,minmax(0,1fr)) !important;\n    gap:16px !important;\n}\n\n.admin-card{\n    min-height:104px !important;\n    padding:18px !important;\n    gap:14px !important;\n}\n\n.admin-card strong{\n    font-size:1rem !important;\n    line-height:1.2 !important;\n}\n\n.admin-card small{\n    margin-top:4px !important;\n    line-height:1.4 !important;\n}\n\n.admin-eventos,\n.admin-formulario-evento{\n    width:min(1080px,100%) !important;\n    margin:0 auto !important;\n}\n\n.admin-eventos-cabecera{\n    margin-bottom:20px !important;\n    padding-bottom:14px !important;\n    border-bottom:1px solid var(--ux-border,#dbe4ee) !important;\n}\n\n.admin-eventos-cabecera h2{\n    margin-top:12px !important;\n    margin-bottom:5px !important;\n}\n\n.admin-eventos-cabecera p{\n    max-width:720px !important;\n    line-height:1.5 !important;\n}\n\n.appcorus-v3805-acciones{\n    display:grid;\n    grid-template-columns:repeat(2,minmax(0,1fr));\n    gap:14px;\n    margin:4px 0 22px;\n}\n\n.appcorus-v3805-accion{\n    min-height:84px;\n    display:flex;\n    align-items:center;\n    gap:13px;\n    padding:16px;\n    text-align:left;\n    border:1px solid #d9e5f0;\n    border-radius:16px;\n    background:#fff;\n    color:#25364d;\n    box-shadow:0 6px 18px rgba(25,55,90,.06);\n    cursor:pointer;\n}\n\n.appcorus-v3805-accion>span{\n    width:46px;\n    height:46px;\n    flex:0 0 46px;\n    display:grid;\n    place-items:center;\n    border-radius:13px;\n    background:#eef6ff;\n    color:#1467c8;\n    font-size:1.25rem;\n    font-weight:900;\n}\n\n.appcorus-v3805-accion div{display:flex;flex-direction:column;gap:3px}\n.appcorus-v3805-accion strong{font-size:.98rem}\n.appcorus-v3805-accion small{font-size:.78rem;color:#66758a;line-height:1.35}\n.appcorus-v3805-accion:hover{border-color:#a9c9e8;background:#fbfdff}\n\n.appcorus-v3805-formularios{\n    grid-template-columns:1fr !important;\n    margin:0 0 24px !important;\n}\n\n.appcorus-v3805-formulario{\n    width:min(680px,100%);\n    margin:0 auto;\n    padding:22px !important;\n    border:1px solid #dce5ee !important;\n    box-shadow:0 10px 28px rgba(29,58,91,.08) !important;\n}\n\n.appcorus-v3805-formulario[hidden]{display:none !important}\n\n.appcorus-v3805-form-head{\n    display:flex;\n    align-items:flex-start;\n    justify-content:space-between;\n    gap:16px;\n    margin:-2px 0 14px;\n    padding-bottom:14px;\n    border-bottom:1px solid #e4ebf2;\n}\n\n.appcorus-v3805-form-head h3{margin:2px 0 4px;color:#20344e;font-size:1.15rem}\n.appcorus-v3805-form-head p{margin:0;color:#66758a;font-size:.8rem;line-height:1.45}\n.appcorus-v3805-eyebrow{font-size:.67rem;color:#1467c8;font-weight:900;letter-spacing:.08em}\n.appcorus-v3805-cerrar{\n    width:38px;height:38px;flex:0 0 38px;border:0;border-radius:11px;background:#f2f5f8;color:#526277;font-size:1.35rem;cursor:pointer\n}\n\n.appcorus-v3805-form-actions{\n    display:flex;\n    align-items:center;\n    gap:10px;\n    margin-top:18px;\n}\n\n.appcorus-v3805-form-actions .admin-btn-guardar,\n.appcorus-v3805-form-actions .admin-btn-secundario{\n    min-height:46px;\n    margin:0 !important;\n}\n\n.appcorus-v3801-listado{\n    margin-top:28px !important;\n    padding-top:20px;\n    border-top:1px solid #e4ebf2;\n}\n\n.appcorus-v3801-coro-card,\n.appcorus-v38-user-card{\n    min-height:76px;\n}\n\n.appcorus-v3803-card-actions{\n    display:flex;\n    align-items:center;\n    gap:8px;\n    flex-wrap:wrap;\n    justify-content:flex-end;\n}\n\n@media(max-width:768px){\n    .app-header,\n    header.app-header{\n        /* Fila superior exclusiva para sesión + administración. */\n        padding-top:52px !important;\n    }\n\n    #btnCambiarCoroAppCorus{\n        top:9px !important;\n        right:56px !important;\n        left:auto !important;\n        max-width:145px !important;\n        min-height:36px !important;\n        padding:7px 10px !important;\n        font-size:.68rem !important;\n        overflow:hidden;\n        text-overflow:ellipsis;\n    }\n\n    .admin-panel,\n    .admin-eventos,\n    .admin-formulario-evento{\n        padding:16px 12px !important;\n    }\n\n    .admin-opciones,\n    .appcorus-v3805-acciones{\n        grid-template-columns:1fr !important;\n        gap:11px !important;\n    }\n\n    .admin-card{\n        min-height:88px !important;\n        padding:15px !important;\n    }\n\n    .appcorus-v3805-accion{\n        min-height:76px;\n        padding:14px;\n    }\n\n    .appcorus-v3805-formulario{\n        padding:17px !important;\n        border-radius:17px !important;\n    }\n\n    .appcorus-v3805-form-actions{\n        flex-direction:column;\n        align-items:stretch;\n    }\n\n    .appcorus-v3805-form-actions button{\n        width:100% !important;\n    }\n\n    .appcorus-v3801-coro-card{\n        align-items:flex-start !important;\n        flex-direction:column !important;\n    }\n\n    .appcorus-v3803-card-actions{\n        width:100%;\n        justify-content:flex-start;\n    }\n\n    .appcorus-v38-user-card{\n        align-items:flex-start !important;\n        flex-wrap:wrap;\n    }\n\n    .appcorus-v38-member-data{\n        flex:1 1 calc(100% - 60px);\n    }\n\n    .appcorus-v38-user-card>.appcorus-v3803-card-actions{\n        flex:1 0 100%;\n        padding-left:52px;\n    }\n}\n\n@media(max-width:420px){\n    #btnCambiarCoroAppCorus{\n        max-width:132px !important;\n        font-size:.64rem !important;\n    }\n\n    .admin-usuario{\n        align-items:flex-start !important;\n    }\n\n    .appcorus-v3805-form-head{\n        gap:10px;\n    }\n}\n
+
+/* =========================================================
+   APPCORUS V3.8.0.7 - UX MÓVIL + ADMINISTRACIÓN
+   Corrección: formularios con formato y acciones de sesión sin solapamiento.
+   ========================================================= */
+
+/* El botón de sesión vive en una fila propia, nunca encima del título. */
+.appcorus-header-sesion-fila{
+    width:min(980px,100%);
+    margin:8px auto 0;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    min-height:38px;
+}
+
+.appcorus-header-sesion-fila[hidden]{display:none !important}
+
+#btnCambiarCoroAppCorus.appcorus-header-sesion-boton{
+    position:static !important;
+    inset:auto !important;
+    width:auto !important;
+    max-width:none !important;
+    min-height:38px !important;
+    margin:0 !important;
+    padding:8px 14px !important;
+    border:1px solid rgba(255,255,255,.38) !important;
+    border-radius:12px !important;
+    background:rgba(255,255,255,.14) !important;
+    color:#fff !important;
+    box-shadow:none !important;
+    font-size:.75rem !important;
+    font-weight:800 !important;
+    line-height:1.1 !important;
+    white-space:nowrap !important;
+}
+
+#btnCambiarCoroAppCorus.appcorus-header-sesion-boton:hover,
+#btnCambiarCoroAppCorus.appcorus-header-sesion-boton:focus-visible{
+    background:rgba(255,255,255,.23) !important;
+    border-color:rgba(255,255,255,.58) !important;
+}
+
+/* Ya no se necesita reservar la primera fila para cerrar sesión. */
+.app-header,
+header.app-header{
+    padding-bottom:12px !important;
+}
+
+/* Select de acceso de miembro: mismo lenguaje visual que el resto de AppCorus. */
+.appcorus-v38-tabpanel select{
+    width:100%;
+    box-sizing:border-box;
+    min-height:48px;
+    margin-top:6px;
+    padding:0 42px 0 13px;
+    border:1px solid #cbd8e5;
+    border-radius:13px;
+    background:#fff;
+    color:#24384d;
+    font:inherit;
+    font-weight:600;
+    outline:none;
+}
+
+.appcorus-v38-tabpanel select:focus{
+    border-color:#428bd0;
+    box-shadow:0 0 0 3px rgba(30,116,201,.12);
+}
+
+/* Administración general: menos densidad y jerarquía clara. */
+.admin-panel{
+    width:min(1040px,100%) !important;
+    margin:0 auto !important;
+    padding:clamp(18px,3vw,30px) !important;
+}
+
+.admin-usuario{
+    display:flex !important;
+    align-items:center !important;
+    gap:14px !important;
+    margin-bottom:22px !important;
+}
+
+.admin-opciones{
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:16px !important;
+}
+
+.admin-card{
+    min-height:104px !important;
+    padding:18px !important;
+    gap:14px !important;
+}
+
+.admin-card strong{
+    font-size:1rem !important;
+    line-height:1.2 !important;
+}
+
+.admin-card small{
+    margin-top:4px !important;
+    line-height:1.4 !important;
+}
+
+.admin-eventos,
+.admin-formulario-evento{
+    width:min(1080px,100%) !important;
+    margin:0 auto !important;
+}
+
+.admin-eventos-cabecera{
+    margin-bottom:20px !important;
+    padding-bottom:14px !important;
+    border-bottom:1px solid #dbe4ee !important;
+}
+
+.admin-eventos-cabecera h2{
+    margin-top:12px !important;
+    margin-bottom:5px !important;
+}
+
+.admin-eventos-cabecera p{
+    max-width:720px !important;
+    line-height:1.5 !important;
+}
+
+/* Acciones Crear coro / Asignar coordinador como tarjetas reales. */
+.appcorus-v3805-acciones{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:14px !important;
+    margin:8px 0 24px !important;
+}
+
+.appcorus-v3805-accion{
+    appearance:none;
+    -webkit-appearance:none;
+    width:100%;
+    min-height:92px;
+    display:flex !important;
+    align-items:center !important;
+    gap:14px !important;
+    padding:16px 18px !important;
+    text-align:left !important;
+    border:1px solid #d6e3ef !important;
+    border-radius:18px !important;
+    background:linear-gradient(180deg,#fff,#f8fbff) !important;
+    color:#23364d !important;
+    box-shadow:0 8px 24px rgba(30,64,98,.07) !important;
+    cursor:pointer;
+    font:inherit !important;
+}
+
+.appcorus-v3805-accion>span{
+    width:48px;
+    height:48px;
+    flex:0 0 48px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    background:#eaf4ff;
+    color:#1265bd;
+    font-size:1.25rem;
+    font-weight:900;
+}
+
+.appcorus-v3805-accion>div{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.appcorus-v3805-accion strong{
+    display:block;
+    font-size:1rem;
+    line-height:1.2;
+    color:#1f344d;
+}
+
+.appcorus-v3805-accion small{
+    display:block;
+    font-size:.79rem;
+    line-height:1.4;
+    color:#66778b;
+}
+
+.appcorus-v3805-accion:hover,
+.appcorus-v3805-accion:focus-visible{
+    border-color:#9ec5e8 !important;
+    background:#fff !important;
+    box-shadow:0 10px 28px rgba(30,94,156,.11) !important;
+}
+
+/* Solo se muestra un formulario a la vez. */
+.appcorus-v3805-formularios{
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    margin:0 0 26px !important;
+}
+
+.appcorus-v3805-formulario{
+    width:min(680px,100%) !important;
+    margin:0 auto !important;
+    padding:22px !important;
+    border:1px solid #dbe5ef !important;
+    border-radius:20px !important;
+    background:#fff !important;
+    box-shadow:0 12px 34px rgba(28,58,91,.09) !important;
+}
+
+.appcorus-v3805-formulario[hidden]{display:none !important}
+
+.appcorus-v3805-form-head{
+    display:flex !important;
+    align-items:flex-start !important;
+    justify-content:space-between !important;
+    gap:16px !important;
+    margin:0 0 18px !important;
+    padding:0 0 15px !important;
+    border-bottom:1px solid #e5ecf3 !important;
+}
+
+.appcorus-v3805-form-head h3{
+    margin:2px 0 5px !important;
+    color:#20364f !important;
+    font-size:1.18rem !important;
+}
+
+.appcorus-v3805-form-head p{
+    margin:0 !important;
+    color:#65768a !important;
+    font-size:.82rem !important;
+    line-height:1.45 !important;
+}
+
+.appcorus-v3805-eyebrow{
+    display:block;
+    color:#1265bd;
+    font-size:.67rem;
+    font-weight:900;
+    letter-spacing:.08em;
+}
+
+.appcorus-v3805-cerrar{
+    width:40px !important;
+    height:40px !important;
+    flex:0 0 40px !important;
+    border:0 !important;
+    border-radius:12px !important;
+    background:#f1f5f9 !important;
+    color:#526479 !important;
+    font-size:1.35rem !important;
+    cursor:pointer;
+}
+
+/* Campos administrativos consistentes. */
+.appcorus-v3805-formulario label{
+    display:flex !important;
+    flex-direction:column !important;
+    gap:7px !important;
+    margin:0 0 15px !important;
+    color:#31465c !important;
+    font-size:.88rem !important;
+    font-weight:800 !important;
+}
+
+.appcorus-v3805-formulario input,
+.appcorus-v3805-formulario select,
+.appcorus-v3805-formulario textarea{
+    width:100% !important;
+    box-sizing:border-box !important;
+    min-height:48px !important;
+    margin:0 !important;
+    padding:10px 13px !important;
+    border:1px solid #cbd8e5 !important;
+    border-radius:13px !important;
+    background:#fff !important;
+    color:#263b50 !important;
+    font:inherit !important;
+    font-weight:600 !important;
+    outline:none !important;
+}
+
+.appcorus-v3805-formulario input:focus,
+.appcorus-v3805-formulario select:focus,
+.appcorus-v3805-formulario textarea:focus{
+    border-color:#438bd0 !important;
+    box-shadow:0 0 0 3px rgba(35,119,198,.12) !important;
+}
+
+.appcorus-v3805-form-actions{
+    display:flex !important;
+    align-items:center !important;
+    gap:10px !important;
+    margin-top:18px !important;
+}
+
+.appcorus-v3805-form-actions .admin-btn-guardar,
+.appcorus-v3805-form-actions .admin-btn-secundario{
+    min-height:46px !important;
+    margin:0 !important;
+    border-radius:12px !important;
+}
+
+.admin-btn-secundario{
+    border:1px solid rgba(19,91,165,.24) !important;
+    background:#fff !important;
+    color:#135ba5 !important;
+    padding:.72rem 1rem !important;
+    font-weight:700 !important;
+    cursor:pointer;
+}
+
+.appcorus-v3801-listado{
+    margin-top:30px !important;
+    padding-top:22px !important;
+    border-top:1px solid #e4ebf2 !important;
+}
+
+.appcorus-v3801-coro-card,
+.appcorus-v38-user-card{
+    min-height:78px !important;
+    border-color:#e0e8f0 !important;
+    box-shadow:0 4px 14px rgba(31,63,95,.04) !important;
+}
+
+.appcorus-v3803-card-actions{
+    display:flex !important;
+    align-items:center !important;
+    gap:8px !important;
+    flex-wrap:wrap !important;
+    justify-content:flex-end !important;
+}
+
+/* Evita que la barra inferior tape el último control administrativo. */
+@media(max-width:768px){
+    .app-header,
+    header.app-header{
+        padding-top:50px !important;
+    }
+
+    .appcorus-header-sesion-fila{
+        width:100%;
+        margin-top:10px;
+        justify-content:flex-start;
+    }
+
+    #btnCambiarCoroAppCorus.appcorus-header-sesion-boton{
+        min-height:38px !important;
+        padding:8px 12px !important;
+        font-size:.72rem !important;
+    }
+
+    .admin-panel,
+    .admin-eventos,
+    .admin-formulario-evento,
+    .admin-acceso{
+        padding:18px 14px 118px !important;
+    }
+
+    .admin-opciones,
+    .appcorus-v3805-acciones{
+        grid-template-columns:1fr !important;
+        gap:12px !important;
+    }
+
+    .admin-card{
+        min-height:90px !important;
+        padding:16px !important;
+    }
+
+    .appcorus-v3805-accion{
+        min-height:84px !important;
+        padding:15px !important;
+    }
+
+    .appcorus-v3805-formulario{
+        padding:18px !important;
+        border-radius:18px !important;
+    }
+
+    .appcorus-v3805-form-actions{
+        flex-direction:column !important;
+        align-items:stretch !important;
+    }
+
+    .appcorus-v3805-form-actions button{
+        width:100% !important;
+    }
+
+    .appcorus-v3801-coro-list{
+        gap:12px !important;
+    }
+
+    .appcorus-v3801-coro-card{
+        align-items:flex-start !important;
+        flex-direction:column !important;
+        gap:12px !important;
+        padding:16px !important;
+    }
+
+    .appcorus-v3803-card-actions{
+        width:100% !important;
+        justify-content:flex-start !important;
+    }
+
+    .appcorus-v38-user-card{
+        align-items:flex-start !important;
+        flex-wrap:wrap !important;
+        padding:14px !important;
+    }
+
+    .appcorus-v38-member-data{
+        flex:1 1 calc(100% - 60px) !important;
+    }
+
+    .appcorus-v38-user-card>.appcorus-v3803-card-actions{
+        flex:1 0 100% !important;
+        padding-left:52px !important;
+    }
+}
+
+@media(max-width:420px){
+    .app-header,
+    header.app-header{
+        padding-top:48px !important;
+    }
+
+    .appcorus-header-sesion-fila{
+        margin-top:8px;
+    }
+
+    #btnCambiarCoroAppCorus.appcorus-header-sesion-boton{
+        font-size:.7rem !important;
+    }
+
+    .admin-eventos-cabecera h2{
+        font-size:1.55rem !important;
+        line-height:1.15 !important;
+    }
+
+    .appcorus-v3805-form-head{
+        gap:10px !important;
+    }
+}

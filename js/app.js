@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 0,
-    build: 6
+    build: 7
 };
 
 function obtenerVersionAppCorus() {
@@ -11823,23 +11823,38 @@ async function mostrarPantallaAccesoCoro() {
 
 
 function asegurarBotonCambiarCoro() {
+    const header = document.querySelector(".app-header, header.app-header");
+    const contenido = document.querySelector(".header-contenido");
+    if (!header || !contenido) return;
+
+    let fila = document.getElementById("appCorusHeaderSesionFila");
+    if (!fila) {
+        fila = document.createElement("div");
+        fila.id = "appCorusHeaderSesionFila";
+        fila.className = "appcorus-header-sesion-fila";
+        contenido.insertAdjacentElement("afterend", fila);
+    }
+
     let boton = document.getElementById("btnCambiarCoroAppCorus");
-    const identidad = document.querySelector(".header-identidad");
-    if (!identidad) return;
     if (!boton) {
         boton = document.createElement("button");
         boton.id = "btnCambiarCoroAppCorus";
         boton.type = "button";
-        boton.className = "appcorus-v38-sesion-btn";
-        identidad.appendChild(boton);
+        boton.className = "appcorus-v38-sesion-btn appcorus-header-sesion-boton";
+    }
+
+    if (boton.parentElement !== fila) {
+        fila.appendChild(boton);
     }
 
     const sesion = appCorusV38LeerSesion();
     if (!sesion) {
         boton.hidden = true;
+        fila.hidden = true;
         return;
     }
 
+    fila.hidden = false;
     boton.hidden = false;
     const esSuper = appCorusV3801EsSuper(sesion?.usuario);
 
@@ -21588,4 +21603,4 @@ document.addEventListener("click", event => {
 console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");
 
 
-console.log("✅ AppCorus V3.8.0.6 - Coordinador General con Cantoral + UX administrativa");
+console.log("✅ AppCorus V3.8.0.7 - UX móvil y formularios administrativos");
