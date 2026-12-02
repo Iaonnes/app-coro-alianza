@@ -1,0 +1,68 @@
+APPCORUS V3.8.0.1 - INSTALACION COMPLETA UNIFICADA
+===================================================
+
+NO necesitas instalar V3.8.0.0 antes.
+Este paquete ya integra en una sola version:
+
+- Perfiles de acceso
+  * Miembro: entra con Coro + clave compartida, solo consulta.
+  * Coordinador de coro: entra con Google y administra su coro.
+  * Coordinador General: entra con Google y administra estructura/global.
+  * Superadministrador: control total.
+
+- Miembros y acceso
+  * Padron de miembros del coro (nombre, instrumento/voz, notas, activo/inactivo).
+  * Los miembros NO son cuentas individuales.
+  * Clave compartida del coro para acceso de consulta.
+  * Hoja Miembros_Coro creada/gestionada por AppCorus.
+
+- Coros y coordinadores
+  * Crear nuevos coros desde Administracion.
+  * Asignar coordinadores con correo Google.
+  * Activar/desactivar coordinadores.
+  * Coordinador General y Superadministrador administran estructura.
+
+- Superadministrador
+  * Rol: Superadministrador en Usuarios_Admin.
+  * Acceso con Google.
+  * Control global de coros y coordinadores.
+
+- Todo lo que ya existia en V3.7.9.9
+  * Cantoral, YouTube, compartir, imprimir.
+  * Deep links de cantos.
+  * Ver letra desde esquemas.
+  * Calendario abre en hoy.
+  * Colores liturgicos.
+  * Eventos globales y multicoro.
+  * PWA y actualizacion por revision tecnica.
+
+INSTALACION
+-----------
+1. Apps Script:
+   - Reemplaza TODO Codigo.gs con:
+     Codigo_AppCorus_v3.8.0.1_Perfiles_Miembros_Estructura_Superadmin.gs
+   - Guardar.
+   - Implementar > Gestionar implementaciones > Editar > Nueva version > Implementar.
+   - NO ejecutes funciones manualmente.
+
+2. GitHub / frontend:
+   Reemplaza los archivos incluidos en este paquete:
+   - index.html
+   - actualizar.html
+   - css/style.css
+   - js/app.js
+   - js/boot.js
+   - firebase-messaging-sw.js
+   - version.json
+
+3. Superadministrador:
+   En Usuarios_Admin, en TU registro existente, establece el rol exactamente como:
+   Superadministrador
+   Conserva tu correo Google e id_coro.
+
+VERSION
+-------
+Version visible: V3.8.0.1
+Revision tecnica: 3.8.0.1-estructura-superadmin-r1
+
+Este paquete sustituye tanto a V3.8.0.0 - Perfiles y Miembros como a la primera entrega V3.8.0.1.

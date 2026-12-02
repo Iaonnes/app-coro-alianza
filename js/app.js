@@ -77,8 +77,10 @@ function appCorusV38CerrarSesion() {
 }
 
 function appCorusV38EsAdmin(usuario = appCorusUsuarioActual) {
+    const perfil = String(usuario?.perfil || "").trim().toUpperCase();
+    if (["COORDINADOR","COORDINADOR_GENERAL","SUPERADMIN"].includes(perfil)) return true;
     const rol = String(usuario?.rol || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    return rol === "coordinador" || rol === "administrador de coro" || rol === "administrador general";
+    return ["coordinador","administrador de coro","coordinador de coro","administrador general","coordinador general","superadministrador","super administrador","superadmin"].includes(rol);
 }
 
 function appCorusV38SincronizarGlobals() {
@@ -277,7 +279,10 @@ function esAdministradorGeneral(
     usuario
 ) {
 
-    return String(
+    const perfil = String(usuario && usuario.perfil || "").trim().toUpperCase();
+    if (perfil === "COORDINADOR_GENERAL" || perfil === "SUPERADMIN") return true;
+
+    const rol = String(
         usuario &&
         usuario.rol ||
         ""
@@ -288,8 +293,10 @@ function esAdministradorGeneral(
     .replace(
         /[\u0300-\u036f]/g,
         ""
-    ) ===
-    "administrador general";
+    );
+
+    return rol === "administrador general" || rol === "coordinador general" ||
+           rol === "superadministrador" || rol === "super administrador" || rol === "superadmin";
 
 }
 
@@ -394,7 +401,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 0,
-    build: 0
+    build: 1
 };
 
 function obtenerVersionAppCorus() {
@@ -1330,11 +1337,11 @@ function mostrarPanelAdministracion(
 
 
                 <button
-                    id="btnAdminUsuariosV38"
+                    id="btnAdminMiembrosV38"
                     class="admin-card"
                     type="button">
                     <span class="admin-card-icono">👥</span>
-                    <div><strong>Usuarios</strong><small>Integrantes, coordinadores y sesiones</small></div>
+                    <div><strong>Miembros y acceso</strong><small>Padrón del coro y clave de consulta</small></div>
                     <span>›</span>
                 </button>
 
@@ -1587,6 +1594,10 @@ async function abrirAdminEventos(
                 adminUsuario
             );
 
+        const esSuper =
+            typeof appCorusV3801EsSuper === "function" &&
+            appCorusV3801EsSuper(adminUsuario);
+
 
         const cacheCorrespondeAlAdmin =
             esGeneral
@@ -1663,6 +1674,10 @@ async function abrirAdminEventos(
                         .trim()
                         .toUpperCase();
 
+
+                    if (esSuper) {
+                        return true;
+                    }
 
                     if (esGeneral) {
 
@@ -11538,40 +11553,38 @@ async function mostrarPantallaAccesoCoro() {
         <div class="appcorus-v38-login-brand">
           <img src="assets/logoAppCorus.png" alt="AppCorus">
           <h1>AppCorus</h1>
-          <p>Tu coro, calendario, esquemas y cantoral en una sola sesión.</p>
+          <p>Selecciona cómo vas a entrar.</p>
         </div>
         <div id="appCorusAccesoError" class="appcorus-v38-login-error" hidden></div>
+
         <div class="appcorus-v38-tabs" role="tablist">
-          <button type="button" class="activo" data-v38-tab="usuario">Usuario</button>
+          <button type="button" class="activo" data-v38-tab="miembro">Miembro</button>
           <button type="button" data-v38-tab="google">Coordinador</button>
         </div>
-        <section id="appCorusV38TabUsuario" class="appcorus-v38-tabpanel">
-          <label>Usuario <span>Obligatorio</span><input id="appCorusV38Usuario" autocomplete="username" placeholder="Ej. juan.ahumada"></label>
-          <label>Contraseña <span>Obligatorio</span><input id="appCorusV38Password" type="password" autocomplete="current-password" placeholder="Tu contraseña"></label>
-          <label class="appcorus-v38-recordar"><input id="appCorusV38Recordar" type="checkbox" checked> Mantener mi sesión iniciada</label>
-          <button id="appCorusV38Entrar" class="appcorus-v38-primary" type="button">Entrar a AppCorus</button>
+
+        <section id="appCorusV38TabMiembro" class="appcorus-v38-tabpanel">
+          <div class="appcorus-v38-google-info">
+            <strong>Acceso de consulta</strong>
+            <span>Los integrantes usan la clave compartida de su coro. No necesitan una cuenta individual.</span>
+          </div>
+          <label>Coro <span>Obligatorio</span>
+            <select id="appCorusAccesoSelect"><option value="">Cargando coros…</option></select>
+          </label>
+          <label>Clave del coro <span>Obligatorio</span>
+            <input id="appCorusAccesoClave" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="4 a 6 dígitos">
+          </label>
+          <label class="appcorus-v38-recordar"><input id="appCorusV38Recordar" type="checkbox" checked> Mantener acceso en este dispositivo</label>
+          <button id="appCorusAccesoEntrar" class="appcorus-v38-primary" type="button">Entrar al coro</button>
         </section>
+
         <section id="appCorusV38TabGoogle" class="appcorus-v38-tabpanel" hidden>
-          <div class="appcorus-v38-google-info"><strong>Para coordinadores ya registrados</strong><span>Entra con tu cuenta de Google una sola vez. Después Administración usa esta misma sesión.</span></div>
+          <div class="appcorus-v38-google-info">
+            <strong>Coordinadores registrados</strong>
+            <span>Entra con tu cuenta de Google. Tu perfil y coro ya están definidos por AppCorus y esta misma sesión habilita Administración.</span>
+          </div>
           <div id="appCorusV38GoogleButton" class="appcorus-v38-google-button"></div>
           <label class="appcorus-v38-recordar"><input id="appCorusV38RecordarGoogle" type="checkbox" checked> Mantener mi sesión iniciada</label>
         </section>
-        <details class="appcorus-v38-legacy">
-          <summary>Entrar temporalmente con la clave del coro</summary>
-          <p>Disponible durante la migración a usuarios individuales.</p>
-          <label>Coro<select id="appCorusAccesoSelect"><option value="">Cargando coros…</option></select></label>
-          <label>Clave<input id="appCorusAccesoClave" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>
-          <button id="appCorusAccesoEntrar" type="button">Entrar temporalmente</button>
-        </details>
-        <details class="appcorus-v38-legacy" id="appCorusV38CrearCoroBox">
-          <summary>Crear un coro nuevo</summary>
-          <p>El primer coordinador se valida con Google y queda con sesión administrativa.</p>
-          <label>Nombre del coro<input id="appCorusNuevoCoroNombre" maxlength="80" placeholder="Ej. Coro San José"></label>
-          <label>Clave temporal del coro<input id="appCorusNuevoCoroClave" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos"></label>
-          <div id="appCorusNuevoCoroGoogleButton" class="appcorus-v38-google-button"></div>
-          <div id="appCorusNuevoCoroGoogleEstado" class="appcorus-v38-google-info">Confirma con Google la cuenta del coordinador.</div>
-          <button id="appCorusCrearCoro" type="button">Crear coro y entrar</button>
-        </details>
       </div>`;
     document.body.appendChild(overlay);
 
@@ -11581,72 +11594,47 @@ async function mostrarPantallaAccesoCoro() {
       e.textContent = texto || "";
       e.hidden = !texto;
     };
+
     document.querySelectorAll("[data-v38-tab]").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("[data-v38-tab]").forEach(x => x.classList.toggle("activo", x === b));
-      const usuario = b.dataset.v38Tab === "usuario";
-      document.getElementById("appCorusV38TabUsuario").hidden = !usuario;
-      document.getElementById("appCorusV38TabGoogle").hidden = usuario;
-      if (!usuario) appCorusV38RenderGoogleLogin();
+      const miembro = b.dataset.v38Tab === "miembro";
+      document.getElementById("appCorusV38TabMiembro").hidden = !miembro;
+      document.getElementById("appCorusV38TabGoogle").hidden = miembro;
+      if (!miembro) appCorusV38RenderGoogleLogin();
       mostrarError("");
     }));
-
-    const entrarUsuario = async () => {
-      const boton = document.getElementById("appCorusV38Entrar");
-      const usuario = document.getElementById("appCorusV38Usuario")?.value.trim() || "";
-      const password = document.getElementById("appCorusV38Password")?.value || "";
-      if (!usuario || !password) return mostrarError("Escribe tu usuario y contraseña.");
-      boton.disabled = true; boton.textContent = "Entrando…"; mostrarError("");
-      try {
-        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionUsuario",usuario,password,recordar:!!document.getElementById("appCorusV38Recordar")?.checked})});
-        const data = await r.json();
-        if (!data.ok) throw new Error(data.error || "No fue posible iniciar sesión.");
-        await appCorusV38CompletarLogin(data, !!document.getElementById("appCorusV38Recordar")?.checked);
-      } catch(error) { mostrarError(error.message || "No fue posible iniciar sesión."); boton.disabled=false; boton.textContent="Entrar a AppCorus"; }
-    };
-    document.getElementById("appCorusV38Entrar")?.addEventListener("click", entrarUsuario);
-    document.getElementById("appCorusV38Password")?.addEventListener("keydown", e => { if (e.key === "Enter") entrarUsuario(); });
 
     try {
       const coros = await obtenerCorosDisponibles();
       const select = document.getElementById("appCorusAccesoSelect");
       if (select) select.innerHTML = `<option value="">Selecciona tu coro</option>` + coros.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
-    } catch(error) { mostrarError(error.message || "No fue posible cargar los coros."); }
+    } catch(error) {
+      mostrarError(error.message || "No fue posible cargar los coros.");
+    }
 
-    document.getElementById("appCorusAccesoEntrar")?.addEventListener("click", async () => {
+    const entrarMiembro = async () => {
       const boton = document.getElementById("appCorusAccesoEntrar");
       const idCoro = document.getElementById("appCorusAccesoSelect")?.value || "";
       const clave = document.getElementById("appCorusAccesoClave")?.value || "";
+      const recordar = document.getElementById("appCorusV38Recordar")?.checked ?? true;
       if (!idCoro || !clave) return mostrarError("Selecciona tu coro y escribe la clave.");
-      boton.disabled=true; boton.textContent="Entrando…";
+      boton.disabled = true;
+      boton.textContent = "Entrando…";
+      mostrarError("");
       try {
-        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionCoroLegacy",idCoro,clave,recordar:true})});
+        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionCoro",idCoro,clave,recordar})});
         const data = await r.json();
         if (!data.ok) throw new Error(data.error || "No fue posible entrar al coro.");
-        await appCorusV38CompletarLogin(data,true);
-      } catch(error) { mostrarError(error.message || "No fue posible entrar al coro."); boton.disabled=false; boton.textContent="Entrar temporalmente"; }
-    });
+        await appCorusV38CompletarLogin(data,recordar);
+      } catch(error) {
+        mostrarError(error.message || "No fue posible entrar al coro.");
+        boton.disabled = false;
+        boton.textContent = "Entrar al coro";
+      }
+    };
 
-    document.getElementById("appCorusV38CrearCoroBox")?.addEventListener("toggle", event => {
-      if (event.currentTarget.open) inicializarGoogleNuevoCoro();
-    });
-    document.getElementById("appCorusCrearCoro")?.addEventListener("click", async () => {
-      const boton=document.getElementById("appCorusCrearCoro");
-      const nombreCoro=document.getElementById("appCorusNuevoCoroNombre")?.value.trim()||"";
-      const clave=document.getElementById("appCorusNuevoCoroClave")?.value.trim()||"";
-      if(nombreCoro.length<3) return mostrarError("Escribe el nombre del coro.");
-      if(!/^\d{4,6}$/.test(clave)) return mostrarError("La clave temporal debe tener entre 4 y 6 dígitos.");
-      if(!nuevoCoroCredential) return mostrarError("Confirma primero la cuenta de Google del coordinador.");
-      boton.disabled=true; boton.textContent="Creando…"; mostrarError("");
-      try {
-        const crear=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"crearCoro",nombreCoro,clave,credential:nuevoCoroCredential})});
-        const creado=await crear.json(); if(!creado.ok) throw new Error(creado.error||"No fue posible crear el coro.");
-        const login=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionGoogle",credential:nuevoCoroCredential,recordar:true})});
-        const sesion=await login.json(); if(!sesion.ok) throw new Error(sesion.error||"El coro se creó, pero no fue posible iniciar la sesión.");
-        sesion.idCoroActual=creado.idCoro;
-        nuevoCoroCredential=""; nuevoCoroGooglePerfil=null;
-        await appCorusV38CompletarLogin(sesion,true);
-      } catch(error) { mostrarError(error.message||"No fue posible crear el coro."); boton.disabled=false; boton.textContent="Crear coro y entrar"; }
-    });
+    document.getElementById("appCorusAccesoEntrar")?.addEventListener("click", entrarMiembro);
+    document.getElementById("appCorusAccesoClave")?.addEventListener("keydown", e => { if (e.key === "Enter") entrarMiembro(); });
 }
 
 
@@ -20909,7 +20897,7 @@ console.log("✅ AppCorus V3.7.9.9 - detector de actualizaciones por versión + 
 
 
 // ======================================================
-// APPCORUS V3.8.0.0 - CONTROL DE SESIÓN Y USUARIOS
+// APPCORUS V3.8.0.0 - CONTROL DE SESIÓN POR PERFILES
 // ======================================================
 async function appCorusV38CompletarLogin(resultado, recordar) {
     const sesion = appCorusV38GuardarSesion(resultado, recordar);
@@ -20967,9 +20955,8 @@ async function appCorusV38AbrirPanelSesion() {
     panel.className="appcorus-v38-session-overlay";
     panel.innerHTML=`<div class="appcorus-v38-session-card">
       <button class="appcorus-v38-session-close" type="button">×</button>
-      <div class="appcorus-v38-session-user"><span>👤</span><div><strong>${escaparHtml(sesion.usuario?.nombre || "Usuario")}</strong><small>${escaparHtml(sesion.usuario?.rol || "Integrante")}</small></div></div>
+      <div class="appcorus-v38-session-user"><span>👤</span><div><strong>${escaparHtml(sesion.usuario?.nombre || "Usuario")}</strong><small>${escaparHtml(sesion.usuario?.perfil === "MIEMBRO" ? "Miembro · solo consulta" : (sesion.usuario?.perfil === "SUPERADMIN" ? "Superadministrador" : (sesion.usuario?.perfil === "COORDINADOR_GENERAL" ? "Coordinador General" : "Coordinador de coro")))}</small></div></div>
       <div id="appCorusV38CoroSelector"></div>
-      ${sesion.usuario?.proveedor === "LEGACY" ? `<div class="appcorus-v38-migration-note">Acceso temporal con clave del coro. Pide a tu coordinador que te cree un usuario individual.</div>` : ""}
       <button class="appcorus-v38-logout" type="button">Cerrar sesión</button>
     </div>`;
     document.body.appendChild(panel);
@@ -20993,49 +20980,279 @@ async function appCorusV38AbrirPanelSesion() {
     }
 }
 
-async function abrirAdminUsuariosV38() {
+async function abrirAdminMiembrosV38() {
     appCorusV38SincronizarGlobals();
     if (!adminUsuario || !adminCredential) return abrirAccesoAdministracion();
-    const seccion=document.getElementById("administracion"); if(!seccion) return;
-    seccion.innerHTML=`<div class="admin-eventos appcorus-v38-usuarios">
-      <div class="admin-eventos-cabecera"><div><button class="admin-volver" type="button" id="v38UsuariosVolver">← Administración</button><h2>👥 Usuarios</h2><p>Una cuenta por persona. La sesión sirve para toda AppCorus.</p></div></div>
-      <div id="v38UsuariosMensaje"></div>
-      <div class="appcorus-v38-user-grid">
-        <form id="v38UsuarioForm" class="appcorus-v38-user-form" novalidate>
-          <h3>Nuevo usuario</h3>
-          <label>Nombre <span>Obligatorio</span><input id="v38UNombre" required></label>
-          <label>Usuario <span>Obligatorio</span><input id="v38UUsuario" required autocomplete="off" placeholder="ej. juan.ahumada"></label>
-          <label>Contraseña inicial <span>Obligatorio</span><input id="v38UPassword" type="password" minlength="6" required></label>
-          ${esAdministradorGeneral(adminUsuario)?`<label>Coro <span>Obligatorio</span><select id="v38UCoro" required><option value="">Cargando…</option></select></label><label>Rol<select id="v38URol"><option>Integrante</option><option>Coordinador</option></select></label>`:`<div class="appcorus-v38-user-scope">Se creará como <strong>Integrante</strong> de ${escaparHtml(adminUsuario.nombreCoro || "tu coro")}.</div>`}
-          <button class="admin-btn-guardar" type="submit">Crear usuario</button>
+    const seccion = document.getElementById("administracion");
+    if (!seccion) return;
+
+    const general = esAdministradorGeneral(adminUsuario);
+    const sesion = appCorusV38LeerSesion();
+
+    seccion.innerHTML = `<div class="admin-eventos appcorus-v38-miembros">
+      <div class="admin-eventos-cabecera">
+        <div>
+          <button class="admin-volver" type="button" id="v38MiembrosVolver">← Administración</button>
+          <h2>👥 Miembros y acceso</h2>
+          <p>El padrón describe quién pertenece al coro. Los integrantes entran con Coro + clave; no se crea una cuenta por persona.</p>
+        </div>
+      </div>
+
+      ${general ? `<div class="appcorus-v38-miembros-selector"><label>Coro a administrar<select id="v38MiembrosCoro"><option value="">Cargando…</option></select></label></div>` : ""}
+
+      <div id="v38MiembrosMensaje"></div>
+      <div class="appcorus-v38-access-card" id="v38AccesoCard"><div class="admin-validando">Cargando acceso del coro…</div></div>
+
+      <div class="appcorus-v38-member-grid">
+        <form id="v38MiembroForm" class="appcorus-v38-user-form" novalidate>
+          <h3>Agregar miembro</h3>
+          <label>Nombre <span>Obligatorio</span><input id="v38MNombre" required placeholder="Ej. Fernanda"></label>
+          <label>Voz, instrumento o función <span>Obligatorio</span>
+            <input id="v38MFuncion" required list="v38FuncionesCoro" placeholder="Ej. Mandolina, Voz, Guitarra">
+            <datalist id="v38FuncionesCoro">
+              <option value="Voz"><option value="Mandolina"><option value="Guitarra"><option value="Bajo"><option value="Teclado"><option value="Percusión"><option value="Director"><option value="Coordinación">
+            </datalist>
+          </label>
+          <label>Notas <small>Opcional</small><input id="v38MObs" maxlength="160" placeholder="Ej. Soprano / voz principal"></label>
+          <button class="admin-btn-guardar" type="submit">Agregar miembro</button>
         </form>
-        <div><h3>Usuarios actuales</h3><div id="v38UsuariosLista" class="appcorus-v38-user-list"><div class="admin-validando">Cargando usuarios…</div></div></div>
+
+        <div>
+          <div class="appcorus-v38-member-title"><h3>Miembros del coro</h3><span id="v38MiembrosConteo"></span></div>
+          <div id="v38MiembrosLista" class="appcorus-v38-user-list"><div class="admin-validando">Cargando miembros…</div></div>
+        </div>
       </div>
     </div>`;
-    document.getElementById("v38UsuariosVolver")?.addEventListener("click",()=>mostrarPanelAdministracion(adminUsuario));
-    if (esAdministradorGeneral(adminUsuario)) {
-      try { const coros=await obtenerCorosDisponibles(); const s=document.getElementById("v38UCoro"); s.innerHTML=`<option value="">Selecciona</option>`+coros.map(c=>`<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join(""); } catch(e){}
+
+    document.getElementById("v38MiembrosVolver")?.addEventListener("click",()=>mostrarPanelAdministracion(adminUsuario));
+
+    const obtenerCoroObjetivo = () => general
+      ? (document.getElementById("v38MiembrosCoro")?.value || sesion?.idCoroActual || adminUsuario.idCoro || "")
+      : (adminUsuario.idCoro || sesion?.idCoroActual || "");
+
+    if (general) {
+      try {
+        const coros = await obtenerCorosDisponibles();
+        const select = document.getElementById("v38MiembrosCoro");
+        const preferido = sesion?.idCoroActual || adminUsuario.idCoro || "";
+        select.innerHTML = coros.map(c=>`<option value="${escaparHtml(c.idCoro)}" ${c.idCoro===preferido?"selected":""}>${escaparHtml(c.nombreCoro)}</option>`).join("");
+        select.addEventListener("change",()=>cargarMiembros());
+      } catch(error) {
+        document.getElementById("v38MiembrosMensaje").innerHTML = `<div class="admin-error">${escaparHtml(error.message || "No fue posible cargar los coros.")}</div>`;
+      }
     }
-    const cargar=async()=>{
-      const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"listarUsuariosApp",sessionToken:adminCredential})}); const d=await r.json();
-      const lista=document.getElementById("v38UsuariosLista");
-      if(!d.ok){lista.innerHTML=`<div class="admin-error">${escaparHtml(d.error||"No fue posible cargar usuarios.")}</div>`;return;}
-      lista.innerHTML=d.usuarios.length?d.usuarios.map(u=>`<article class="appcorus-v38-user-card"><div class="appcorus-v38-user-avatar">${String(u.nombre||"U").charAt(0).toUpperCase()}</div><div><strong>${escaparHtml(u.nombre)}</strong><span>@${escaparHtml(u.usuario||"google")}</span><small>${escaparHtml(u.rol)} · ${escaparHtml(u.nombreCoro||"Todos los coros")} · ${escaparHtml(u.proveedor||"")}</small></div></article>`).join(""):`<div class="appcorus-v38-user-empty">Aún no hay usuarios individuales creados.</div>`;
+
+    const renderAcceso = acceso => {
+      const card = document.getElementById("v38AccesoCard");
+      if (!card) return;
+      const clave = String(acceso?.clave || "");
+      card.innerHTML = `<div class="appcorus-v38-access-info">
+          <div><span>Acceso de los integrantes</span><strong>${escaparHtml(acceso?.nombreCoro || "Coro")}</strong><small>Los miembros seleccionan este coro y usan una sola clave compartida.</small></div>
+          <div class="appcorus-v38-access-key"><span>Clave actual</span><strong id="v38ClaveVisible">${clave ? "•".repeat(clave.length) : "—"}</strong><button type="button" id="v38MostrarClave">Mostrar</button></div>
+        </div>
+        <form id="v38ClaveForm" class="appcorus-v38-key-form">
+          <label>Nueva clave <input id="v38NuevaClave" type="password" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos"></label>
+          <button type="submit">Cambiar clave</button>
+        </form>`;
+      let visible = false;
+      document.getElementById("v38MostrarClave")?.addEventListener("click",e=>{
+        visible=!visible;
+        document.getElementById("v38ClaveVisible").textContent = visible ? clave : (clave ? "•".repeat(clave.length) : "—");
+        e.currentTarget.textContent = visible ? "Ocultar" : "Mostrar";
+      });
+      document.getElementById("v38ClaveForm")?.addEventListener("submit",async e=>{
+        e.preventDefault();
+        const nueva=document.getElementById("v38NuevaClave")?.value.trim()||"";
+        const msg=document.getElementById("v38MiembrosMensaje");
+        if(!/^\d{4,6}$/.test(nueva)){msg.innerHTML=`<div class="admin-error">La clave debe tener entre 4 y 6 dígitos.</div>`;return;}
+        msg.innerHTML=`<div class="admin-validando">Actualizando clave…</div>`;
+        try{
+          const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"actualizarClaveCoro",sessionToken:adminCredential,idCoro:obtenerCoroObjetivo(),nuevaClave:nueva})});
+          const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible cambiar la clave.");
+          msg.innerHTML=`<div class="admin-exito">✅ Clave actualizada. Compártela únicamente con los integrantes del coro.</div>`;
+          renderAcceso(d.accesoCoro);
+        }catch(err){msg.innerHTML=`<div class="admin-error">${escaparHtml(err.message||"No fue posible cambiar la clave.")}</div>`;}
+      });
     };
-    document.getElementById("v38UsuarioForm")?.addEventListener("submit",async e=>{
-      e.preventDefault(); const msg=document.getElementById("v38UsuariosMensaje");
-      const nuevo={nombre:document.getElementById("v38UNombre").value.trim(),usuario:document.getElementById("v38UUsuario").value.trim(),password:document.getElementById("v38UPassword").value,rol:esAdministradorGeneral(adminUsuario)?document.getElementById("v38URol").value:"Integrante",idCoro:esAdministradorGeneral(adminUsuario)?document.getElementById("v38UCoro").value:adminUsuario.idCoro};
-      msg.innerHTML=`<div class="admin-validando">Creando usuario…</div>`;
-      try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"crearUsuarioApp",sessionToken:adminCredential,usuarioNuevo:nuevo})}); const d=await r.json(); if(!d.ok)throw new Error(d.error||"No fue posible crear el usuario."); msg.innerHTML=`<div class="admin-exito">✅ Usuario ${escaparHtml(d.usuario.usuario)} creado correctamente.</div>`; e.target.reset(); await cargar(); } catch(err){ msg.innerHTML=`<div class="admin-error">${escaparHtml(err.message||"No fue posible crear el usuario.")}</div>`; }
+
+    const cargarMiembros = async () => {
+      const lista=document.getElementById("v38MiembrosLista");
+      if(lista) lista.innerHTML=`<div class="admin-validando">Cargando miembros…</div>`;
+      try {
+        const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"listarMiembrosCoro",sessionToken:adminCredential,idCoro:obtenerCoroObjetivo()})});
+        const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible cargar los miembros.");
+        renderAcceso(d.accesoCoro);
+        const activos=d.miembros.filter(m=>m.activo).length;
+        const conteo=document.getElementById("v38MiembrosConteo"); if(conteo) conteo.textContent=`${activos} activo${activos===1?"":"s"}`;
+        if(!d.miembros.length){lista.innerHTML=`<div class="appcorus-v38-user-empty">Todavía no hay miembros registrados en este coro.</div>`;return;}
+        lista.innerHTML=d.miembros.map(m=>`<article class="appcorus-v38-user-card ${m.activo?"":"inactivo"}">
+          <div class="appcorus-v38-user-avatar">${escaparHtml(String(m.nombre||"M").charAt(0).toUpperCase())}</div>
+          <div class="appcorus-v38-member-data"><strong>${escaparHtml(m.nombre)}</strong><span>${escaparHtml(m.funcion||"Sin función")}</span>${m.observaciones?`<small>${escaparHtml(m.observaciones)}</small>`:""}${!m.activo?`<small>Inactivo</small>`:""}</div>
+          <button type="button" class="appcorus-v38-member-state" data-id="${escaparHtml(m.idMiembro)}" data-activo="${m.activo?"0":"1"}">${m.activo?"Dar de baja":"Reactivar"}</button>
+        </article>`).join("");
+        lista.querySelectorAll(".appcorus-v38-member-state").forEach(btn=>btn.addEventListener("click",async()=>{
+          const activar=btn.dataset.activo==="1";
+          try{
+            const r2=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"cambiarEstadoMiembroCoro",sessionToken:adminCredential,idCoro:obtenerCoroObjetivo(),idMiembro:btn.dataset.id,activo:activar})});
+            const d2=await r2.json(); if(!d2.ok) throw new Error(d2.error||"No fue posible actualizar el miembro.");
+            await cargarMiembros();
+          }catch(err){document.getElementById("v38MiembrosMensaje").innerHTML=`<div class="admin-error">${escaparHtml(err.message||"No fue posible actualizar el miembro.")}</div>`;}
+        }));
+      } catch(error) {
+        if(lista) lista.innerHTML=`<div class="admin-error">${escaparHtml(error.message||"No fue posible cargar los miembros.")}</div>`;
+      }
+    };
+
+    document.getElementById("v38MiembroForm")?.addEventListener("submit",async e=>{
+      e.preventDefault();
+      const msg=document.getElementById("v38MiembrosMensaje");
+      const miembro={
+        idCoro:obtenerCoroObjetivo(),
+        nombre:document.getElementById("v38MNombre")?.value.trim()||"",
+        funcion:document.getElementById("v38MFuncion")?.value.trim()||"",
+        observaciones:document.getElementById("v38MObs")?.value.trim()||""
+      };
+      if(miembro.nombre.length<2 || miembro.funcion.length<2){msg.innerHTML=`<div class="admin-error">Escribe el nombre y la voz, instrumento o función del miembro.</div>`;return;}
+      msg.innerHTML=`<div class="admin-validando">Agregando miembro…</div>`;
+      try{
+        const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"crearMiembroCoro",sessionToken:adminCredential,miembro})});
+        const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible agregar el miembro.");
+        msg.innerHTML=`<div class="admin-exito">✅ ${escaparHtml(d.miembro.nombre)} agregado al coro.</div>`;
+        e.target.reset();
+        await cargarMiembros();
+      }catch(err){msg.innerHTML=`<div class="admin-error">${escaparHtml(err.message||"No fue posible agregar el miembro.")}</div>`;}
+    });
+
+    await cargarMiembros();
+}
+
+document.addEventListener("click", event => {
+    const boton = event.target.closest?.("#btnAdminMiembrosV38");
+    if (boton) { event.preventDefault(); abrirAdminMiembrosV38(); }
+});
+
+// Mantener globals sincronizados cuando la PWA restaura una sesión.
+appCorusV38SincronizarGlobals();
+console.log("✅ AppCorus V3.8.0.0 - perfiles Miembro / Coordinador / Coordinador General activos");
+
+
+// ======================================================
+// APPCORUS V3.8.0.1 - COROS, COORDINADORES Y SUPERADMIN
+// ======================================================
+function appCorusV3801EsSuper(usuario = appCorusUsuarioActual) {
+    const perfil = String(usuario?.perfil || "").trim().toUpperCase();
+    if (perfil === "SUPERADMIN") return true;
+    const rol = String(usuario?.rol || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return ["superadministrador","super administrador","superadmin"].includes(rol);
+}
+
+function appCorusV3801PuedeEstructura(usuario = appCorusUsuarioActual) {
+    return appCorusV3801EsSuper(usuario) || esAdministradorGeneral(usuario);
+}
+
+const appCorusV3801MostrarPanelAdministracionBase = mostrarPanelAdministracion;
+mostrarPanelAdministracion = function(usuario) {
+    appCorusV3801MostrarPanelAdministracionBase(usuario);
+    if (!appCorusV3801PuedeEstructura(usuario)) return;
+    const opciones = document.querySelector("#administracion .admin-opciones");
+    if (!opciones || document.getElementById("btnAdminEstructuraV3801")) return;
+    const boton = document.createElement("button");
+    boton.id = "btnAdminEstructuraV3801";
+    boton.className = "admin-card";
+    boton.type = "button";
+    boton.innerHTML = `<span class="admin-card-icono">🏛️</span><div><strong>Coros y coordinadores</strong><small>Crear coros y asignar responsables</small></div><span>›</span>`;
+    const miembros = document.getElementById("btnAdminMiembrosV38");
+    if (miembros?.nextSibling) opciones.insertBefore(boton, miembros.nextSibling); else opciones.appendChild(boton);
+};
+
+async function abrirAdminEstructuraV3801() {
+    appCorusV38SincronizarGlobals();
+    if (!adminUsuario || !adminCredential || !appCorusV3801PuedeEstructura(adminUsuario)) return abrirAccesoAdministracion();
+    mostrarSeccion("administracion");
+    const seccion = document.getElementById("administracion");
+    if (!seccion) return;
+    const esSuper = appCorusV3801EsSuper(adminUsuario);
+    seccion.innerHTML = `<div class="admin-eventos appcorus-v3801-estructura">
+      <div class="admin-eventos-cabecera"><div>
+        <button class="admin-volver" id="v3801Volver" type="button">← Administración</button>
+        <h2>🏛️ Coros y coordinadores</h2>
+        <p>${esSuper ? "Superadministración de la estructura completa de AppCorus." : "Crea coros y asigna a cada coordinador su coro correspondiente."}</p>
+      </div></div>
+      <div id="v3801Mensaje"></div>
+      <div class="appcorus-v3801-grid">
+        <form id="v3801CoroForm" class="appcorus-v38-user-form" novalidate>
+          <h3>Crear coro</h3>
+          <label>Nombre del coro <span>Obligatorio</span><input id="v3801CoroNombre" maxlength="90" placeholder="Ej. Coro San José" required></label>
+          <label>Clave de miembros <span>Obligatorio</span><input id="v3801CoroClave" type="password" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos" required></label>
+          <button class="admin-btn-guardar" type="submit">Crear coro</button>
+        </form>
+        <form id="v3801CoordForm" class="appcorus-v38-user-form" novalidate>
+          <h3>Asignar coordinador</h3>
+          <label>Nombre <span>Obligatorio</span><input id="v3801CoordNombre" maxlength="100" placeholder="Ej. Juan Pérez" required></label>
+          <label>Correo de Google <span>Obligatorio</span><input id="v3801CoordEmail" type="email" maxlength="160" placeholder="correo@gmail.com" required></label>
+          <label>Coro <span>Obligatorio</span><select id="v3801CoordCoro" required><option value="">Cargando…</option></select></label>
+          ${esSuper ? `<label>Perfil <span>Obligatorio</span><select id="v3801CoordRol"><option>Coordinador de coro</option><option>Coordinador General</option><option>Superadministrador</option></select></label>` : `<input id="v3801CoordRol" type="hidden" value="Coordinador de coro">`}
+          <button class="admin-btn-guardar" type="submit">Guardar coordinador</button>
+        </form>
+      </div>
+      <section class="appcorus-v3801-listado"><div class="appcorus-v38-member-title"><h3>Coros registrados</h3><span id="v3801CoroConteo"></span></div><div id="v3801CorosLista" class="appcorus-v3801-coro-list"></div></section>
+      <section class="appcorus-v3801-listado"><div class="appcorus-v38-member-title"><h3>Coordinadores</h3><span id="v3801CoordConteo"></span></div><div id="v3801CoordLista" class="appcorus-v38-user-list"></div></section>
+    </div>`;
+    document.getElementById("v3801Volver")?.addEventListener("click",()=>mostrarPanelAdministracion(adminUsuario));
+
+    let estructura = {coros:[],coordinadores:[],esSuperadmin:esSuper};
+    const mensaje = texto => { const e=document.getElementById("v3801Mensaje"); if(e) e.innerHTML=texto; };
+    const nombreCoro = id => estructura.coros.find(c=>c.idCoro===id)?.nombreCoro || id || "Sin coro";
+
+    const render = () => {
+      const select=document.getElementById("v3801CoordCoro");
+      if(select) select.innerHTML=`<option value="">Selecciona un coro</option>`+estructura.coros.filter(c=>c.activo).map(c=>`<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
+      const corosLista=document.getElementById("v3801CorosLista");
+      if(corosLista) corosLista.innerHTML=estructura.coros.map(c=>`<article class="appcorus-v3801-coro-card ${c.activo?"":"inactivo"}"><div><strong>${escaparHtml(c.nombreCoro)}</strong><span>${escaparHtml(c.idCoro)}</span></div><small>${estructura.coordinadores.filter(u=>u.idCoro===c.idCoro&&u.activo).length} coordinador(es)</small></article>`).join("") || `<div class="appcorus-v38-user-empty">No hay coros registrados.</div>`;
+      const cc=document.getElementById("v3801CoroConteo"); if(cc) cc.textContent=`${estructura.coros.filter(c=>c.activo).length} activos`;
+      const lista=document.getElementById("v3801CoordLista");
+      if(lista) lista.innerHTML=estructura.coordinadores.map(u=>`<article class="appcorus-v38-user-card ${u.activo?"":"inactivo"}"><div class="appcorus-v38-user-avatar">${escaparHtml((u.nombre||u.email||"C").charAt(0).toUpperCase())}</div><div class="appcorus-v38-member-data"><strong>${escaparHtml(u.nombre||u.email)}</strong><span>${escaparHtml(u.rol)} · ${escaparHtml(nombreCoro(u.idCoro))}</span><small>${escaparHtml(u.email)}</small>${!u.activo?`<small>Inactivo</small>`:""}</div><button type="button" class="appcorus-v38-member-state v3801-coord-state" data-email="${escaparHtml(u.email)}" data-activo="${u.activo?"0":"1"}">${u.activo?"Desactivar":"Reactivar"}</button></article>`).join("") || `<div class="appcorus-v38-user-empty">No hay coordinadores registrados.</div>`;
+      const co=document.getElementById("v3801CoordConteo"); if(co) co.textContent=`${estructura.coordinadores.filter(u=>u.activo).length} activos`;
+      lista?.querySelectorAll(".v3801-coord-state").forEach(btn=>btn.addEventListener("click",async()=>{
+        try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"cambiarEstadoCoordinadorAdmin",sessionToken:adminCredential,email:btn.dataset.email,activo:btn.dataset.activo==="1"})}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible actualizar el coordinador."); await cargar(); }
+        catch(e){mensaje(`<div class="admin-error">${escaparHtml(e.message||"No fue posible actualizar el coordinador.")}</div>`);}
+      }));
+    };
+
+    const cargar = async () => {
+      try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"obtenerEstructuraAdmin",sessionToken:adminCredential})}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible cargar la estructura."); estructura=d; render(); }
+      catch(e){mensaje(`<div class="admin-error">${escaparHtml(e.message||"No fue posible cargar la estructura.")}</div>`);}
+    };
+
+    document.getElementById("v3801CoroForm")?.addEventListener("submit",async e=>{
+      e.preventDefault(); const nombre=document.getElementById("v3801CoroNombre")?.value.trim()||""; const clave=document.getElementById("v3801CoroClave")?.value.trim()||"";
+      if(nombre.length<3) return mensaje(`<div class="admin-error">Escribe el nombre del coro.</div>`);
+      if(!/^\d{4,6}$/.test(clave)) return mensaje(`<div class="admin-error">La clave debe tener entre 4 y 6 dígitos.</div>`);
+      mensaje(`<div class="admin-validando">Creando coro…</div>`);
+      try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"crearCoro",sessionToken:adminCredential,nombreCoro:nombre,clave})}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible crear el coro."); e.target.reset(); mensaje(`<div class="admin-exito">✅ ${escaparHtml(d.coro.nombreCoro)} creado. Ahora puedes asignarle un coordinador.</div>`); await cargar(); }
+      catch(err){mensaje(`<div class="admin-error">${escaparHtml(err.message||"No fue posible crear el coro.")}</div>`);}
+    });
+
+    document.getElementById("v3801CoordRol")?.addEventListener("change", e => {
+      if (e.target.value !== "Coordinador General") return;
+      const select = document.getElementById("v3801CoordCoro");
+      const global = estructura.coros.find(c => String(c.nombreCoro || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("reina de los martires"));
+      if (select && global) select.value = global.idCoro;
+    });
+
+    document.getElementById("v3801CoordForm")?.addEventListener("submit",async e=>{
+      e.preventDefault(); const coordinador={nombre:document.getElementById("v3801CoordNombre")?.value.trim()||"",email:document.getElementById("v3801CoordEmail")?.value.trim()||"",idCoro:document.getElementById("v3801CoordCoro")?.value||"",rol:document.getElementById("v3801CoordRol")?.value||"Coordinador de coro"};
+      if(coordinador.nombre.length<2||!coordinador.email||!coordinador.idCoro) return mensaje(`<div class="admin-error">Completa nombre, correo de Google y coro.</div>`);
+      mensaje(`<div class="admin-validando">Guardando coordinador…</div>`);
+      try { const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"guardarCoordinadorAdmin",sessionToken:adminCredential,coordinador})}); const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible guardar el coordinador."); e.target.reset(); mensaje(`<div class="admin-exito">✅ Coordinador guardado correctamente.</div>`); await cargar(); }
+      catch(err){mensaje(`<div class="admin-error">${escaparHtml(err.message||"No fue posible guardar el coordinador.")}</div>`);}
     });
     await cargar();
 }
 
 document.addEventListener("click", event => {
-    const boton = event.target.closest?.("#btnAdminUsuariosV38");
-    if (boton) { event.preventDefault(); abrirAdminUsuariosV38(); }
+    const boton = event.target.closest?.("#btnAdminEstructuraV3801");
+    if (boton) { event.preventDefault(); abrirAdminEstructuraV3801(); }
 });
 
-// Mantener globals sincronizados cuando la PWA restaura una sesión.
-appCorusV38SincronizarGlobals();
-console.log("✅ AppCorus V3.8.0.0 - sesión unificada activa");
+console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");

@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.8.0.0-sesion-unificada-r1";
+    "appcorus-shell-v3.8.0.1-estructura-superadmin-r1";
 
 
 const APPCORUS_SHELL = [

@@ -1,0 +1,28 @@
+APPCORUS V3.8.0.1
+
+BASE: V3.8.0.0 - Perfiles y Miembros.
+
+SE CONSERVA:
+- Miembro: entra con Coro + clave compartida, solo consulta.
+- Coordinador de coro: entra con Google y administra su coro.
+- Coordinador General: entra con Google y tiene alcance global.
+- Miembros_Coro: padrón sin cuentas individuales.
+- Módulo Miembros y acceso.
+
+NUEVO:
+- Módulo Coros y coordinadores para Coordinador General y Superadministrador.
+- Crear nuevos coros desde Administración.
+- Asignar correo Google de Coordinadores a cada coro.
+- Activar/desactivar coordinadores.
+- Perfil Superadministrador con control estructural completo.
+- Crear coro desde la pantalla pública queda deshabilitado.
+
+IMPORTANTE - PRIMER SUPERADMIN:
+Por seguridad AppCorus NO inventa ni adivina correos. En la hoja Usuarios_Admin, localiza TU registro actual y cambia únicamente la columna rol a:
+Superadministrador
+Conserva tu email de Google y asigna en id_coro el coro base que quieras usar al entrar (puede ser Reina de los Mártires). Después inicia sesión con Google normalmente.
+
+INSTALACION:
+1. Sustituye Código.gs por Codigo_AppCorus_v3.8.0.1_Perfiles_Miembros_Estructura_Superadmin.gs
+2. Guarda y despliega una NUEVA VERSION del Web App. No ejecutes funciones manualmente.
+3. Reemplaza los archivos web incluidos.

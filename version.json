@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.0.0",
-  "revision": "3.8.0.0-sesion-unificada-r1",
+  "version": "V3.8.0.1",
+  "revision": "3.8.0.1-estructura-superadmin-r1",
   "fecha": "2026-12-01",
-  "mensaje": "Sesión única, usuarios individuales y administración sin segundo login"
+  "mensaje": "Perfiles y Miembros + creación de coros, asignación de coordinadores y perfil Superadministrador"
 }
