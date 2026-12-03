@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 1,
-    build: 3
+    build: 4
 };
 
 function obtenerVersionAppCorus() {
@@ -22709,3 +22709,2304 @@ appCorusCantoralAbrir = function(codigo) {
 };
 
 console.log("✅ AppCorus V3.8.1.3 - históricos editables, impresión de una hoja y cantoral completo");
+
+
+
+// ======================================================
+// APPCORUS V3.8.1.4 - CANTORAL COMPLETO + IDENTIDAD
+// ======================================================
+// - Identidad visual por coro: imagen y color de énfasis.
+// - Por defecto usa la identidad azul de AppCorus.
+// - El índice A-Z muestra Editar / Eliminar / Restaurar según permisos.
+// - Los históricos recuperan su texto del PDF al abrir la edición.
+// - El cantoral completo genera un PDF con portada personalizada,
+//   históricos, correcciones históricas y cantos visibles del coro.
+// ======================================================
+
+const APPCORUS_CANTORAL_COLOR_DEFAULT_V3814 = "#1976D2";
+const APPCORUS_CANTORAL_LOGO_DEFAULT_V3814 = "assets/logoAppCorus.png";
+
+let appCorusCantoralIdentidadCacheV3814 = new Map();
+let appCorusCantoralIdentidadActualV3814 = null;
+let appCorusCantoralLogoPendienteV3814 = "";
+
+function appCorusCantoralV3814InyectarEstilos() {
+
+    if (
+        document.getElementById(
+            "appCorusCantoralEstilosV3814"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const style =
+        document.createElement(
+            "style"
+        );
+
+
+    style.id =
+        "appCorusCantoralEstilosV3814";
+
+
+    style.textContent = `
+        .v3814-identidad-cantoral{
+            --v3814-accent:${APPCORUS_CANTORAL_COLOR_DEFAULT_V3814};
+            display:flex;
+            align-items:center;
+            gap:16px;
+            margin:0 0 16px;
+            padding:16px 18px;
+            border:1px solid #dfe7ef;
+            border-left:6px solid var(--v3814-accent);
+            border-radius:18px;
+            background:#fff;
+            box-shadow:0 8px 24px rgba(21,58,92,.06)
+        }
+        .v3814-identidad-cantoral img{
+            width:74px;
+            height:74px;
+            object-fit:contain;
+            border-radius:14px;
+            background:#fff;
+            border:1px solid #e3e9ef;
+            padding:6px
+        }
+        .v3814-identidad-cantoral h3{margin:0 0 4px;font-size:20px;color:#173a5e}
+        .v3814-identidad-cantoral p{margin:0;color:#6b7b89;font-size:14px}
+        .v3814-canto-row{
+            display:grid;
+            grid-template-columns:minmax(0,1fr) auto;
+            gap:10px;
+            align-items:center;
+            width:100%;
+            margin:0 0 9px;
+            padding:0;
+            border:1px solid #dce5ed;
+            border-radius:16px;
+            background:#fff;
+            overflow:hidden
+        }
+        .v3814-canto-main{
+            min-width:0;
+            display:grid;
+            grid-template-columns:auto minmax(0,1fr) auto;
+            gap:12px;
+            align-items:center;
+            width:100%;
+            padding:15px 16px;
+            border:0;
+            background:transparent;
+            text-align:left;
+            cursor:pointer
+        }
+        .v3814-canto-actions{
+            display:flex;
+            align-items:center;
+            gap:7px;
+            padding:9px 12px 9px 0
+        }
+        .v3814-canto-action{
+            min-height:38px;
+            padding:8px 11px;
+            border:1px solid #cfdbe5;
+            border-radius:10px;
+            background:#fff;
+            color:#205a8c;
+            font-weight:700;
+            cursor:pointer;
+            white-space:nowrap
+        }
+        .v3814-canto-action.danger{color:#a43838;border-color:#e4c4c4;background:#fff8f8}
+        .v3814-identidad-form{
+            max-width:920px;
+            margin:0 auto;
+            display:grid;
+            gap:18px
+        }
+        .v3814-identidad-card{
+            border:1px solid #dce5ed;
+            border-radius:20px;
+            padding:20px;
+            background:#fff
+        }
+        .v3814-identidad-card h3{margin:0 0 6px;color:#173a5e}
+        .v3814-identidad-card p{margin:0 0 16px;color:#6c7d8d;line-height:1.45}
+        .v3814-identidad-grid{
+            display:grid;
+            grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);
+            gap:18px
+        }
+        .v3814-identidad-preview{
+            display:grid;
+            place-items:center;
+            min-height:280px;
+            border-radius:18px;
+            border:1px dashed #c9d6e0;
+            background:#f7fafc;
+            padding:20px
+        }
+        .v3814-portada-preview{
+            --v3814-preview:${APPCORUS_CANTORAL_COLOR_DEFAULT_V3814};
+            width:min(310px,100%);
+            min-height:360px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            text-align:center;
+            padding:28px;
+            border:1px solid #d7e0e8;
+            border-top:12px solid var(--v3814-preview);
+            border-radius:10px;
+            background:#fff;
+            box-shadow:0 10px 25px rgba(21,58,92,.08)
+        }
+        .v3814-portada-preview img{width:145px;height:145px;object-fit:contain;margin-bottom:20px}
+        .v3814-portada-preview h2{margin:0 0 8px;color:#173a5e;font-size:30px}
+        .v3814-portada-preview strong{color:#173a5e}
+        .v3814-identidad-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+        .v3814-identidad-file{
+            display:block;
+            width:100%;
+            border:1px solid #d6e0e8;
+            border-radius:12px;
+            padding:12px;
+            background:#fff
+        }
+        .v3814-color-row{display:flex;align-items:center;gap:12px}
+        .v3814-color-row input[type=color]{width:64px;height:48px;padding:3px;border:1px solid #ccd8e2;border-radius:12px;background:#fff}
+        .v3814-generando{font-weight:700;color:#205a8c}
+        @media(max-width:720px){
+            .v3814-identidad-cantoral{align-items:flex-start}
+            .v3814-identidad-cantoral img{width:60px;height:60px}
+            .v3814-canto-row{grid-template-columns:1fr}
+            .v3814-canto-main{grid-template-columns:auto minmax(0,1fr)}
+            .v3814-canto-main .cantoral-ver{display:none}
+            .v3814-canto-actions{padding:0 12px 12px;justify-content:flex-end;flex-wrap:wrap}
+            .v3814-identidad-grid{grid-template-columns:1fr}
+        }
+    `;
+
+
+    document.head.appendChild(
+        style
+    );
+
+}
+
+
+function appCorusCantoralV3814IdCoroActual() {
+
+    const sesion =
+        appCorusV38LeerSesion?.();
+
+
+    return String(
+        sesion?.idCoroActual ||
+        sesion?.usuario?.idCoro ||
+        obtenerIdCoroActual?.() ||
+        ""
+    )
+    .trim()
+    .toUpperCase();
+
+}
+
+
+async function appCorusCantoralV3814ObtenerIdentidad(
+    forzar = false
+) {
+
+    const idCoro =
+        appCorusCantoralV3814IdCoroActual();
+
+
+    if (!idCoro) {
+
+        return {
+            ok: true,
+            idCoro: "",
+            nombreCoro: "AppCorus",
+            color: APPCORUS_CANTORAL_COLOR_DEFAULT_V3814,
+            logoDataUrl: "",
+            personalizado: false
+        };
+
+    }
+
+
+    if (
+        !forzar &&
+        appCorusCantoralIdentidadCacheV3814.has(
+            idCoro
+        )
+    ) {
+
+        return appCorusCantoralIdentidadCacheV3814.get(
+            idCoro
+        );
+
+    }
+
+
+    try {
+
+        const respuesta =
+            await fetch(
+                URL_API,
+                {
+                    method: "POST",
+                    cache: "no-store",
+                    body: JSON.stringify({
+                        accion: "obtenerIdentidadCantoral",
+                        idCoro: idCoro
+                    })
+                }
+            );
+
+
+        const resultado =
+            await respuesta.json();
+
+
+        if (!resultado.ok) {
+
+            throw new Error(
+                resultado.error ||
+                "No fue posible cargar la identidad del Cantoral."
+            );
+
+        }
+
+
+        appCorusCantoralIdentidadCacheV3814.set(
+            idCoro,
+            resultado
+        );
+
+
+        appCorusCantoralIdentidadActualV3814 =
+            resultado;
+
+
+        return resultado;
+
+    } catch(error) {
+
+        console.warn(
+            "No fue posible cargar la identidad del Cantoral:",
+            error
+        );
+
+
+        return {
+            ok: true,
+            idCoro: idCoro,
+            nombreCoro: document.querySelector("header h1")?.textContent?.trim() || "AppCorus",
+            color: APPCORUS_CANTORAL_COLOR_DEFAULT_V3814,
+            logoDataUrl: "",
+            personalizado: false
+        };
+
+    }
+
+}
+
+
+async function appCorusCantoralV3814AplicarIdentidad() {
+
+    appCorusCantoralV3814InyectarEstilos();
+
+
+    const panel =
+        document.getElementById(
+            "cantoralPanelIndice"
+        );
+
+
+    if (!panel) {
+
+        return;
+
+    }
+
+
+    const identidad =
+        await appCorusCantoralV3814ObtenerIdentidad();
+
+
+    let bloque =
+        document.getElementById(
+            "appCorusCantoralIdentidadV3814"
+        );
+
+
+    if (!bloque) {
+
+        bloque =
+            document.createElement(
+                "div"
+            );
+
+
+        bloque.id =
+            "appCorusCantoralIdentidadV3814";
+
+
+        bloque.className =
+            "v3814-identidad-cantoral";
+
+
+        panel.insertBefore(
+            bloque,
+            panel.firstChild
+        );
+
+    }
+
+
+    const color =
+        /^#[0-9A-F]{6}$/i.test(
+            identidad.color || ""
+        )
+            ? identidad.color
+            : APPCORUS_CANTORAL_COLOR_DEFAULT_V3814;
+
+
+    const logo =
+        identidad.logoDataUrl ||
+        APPCORUS_CANTORAL_LOGO_DEFAULT_V3814;
+
+
+    bloque.style.setProperty(
+        "--v3814-accent",
+        color
+    );
+
+
+    bloque.innerHTML = `
+        <img src="${escaparHtml(logo)}" alt="Imagen del coro">
+        <div>
+            <h3>${escaparHtml(identidad.nombreCoro || "Cantoral AppCorus")}</h3>
+            <p>Cantoral del coro · históricos + cantos propios y globales.</p>
+        </div>
+    `;
+
+}
+
+
+function appCorusCantoralV3814BotonIdentidad() {
+
+    if (!appCorusCantoralEsAdminActivo()) {
+
+        return;
+
+    }
+
+
+    const acciones =
+        document.querySelector(
+            "#cantoralPanelIndice .cantoral-acciones-indice"
+        );
+
+
+    if (
+        !acciones ||
+        document.getElementById(
+            "appCorusCantoralIdentidadBtnV3814"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const boton =
+        document.createElement(
+            "button"
+        );
+
+
+    boton.id =
+        "appCorusCantoralIdentidadBtnV3814";
+
+
+    boton.type =
+        "button";
+
+
+    boton.className =
+        "cantoral-btn-secundario";
+
+
+    boton.textContent =
+        "🎨 Identidad del cantoral";
+
+
+    boton.addEventListener(
+        "click",
+        appCorusCantoralV3814AbrirIdentidad
+    );
+
+
+    acciones.appendChild(
+        boton
+    );
+
+}
+
+
+async function appCorusCantoralV3814AbrirIdentidad() {
+
+    const contexto =
+        appCorusCantoralV3812ContextoAdmin();
+
+
+    if (
+        !contexto.usuario ||
+        !contexto.credential ||
+        !appCorusV38EsAdmin(
+            contexto.usuario
+        )
+    ) {
+
+        abrirAccesoAdministracion();
+        return;
+
+    }
+
+
+    appCorusCantoralV3814InyectarEstilos();
+
+
+    const identidad =
+        await appCorusCantoralV3814ObtenerIdentidad(
+            true
+        );
+
+
+    appCorusCantoralLogoPendienteV3814 =
+        identidad.logoDataUrl ||
+        "";
+
+
+    mostrarSeccion(
+        "administracion"
+    );
+
+
+    const seccion =
+        document.getElementById(
+            "administracion"
+        );
+
+
+    if (!seccion) {
+
+        return;
+
+    }
+
+
+    const color =
+        /^#[0-9A-F]{6}$/i.test(
+            identidad.color || ""
+        )
+            ? identidad.color
+            : APPCORUS_CANTORAL_COLOR_DEFAULT_V3814;
+
+
+    const logo =
+        identidad.logoDataUrl ||
+        APPCORUS_CANTORAL_LOGO_DEFAULT_V3814;
+
+
+    seccion.innerHTML = `
+        <div class="admin-eventos v3814-identidad-form">
+            <button id="v3814IdentidadVolver" type="button" class="v3811-btn">← Índice del Cantoral</button>
+
+            <div>
+                <h2>🎨 Identidad del Cantoral</h2>
+                <p>Personaliza la portada y el color de énfasis de <strong>${escaparHtml(identidad.nombreCoro || "este coro")}</strong>.</p>
+            </div>
+
+            <section class="v3814-identidad-card">
+                <div class="v3814-identidad-grid">
+                    <div>
+                        <h3>Imagen del coro</h3>
+                        <p>PNG o JPG. Máximo 2 MB. Si no cargas una imagen se utilizará AppCorus.</p>
+                        <input id="v3814LogoInput" class="v3814-identidad-file" type="file" accept="image/png,image/jpeg">
+
+                        <h3 style="margin-top:24px">Color de énfasis</h3>
+                        <p>Se utilizará en la portada y detalles visuales del cantoral.</p>
+                        <div class="v3814-color-row">
+                            <input id="v3814ColorInput" type="color" value="${escaparHtml(color)}">
+                            <strong id="v3814ColorTexto">${escaparHtml(color.toUpperCase())}</strong>
+                        </div>
+
+                        <div class="v3814-identidad-actions">
+                            <button id="v3814GuardarIdentidad" type="button" class="v3811-btn primary">Guardar identidad</button>
+                            <button id="v3814UsarDefault" type="button" class="v3811-btn">Usar imagen AppCorus</button>
+                            <button id="v3814CancelarIdentidad" type="button" class="v3811-btn">Cancelar</button>
+                        </div>
+                        <div id="v3814IdentidadMensaje" class="admin-canto-mensaje" hidden></div>
+                    </div>
+
+                    <div class="v3814-identidad-preview">
+                        <div id="v3814PortadaPreview" class="v3814-portada-preview" style="--v3814-preview:${escaparHtml(color)}">
+                            <img id="v3814LogoPreview" src="${escaparHtml(logo)}" alt="Vista previa">
+                            <h2>CANTORAL</h2>
+                            <strong>${escaparHtml(identidad.nombreCoro || "AppCorus")}</strong>
+                            <span style="margin-top:6px;color:#758493">Organiza tus cantos y celebraciones</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    `;
+
+
+    const volver =
+        async () => {
+
+            await appCorusCantoralV3811IrIndice();
+
+        };
+
+
+    document.getElementById("v3814IdentidadVolver")?.addEventListener("click", volver);
+    document.getElementById("v3814CancelarIdentidad")?.addEventListener("click", volver);
+
+
+    const inputColor =
+        document.getElementById(
+            "v3814ColorInput"
+        );
+
+
+    inputColor?.addEventListener(
+        "input",
+        () => {
+
+            const valor =
+                String(
+                    inputColor.value ||
+                    APPCORUS_CANTORAL_COLOR_DEFAULT_V3814
+                )
+                .toUpperCase();
+
+
+            document.getElementById("v3814ColorTexto").textContent = valor;
+            document.getElementById("v3814PortadaPreview")?.style.setProperty("--v3814-preview", valor);
+
+        }
+    );
+
+
+    document.getElementById("v3814LogoInput")?.addEventListener(
+        "change",
+        async event => {
+
+            const archivo =
+                event.target.files?.[0];
+
+
+            if (!archivo) {
+
+                return;
+
+            }
+
+
+            if (
+                ![
+                    "image/png",
+                    "image/jpeg"
+                ].includes(
+                    archivo.type
+                )
+            ) {
+
+                alert("Selecciona una imagen PNG o JPG.");
+                event.target.value = "";
+                return;
+
+            }
+
+
+            if (
+                archivo.size >
+                2 * 1024 * 1024
+            ) {
+
+                alert("La imagen no debe superar 2 MB.");
+                event.target.value = "";
+                return;
+
+            }
+
+
+            appCorusCantoralLogoPendienteV3814 =
+                await new Promise(
+                    (resolve, reject) => {
+
+                        const lector =
+                            new FileReader();
+
+
+                        lector.onload =
+                            () => resolve(
+                                String(
+                                    lector.result ||
+                                    ""
+                                )
+                            );
+
+
+                        lector.onerror =
+                            reject;
+
+
+                        lector.readAsDataURL(
+                            archivo
+                        );
+
+                    }
+                );
+
+
+            const preview =
+                document.getElementById(
+                    "v3814LogoPreview"
+                );
+
+
+            if (preview) {
+
+                preview.src =
+                    appCorusCantoralLogoPendienteV3814;
+
+            }
+
+        }
+    );
+
+
+    document.getElementById("v3814UsarDefault")?.addEventListener(
+        "click",
+        () => {
+
+            appCorusCantoralLogoPendienteV3814 =
+                "__APPCORUS_DEFAULT__";
+
+
+            const preview =
+                document.getElementById(
+                    "v3814LogoPreview"
+                );
+
+
+            if (preview) {
+
+                preview.src =
+                    APPCORUS_CANTORAL_LOGO_DEFAULT_V3814;
+
+            }
+
+        }
+    );
+
+
+    document.getElementById("v3814GuardarIdentidad")?.addEventListener(
+        "click",
+        appCorusCantoralV3814GuardarIdentidad
+    );
+
+}
+
+
+async function appCorusCantoralV3814GuardarIdentidad() {
+
+    const contexto =
+        appCorusCantoralV3812ContextoAdmin();
+
+
+    if (
+        !contexto.usuario ||
+        !contexto.credential
+    ) {
+
+        return;
+
+    }
+
+
+    const boton =
+        document.getElementById(
+            "v3814GuardarIdentidad"
+        );
+
+
+    const mensaje =
+        document.getElementById(
+            "v3814IdentidadMensaje"
+        );
+
+
+    const color =
+        String(
+            document.getElementById("v3814ColorInput")?.value ||
+            APPCORUS_CANTORAL_COLOR_DEFAULT_V3814
+        )
+        .trim()
+        .toUpperCase();
+
+
+    if (boton) {
+
+        boton.disabled =
+            true;
+
+        boton.textContent =
+            "Guardando...";
+
+    }
+
+
+    try {
+
+        const quitarLogo =
+            appCorusCantoralLogoPendienteV3814 ===
+            "__APPCORUS_DEFAULT__";
+
+
+        const logoDataUrl =
+            quitarLogo
+                ? ""
+                : appCorusCantoralLogoPendienteV3814;
+
+
+        const respuesta =
+            await fetch(
+                URL_API,
+                {
+                    method: "POST",
+                    cache: "no-store",
+                    body: JSON.stringify({
+                        accion: "guardarIdentidadCantoral",
+                        credential: contexto.credential,
+                        idCoro: appCorusCantoralV3814IdCoroActual(),
+                        color: color,
+                        logoDataUrl: logoDataUrl,
+                        quitarLogo: quitarLogo
+                    })
+                }
+            );
+
+
+        const resultado =
+            await respuesta.json();
+
+
+        if (!resultado.ok) {
+
+            throw new Error(
+                resultado.error ||
+                "No fue posible guardar la identidad del Cantoral."
+            );
+
+        }
+
+
+        appCorusCantoralIdentidadCacheV3814.delete(
+            appCorusCantoralV3814IdCoroActual()
+        );
+
+
+        if (mensaje) {
+
+            mensaje.hidden =
+                false;
+
+            mensaje.className =
+                "admin-canto-mensaje v3811-success";
+
+            mensaje.textContent =
+                "✓ Identidad del Cantoral guardada correctamente.";
+
+        }
+
+
+        setTimeout(
+            () => appCorusCantoralV3811IrIndice(),
+            500
+        );
+
+    } catch(error) {
+
+        console.error(
+            "Error guardando identidad del Cantoral:",
+            error
+        );
+
+
+        if (mensaje) {
+
+            mensaje.hidden =
+                false;
+
+            mensaje.className =
+                "admin-canto-mensaje error";
+
+            mensaje.textContent =
+                error.message ||
+                "No fue posible guardar la identidad del Cantoral.";
+
+        }
+
+    } finally {
+
+        if (boton) {
+
+            boton.disabled =
+                false;
+
+            boton.textContent =
+                "Guardar identidad";
+
+        }
+
+    }
+
+}
+
+
+function appCorusCantoralV3814LineaTexto(
+    contenido
+) {
+
+    return String(
+        contenido ||
+        ""
+    )
+    .replace(
+        /\s+/g,
+        " "
+    )
+    .trim();
+
+}
+
+
+async function appCorusCantoralV3814ExtraerTextoHistorico(
+    canto
+) {
+
+    if (
+        !canto ||
+        !appCorusCantoralV3813EsHistorico(
+            canto
+        )
+    ) {
+
+        return "";
+
+    }
+
+
+    const pdf =
+        await appCorusCantoralObtenerPdf();
+
+
+    const paginas =
+        appCorusCantoralObtenerPaginas(
+            canto
+        );
+
+
+    const bloques = [];
+
+
+    for (
+        const numeroPagina of paginas
+    ) {
+
+        const pagina =
+            await pdf.getPage(
+                numeroPagina
+            );
+
+
+        const contenido =
+            await pagina.getTextContent();
+
+
+        const lineas =
+            new Map();
+
+
+        contenido.items.forEach(
+            item => {
+
+                const texto =
+                    String(
+                        item.str ||
+                        ""
+                    );
+
+
+                if (!texto.trim()) {
+
+                    return;
+
+                }
+
+
+                const x =
+                    Number(
+                        item.transform?.[4] ||
+                        0
+                    );
+
+
+                const y =
+                    Math.round(
+                        Number(
+                            item.transform?.[5] ||
+                            0
+                        ) /
+                        3
+                    ) * 3;
+
+
+                if (
+                    !lineas.has(
+                        y
+                    )
+                ) {
+
+                    lineas.set(
+                        y,
+                        []
+                    );
+
+                }
+
+
+                lineas.get(y).push({
+                    x,
+                    texto
+                });
+
+            }
+        );
+
+
+        const codigo =
+            String(
+                canto.codigo ||
+                ""
+            )
+            .toUpperCase();
+
+
+        const tituloNormalizado =
+            appCorusCantoralNormalizar(
+                canto.titulo ||
+                ""
+            );
+
+
+        const textoPagina =
+            Array.from(
+                lineas.entries()
+            )
+            .sort(
+                (a, b) =>
+                    b[0] - a[0]
+            )
+            .map(
+                entrada =>
+                    entrada[1]
+                        .sort(
+                            (a, b) =>
+                                a.x - b.x
+                        )
+                        .map(
+                            item =>
+                                item.texto
+                        )
+                        .join(" ")
+            )
+            .map(
+                appCorusCantoralV3814LineaTexto
+            )
+            .filter(
+                linea => {
+
+                    if (!linea) {
+
+                        return false;
+
+                    }
+
+
+                    const normalizada =
+                        appCorusCantoralNormalizar(
+                            linea
+                        );
+
+
+                    if (
+                        normalizada.startsWith(
+                            "cantoral nueva alianza"
+                        )
+                    ) {
+
+                        return false;
+
+                    }
+
+
+                    if (
+                        normalizada.startsWith(
+                            "tiempo liturgico"
+                        )
+                    ) {
+
+                        return false;
+
+                    }
+
+
+                    if (
+                        normalizada ===
+                        appCorusCantoralNormalizar(
+                            codigo
+                        )
+                    ) {
+
+                        return false;
+
+                    }
+
+
+                    if (
+                        tituloNormalizado &&
+                        normalizada.includes(
+                            tituloNormalizado
+                        ) &&
+                        normalizada.length <
+                            tituloNormalizado.length + 16
+                    ) {
+
+                        return false;
+
+                    }
+
+
+                    return true;
+
+                }
+            )
+            .join("\n");
+
+
+        if (textoPagina) {
+
+            bloques.push(
+                textoPagina
+            );
+
+        }
+
+    }
+
+
+    return bloques
+        .join("\n\n")
+        .trim();
+
+}
+
+
+const appCorusAbrirAdminCantoralV3814Base =
+    abrirAdminCantoral;
+
+
+abrirAdminCantoral = async function(
+    codigoEditar = ""
+) {
+
+    await appCorusAbrirAdminCantoralV3814Base(
+        codigoEditar
+    );
+
+
+    const codigo =
+        String(
+            codigoEditar ||
+            ""
+        )
+        .trim()
+        .toUpperCase();
+
+
+    if (!codigo) {
+
+        return;
+
+    }
+
+
+    const canto =
+        APPCORUS_CANTORAL.find(
+            item =>
+                String(
+                    item.codigo ||
+                    ""
+                )
+                .trim()
+                .toUpperCase() ===
+                codigo
+        );
+
+
+    const textarea =
+        document.getElementById(
+            "adminCantoLetra"
+        );
+
+
+    if (
+        !canto ||
+        !textarea ||
+        !appCorusCantoralV3813EsHistorico(
+            canto
+        ) ||
+        textarea.value.trim()
+    ) {
+
+        return;
+
+    }
+
+
+    const textoOriginal =
+        textarea.placeholder;
+
+
+    textarea.placeholder =
+        "Recuperando letra y acordes desde el PDF...";
+
+
+    textarea.disabled =
+        true;
+
+
+    try {
+
+        const texto =
+            await appCorusCantoralV3814ExtraerTextoHistorico(
+                canto
+            );
+
+
+        textarea.value =
+            texto;
+
+
+        const seccion =
+            textarea.closest(
+                ".v3811-form-card"
+            );
+
+
+        const ayuda =
+            seccion?.querySelector(
+                "p"
+            );
+
+
+        if (ayuda) {
+
+            ayuda.textContent =
+                "AppCorus recuperó la letra y acordes del PDF. Corrige únicamente lo necesario y guarda los cambios.";
+
+        }
+
+    } catch(error) {
+
+        console.warn(
+            "No fue posible recuperar el texto del PDF:",
+            error
+        );
+
+    } finally {
+
+        textarea.disabled =
+            false;
+
+        textarea.placeholder =
+            textoOriginal;
+
+    }
+
+};
+
+
+appCorusCantoralRenderLista = function(
+    lista,
+    agruparAZ = false
+) {
+
+    appCorusCantoralV3814InyectarEstilos();
+
+
+    const contenedor =
+        document.getElementById(
+            "cantoralIndice"
+        );
+
+
+    if (!contenedor) {
+
+        return;
+
+    }
+
+
+    let html = "";
+    let letraActual = "";
+
+
+    lista.forEach(
+        canto => {
+
+            if (agruparAZ) {
+
+                const letra =
+                    appCorusCantoralInicial(
+                        canto.titulo
+                    );
+
+
+                if (
+                    letra !==
+                    letraActual
+                ) {
+
+                    letraActual =
+                        letra;
+
+
+                    html += `
+                        <div class="cantoral-letra">
+                            ${escaparHtml(letra)}
+                        </div>
+                    `;
+
+                }
+
+            }
+
+
+            const puedeGestionar =
+                appCorusCantoralV3811PuedeGestionar(
+                    canto
+                );
+
+
+            const esHistorico =
+                appCorusCantoralV3813EsHistorico(
+                    canto
+                );
+
+
+            const puedeRestaurar =
+                esHistorico &&
+                appCorusCantoralV3813PuedeRestaurarHistorico(
+                    canto
+                );
+
+
+            let acciones = "";
+
+
+            if (puedeGestionar) {
+
+                acciones += `
+                    <button
+                        type="button"
+                        class="v3814-canto-action"
+                        onclick="event.stopPropagation();abrirAdminCantoral('${escaparHtml(canto.codigo)}')">
+                        ✏️ Editar
+                    </button>
+                `;
+
+
+                if (!esHistorico) {
+
+                    acciones += `
+                        <button
+                            type="button"
+                            class="v3814-canto-action danger"
+                            onclick="event.stopPropagation();appCorusCantoralV3811Eliminar('${escaparHtml(canto.codigo)}')">
+                            🗑️ Eliminar
+                        </button>
+                    `;
+
+                } else if (puedeRestaurar) {
+
+                    acciones += `
+                        <button
+                            type="button"
+                            class="v3814-canto-action danger"
+                            onclick="event.stopPropagation();appCorusCantoralV3811Eliminar('${escaparHtml(canto.codigo)}')">
+                            ↩ Restaurar
+                        </button>
+                    `;
+
+                }
+
+            }
+
+
+            html += `
+                <div class="v3814-canto-row">
+                    <button
+                        type="button"
+                        class="v3814-canto-main"
+                        onclick="appCorusCantoralAbrir('${escaparHtml(canto.codigo)}')">
+
+                        <span class="cantoral-codigo">
+                            ${escaparHtml(canto.codigo)}
+                        </span>
+
+                        <span class="cantoral-canto-info">
+                            <strong>${escaparHtml(canto.titulo)}</strong>
+                            <small>${escaparHtml(canto.uso || canto.momento || "")}</small>
+                        </span>
+
+                        <span class="cantoral-ver">
+                            Ver canto ›
+                        </span>
+                    </button>
+
+                    ${acciones ? `<div class="v3814-canto-actions">${acciones}</div>` : ""}
+                </div>
+            `;
+
+        }
+    );
+
+
+    contenedor.innerHTML =
+        html;
+
+};
+
+
+appCorusCantoralV3813BotonImpresionCompleta = function() {
+
+    const acciones =
+        document.querySelector(
+            "#cantoralPanelIndice .cantoral-acciones-indice"
+        );
+
+
+    if (
+        !acciones ||
+        document.getElementById(
+            "appCorusCantoralImprimirCompleto"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const boton =
+        document.createElement(
+            "button"
+        );
+
+
+    boton.id =
+        "appCorusCantoralImprimirCompleto";
+
+
+    boton.type =
+        "button";
+
+
+    boton.className =
+        "cantoral-btn-secundario";
+
+
+    boton.textContent =
+        "🖨️ Generar cantoral completo";
+
+
+    boton.addEventListener(
+        "click",
+        appCorusCantoralImprimirCompleto
+    );
+
+
+    acciones.appendChild(
+        boton
+    );
+
+}
+
+
+async function appCorusCantoralV3814CargarPdfLib() {
+
+    if (
+        window.PDFLib?.PDFDocument
+    ) {
+
+        return window.PDFLib;
+
+    }
+
+
+    await new Promise(
+        (resolve, reject) => {
+
+            const existente =
+                document.querySelector(
+                    'script[data-appcorus-pdflib="1"]'
+                );
+
+
+            if (existente) {
+
+                existente.addEventListener(
+                    "load",
+                    resolve,
+                    { once: true }
+                );
+
+                existente.addEventListener(
+                    "error",
+                    reject,
+                    { once: true }
+                );
+
+                return;
+
+            }
+
+
+            const script =
+                document.createElement(
+                    "script"
+                );
+
+
+            script.src =
+                "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+
+
+            script.async =
+                true;
+
+
+            script.dataset.appcorusPdflib =
+                "1";
+
+
+            script.onload =
+                resolve;
+
+
+            script.onerror =
+                reject;
+
+
+            document.head.appendChild(
+                script
+            );
+
+        }
+    );
+
+
+    if (
+        !window.PDFLib?.PDFDocument
+    ) {
+
+        throw new Error(
+            "No fue posible cargar el generador de PDF."
+        );
+
+    }
+
+
+    return window.PDFLib;
+
+}
+
+
+function appCorusCantoralV3814RgbHex(
+    hex,
+    rgb
+) {
+
+    const valor =
+        /^#[0-9A-F]{6}$/i.test(
+            hex || ""
+        )
+            ? hex.substring(1)
+            : APPCORUS_CANTORAL_COLOR_DEFAULT_V3814.substring(1);
+
+
+    return rgb(
+        parseInt(valor.substring(0, 2), 16) / 255,
+        parseInt(valor.substring(2, 4), 16) / 255,
+        parseInt(valor.substring(4, 6), 16) / 255
+    );
+
+}
+
+
+function appCorusCantoralV3814PartirLinea(
+    linea,
+    maximo
+) {
+
+    const texto =
+        String(
+            linea ||
+            ""
+        );
+
+
+    if (
+        texto.length <=
+        maximo
+    ) {
+
+        return [texto];
+
+    }
+
+
+    const palabras =
+        texto.split(
+            /\s+/g
+        );
+
+
+    const resultado = [];
+    let actual = "";
+
+
+    palabras.forEach(
+        palabra => {
+
+            const candidato =
+                actual
+                    ? `${actual} ${palabra}`
+                    : palabra;
+
+
+            if (
+                candidato.length >
+                maximo &&
+                actual
+            ) {
+
+                resultado.push(
+                    actual
+                );
+
+                actual =
+                    palabra;
+
+            } else {
+
+                actual =
+                    candidato;
+
+            }
+
+        }
+    );
+
+
+    if (actual) {
+
+        resultado.push(
+            actual
+        );
+
+    }
+
+
+    return resultado.length
+        ? resultado
+        : [texto];
+
+}
+
+
+function appCorusCantoralV3814AgregarCantoPdf(
+    documento,
+    canto,
+    fuentes,
+    color,
+    PDFLib
+) {
+
+    const ancho = 595.28;
+    const alto = 841.89;
+    const margenX = 48;
+    const margenSuperior = 58;
+    const margenInferior = 48;
+    const tamano = 10.5;
+    const interlineado = 14;
+    const maximoCaracteres = 78;
+
+
+    const crearPagina =
+        () => {
+
+            const pagina =
+                documento.addPage([
+                    ancho,
+                    alto
+                ]);
+
+
+            pagina.drawRectangle({
+                x: 0,
+                y: alto - 16,
+                width: ancho,
+                height: 16,
+                color: color
+            });
+
+
+            pagina.drawText(
+                `${canto.codigo || ""} | ${canto.titulo || "Canto"}`,
+                {
+                    x: margenX,
+                    y: alto - margenSuperior,
+                    size: 17,
+                    font: fuentes.bold,
+                    color: PDFLib.rgb(0.08, 0.2, 0.32)
+                }
+            );
+
+
+            pagina.drawText(
+                `${canto.momento || canto.uso || ""} · ${canto.tiempo || ""}`,
+                {
+                    x: margenX,
+                    y: alto - margenSuperior - 24,
+                    size: 9.5,
+                    font: fuentes.regular,
+                    color: PDFLib.rgb(0.38, 0.45, 0.52)
+                }
+            );
+
+
+            return {
+                pagina,
+                y: alto - margenSuperior - 58
+            };
+
+        };
+
+
+    let estado =
+        crearPagina();
+
+
+    const lineas =
+        String(
+            canto.letra ||
+            ""
+        )
+        .replace(/\r/g, "")
+        .split("\n")
+        .flatMap(
+            linea =>
+                appCorusCantoralV3814PartirLinea(
+                    linea,
+                    maximoCaracteres
+                )
+        );
+
+
+    lineas.forEach(
+        linea => {
+
+            if (
+                estado.y <
+                margenInferior
+            ) {
+
+                estado =
+                    crearPagina();
+
+            }
+
+
+            estado.pagina.drawText(
+                linea || " ",
+                {
+                    x: margenX,
+                    y: estado.y,
+                    size: tamano,
+                    font: fuentes.mono,
+                    color: PDFLib.rgb(0.06, 0.06, 0.06)
+                }
+            );
+
+
+            estado.y -=
+                interlineado;
+
+        }
+    );
+
+}
+
+
+async function appCorusCantoralV3814LogoBytes(
+    identidad
+) {
+
+    if (
+        identidad?.logoDataUrl &&
+        identidad.logoDataUrl.startsWith(
+            "data:image/"
+        )
+    ) {
+
+        const respuesta =
+            await fetch(
+                identidad.logoDataUrl
+            );
+
+
+        return {
+            bytes: await respuesta.arrayBuffer(),
+            mime: identidad.logoDataUrl.substring(5, identidad.logoDataUrl.indexOf(";"))
+        };
+
+    }
+
+
+    const respuesta =
+        await fetch(
+            APPCORUS_CANTORAL_LOGO_DEFAULT_V3814,
+            { cache: "no-store" }
+        );
+
+
+    return {
+        bytes: await respuesta.arrayBuffer(),
+        mime: respuesta.headers.get("content-type") || "image/png"
+    };
+
+}
+
+
+appCorusCantoralImprimirCompleto = async function() {
+
+    const ventana =
+        window.open(
+            "",
+            "_blank"
+        );
+
+
+    if (!ventana) {
+
+        alert(
+            "Permite ventanas emergentes para generar el Cantoral completo."
+        );
+
+        return;
+
+    }
+
+
+    ventana.document.write(`
+        <!doctype html>
+        <html lang="es">
+        <head>
+            <meta charset="utf-8">
+            <title>Generando Cantoral...</title>
+            <style>body{font-family:Arial,sans-serif;padding:40px;text-align:center;color:#17466d;background:#f6f9fc}strong{display:block;font-size:22px;margin-bottom:10px}p{color:#6d7c89}</style>
+        </head>
+        <body><strong>Generando Cantoral completo…</strong><p>Integrando históricos y cantos de este coro.</p></body>
+        </html>
+    `);
+    ventana.document.close();
+
+
+    try {
+
+        const PDFLib =
+            await appCorusCantoralV3814CargarPdfLib();
+
+
+        const identidad =
+            await appCorusCantoralV3814ObtenerIdentidad(
+                true
+            );
+
+
+        const color =
+            appCorusCantoralV3814RgbHex(
+                identidad.color,
+                PDFLib.rgb
+            );
+
+
+        const baseRespuesta =
+            await fetch(
+                APPCORUS_CANTORAL_PDF,
+                { cache: "no-store" }
+            );
+
+
+        if (!baseRespuesta.ok) {
+
+            throw new Error(
+                "No fue posible abrir el PDF histórico del Cantoral."
+            );
+
+        }
+
+
+        const base =
+            await PDFLib.PDFDocument.load(
+                await baseRespuesta.arrayBuffer()
+            );
+
+
+        const documento =
+            await PDFLib.PDFDocument.create();
+
+
+        documento.setTitle(
+            `Cantoral · ${identidad.nombreCoro || "AppCorus"}`
+        );
+
+
+        documento.setSubject(
+            "Cantoral generado por AppCorus"
+        );
+
+
+        const fuentes = {
+            regular: await documento.embedFont(PDFLib.StandardFonts.Helvetica),
+            bold: await documento.embedFont(PDFLib.StandardFonts.HelveticaBold),
+            mono: await documento.embedFont(PDFLib.StandardFonts.Courier)
+        };
+
+
+        const portada =
+            documento.addPage([
+                595.28,
+                841.89
+            ]);
+
+
+        portada.drawRectangle({
+            x: 0,
+            y: 0,
+            width: 595.28,
+            height: 841.89,
+            color: PDFLib.rgb(1, 1, 1)
+        });
+
+
+        portada.drawRectangle({
+            x: 0,
+            y: 811.89,
+            width: 595.28,
+            height: 30,
+            color: color
+        });
+
+
+        try {
+
+            const logo =
+                await appCorusCantoralV3814LogoBytes(
+                    identidad
+                );
+
+
+            const imagen =
+                /jpe?g/i.test(
+                    logo.mime
+                )
+                    ? await documento.embedJpg(logo.bytes)
+                    : await documento.embedPng(logo.bytes);
+
+
+            const escala =
+                Math.min(
+                    170 / imagen.width,
+                    170 / imagen.height
+                );
+
+
+            const dimensiones =
+                imagen.scale(
+                    escala
+                );
+
+
+            portada.drawImage(
+                imagen,
+                {
+                    x: (595.28 - dimensiones.width) / 2,
+                    y: 500,
+                    width: dimensiones.width,
+                    height: dimensiones.height
+                }
+            );
+
+        } catch(errorLogo) {
+
+            console.warn(
+                "No fue posible colocar el logo en el PDF:",
+                errorLogo
+            );
+
+        }
+
+
+        const tituloPortada =
+            "CANTORAL";
+
+
+        const anchoTituloPortada =
+            fuentes.bold.widthOfTextAtSize(
+                tituloPortada,
+                34
+            );
+
+
+        portada.drawText(
+            tituloPortada,
+            {
+                x: (595.28 - anchoTituloPortada) / 2,
+                y: 430,
+                size: 34,
+                font: fuentes.bold,
+                color: PDFLib.rgb(0.08, 0.2, 0.32)
+            }
+        );
+
+
+        const nombreCoro =
+            identidad.nombreCoro ||
+            "AppCorus";
+
+
+        const anchoNombre =
+            fuentes.bold.widthOfTextAtSize(
+                nombreCoro,
+                18
+            );
+
+
+        portada.drawText(
+            nombreCoro,
+            {
+                x: Math.max(40, (595.28 - anchoNombre) / 2),
+                y: 395,
+                size: 18,
+                font: fuentes.bold,
+                color: color
+            }
+        );
+
+
+        const subtitulo =
+            "Históricos + cantos globales + cantos del coro";
+
+
+        const anchoSubtitulo =
+            fuentes.regular.widthOfTextAtSize(
+                subtitulo,
+                11
+            );
+
+
+        portada.drawText(
+            subtitulo,
+            {
+                x: Math.max(40, (595.28 - anchoSubtitulo) / 2),
+                y: 368,
+                size: 11,
+                font: fuentes.regular,
+                color: PDFLib.rgb(0.4, 0.47, 0.54)
+            }
+        );
+
+
+        const sobrescrituras =
+            APPCORUS_CANTORAL
+                .filter(
+                    canto =>
+                        appCorusCantoralV3813EsHistorico(canto) &&
+                        canto.sobrescrituraCantoral &&
+                        String(canto.letra || "").trim()
+                );
+
+
+        const reemplazos =
+            new Map();
+
+
+        sobrescrituras.forEach(
+            canto => {
+
+                const paginas =
+                    appCorusCantoralObtenerPaginas(
+                        canto
+                    );
+
+
+                if (!paginas.length) {
+
+                    return;
+
+                }
+
+
+                reemplazos.set(
+                    paginas[0],
+                    {
+                        canto,
+                        paginas
+                    }
+                );
+
+            }
+        );
+
+
+        let numeroPagina =
+            2;
+
+
+        while (
+            numeroPagina <=
+            base.getPageCount()
+        ) {
+
+            const reemplazo =
+                reemplazos.get(
+                    numeroPagina
+                );
+
+
+            if (reemplazo) {
+
+                appCorusCantoralV3814AgregarCantoPdf(
+                    documento,
+                    reemplazo.canto,
+                    fuentes,
+                    color,
+                    PDFLib
+                );
+
+
+                numeroPagina =
+                    Math.max(
+                        ...reemplazo.paginas
+                    ) + 1;
+
+
+                continue;
+
+            }
+
+
+            const [paginaCopiada] =
+                await documento.copyPages(
+                    base,
+                    [numeroPagina - 1]
+                );
+
+
+            documento.addPage(
+                paginaCopiada
+            );
+
+
+            numeroPagina++;
+
+        }
+
+
+        const dinamicos =
+            APPCORUS_CANTORAL
+                .filter(
+                    canto =>
+                        !appCorusCantoralV3813EsHistorico(canto) &&
+                        String(canto.origen || "").toLowerCase() === "app"
+                )
+                .sort(
+                    (a, b) =>
+                        String(a.titulo || "").localeCompare(
+                            String(b.titulo || ""),
+                            "es",
+                            { sensitivity: "base" }
+                        )
+                );
+
+
+        if (dinamicos.length) {
+
+            const separador =
+                documento.addPage([
+                    595.28,
+                    841.89
+                ]);
+
+
+            separador.drawRectangle({
+                x: 0,
+                y: 811.89,
+                width: 595.28,
+                height: 30,
+                color: color
+            });
+
+
+            separador.drawText(
+                "Cantos agregados en AppCorus",
+                {
+                    x: 54,
+                    y: 450,
+                    size: 25,
+                    font: fuentes.bold,
+                    color: PDFLib.rgb(0.08, 0.2, 0.32)
+                }
+            );
+
+
+            separador.drawText(
+                "Incluye cantos globales y los registrados para este coro.",
+                {
+                    x: 54,
+                    y: 418,
+                    size: 11,
+                    font: fuentes.regular,
+                    color: PDFLib.rgb(0.4, 0.47, 0.54)
+                }
+            );
+
+
+            dinamicos.forEach(
+                canto =>
+                    appCorusCantoralV3814AgregarCantoPdf(
+                        documento,
+                        canto,
+                        fuentes,
+                        color,
+                        PDFLib
+                    )
+            );
+
+        }
+
+
+        const bytes =
+            await documento.save();
+
+
+        const blob =
+            new Blob(
+                [bytes],
+                {
+                    type: "application/pdf"
+                }
+            );
+
+
+        const url =
+            URL.createObjectURL(
+                blob
+            );
+
+
+        ventana.location.replace(
+            url
+        );
+
+
+        setTimeout(
+            () => URL.revokeObjectURL(url),
+            5 * 60 * 1000
+        );
+
+    } catch(error) {
+
+        console.error(
+            "Error generando Cantoral completo:",
+            error
+        );
+
+
+        ventana.document.open();
+        ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Error</title></head><body style="font-family:Arial;padding:30px"><h2>No fue posible generar el Cantoral completo.</h2><p>${escaparHtml(error.message || "Intenta nuevamente.")}</p></body></html>`);
+        ventana.document.close();
+
+    }
+
+};
+
+
+const appCorusRenderizarCantosV3814Base =
+    renderizarCantos;
+
+
+renderizarCantos = function(
+    data
+) {
+
+    const resultado =
+        appCorusRenderizarCantosV3814Base(
+            data
+        );
+
+
+    appCorusCantoralV3814BotonIdentidad();
+
+
+    setTimeout(
+        () => appCorusCantoralV3814AplicarIdentidad(),
+        0
+    );
+
+
+    return resultado;
+
+};
+
+
+console.log(
+    "✅ AppCorus V3.8.1.4 - Cantoral completo, identidad por coro, edición precargada y acciones en índice"
+);
