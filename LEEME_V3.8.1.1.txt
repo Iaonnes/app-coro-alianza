@@ -1,0 +1,26 @@
+APPCORUS V3.8.1.1
+
+CAMBIOS
+- Los cantos nuevos (Cantoral_App) pueden editarse desde el visor del Cantoral.
+- Los cantos nuevos pueden eliminarse según permisos; la eliminación es lógica (activo=false).
+- Coordinador de coro: edita/elimina únicamente cantos CORO de su propio coro.
+- Coordinador General: edita/elimina cantos GLOBAL.
+- Superadministrador: puede gestionar cualquier canto dinámico.
+- Los cantos históricos C001-C165 del PDF no se editan ni eliminan desde esta pantalla.
+- Se agrega “+ Nuevo canto” directamente en el visor y después de guardar un canto.
+- El formulario de captura/edición se reorganiza por secciones: Identificación, Clasificación, Letra/acordes y Multimedia.
+- Se agrega siempre “Índice del Cantoral” para evitar quedar atrapado en la pantalla administrativa.
+- Después de guardar se puede Ver canto, Agregar otro o volver al Índice.
+- Se conserva V3.8.1.0: cantos nuevos disponibles al crear/editar esquemas.
+
+INSTALACIÓN
+1. En GitHub reemplazar únicamente:
+   - index.html
+   - version.json
+   - firebase-messaging-sw.js
+   - js/app.js
+   - js/boot.js
+2. En Apps Script reemplazar Código.gs por:
+   Codigo_AppCorus_v3.8.1.1_Cantoral_Editar_Eliminar.gs
+3. Guardar y publicar Nueva versión de la implementación existente.
+4. No cambiar URL ni cliente OAuth.
