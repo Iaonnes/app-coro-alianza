@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.8.1.1";
+    "appcorus-shell-v3.8.1.2";
 
 
 const APPCORUS_SHELL = [

@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.1.1",
-  "revision": "3.8.1.1",
+  "version": "V3.8.1.2",
+  "revision": "3.8.1.2",
   "fecha": "2026-12-03",
   "descripcion": "Administración del Cantoral: editar/eliminar cantos, captura UX mejorada, nuevo canto y retorno seguro al índice."
 }

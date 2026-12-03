@@ -1,0 +1,28 @@
+APPCORUS V3.8.1.2
+
+CORRECCIÓN: PERMISOS Y ACCIONES DEL CANTORAL
+
+Cambios:
+- Superadministrador puede editar y eliminar cualquier canto dinámico de Cantoral_App.
+- Coordinador General puede editar y eliminar cantos GLOBAL.
+- Coordinador de coro puede editar y eliminar cantos CORO de su propio coro.
+- El Cantoral usa siempre la sesión vigente como fuente de permisos; ya no depende de un adminUsuario obsoleto.
+- En Editar canto se muestran acciones claras arriba y abajo:
+  * Guardar cambios
+  * Eliminar canto
+  * Cancelar
+  * Índice del Cantoral
+  * Nuevo canto
+- Al cancelar o volver al índice se reconstruye el índice del Cantoral actualizado.
+- Se conservan todos los cambios de V3.8.1.0 y V3.8.1.1, incluidos cantos nuevos disponibles en Nuevo/Editar esquema.
+- Los cantos históricos C001-C165 siguen protegidos: no se editan ni eliminan desde esta interfaz.
+
+INSTALACIÓN
+Reemplazar SOLO estos archivos en GitHub:
+- index.html
+- version.json
+- firebase-messaging-sw.js
+- js/app.js
+- js/boot.js
+
+No requiere cambios en Código.gs si ya instalaste el backend de V3.8.1.1.

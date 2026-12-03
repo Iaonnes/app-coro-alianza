@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 1,
-    build: 1
+    build: 2
 };
 
 function obtenerVersionAppCorus() {
@@ -21796,18 +21796,53 @@ function appCorusCantoralV3811InyectarEstilos() {
     document.head.appendChild(style);
 }
 
-function appCorusCantoralV3811EsGeneral() {
-    const perfil = String((adminUsuario || appCorusUsuarioActual)?.perfil || "").trim().toUpperCase();
-    return perfil === "COORDINADOR_GENERAL" || (!appCorusV3801EsSuper(adminUsuario || appCorusUsuarioActual) && esAdministradorGeneral(adminUsuario || appCorusUsuarioActual));
+function appCorusCantoralV3812ContextoAdmin() {
+    // La sesión vigente es la fuente de verdad. Esto evita usar adminUsuario
+    // obsoleto después de restaurar sesión o cambiar de contexto como Superadmin.
+    const sesion = typeof appCorusV38SincronizarGlobals === "function"
+        ? appCorusV38SincronizarGlobals()
+        : (typeof appCorusV38LeerSesion === "function" ? appCorusV38LeerSesion() : null);
+
+    const usuario = sesion?.usuario || appCorusUsuarioActual || adminUsuario || null;
+    const credential = sesion?.sessionToken || adminCredential || "";
+
+    if (usuario && credential) {
+        appCorusUsuarioActual = usuario;
+        adminUsuario = usuario;
+        adminCredential = credential;
+    }
+
+    return { sesion, usuario, credential };
+}
+
+function appCorusCantoralV3811EsGeneral(usuario = null) {
+    const actual = usuario || appCorusCantoralV3812ContextoAdmin().usuario || {};
+    const perfil = String(actual?.perfil || "").trim().toUpperCase();
+    if (perfil === "COORDINADOR_GENERAL") return true;
+    if (appCorusV3801EsSuper(actual)) return false;
+    return esAdministradorGeneral(actual);
 }
 
 function appCorusCantoralV3811PuedeGestionar(canto) {
-    if (!canto || canto.origen !== "app" || !adminUsuario || !adminCredential) return false;
-    const usuario = adminUsuario || appCorusUsuarioActual || {};
+    if (!canto || String(canto.origen || "").toLowerCase() !== "app") return false;
+
+    const { usuario, credential } = appCorusCantoralV3812ContextoAdmin();
+    if (!usuario || !credential) return false;
+
+    // Superadministrador: control total sobre cualquier canto dinámico.
     if (appCorusV3801EsSuper(usuario)) return true;
+
     const alcance = String(canto.alcance || "").trim().toUpperCase();
-    if (appCorusCantoralV3811EsGeneral()) return alcance === "GLOBAL";
-    return alcance === "CORO" && String(canto.idCoro || "").trim() === String(usuario.idCoro || "").trim();
+    const idCoroCanto = String(canto.idCoro || canto.id_coro || "").trim().toUpperCase();
+    const idCoroUsuario = String(usuario.idCoro || "").trim().toUpperCase();
+
+    // Coordinador General: administra únicamente el Cantoral GLOBAL.
+    if (appCorusCantoralV3811EsGeneral(usuario)) {
+        return alcance === "GLOBAL";
+    }
+
+    // Coordinador de coro: administra únicamente cantos de su propio coro.
+    return alcance === "CORO" && Boolean(idCoroUsuario) && idCoroCanto === idCoroUsuario;
 }
 
 async function appCorusCantoralV3811IrIndice() {
@@ -21833,8 +21868,12 @@ async function appCorusCantoralV3811IrIndice() {
 function appCorusCantoralV3811Formulario(canto = null) {
     appCorusCantoralV3811InyectarEstilos();
     const modoEditar = Boolean(canto && canto.origen === "app");
-    const general = esAdministradorGeneral(adminUsuario);
-    const destino = general ? "Cantoral General · visible para todos los coros" : `Cantoral de ${adminUsuario?.nombreCoro || "tu coro"}`;
+    const { usuario } = appCorusCantoralV3812ContextoAdmin();
+    const esSuper = appCorusV3801EsSuper(usuario || {});
+    const general = appCorusCantoralV3811EsGeneral(usuario);
+    const destino = general
+        ? "Cantoral General · visible para todos los coros"
+        : (esSuper ? "Cantoral · Superadministración" : `Cantoral de ${usuario?.nombreCoro || "tu coro"}`);
     const titulo = modoEditar ? `Editar ${canto.codigo}` : "Agregar canto";
     const codigo = modoEditar ? canto.codigo : "Automático";
 
@@ -21846,8 +21885,11 @@ function appCorusCantoralV3811Formulario(canto = null) {
             <p>${escaparHtml(destino)}. ${modoEditar ? "Actualiza únicamente lo necesario." : "El código se asigna automáticamente al guardar."}</p>
           </div>
           <div class="v3811-admin-nav">
-            <button id="v3811CantoralIndice" type="button" class="v3811-btn">← Índice del Cantoral</button>
-            ${modoEditar ? `<button id="v3811CantoralNuevo" type="button" class="v3811-btn primary">＋ Nuevo canto</button>` : ""}
+            <button id="v3811CantoralIndice" type="button" class="v3811-btn">← Índice</button>
+            <button id="adminCantoCancelarTop" type="button" class="v3811-btn">Cancelar</button>
+            ${modoEditar ? `<button id="adminCantoEliminarTop" type="button" class="v3811-btn danger">🗑 Eliminar</button>` : ""}
+            <button id="adminCantoGuardarTop" form="formAdminCanto" type="submit" class="v3811-btn primary">${modoEditar ? "Guardar cambios" : "Guardar canto"}</button>
+            ${modoEditar ? `<button id="v3811CantoralNuevo" type="button" class="v3811-btn">＋ Nuevo canto</button>` : ""}
           </div>
         </div>
 
@@ -21881,7 +21923,8 @@ function appCorusCantoralV3811Formulario(canto = null) {
             <label class="v3811-field"><span>Video de YouTube <em>Opcional</em></span><input id="adminCantoVideo" type="url" inputmode="url" value="${escaparHtml(canto?.urlVideo || "")}" placeholder="https://youtu.be/..."><small class="admin-canto-error" id="adminCantoVideoError"></small></label>
             <div id="adminCantoMensaje" class="admin-canto-mensaje" hidden></div>
             <div class="v3811-form-actions">
-              <button id="adminCantoCancelar" type="button" class="v3811-btn">Volver al índice</button>
+              <button id="adminCantoCancelar" type="button" class="v3811-btn">Cancelar</button>
+              ${modoEditar ? `<button id="adminCantoEliminarForm" type="button" class="v3811-btn danger">🗑 Eliminar canto</button>` : ""}
               <button id="adminCantoGuardar" type="submit" class="v3811-btn primary">${modoEditar ? "Guardar cambios" : "Guardar canto"}</button>
             </div>
           </section>
@@ -21891,7 +21934,8 @@ function appCorusCantoralV3811Formulario(canto = null) {
 
 // Sustituye el formulario anterior por una captura más clara y permite edición.
 abrirAdminCantoral = async function(codigoEditar = "") {
-    if (!adminUsuario || !adminCredential) { abrirAccesoAdministracion(); return; }
+    const contexto = appCorusCantoralV3812ContextoAdmin();
+    if (!contexto.usuario || !contexto.credential || !appCorusV38EsAdmin(contexto.usuario)) { abrirAccesoAdministracion(); return; }
     let canto = null;
     const codigo = String(codigoEditar || "").trim().toUpperCase();
     if (codigo) {
@@ -21914,12 +21958,17 @@ abrirAdminCantoral = async function(codigoEditar = "") {
     seccion.innerHTML = appCorusCantoralV3811Formulario(canto);
     document.getElementById("v3811CantoralIndice")?.addEventListener("click", appCorusCantoralV3811IrIndice);
     document.getElementById("adminCantoCancelar")?.addEventListener("click", appCorusCantoralV3811IrIndice);
+    document.getElementById("adminCantoCancelarTop")?.addEventListener("click", appCorusCantoralV3811IrIndice);
     document.getElementById("v3811CantoralNuevo")?.addEventListener("click", () => abrirAdminCantoral());
+    document.getElementById("adminCantoEliminarTop")?.addEventListener("click", () => canto && appCorusCantoralV3811Eliminar(canto.codigo));
+    document.getElementById("adminCantoEliminarForm")?.addEventListener("click", () => canto && appCorusCantoralV3811Eliminar(canto.codigo));
     document.getElementById("formAdminCanto")?.addEventListener("submit", appCorusCantoralV3811Guardar);
 };
 
 async function appCorusCantoralV3811Guardar(event) {
     event.preventDefault();
+    const contexto = appCorusCantoralV3812ContextoAdmin();
+    if (!contexto.usuario || !contexto.credential) { abrirAccesoAdministracion(); return; }
     const form = event.currentTarget;
     const modoEditar = form?.dataset?.modo === "editar";
     const codigo = String(form?.dataset?.codigo || "").trim().toUpperCase();
@@ -21944,7 +21993,7 @@ async function appCorusCantoralV3811Guardar(event) {
     try {
         const respuesta = await fetch(URL_API,{method:"POST",cache:"no-store",body:JSON.stringify({
             accion: modoEditar ? "editarCantoCantoral" : "crearCantoCantoral",
-            credential:adminCredential,
+            credential:contexto.credential,
             canto:{ codigo, titulo, tiempo, momento, clasificacion, letra, urlVideo }
         })});
         const resultado = await respuesta.json();
@@ -21972,11 +22021,13 @@ async function appCorusCantoralV3811Guardar(event) {
 }
 
 async function appCorusCantoralV3811Eliminar(codigo) {
+    const contexto = appCorusCantoralV3812ContextoAdmin();
+    if (!contexto.usuario || !contexto.credential) { abrirAccesoAdministracion(); return; }
     const canto = APPCORUS_CANTORAL.find(x => String(x.codigo || "").toUpperCase() === String(codigo || "").toUpperCase());
     if (!canto || !appCorusCantoralV3811PuedeGestionar(canto)) { alert("No tienes permiso para eliminar este canto."); return; }
     if (!window.confirm(`¿Eliminar ${canto.codigo} · ${canto.titulo}?\n\nSe quitará del Cantoral y de los esquemas nuevos. Los esquemas históricos conservarán el nombre del canto.`)) return;
     try {
-        const respuesta = await fetch(URL_API,{method:"POST",cache:"no-store",body:JSON.stringify({accion:"eliminarCantoCantoral",credential:adminCredential,codigo:canto.codigo})});
+        const respuesta = await fetch(URL_API,{method:"POST",cache:"no-store",body:JSON.stringify({accion:"eliminarCantoCantoral",credential:contexto.credential,codigo:canto.codigo})});
         const resultado = await respuesta.json();
         if (!resultado.ok) throw new Error(resultado.error || "No fue posible eliminar el canto.");
         invalidarDatosApp();
@@ -22007,4 +22058,10 @@ appCorusCantoralAbrir = function(codigo) {
     }
 };
 
-console.log("✅ AppCorus V3.8.1.1 - Cantoral editable, eliminable, captura UX y retorno al índice");
+// V3.8.1.2: el estado administrativo del Cantoral usa siempre la sesión vigente.
+appCorusCantoralEsAdminActivo = function() {
+    const { usuario, credential } = appCorusCantoralV3812ContextoAdmin();
+    return Boolean(usuario && credential && appCorusV38EsAdmin(usuario));
+};
+
+console.log("✅ AppCorus V3.8.1.2 - permisos Cantoral sincronizados para Coordinador, General y Superadmin");
