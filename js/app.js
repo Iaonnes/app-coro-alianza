@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 1,
-    build: 2
+    build: 3
 };
 
 function obtenerVersionAppCorus() {
@@ -22058,10 +22058,654 @@ appCorusCantoralAbrir = function(codigo) {
     }
 };
 
-// V3.8.1.2: el estado administrativo del Cantoral usa siempre la sesión vigente.
+// V3.8.1.3: el estado administrativo del Cantoral usa siempre la sesión vigente.
 appCorusCantoralEsAdminActivo = function() {
     const { usuario, credential } = appCorusCantoralV3812ContextoAdmin();
     return Boolean(usuario && credential && appCorusV38EsAdmin(usuario));
 };
 
-console.log("✅ AppCorus V3.8.1.2 - permisos Cantoral sincronizados para Coordinador, General y Superadmin");
+console.log("✅ AppCorus V3.8.1.3 - permisos Cantoral sincronizados para Coordinador, General y Superadmin");
+
+
+// ======================================================
+// APPCORUS V3.8.1.3 - CANTORAL ADMIN + IMPRESIÓN
+// ======================================================
+// - Los cantos históricos C001-C165 conservan siempre su página del PDF.
+// - Coordinadores pueden crear una personalización para su coro.
+// - Coordinador General administra la personalización GLOBAL.
+// - Superadministrador puede gestionar cualquier personalización visible.
+// - Imprimir un canto histórico imprime UNA sola página del PDF.
+// - El índice permite abrir el PDF completo para imprimir el cantoral físico.
+// ======================================================
+
+const appCorusCantoralHistoricoBaseV3813 = new Map(
+    APPCORUS_CANTORAL
+        .filter(canto => Number(canto?.paginaPdf || 0) > 0)
+        .map(canto => [
+            String(canto.codigo || "").trim().toUpperCase(),
+            JSON.parse(JSON.stringify(canto))
+        ])
+);
+
+function appCorusCantoralV3813EsHistorico(canto) {
+    const codigo = String(canto?.codigo || canto || "").trim().toUpperCase();
+    return appCorusCantoralHistoricoBaseV3813.has(codigo);
+}
+
+function appCorusCantoralV3813RestaurarBaseEnMemoria() {
+    for (let indice = APPCORUS_CANTORAL.length - 1; indice >= 0; indice -= 1) {
+        const canto = APPCORUS_CANTORAL[indice];
+        if (String(canto?.origen || "").toLowerCase() === "app") {
+            APPCORUS_CANTORAL.splice(indice, 1);
+        }
+    }
+
+    appCorusCantoralHistoricoBaseV3813.forEach((original, codigo) => {
+        const actual = APPCORUS_CANTORAL.find(
+            canto => String(canto.codigo || "").trim().toUpperCase() === codigo
+        );
+        if (actual) {
+            Object.keys(actual).forEach(clave => delete actual[clave]);
+            Object.assign(actual, JSON.parse(JSON.stringify(original)));
+        }
+    });
+
+    if (appCorusCantoralDinamicos?.clear) {
+        appCorusCantoralDinamicos.clear();
+    }
+}
+
+appCorusCantoralV3808LimpiarDinamicos = function() {
+    appCorusCantoralV3813RestaurarBaseEnMemoria();
+};
+
+const appCorusCantoralIntegrarDinamicosV3813Base = appCorusCantoralIntegrarDinamicos;
+appCorusCantoralIntegrarDinamicos = function(data) {
+    appCorusCantoralIntegrarDinamicosV3813Base(data || {});
+
+    const lista = Array.isArray(data?.cantoral) ? data.cantoral : [];
+
+    lista.forEach(item => {
+        const codigo = String(item?.codigo || "").trim().toUpperCase();
+        const original = appCorusCantoralHistoricoBaseV3813.get(codigo);
+        if (!original) return;
+
+        const canto = APPCORUS_CANTORAL.find(
+            actual => String(actual.codigo || "").trim().toUpperCase() === codigo
+        );
+        if (!canto) return;
+
+        canto.pagina = original.pagina;
+        canto.paginaPdf = original.paginaPdf;
+        canto.origen = "pdf";
+        canto.sobrescrituraCantoral = true;
+        canto.alcance = String(item.alcance || "").trim().toUpperCase();
+        canto.idCoro = String(item.idCoro || "").trim().toUpperCase();
+    });
+};
+
+appCorusCantoralV3811PuedeGestionar = function(canto) {
+    if (!canto) return false;
+
+    const { usuario, credential } = appCorusCantoralV3812ContextoAdmin();
+    if (!usuario || !credential || !appCorusV38EsAdmin(usuario)) return false;
+
+    if (appCorusCantoralV3813EsHistorico(canto)) {
+        return true;
+    }
+
+    if (String(canto.origen || "").toLowerCase() !== "app") return false;
+
+    if (appCorusV3801EsSuper(usuario)) return true;
+
+    const alcance = String(canto.alcance || "").trim().toUpperCase();
+    const idCoroCanto = String(canto.idCoro || canto.id_coro || "").trim().toUpperCase();
+    const idCoroUsuario = String(usuario.idCoro || "").trim().toUpperCase();
+
+    if (appCorusCantoralV3811EsGeneral(usuario)) {
+        return alcance === "GLOBAL";
+    }
+
+    return alcance === "CORO" && Boolean(idCoroUsuario) && idCoroCanto === idCoroUsuario;
+};
+
+function appCorusCantoralV3813PuedeRestaurarHistorico(canto) {
+    if (!appCorusCantoralV3813EsHistorico(canto) || !canto?.sobrescrituraCantoral) {
+        return false;
+    }
+
+    const { usuario } = appCorusCantoralV3812ContextoAdmin();
+    if (!usuario) return false;
+
+    const alcance = String(canto.alcance || "").trim().toUpperCase();
+    const idCoroCanto = String(canto.idCoro || "").trim().toUpperCase();
+
+    if (appCorusV3801EsSuper(usuario)) {
+        return alcance === "GLOBAL" || alcance === "CORO";
+    }
+
+    if (appCorusCantoralV3811EsGeneral(usuario)) {
+        return alcance === "GLOBAL";
+    }
+
+    return alcance === "CORO" &&
+        idCoroCanto === String(usuario.idCoro || "").trim().toUpperCase();
+}
+
+appCorusCantoralV3811Formulario = function(canto = null) {
+    appCorusCantoralV3811InyectarEstilos();
+
+    const modoEditar = Boolean(canto && canto.codigo);
+    const esHistorico = modoEditar && appCorusCantoralV3813EsHistorico(canto);
+    const puedeRestaurar = esHistorico && appCorusCantoralV3813PuedeRestaurarHistorico(canto);
+    const { usuario } = appCorusCantoralV3812ContextoAdmin();
+    const esSuper = appCorusV3801EsSuper(usuario || {});
+    const general = appCorusCantoralV3811EsGeneral(usuario);
+
+    const destino = esSuper
+        ? "Cantoral · Superadministración"
+        : general
+            ? "Cantoral General · visible para todos los coros"
+            : `Cantoral de ${usuario?.nombreCoro || "tu coro"}`;
+
+    const titulo = modoEditar ? `Editar ${canto.codigo}` : "Agregar canto";
+    const codigo = modoEditar ? canto.codigo : "Automático";
+    const tiempoSeleccionado = (canto?.tiempos || [])[0] || canto?.tiempo || "";
+    const momentoSeleccionado = (canto?.momentos || [])[0] || canto?.momento || "";
+    const textoEliminar = esHistorico ? "↩ Restaurar original" : "🗑 Eliminar canto";
+
+    return `
+      <div class="admin-eventos admin-cantoral appcorus-cantoral-admin-v3811">
+        <div class="v3811-admin-top">
+          <div>
+            <h2>🎵 ${escaparHtml(titulo)}</h2>
+            <p>${escaparHtml(destino)}. ${
+                esHistorico
+                    ? "La hoja original del PDF se conserva; aquí modificas su ficha de AppCorus."
+                    : modoEditar
+                        ? "Actualiza únicamente lo necesario."
+                        : "El código se asigna automáticamente al guardar."
+            }</p>
+          </div>
+          <div class="v3811-admin-nav">
+            <button id="v3811CantoralIndice" type="button" class="v3811-btn">← Índice</button>
+            <button id="adminCantoCancelarTop" type="button" class="v3811-btn">Cancelar</button>
+            ${puedeRestaurar ? `<button id="adminCantoEliminarTop" type="button" class="v3811-btn danger">${textoEliminar}</button>` : ""}
+            ${modoEditar && !esHistorico ? `<button id="adminCantoEliminarTop" type="button" class="v3811-btn danger">${textoEliminar}</button>` : ""}
+            <button id="adminCantoGuardarTop" form="formAdminCanto" type="submit" class="v3811-btn primary">${modoEditar ? "Guardar cambios" : "Guardar canto"}</button>
+            ${modoEditar ? `<button id="v3811CantoralNuevo" type="button" class="v3811-btn">＋ Nuevo canto</button>` : ""}
+          </div>
+        </div>
+
+        <form
+          id="formAdminCanto"
+          class="v3811-canto-form"
+          data-modo="${modoEditar ? "editar" : "crear"}"
+          data-codigo="${escaparHtml(modoEditar ? canto.codigo : "")}"
+          data-historico="${esHistorico ? "1" : "0"}"
+          data-alcance="${escaparHtml(canto?.alcance || "")}"
+          data-id-coro="${escaparHtml(canto?.idCoro || "")}"
+          novalidate>
+
+          <section class="v3811-form-card">
+            <h3>1. Identificación</h3>
+            <p>Nombre y código del canto.</p>
+            <div class="v3811-code-card"><span>Código</span><strong>${escaparHtml(codigo)}</strong></div>
+            <div class="v3811-form-grid one" style="margin-top:16px">
+              <label class="v3811-field">
+                <span>Título <b>Obligatorio</b></span>
+                <input id="adminCantoTitulo" type="text" maxlength="160" autocomplete="off" value="${escaparHtml(canto?.titulo || "")}" placeholder="Ej. Pescador de hombres">
+                <small class="admin-canto-error" id="adminCantoTituloError"></small>
+              </label>
+            </div>
+          </section>
+
+          <section class="v3811-form-card">
+            <h3>2. Clasificación</h3>
+            <p>Ayuda a encontrar el canto y a mostrarlo en el momento correcto del esquema.</p>
+            <div class="v3811-form-grid">
+              <label class="v3811-field">
+                <span>Tiempo litúrgico <b>Obligatorio</b></span>
+                <select id="adminCantoTiempo"><option value="">Selecciona</option>${appCorusCantoralOpciones(APPCORUS_CANTORAL_TIEMPOS,tiempoSeleccionado)}</select>
+                <small class="admin-canto-error" id="adminCantoTiempoError"></small>
+              </label>
+              <label class="v3811-field">
+                <span>Momento de la misa <b>Obligatorio</b></span>
+                <select id="adminCantoMomento"><option value="">Selecciona</option>${appCorusCantoralOpciones(APPCORUS_CANTORAL_MOMENTOS_ALTA,momentoSeleccionado)}</select>
+                <small class="admin-canto-error" id="adminCantoMomentoError"></small>
+              </label>
+            </div>
+            <div class="v3811-form-grid one" style="margin-top:16px">
+              <label class="v3811-field">
+                <span>También es <em>Opcional</em></span>
+                <select id="adminCantoClasificacion">${appCorusCantoralOpciones(APPCORUS_CANTORAL_CLASIFICACIONES,canto?.clasificacion || "Ninguna")}</select>
+                <small>Alabanza, Adoración, Mariano, Espíritu Santo, etc.</small>
+              </label>
+            </div>
+          </section>
+
+          <section class="v3811-form-card">
+            <h3>3. Letra y acordes</h3>
+            <p>${
+                esHistorico
+                    ? "Opcional para cantos históricos: la hoja visible e impresa seguirá siendo la página original del PDF."
+                    : "Conserva saltos de línea y acordes tal como deben verse para los músicos."
+            }</p>
+            <label class="v3811-field">
+              <span>Letra y acordes ${esHistorico ? "<em>Opcional</em>" : "<b>Obligatorio</b>"}</span>
+              <textarea id="adminCantoLetra" placeholder="Pega aquí la letra y los acordes...">${escaparHtml(canto?.letra || "")}</textarea>
+              <small class="admin-canto-error" id="adminCantoLetraError"></small>
+            </label>
+          </section>
+
+          <section class="v3811-form-card">
+            <h3>4. Multimedia</h3>
+            <p>El video es opcional y puede agregarse después.</p>
+            <label class="v3811-field">
+              <span>Video de YouTube <em>Opcional</em></span>
+              <input id="adminCantoVideo" type="url" inputmode="url" value="${escaparHtml(canto?.urlVideo || "")}" placeholder="https://youtu.be/...">
+              <small class="admin-canto-error" id="adminCantoVideoError"></small>
+            </label>
+            <div id="adminCantoMensaje" class="admin-canto-mensaje" hidden></div>
+            <div class="v3811-form-actions">
+              <button id="adminCantoCancelar" type="button" class="v3811-btn">Cancelar</button>
+              ${puedeRestaurar ? `<button id="adminCantoEliminarForm" type="button" class="v3811-btn danger">${textoEliminar}</button>` : ""}
+              ${modoEditar && !esHistorico ? `<button id="adminCantoEliminarForm" type="button" class="v3811-btn danger">${textoEliminar}</button>` : ""}
+              <button id="adminCantoGuardar" type="submit" class="v3811-btn primary">${modoEditar ? "Guardar cambios" : "Guardar canto"}</button>
+            </div>
+          </section>
+        </form>
+      </div>`;
+};
+
+abrirAdminCantoral = async function(codigoEditar = "") {
+    const contexto = appCorusCantoralV3812ContextoAdmin();
+
+    if (!contexto.usuario || !contexto.credential || !appCorusV38EsAdmin(contexto.usuario)) {
+        abrirAccesoAdministracion();
+        return;
+    }
+
+    let canto = null;
+    const codigo = String(codigoEditar || "").trim().toUpperCase();
+
+    if (codigo) {
+        try {
+            invalidarDatosApp();
+            const data = await obtenerDatosApp(true);
+            appCorusCantoralEnriquecerBase();
+            appCorusCantoralIntegrarDinamicos(data || {});
+            canto = APPCORUS_CANTORAL.find(
+                item => String(item.codigo || "").trim().toUpperCase() === codigo
+            ) || null;
+        } catch(error) {
+            console.warn("No fue posible refrescar el canto antes de editar:", error);
+        }
+
+        if (!canto || !appCorusCantoralV3811PuedeGestionar(canto)) {
+            alert("No tienes permiso para editar este canto.");
+            return;
+        }
+    }
+
+    mostrarSeccion("administracion");
+
+    const seccion = document.getElementById("administracion");
+    if (!seccion) return;
+
+    seccion.innerHTML = appCorusCantoralV3811Formulario(canto);
+
+    document.getElementById("v3811CantoralIndice")?.addEventListener("click", appCorusCantoralV3811IrIndice);
+    document.getElementById("adminCantoCancelar")?.addEventListener("click", appCorusCantoralV3811IrIndice);
+    document.getElementById("adminCantoCancelarTop")?.addEventListener("click", appCorusCantoralV3811IrIndice);
+    document.getElementById("v3811CantoralNuevo")?.addEventListener("click", () => abrirAdminCantoral());
+    document.getElementById("adminCantoEliminarTop")?.addEventListener("click", () => canto && appCorusCantoralV3811Eliminar(canto.codigo));
+    document.getElementById("adminCantoEliminarForm")?.addEventListener("click", () => canto && appCorusCantoralV3811Eliminar(canto.codigo));
+    document.getElementById("formAdminCanto")?.addEventListener("submit", appCorusCantoralV3811Guardar);
+};
+
+appCorusCantoralV3811Guardar = async function(event) {
+    event.preventDefault();
+
+    const contexto = appCorusCantoralV3812ContextoAdmin();
+    if (!contexto.usuario || !contexto.credential) {
+        abrirAccesoAdministracion();
+        return;
+    }
+
+    const form = event.currentTarget;
+    const modoEditar = form?.dataset?.modo === "editar";
+    const esHistorico = form?.dataset?.historico === "1";
+    const codigo = String(form?.dataset?.codigo || "").trim().toUpperCase();
+    const alcanceObjetivo = String(form?.dataset?.alcance || "").trim().toUpperCase();
+    const idCoroObjetivo = String(form?.dataset?.idCoro || "").trim().toUpperCase();
+    const titulo = String(document.getElementById("adminCantoTitulo")?.value || "").trim();
+    const tiempo = String(document.getElementById("adminCantoTiempo")?.value || "").trim();
+    const momento = String(document.getElementById("adminCantoMomento")?.value || "").trim();
+    const clasificacion = String(document.getElementById("adminCantoClasificacion")?.value || "Ninguna").trim();
+    const letra = String(document.getElementById("adminCantoLetra")?.value || "").trim();
+    const urlVideo = String(document.getElementById("adminCantoVideo")?.value || "").trim();
+
+    ["adminCantoTitulo","adminCantoTiempo","adminCantoMomento","adminCantoLetra","adminCantoVideo"]
+        .forEach(id => appCorusCantoralErrorCampo(id, ""));
+
+    let primero = null;
+
+    if (!titulo) {
+        appCorusCantoralErrorCampo("adminCantoTitulo","Escribe el título del canto.");
+        primero ||= "adminCantoTitulo";
+    }
+    if (!tiempo) {
+        appCorusCantoralErrorCampo("adminCantoTiempo","Selecciona el tiempo litúrgico.");
+        primero ||= "adminCantoTiempo";
+    }
+    if (!momento) {
+        appCorusCantoralErrorCampo("adminCantoMomento","Selecciona el momento de la misa.");
+        primero ||= "adminCantoMomento";
+    }
+    if (!esHistorico && !letra) {
+        appCorusCantoralErrorCampo("adminCantoLetra","Pega la letra y los acordes del canto.");
+        primero ||= "adminCantoLetra";
+    }
+    if (!appCorusCantoralYoutubeValido(urlVideo)) {
+        appCorusCantoralErrorCampo("adminCantoVideo","Pega un enlace válido de YouTube o déjalo vacío.");
+        primero ||= "adminCantoVideo";
+    }
+
+    if (primero) {
+        document.getElementById(primero)?.focus();
+        document.getElementById(primero)?.scrollIntoView({behavior:"smooth",block:"center"});
+        return;
+    }
+
+    const boton = document.getElementById("adminCantoGuardar");
+    const mensaje = document.getElementById("adminCantoMensaje");
+
+    if (boton) {
+        boton.disabled = true;
+        boton.textContent = modoEditar ? "Guardando cambios..." : "Guardando...";
+    }
+
+    try {
+        const accion = esHistorico
+            ? "guardarCantoHistoricoCantoral"
+            : modoEditar
+                ? "editarCantoCantoral"
+                : "crearCantoCantoral";
+
+        const respuesta = await fetch(
+            URL_API,
+            {
+                method: "POST",
+                cache: "no-store",
+                body: JSON.stringify({
+                    accion,
+                    credential: contexto.credential,
+                    alcanceObjetivo,
+                    idCoroObjetivo,
+                    canto: {
+                        codigo,
+                        titulo,
+                        tiempo,
+                        momento,
+                        clasificacion,
+                        letra,
+                        urlVideo
+                    }
+                })
+            }
+        );
+
+        const resultado = await respuesta.json();
+        if (!resultado.ok) {
+            throw new Error(resultado.error || "No fue posible guardar el canto.");
+        }
+
+        const codigoResultado = String(resultado.codigo || codigo || "").trim().toUpperCase();
+
+        if (mensaje) {
+            mensaje.hidden = false;
+            mensaje.className = "admin-canto-mensaje v3811-success";
+            mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>¿Qué quieres hacer ahora?</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
+        }
+
+        invalidarDatosApp();
+        await obtenerDatosApp(true);
+
+        document.getElementById("v3811VerGuardado")?.addEventListener("click", async () => {
+            await appCorusCantoralV3811IrIndice();
+            setTimeout(() => appCorusCantoralAbrir(codigoResultado), 120);
+        });
+        document.getElementById("v3811OtroCanto")?.addEventListener("click", () => abrirAdminCantoral());
+        document.getElementById("v3811IndiceGuardado")?.addEventListener("click", appCorusCantoralV3811IrIndice);
+
+    } catch(error) {
+        console.error("Error guardando canto:", error);
+        if (mensaje) {
+            mensaje.hidden = false;
+            mensaje.className = "admin-canto-mensaje error";
+            mensaje.textContent = error.message || "No fue posible guardar el canto.";
+        }
+    } finally {
+        if (boton) {
+            boton.disabled = false;
+            boton.textContent = modoEditar ? "Guardar cambios" : "Guardar canto";
+        }
+    }
+};
+
+async function appCorusCantoralV3813RestaurarHistorico(canto) {
+    const contexto = appCorusCantoralV3812ContextoAdmin();
+    if (!contexto.usuario || !contexto.credential || !canto) return;
+
+    const confirmar = window.confirm(
+        `¿Restaurar ${canto.codigo} · ${canto.titulo}?\n\n` +
+        "Se quitará la personalización de AppCorus y volverá a mostrarse la ficha original del PDF."
+    );
+    if (!confirmar) return;
+
+    const respuesta = await fetch(
+        URL_API,
+        {
+            method: "POST",
+            cache: "no-store",
+            body: JSON.stringify({
+                accion: "restaurarCantoHistoricoCantoral",
+                credential: contexto.credential,
+                codigo: canto.codigo,
+                alcanceObjetivo: String(canto.alcance || "").trim().toUpperCase(),
+                idCoroObjetivo: String(canto.idCoro || "").trim().toUpperCase()
+            })
+        }
+    );
+
+    const resultado = await respuesta.json();
+    if (!resultado.ok) {
+        throw new Error(resultado.error || "No fue posible restaurar el canto.");
+    }
+
+    invalidarDatosApp();
+    await appCorusCantoralV3811IrIndice();
+};
+
+appCorusCantoralV3811Eliminar = async function(codigo) {
+    const contexto = appCorusCantoralV3812ContextoAdmin();
+    if (!contexto.usuario || !contexto.credential) {
+        abrirAccesoAdministracion();
+        return;
+    }
+
+    const canto = APPCORUS_CANTORAL.find(
+        item => String(item.codigo || "").trim().toUpperCase() === String(codigo || "").trim().toUpperCase()
+    );
+
+    if (!canto || !appCorusCantoralV3811PuedeGestionar(canto)) {
+        alert("No tienes permiso para gestionar este canto.");
+        return;
+    }
+
+    if (appCorusCantoralV3813EsHistorico(canto)) {
+        try {
+            await appCorusCantoralV3813RestaurarHistorico(canto);
+        } catch(error) {
+            console.error("Error restaurando canto histórico:", error);
+            alert(error.message || "No fue posible restaurar el canto.");
+        }
+        return;
+    }
+
+    if (!window.confirm(
+        `¿Eliminar ${canto.codigo} · ${canto.titulo}?\n\n` +
+        "Se quitará del Cantoral y de los esquemas nuevos. Los esquemas históricos conservarán el nombre del canto."
+    )) return;
+
+    try {
+        const respuesta = await fetch(
+            URL_API,
+            {
+                method: "POST",
+                cache: "no-store",
+                body: JSON.stringify({
+                    accion: "eliminarCantoCantoral",
+                    credential: contexto.credential,
+                    codigo: canto.codigo
+                })
+            }
+        );
+
+        const resultado = await respuesta.json();
+        if (!resultado.ok) {
+            throw new Error(resultado.error || "No fue posible eliminar el canto.");
+        }
+
+        invalidarDatosApp();
+        await appCorusCantoralV3811IrIndice();
+
+    } catch(error) {
+        console.error("Error eliminando canto:", error);
+        alert(error.message || "No fue posible eliminar el canto.");
+    }
+};
+
+appCorusCantoralBotonAdmin = function() {
+    if (!appCorusCantoralEsAdminActivo()) return;
+
+    appCorusCantoralV3811InyectarEstilos();
+
+    const acciones = document.querySelector("#cantoralPanelIndice .cantoral-acciones-indice");
+    if (!acciones || document.getElementById("appCorusCantoralAgregar")) return;
+
+    const boton = document.createElement("button");
+    boton.id = "appCorusCantoralAgregar";
+    boton.type = "button";
+    boton.className = "cantoral-btn-secundario v3811-btn primary";
+    boton.textContent = "＋ Agregar canto";
+    boton.addEventListener("click", () => abrirAdminCantoral());
+    acciones.appendChild(boton);
+};
+
+function appCorusCantoralV3813BotonImpresionCompleta() {
+    const acciones = document.querySelector("#cantoralPanelIndice .cantoral-acciones-indice");
+    if (!acciones || document.getElementById("appCorusCantoralImprimirCompleto")) return;
+
+    const boton = document.createElement("button");
+    boton.id = "appCorusCantoralImprimirCompleto";
+    boton.type = "button";
+    boton.className = "cantoral-btn-secundario";
+    boton.textContent = "🖨️ Imprimir cantoral completo";
+    boton.addEventListener("click", appCorusCantoralImprimirCompleto);
+    acciones.appendChild(boton);
+}
+
+function appCorusCantoralImprimirCompleto() {
+    const ventana = window.open(APPCORUS_CANTORAL_PDF, "_blank", "noopener,noreferrer");
+    if (!ventana) {
+        alert("Permite ventanas emergentes para abrir el cantoral completo.");
+    }
+}
+
+const appCorusRenderizarCantosV3813Base = renderizarCantos;
+renderizarCantos = function(data) {
+    const resultado = appCorusRenderizarCantosV3813Base(data);
+    appCorusCantoralV3813BotonImpresionCompleta();
+    appCorusCantoralBotonAdmin();
+    return resultado;
+};
+
+appCorusCantoralImprimir = async function(codigo) {
+    const canto = APPCORUS_CANTORAL.find(
+        item => String(item.codigo || "").trim().toUpperCase() === String(codigo || "").trim().toUpperCase()
+    );
+    if (!canto) return;
+
+    const ventana = window.open("", "_blank");
+    if (!ventana) {
+        alert("Permite ventanas emergentes para imprimir el canto.");
+        return;
+    }
+
+    try {
+        if (appCorusCantoralV3813EsHistorico(canto)) {
+            ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Preparando ${escaparHtml(canto.codigo)}</title><style>body{font-family:Arial,sans-serif;padding:30px;text-align:center}</style></head><body>Preparando hoja para imprimir…</body></html>`);
+            ventana.document.close();
+
+            const pdf = await appCorusCantoralObtenerPdf();
+            const pagina = await pdf.getPage(Number(canto.paginaPdf || 1));
+            const viewport = pagina.getViewport({scale: 2.2});
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+
+            const contexto = canvas.getContext("2d", {alpha:false});
+            contexto.fillStyle = "#ffffff";
+            contexto.fillRect(0,0,canvas.width,canvas.height);
+
+            await pagina.render({canvasContext:contexto,viewport}).promise;
+
+            const imagen = canvas.toDataURL("image/png");
+
+            ventana.document.open();
+            ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(canto.codigo)} · ${escaparHtml(canto.titulo)}</title><style>@page{margin:7mm}html,body{margin:0;padding:0;background:#fff}body{display:block}img{display:block;width:100%;height:auto;max-height:calc(100vh - 14mm);object-fit:contain;break-inside:avoid;page-break-inside:avoid}</style></head><body><img src="${imagen}" alt="${escaparHtml(canto.titulo)}"><script>window.onload=()=>setTimeout(()=>window.print(),200);<\/script></body></html>`);
+            ventana.document.close();
+            return;
+        }
+
+        const contenido = `<pre class="letra">${escaparHtml(canto.letra || "")}</pre>`;
+        ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(canto.codigo)} · ${escaparHtml(canto.titulo)}</title><style>@page{margin:12mm}body{font-family:Arial,sans-serif;margin:0;color:#111}header{margin-bottom:10mm}h1{font-size:20px;margin:3px 0}p{margin:3px 0;color:#555}.letra{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;font-size:14px;line-height:1.55}</style></head><body><header><small>${escaparHtml(canto.codigo)}</small><h1>${escaparHtml(canto.titulo)}</h1><p>${escaparHtml(canto.uso || "")} · ${escaparHtml(canto.tiempo || "")}</p></header>${contenido}<script>window.onload=()=>setTimeout(()=>window.print(),200);<\/script></body></html>`);
+        ventana.document.close();
+
+    } catch(error) {
+        console.error("Error preparando impresión del canto:", error);
+        ventana.close();
+        alert("No fue posible preparar la impresión de este canto.");
+    }
+};
+
+const appCorusCantoralAbrirV3813Base = appCorusCantoralAbrir;
+appCorusCantoralAbrir = function(codigo) {
+    appCorusCantoralAbrirV3813Base(codigo);
+
+    const canto = APPCORUS_CANTORAL.find(
+        item => String(item.codigo || "").trim().toUpperCase() === String(codigo || "").trim().toUpperCase()
+    );
+    if (!canto || !appCorusCantoralV3813EsHistorico(canto)) return;
+
+    const acciones = document.querySelector("#cantoralVisor .cantoral-acciones-canto");
+    if (!acciones || !appCorusCantoralEsAdminActivo()) return;
+
+    const botones = Array.from(acciones.querySelectorAll("button"));
+    const botonEliminar = botones.find(boton => String(boton.textContent || "").includes("Eliminar"));
+
+    if (botonEliminar) {
+        if (appCorusCantoralV3813PuedeRestaurarHistorico(canto)) {
+            const reemplazo = botonEliminar.cloneNode(true);
+            reemplazo.textContent = "↩ Restaurar original";
+            reemplazo.addEventListener("click", () => appCorusCantoralV3811Eliminar(canto.codigo));
+            botonEliminar.replaceWith(reemplazo);
+        } else {
+            botonEliminar.remove();
+        }
+    }
+};
+
+console.log("✅ AppCorus V3.8.1.3 - históricos editables, impresión de una hoja y cantoral completo");
