@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 1,
-    build: 4
+    build: 5
 };
 
 function obtenerVersionAppCorus() {
@@ -22713,7 +22713,7 @@ console.log("✅ AppCorus V3.8.1.3 - históricos editables, impresión de una ho
 
 
 // ======================================================
-// APPCORUS V3.8.1.4 - CANTORAL COMPLETO + IDENTIDAD
+// APPCORUS V3.8.1.5 - IDENTIDAD SIN DRIVE
 // ======================================================
 // - Identidad visual por coro: imagen y color de énfasis.
 // - Por defecto usa la identidad azul de AppCorus.
@@ -23162,6 +23162,235 @@ function appCorusCantoralV3814BotonIdentidad() {
 }
 
 
+async function appCorusCantoralV3815OptimizarLogo(
+    archivo
+) {
+
+    const dataUrlOriginal =
+        await new Promise(
+            (resolve, reject) => {
+
+                const lector =
+                    new FileReader();
+
+
+                lector.onload =
+                    () => resolve(
+                        String(
+                            lector.result ||
+                            ""
+                        )
+                    );
+
+
+                lector.onerror =
+                    reject;
+
+
+                lector.readAsDataURL(
+                    archivo
+                );
+
+            }
+        );
+
+
+    const imagen =
+        await new Promise(
+            (resolve, reject) => {
+
+                const elemento =
+                    new Image();
+
+
+                elemento.onload =
+                    () => resolve(
+                        elemento
+                    );
+
+
+                elemento.onerror =
+                    () => reject(
+                        new Error(
+                            "No fue posible leer la imagen seleccionada."
+                        )
+                    );
+
+
+                elemento.src =
+                    dataUrlOriginal;
+
+            }
+        );
+
+
+    const maximoInicial =
+        320;
+
+
+    const proporcion =
+        Math.min(
+            1,
+            maximoInicial /
+            Math.max(
+                imagen.naturalWidth || imagen.width || 1,
+                imagen.naturalHeight || imagen.height || 1
+            )
+        );
+
+
+    let ancho =
+        Math.max(
+            1,
+            Math.round(
+                (imagen.naturalWidth || imagen.width || 1) *
+                proporcion
+            )
+        );
+
+
+    let alto =
+        Math.max(
+            1,
+            Math.round(
+                (imagen.naturalHeight || imagen.height || 1) *
+                proporcion
+            )
+        );
+
+
+    const canvas =
+        document.createElement(
+            "canvas"
+        );
+
+
+    const renderizar =
+        (calidad) => {
+
+            canvas.width =
+                ancho;
+
+            canvas.height =
+                alto;
+
+
+            const contexto =
+                canvas.getContext(
+                    "2d",
+                    {
+                        alpha:
+                            false
+                    }
+                );
+
+
+            contexto.fillStyle =
+                "#FFFFFF";
+
+            contexto.fillRect(
+                0,
+                0,
+                ancho,
+                alto
+            );
+
+
+            contexto.drawImage(
+                imagen,
+                0,
+                0,
+                ancho,
+                alto
+            );
+
+
+            return canvas.toDataURL(
+                "image/jpeg",
+                calidad
+            );
+
+        };
+
+
+    let calidad =
+        0.84;
+
+
+    let resultado =
+        renderizar(
+            calidad
+        );
+
+
+    while (
+        resultado.length > 42000 &&
+        calidad > 0.50
+    ) {
+
+        calidad =
+            Math.max(
+                0.50,
+                calidad - 0.08
+            );
+
+
+        resultado =
+            renderizar(
+                calidad
+            );
+
+    }
+
+
+    while (
+        resultado.length > 42000 &&
+        ancho > 160 &&
+        alto > 160
+    ) {
+
+        ancho =
+            Math.max(
+                160,
+                Math.round(
+                    ancho * 0.82
+                )
+            );
+
+
+        alto =
+            Math.max(
+                160,
+                Math.round(
+                    alto * 0.82
+                )
+            );
+
+
+        resultado =
+            renderizar(
+                0.72
+            );
+
+    }
+
+
+    if (
+        resultado.length > 42000
+    ) {
+
+        throw new Error(
+            "No fue posible optimizar la imagen. Prueba con un logo más sencillo o de menor resolución."
+        );
+
+    }
+
+
+    return resultado;
+
+}
+
+
 async function appCorusCantoralV3814AbrirIdentidad() {
 
     const contexto =
@@ -23240,7 +23469,7 @@ async function appCorusCantoralV3814AbrirIdentidad() {
                 <div class="v3814-identidad-grid">
                     <div>
                         <h3>Imagen del coro</h3>
-                        <p>PNG o JPG. Máximo 2 MB. Si no cargas una imagen se utilizará AppCorus.</p>
+                        <p>PNG o JPG. AppCorus la optimiza automáticamente y la guarda con el coro. Si no cargas una imagen se utilizará AppCorus.</p>
                         <input id="v3814LogoInput" class="v3814-identidad-file" type="file" accept="image/png,image/jpeg">
 
                         <h3 style="margin-top:24px">Color de énfasis</h3>
@@ -23352,33 +23581,33 @@ async function appCorusCantoralV3814AbrirIdentidad() {
             }
 
 
-            appCorusCantoralLogoPendienteV3814 =
-                await new Promise(
-                    (resolve, reject) => {
+            try {
 
-                        const lector =
-                            new FileReader();
+                appCorusCantoralLogoPendienteV3814 =
+                    await appCorusCantoralV3815OptimizarLogo(
+                        archivo
+                    );
 
+            } catch(error) {
 
-                        lector.onload =
-                            () => resolve(
-                                String(
-                                    lector.result ||
-                                    ""
-                                )
-                            );
-
-
-                        lector.onerror =
-                            reject;
-
-
-                        lector.readAsDataURL(
-                            archivo
-                        );
-
-                    }
+                console.error(
+                    "Error optimizando logo del Cantoral:",
+                    error
                 );
+
+
+                alert(
+                    error.message ||
+                    "No fue posible preparar la imagen."
+                );
+
+
+                event.target.value =
+                    "";
+
+                return;
+
+            }
 
 
             const preview =
@@ -25008,5 +25237,5 @@ renderizarCantos = function(
 
 
 console.log(
-    "✅ AppCorus V3.8.1.4 - Cantoral completo, identidad por coro, edición precargada y acciones en índice"
+    "✅ AppCorus V3.8.1.5 - identidad del Cantoral sin Drive y almacenamiento definitivo por coro"
 );

@@ -1,0 +1,44 @@
+APPCORUS V3.8.1.5 - IDENTIDAD DEL CANTORAL SIN GOOGLE DRIVE
+=============================================================
+
+OBJETIVO
+Resolver definitivamente el error al guardar la imagen/logo del coro.
+La identidad del Cantoral ya NO crea carpetas ni archivos en Google Drive.
+
+CAMBIO PRINCIPAL
+- El navegador redimensiona y comprime automáticamente el logo seleccionado.
+- Se guarda como Data URL optimizada directamente en la hoja Coros.
+- El backend crea automáticamente la columna: cantoral_logo_data_url
+- El color continúa guardándose en: cantoral_color
+- No requiere autorizar Google Drive para guardar la identidad del Cantoral.
+- "Usar imagen AppCorus" limpia el logo personalizado y conserva el color elegido.
+
+SEGURIDAD / TAMAÑO
+- Entrada permitida: PNG o JPG, máximo 2 MB.
+- AppCorus la convierte internamente a JPEG optimizado, máximo aprox. 320 x 320.
+- El dato final se mantiene debajo del límite seguro de una celda de Google Sheets.
+
+PERMISOS
+- Coordinador de coro: puede modificar la identidad de su propio coro.
+- Superadministrador: puede modificar la identidad de cualquier coro que esté administrando.
+- Se conserva el resto de permisos existentes de V3.8.1.4.
+
+ARCHIVOS GITHUB A REEMPLAZAR
+- index.html
+- version.json
+- firebase-messaging-sw.js
+- js/app.js
+- js/boot.js
+
+APPS SCRIPT
+Reemplaza Código.gs por:
+Codigo_AppCorus_v3.8.1.5_Identidad_Sin_Drive.gs
+Después guarda y actualiza la implementación existente con una Nueva versión.
+
+NO HACE FALTA
+- Crear una carpeta en Drive.
+- Ejecutar una función temporal para autorizar Drive por esta funcionalidad.
+- Agregar manualmente la columna cantoral_logo_data_url; AppCorus la crea solo.
+
+VERSIÓN
+V3.8.1.5
