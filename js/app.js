@@ -562,7 +562,7 @@ const APPCORUS_VERSION = {
     major: 3,
     minor: 8,
     patch: 1,
-    build: 5
+    build: 6
 };
 
 function obtenerVersionAppCorus() {
@@ -22724,7 +22724,7 @@ console.log("✅ AppCorus V3.8.1.3 - históricos editables, impresión de una ho
 // ======================================================
 
 const APPCORUS_CANTORAL_COLOR_DEFAULT_V3814 = "#1976D2";
-const APPCORUS_CANTORAL_LOGO_DEFAULT_V3814 = "assets/logoAppCorus.png";
+const APPCORUS_CANTORAL_LOGO_DEFAULT_V3814 = "assets/logoAppCorusSimbolo.png";
 
 let appCorusCantoralIdentidadCacheV3814 = new Map();
 let appCorusCantoralIdentidadActualV3814 = null;
@@ -24833,7 +24833,8 @@ appCorusCantoralImprimirCompleto = async function() {
 
 
         documento.setTitle(
-            `Cantoral · ${identidad.nombreCoro || "AppCorus"}`
+            identidad.nombreCantoral ||
+            `Cantoral ${identidad.nombreCoro || "AppCorus"}`
         );
 
 
@@ -24924,22 +24925,40 @@ appCorusCantoralImprimirCompleto = async function() {
 
 
         const tituloPortada =
+            identidad.nombreCantoral ||
             "CANTORAL";
+
+
+        const tamanoTituloPortada =
+            tituloPortada.length > 32
+                ? 22
+                : (
+                    tituloPortada.length > 24
+                        ? 26
+                        : (
+                            tituloPortada.length > 17
+                                ? 30
+                                : 34
+                        )
+                );
 
 
         const anchoTituloPortada =
             fuentes.bold.widthOfTextAtSize(
                 tituloPortada,
-                34
+                tamanoTituloPortada
             );
 
 
         portada.drawText(
             tituloPortada,
             {
-                x: (595.28 - anchoTituloPortada) / 2,
+                x: Math.max(
+                    40,
+                    (595.28 - anchoTituloPortada) / 2
+                ),
                 y: 430,
-                size: 34,
+                size: tamanoTituloPortada,
                 font: fuentes.bold,
                 color: PDFLib.rgb(0.08, 0.2, 0.32)
             }
@@ -25238,4 +25257,1202 @@ renderizarCantos = function(
 
 console.log(
     "✅ AppCorus V3.8.1.5 - identidad del Cantoral sin Drive y almacenamiento definitivo por coro"
+);
+
+
+// ======================================================
+// APPCORUS V3.8.1.6 - UX ADMIN + CONFIGURACIÓN DEL CORO
+// ======================================================
+// - Administración reorganizada por tareas.
+// - Configuración del coro visible desde el panel.
+// - Nombre del Cantoral editable.
+// - Portada con logo centrado y símbolo AppCorus por defecto.
+// - Mantiene identidad, color, impresión y permisos previos.
+// ======================================================
+
+let appCorusAdminOrigenConfiguracionV3816 =
+    "cantoral";
+
+
+function appCorusV3816InyectarEstilos() {
+
+    if (
+        document.getElementById(
+            "appCorusEstilosV3816"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    const style =
+        document.createElement(
+            "style"
+        );
+
+
+    style.id =
+        "appCorusEstilosV3816";
+
+
+    style.textContent = `
+        .v3816-admin-intro{
+            display:flex;
+            justify-content:space-between;
+            gap:18px;
+            align-items:flex-start;
+            margin:0 0 18px;
+            padding:18px 20px;
+            border:1px solid #dfe8ef;
+            border-radius:18px;
+            background:linear-gradient(135deg,#f7fbff,#fff)
+        }
+        .v3816-admin-intro h3{
+            margin:0 0 5px;
+            color:#173a5e;
+            font-size:20px
+        }
+        .v3816-admin-intro p{
+            margin:0;
+            color:#6d7d8b;
+            line-height:1.45
+        }
+        .v3816-admin-sections{
+            display:grid;
+            gap:18px
+        }
+        .v3816-admin-section{
+            display:grid;
+            gap:10px;
+            padding:18px;
+            border:1px solid #e0e8ef;
+            border-radius:20px;
+            background:#fff
+        }
+        .v3816-admin-section-head{
+            display:flex;
+            align-items:flex-start;
+            gap:10px
+        }
+        .v3816-admin-section-head span{
+            width:38px;
+            height:38px;
+            display:grid;
+            place-items:center;
+            flex:0 0 auto;
+            border-radius:12px;
+            background:#edf6ff;
+            font-size:20px
+        }
+        .v3816-admin-section-head h3{
+            margin:0 0 3px;
+            color:#183c60;
+            font-size:17px
+        }
+        .v3816-admin-section-head p{
+            margin:0;
+            color:#71808d;
+            font-size:13px;
+            line-height:1.4
+        }
+        .v3816-admin-cards{
+            display:grid;
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:10px
+        }
+        .v3816-admin-cards .admin-card{
+            min-height:92px;
+            margin:0;
+            border:1px solid #dbe5ed;
+            border-radius:16px;
+            box-shadow:none;
+            background:#fff
+        }
+        .v3816-admin-cards .admin-card:hover{
+            border-color:#a9c9e4;
+            box-shadow:0 7px 18px rgba(24,75,116,.08)
+        }
+        .v3816-config-card{
+            border-color:#bad9ef!important;
+            background:linear-gradient(135deg,#f5fbff,#fff)!important
+        }
+        .v3816-config-grid{
+            display:grid;
+            grid-template-columns:minmax(0,1fr) minmax(260px,.82fr);
+            gap:20px
+        }
+        .v3816-config-block{
+            display:grid;
+            gap:18px
+        }
+        .v3816-config-field{
+            display:grid;
+            gap:7px
+        }
+        .v3816-config-field > span{
+            font-weight:800;
+            color:#253c50
+        }
+        .v3816-config-field small{
+            color:#71808d;
+            line-height:1.4
+        }
+        .v3816-config-input{
+            width:100%;
+            box-sizing:border-box;
+            min-height:48px;
+            padding:11px 13px;
+            border:1px solid #ccd9e3;
+            border-radius:12px;
+            background:#fff;
+            color:#1f3548;
+            font:inherit
+        }
+        .v3816-config-input:focus{
+            outline:3px solid rgba(25,118,210,.12);
+            border-color:#1976d2
+        }
+        .v3816-logo-box{
+            display:grid;
+            grid-template-columns:86px minmax(0,1fr);
+            gap:14px;
+            align-items:center;
+            padding:14px;
+            border:1px solid #dbe5ed;
+            border-radius:16px;
+            background:#f9fbfd
+        }
+        .v3816-logo-box img{
+            width:82px;
+            height:82px;
+            object-fit:contain;
+            border-radius:14px;
+            border:1px solid #e0e7ec;
+            background:#fff;
+            padding:5px;
+            box-sizing:border-box
+        }
+        .v3816-logo-box strong{
+            display:block;
+            color:#203b55;
+            margin-bottom:4px
+        }
+        .v3816-logo-box p{
+            margin:0;
+            font-size:13px
+        }
+        .v3814-portada-preview.v3816-preview img{
+            width:150px;
+            height:150px;
+            object-fit:contain;
+            margin-bottom:22px
+        }
+        .v3814-portada-preview.v3816-preview h2{
+            max-width:100%;
+            overflow-wrap:anywhere;
+            font-size:26px;
+            line-height:1.12
+        }
+        .v3816-preview-label{
+            margin-top:10px;
+            font-size:12px;
+            color:#7b8996
+        }
+        @media(max-width:760px){
+            .v3816-admin-cards{grid-template-columns:1fr}
+            .v3816-admin-intro{padding:16px}
+            .v3816-admin-section{padding:14px}
+            .v3816-config-grid{grid-template-columns:1fr}
+            .v3816-logo-box{grid-template-columns:72px minmax(0,1fr)}
+            .v3816-logo-box img{width:68px;height:68px}
+        }
+    `;
+
+
+    document.head.appendChild(
+        style
+    );
+
+}
+
+
+function appCorusV3816CrearSeccionAdmin(
+    titulo,
+    descripcion,
+    icono,
+    botones
+) {
+
+    const validos =
+        (botones || [])
+            .filter(
+                Boolean
+            );
+
+
+    if (!validos.length) {
+
+        return null;
+
+    }
+
+
+    const seccion =
+        document.createElement(
+            "section"
+        );
+
+
+    seccion.className =
+        "v3816-admin-section";
+
+
+    seccion.innerHTML = `
+        <div class="v3816-admin-section-head">
+            <span>${icono}</span>
+            <div>
+                <h3>${escaparHtml(titulo)}</h3>
+                <p>${escaparHtml(descripcion)}</p>
+            </div>
+        </div>
+        <div class="v3816-admin-cards"></div>
+    `;
+
+
+    const zona =
+        seccion.querySelector(
+            ".v3816-admin-cards"
+        );
+
+
+    validos.forEach(
+        boton =>
+            zona.appendChild(
+                boton
+            )
+    );
+
+
+    return seccion;
+
+}
+
+
+const appCorusMostrarPanelAdministracionV3816Base =
+    mostrarPanelAdministracion;
+
+
+mostrarPanelAdministracion = function(
+    usuario
+) {
+
+    appCorusV3816InyectarEstilos();
+
+
+    appCorusMostrarPanelAdministracionV3816Base(
+        usuario
+    );
+
+
+    const panel =
+        document.querySelector(
+            "#administracion .admin-panel"
+        );
+
+
+    const opciones =
+        document.querySelector(
+            "#administracion .admin-opciones"
+        );
+
+
+    if (
+        !panel ||
+        !opciones
+    ) {
+
+        return;
+
+    }
+
+
+    const intro =
+        document.createElement(
+            "div"
+        );
+
+
+    intro.className =
+        "v3816-admin-intro";
+
+
+    intro.innerHTML = `
+        <div>
+            <h3>Administración</h3>
+            <p>Elige una tarea. Cada módulo contiene solo las acciones necesarias para trabajar sin saturar la pantalla.</p>
+        </div>
+    `;
+
+
+    panel.insertBefore(
+        intro,
+        opciones
+    );
+
+
+    const botonConfiguracion =
+        document.createElement(
+            "button"
+        );
+
+
+    botonConfiguracion.id =
+        "btnAdminConfigCoroV3816";
+
+
+    botonConfiguracion.type =
+        "button";
+
+
+    botonConfiguracion.className =
+        "admin-card v3816-config-card";
+
+
+    botonConfiguracion.innerHTML = `
+        <span class="admin-card-icono">🎨</span>
+        <div>
+            <strong>Configuración del coro</strong>
+            <small>Nombre del cantoral, logo y color de énfasis</small>
+        </div>
+        <span>›</span>
+    `;
+
+
+    botonConfiguracion.addEventListener(
+        "click",
+        () => {
+
+            appCorusAdminOrigenConfiguracionV3816 =
+                "administracion";
+
+
+            appCorusCantoralV3814AbrirIdentidad();
+
+        }
+    );
+
+
+    const eventos =
+        document.getElementById(
+            "btnAdminEventos"
+        );
+
+
+    const esquemas =
+        document.getElementById(
+            "btnAdminEsquemas"
+        );
+
+
+    const cantoral =
+        document.getElementById(
+            "btnAdminCantoral"
+        );
+
+
+    const miembros =
+        document.getElementById(
+            "btnAdminMiembrosV38"
+        );
+
+
+    const estructura =
+        document.getElementById(
+            "btnAdminEstructuraV3801"
+        );
+
+
+    const contenedor =
+        document.createElement(
+            "div"
+        );
+
+
+    contenedor.className =
+        "v3816-admin-sections";
+
+
+    [
+        appCorusV3816CrearSeccionAdmin(
+            "Trabajo del coro",
+            "Actividades, repertorios y cantos en un solo bloque.",
+            "🎼",
+            [
+                eventos,
+                esquemas,
+                cantoral
+            ]
+        ),
+        appCorusV3816CrearSeccionAdmin(
+            "Personas y acceso",
+            "Miembros y acceso de consulta del coro.",
+            "👥",
+            [
+                miembros
+            ]
+        ),
+        appCorusV3816CrearSeccionAdmin(
+            "Configuración",
+            "Personaliza cómo se presenta este coro y su cantoral.",
+            "⚙️",
+            [
+                botonConfiguracion
+            ]
+        ),
+        appCorusV3816CrearSeccionAdmin(
+            "Estructura de AppCorus",
+            "Alta de coros y asignación de coordinadores.",
+            "🏛️",
+            [
+                estructura
+            ]
+        )
+    ]
+    .filter(
+        Boolean
+    )
+    .forEach(
+        seccion =>
+            contenedor.appendChild(
+                seccion
+            )
+    );
+
+
+    opciones.replaceWith(
+        contenedor
+    );
+
+};
+
+
+const appCorusCantoralObtenerIdentidadV3816Base =
+    appCorusCantoralV3814ObtenerIdentidad;
+
+
+appCorusCantoralV3814ObtenerIdentidad =
+    async function(
+        forzar = false
+    ) {
+
+        const identidad =
+            await appCorusCantoralObtenerIdentidadV3816Base(
+                forzar
+            );
+
+
+        identidad.nombreCantoral =
+            String(
+                identidad.nombreCantoral ||
+                ""
+            )
+            .trim() ||
+            `Cantoral ${identidad.nombreCoro || "AppCorus"}`;
+
+
+        return identidad;
+
+    };
+
+
+const appCorusCantoralAplicarIdentidadV3816Base =
+    appCorusCantoralV3814AplicarIdentidad;
+
+
+appCorusCantoralV3814AplicarIdentidad =
+    async function() {
+
+        const resultado =
+            await appCorusCantoralAplicarIdentidadV3816Base();
+
+
+        const identidad =
+            await appCorusCantoralV3814ObtenerIdentidad();
+
+
+        const bloque =
+            document.getElementById(
+                "appCorusCantoralIdentidadV3814"
+            );
+
+
+        if (bloque) {
+
+            const titulo =
+                bloque.querySelector(
+                    "h3"
+                );
+
+
+            if (titulo) {
+
+                titulo.textContent =
+                    identidad.nombreCantoral;
+
+            }
+
+        }
+
+
+        return resultado;
+
+    };
+
+
+const appCorusCantoralAbrirIdentidadV3816Base =
+    appCorusCantoralV3814AbrirIdentidad;
+
+
+appCorusCantoralV3814AbrirIdentidad =
+    async function() {
+
+        appCorusV3816InyectarEstilos();
+
+
+        const identidad =
+            await appCorusCantoralV3814ObtenerIdentidad(
+                true
+            );
+
+
+        await appCorusCantoralAbrirIdentidadV3816Base();
+
+
+        const contenedor =
+            document.querySelector(
+                "#administracion .v3814-identidad-form"
+            );
+
+
+        if (!contenedor) {
+
+            return;
+
+        }
+
+
+        const encabezado =
+            contenedor.querySelector(
+                "h2"
+            );
+
+
+        if (encabezado) {
+
+            encabezado.textContent =
+                "⚙️ Configuración del coro";
+
+        }
+
+
+        const descripcion =
+            contenedor.querySelector(
+                "h2 + p"
+            );
+
+
+        if (descripcion) {
+
+            descripcion.innerHTML =
+                `Configura cómo se presenta <strong>${escaparHtml(identidad.nombreCoro || "este coro")}</strong> dentro del Cantoral.`;
+
+        }
+
+
+        const grid =
+            contenedor.querySelector(
+                ".v3814-identidad-grid"
+            );
+
+
+        if (grid) {
+
+            grid.classList.add(
+                "v3816-config-grid"
+            );
+
+        }
+
+
+        const izquierda =
+            grid?.firstElementChild;
+
+
+        if (izquierda) {
+
+            izquierda.classList.add(
+                "v3816-config-block"
+            );
+
+
+            const campoNombre =
+                document.createElement(
+                    "label"
+                );
+
+
+            campoNombre.className =
+                "v3816-config-field";
+
+
+            campoNombre.innerHTML = `
+                <span>Nombre del cantoral</span>
+                <small>Este nombre aparecerá en la portada, el índice y el PDF completo.</small>
+                <input
+                    id="v3816NombreCantoral"
+                    class="v3816-config-input"
+                    maxlength="80"
+                    value="${escaparHtml(identidad.nombreCantoral)}"
+                    placeholder="Ej. Cantoral Nueva Alianza con Cristo">
+            `;
+
+
+            izquierda.insertBefore(
+                campoNombre,
+                izquierda.firstChild
+            );
+
+
+            const archivo =
+                izquierda.querySelector(
+                    "#v3814LogoInput"
+                );
+
+
+            if (archivo) {
+
+                const cajaLogo =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                cajaLogo.className =
+                    "v3816-logo-box";
+
+
+                cajaLogo.innerHTML = `
+                    <img
+                        id="v3816LogoActual"
+                        src="${escaparHtml(identidad.logoDataUrl || APPCORUS_CANTORAL_LOGO_DEFAULT_V3814)}"
+                        alt="Logo actual">
+                    <div>
+                        <strong>Logo del coro</strong>
+                        <p>Se mostrará centrado en la portada. Si no cargas uno, AppCorus usa solo su símbolo.</p>
+                    </div>
+                `;
+
+
+                archivo.parentNode.insertBefore(
+                    cajaLogo,
+                    archivo
+                );
+
+            }
+
+        }
+
+
+        const preview =
+            document.getElementById(
+                "v3814PortadaPreview"
+            );
+
+
+        if (preview) {
+
+            preview.classList.add(
+                "v3816-preview"
+            );
+
+
+            const tituloPreview =
+                preview.querySelector(
+                    "h2"
+                );
+
+
+            if (tituloPreview) {
+
+                tituloPreview.textContent =
+                    identidad.nombreCantoral;
+
+            }
+
+
+            const etiqueta =
+                document.createElement(
+                    "span"
+                );
+
+
+            etiqueta.className =
+                "v3816-preview-label";
+
+
+            etiqueta.textContent =
+                "Vista previa de la portada";
+
+
+            preview.appendChild(
+                etiqueta
+            );
+
+        }
+
+
+        const inputNombre =
+            document.getElementById(
+                "v3816NombreCantoral"
+            );
+
+
+        inputNombre?.addEventListener(
+            "input",
+            () => {
+
+                const valor =
+                    String(
+                        inputNombre.value ||
+                        ""
+                    )
+                    .trim() ||
+                    `Cantoral ${identidad.nombreCoro || "AppCorus"}`;
+
+
+                const titulo =
+                    document.querySelector(
+                        "#v3814PortadaPreview h2"
+                    );
+
+
+                if (titulo) {
+
+                    titulo.textContent =
+                        valor;
+
+                }
+
+            }
+        );
+
+
+        document.getElementById("v3814LogoInput")
+            ?.addEventListener(
+                "change",
+                () => {
+
+                    setTimeout(
+                        () => {
+
+                            const actual =
+                                document.getElementById(
+                                    "v3816LogoActual"
+                                );
+
+
+                            const previewLogo =
+                                document.getElementById(
+                                    "v3814LogoPreview"
+                                );
+
+
+                            if (
+                                actual &&
+                                previewLogo
+                            ) {
+
+                                actual.src =
+                                    previewLogo.src;
+
+                            }
+
+                        },
+                        0
+                    );
+
+                }
+            );
+
+
+        document.getElementById("v3814UsarDefault")
+            ?.addEventListener(
+                "click",
+                () => {
+
+                    const actual =
+                        document.getElementById(
+                            "v3816LogoActual"
+                        );
+
+
+                    if (actual) {
+
+                        actual.src =
+                            APPCORUS_CANTORAL_LOGO_DEFAULT_V3814;
+
+                    }
+
+                }
+            );
+
+
+        const destino =
+            appCorusAdminOrigenConfiguracionV3816 ===
+            "administracion"
+                ? () => mostrarPanelAdministracion(
+                    adminUsuario
+                )
+                : () => appCorusCantoralV3811IrIndice();
+
+
+        [
+            "v3814IdentidadVolver",
+            "v3814CancelarIdentidad"
+        ].forEach(
+            id => {
+
+                const original =
+                    document.getElementById(
+                        id
+                    );
+
+
+                if (!original) {
+
+                    return;
+
+                }
+
+
+                const limpio =
+                    original.cloneNode(
+                        true
+                    );
+
+
+                original.replaceWith(
+                    limpio
+                );
+
+
+                limpio.addEventListener(
+                    "click",
+                    destino
+                );
+
+            }
+        );
+
+
+        const volver =
+            document.getElementById(
+                "v3814IdentidadVolver"
+            );
+
+
+        if (volver) {
+
+            volver.textContent =
+                appCorusAdminOrigenConfiguracionV3816 ===
+                "administracion"
+                    ? "← Administración"
+                    : "← Índice del Cantoral";
+
+        }
+
+    };
+
+
+appCorusCantoralV3814GuardarIdentidad =
+    async function() {
+
+        const contexto =
+            appCorusCantoralV3812ContextoAdmin();
+
+
+        if (
+            !contexto.usuario ||
+            !contexto.credential
+        ) {
+
+            return;
+
+        }
+
+
+        const boton =
+            document.getElementById(
+                "v3814GuardarIdentidad"
+            );
+
+
+        const mensaje =
+            document.getElementById(
+                "v3814IdentidadMensaje"
+            );
+
+
+        const nombreCantoral =
+            String(
+                document.getElementById("v3816NombreCantoral")?.value ||
+                ""
+            )
+            .trim();
+
+
+        const color =
+            String(
+                document.getElementById("v3814ColorInput")?.value ||
+                APPCORUS_CANTORAL_COLOR_DEFAULT_V3814
+            )
+            .trim()
+            .toUpperCase();
+
+
+        if (
+            nombreCantoral.length <
+            3
+        ) {
+
+            if (mensaje) {
+
+                mensaje.hidden =
+                    false;
+
+                mensaje.className =
+                    "admin-canto-mensaje error";
+
+                mensaje.textContent =
+                    "Escribe un nombre para el cantoral.";
+
+            }
+
+
+            document.getElementById(
+                "v3816NombreCantoral"
+            )
+            ?.focus();
+
+
+            return;
+
+        }
+
+
+        if (boton) {
+
+            boton.disabled =
+                true;
+
+            boton.textContent =
+                "Guardando...";
+
+        }
+
+
+        try {
+
+            const quitarLogo =
+                appCorusCantoralLogoPendienteV3814 ===
+                "__APPCORUS_DEFAULT__";
+
+
+            const logoDataUrl =
+                quitarLogo
+                    ? ""
+                    : appCorusCantoralLogoPendienteV3814;
+
+
+            const respuesta =
+                await fetch(
+                    URL_API,
+                    {
+                        method:
+                            "POST",
+                        cache:
+                            "no-store",
+                        body:
+                            JSON.stringify({
+                                accion:
+                                    "guardarIdentidadCantoral",
+                                credential:
+                                    contexto.credential,
+                                idCoro:
+                                    appCorusCantoralV3814IdCoroActual(),
+                                nombreCantoral:
+                                    nombreCantoral,
+                                color:
+                                    color,
+                                logoDataUrl:
+                                    logoDataUrl,
+                                quitarLogo:
+                                    quitarLogo
+                            })
+                    }
+                );
+
+
+            const resultado =
+                await respuesta.json();
+
+
+            if (!resultado.ok) {
+
+                throw new Error(
+                    resultado.error ||
+                    "No fue posible guardar la configuración del coro."
+                );
+
+            }
+
+
+            appCorusCantoralIdentidadCacheV3814.delete(
+                appCorusCantoralV3814IdCoroActual()
+            );
+
+
+            if (mensaje) {
+
+                mensaje.hidden =
+                    false;
+
+                mensaje.className =
+                    "admin-canto-mensaje v3811-success";
+
+                mensaje.textContent =
+                    "✓ Configuración guardada correctamente.";
+
+            }
+
+
+            setTimeout(
+                () => {
+
+                    if (
+                        appCorusAdminOrigenConfiguracionV3816 ===
+                        "administracion"
+                    ) {
+
+                        mostrarPanelAdministracion(
+                            adminUsuario
+                        );
+
+                    } else {
+
+                        appCorusCantoralV3811IrIndice();
+
+                    }
+
+                },
+                450
+            );
+
+        } catch(error) {
+
+            console.error(
+                "Error guardando configuración del coro:",
+                error
+            );
+
+
+            if (mensaje) {
+
+                mensaje.hidden =
+                    false;
+
+                mensaje.className =
+                    "admin-canto-mensaje error";
+
+                mensaje.textContent =
+                    error.message ||
+                    "No fue posible guardar la configuración del coro.";
+
+            }
+
+        } finally {
+
+            if (boton) {
+
+                boton.disabled =
+                    false;
+
+                boton.textContent =
+                    "Guardar configuración";
+
+            }
+
+        }
+
+    };
+
+
+const appCorusCantoralBotonIdentidadV3816Base =
+    appCorusCantoralV3814BotonIdentidad;
+
+
+appCorusCantoralV3814BotonIdentidad =
+    function() {
+
+        appCorusCantoralBotonIdentidadV3816Base();
+
+
+        const boton =
+            document.getElementById(
+                "appCorusCantoralIdentidadBtnV3814"
+            );
+
+
+        if (!boton) {
+
+            return;
+
+        }
+
+
+        boton.textContent =
+            "⚙️ Configurar cantoral";
+
+
+        const limpio =
+            boton.cloneNode(
+                true
+            );
+
+
+        boton.replaceWith(
+            limpio
+        );
+
+
+        limpio.addEventListener(
+            "click",
+            () => {
+
+                appCorusAdminOrigenConfiguracionV3816 =
+                    "cantoral";
+
+
+                appCorusCantoralV3814AbrirIdentidad();
+
+            }
+        );
+
+    };
+
+
+console.log(
+    "✅ AppCorus V3.8.1.6 - Administración reorganizada, nombre del Cantoral e identidad visible"
 );

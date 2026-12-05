@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.1.5",
-  "revision": "3.8.1.5",
-  "fecha": "2026-12-03",
-  "descripcion": "Cantoral completo con históricos y cantos visibles del coro, identidad visual por coro, edición precargada desde PDF y acciones administrativas desde el índice."
+  "version": "V3.8.1.6",
+  "revision": "3.8.1.6",
+  "fecha": "2026-12-04",
+  "descripcion": "Rediseño UX de Administración, Configuración del coro visible, nombre editable del cantoral, logo y color por coro, y símbolo AppCorus en portada."
 }
