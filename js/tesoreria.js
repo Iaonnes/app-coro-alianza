@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS V3.8.2.5 · TESORERÍA V1
+// APPCORUS V3.8.2.6 · TESORERÍA V1
 // Frontend aislado del núcleo de AppCorus.
 // ======================================================
 
 (function(){
 "use strict";
 
-const TES_VERSION="3.8.2.5";
+const TES_VERSION="3.8.2.6";
 let tesData=null;
 let tesIdCoro="";
 let tesTipoMovimiento="ENTRADA";
@@ -109,9 +109,23 @@ function coroSelector(){
   const coros=tesData?.corosDisponibles||[];if(coros.length<=1)return `<button class="tes-icon-btn" type="button" data-tes-refresh title="Actualizar">↻</button>`;
   return `<select class="tes-select-coro" data-tes-coro aria-label="Coro">${coros.map(c=>`<option value="${h(c.idCoro)}" ${c.idCoro===tesIdCoro?"selected":""}>${h(c.nombreCoro)}</option>`).join("")}</select>`;
 }
+async function cambiarCoroTesoreria(idCoro){
+  const destino=String(idCoro||"").trim().toUpperCase();
+  if(!destino)return;
+  try{
+    if(typeof window.appCorusV38CambiarCoroActivo==="function"){
+      await window.appCorusV38CambiarCoroActivo(destino,{recargar:true});
+    }
+    await abrirTesoreria(destino);
+  }catch(error){
+    errorUI(error);
+    await abrirTesoreria(tesIdCoro);
+  }
+}
+
 function bindCommonTop(){
   document.querySelector("[data-tes-refresh]")?.addEventListener("click",()=>abrirTesoreria(tesIdCoro));
-  document.querySelector("[data-tes-coro]")?.addEventListener("change",e=>abrirTesoreria(e.target.value));
+  document.querySelector("[data-tes-coro]")?.addEventListener("change",e=>cambiarCoroTesoreria(e.target.value));
 }
 
 function renderDashboard(){
@@ -204,7 +218,7 @@ function renderConfig(){
 }
 
 function patchLoginUI(){
-  // V3.8.2.5: ajuste de texto de una sola pasada.
+  // V3.8.2.6: ajuste de texto de una sola pasada.
   // Antes se observaba TODO el documento con MutationObserver y el propio
   // ajuste de textContent generaba una nueva mutación, provocando un bucle
   // infinito que congelaba la página en el login.

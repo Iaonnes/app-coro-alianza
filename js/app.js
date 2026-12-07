@@ -316,6 +316,66 @@ function appCorusV38GuardarSesionActualizada(sesion) {
     storage.setItem(key, JSON.stringify(sesion));
 }
 
+// ======================================================
+// V3.8.2.6 - UN SOLO CORO ACTIVO PARA TODA APPCORUS
+// ======================================================
+async function appCorusV38CambiarCoroActivo(idCoroNuevo, opciones = {}) {
+    const sesion = appCorusV38LeerSesion();
+    if (!sesion) throw new Error("Tu sesión no está disponible.");
+
+    const esSuper = typeof appCorusV3801EsSuper === "function"
+        ? appCorusV3801EsSuper(sesion.usuario)
+        : String(sesion.usuario?.perfil || "").trim().toUpperCase() === "SUPERADMIN";
+
+    if (!esSuper) {
+        throw new Error("Solo el Superadministrador puede cambiar el coro activo.");
+    }
+
+    const idCoro = String(idCoroNuevo || "").trim().toUpperCase();
+    if (!/^COR\d{6}$/.test(idCoro)) {
+        throw new Error("Selecciona un coro válido.");
+    }
+
+    let coros = appCorusLeerCorosDisponiblesGuardados();
+    let coro = coros.find(item => item.idCoro === idCoro) || null;
+    if (!coro) {
+        coros = await obtenerCorosDisponibles();
+        coro = coros.find(item => item.idCoro === idCoro) || null;
+    }
+    if (!coro) {
+        throw new Error("El coro seleccionado no está disponible.");
+    }
+
+    sesion.idCoroActual = idCoro;
+    sesion.usuario = {
+        ...(sesion.usuario || {}),
+        idCoro,
+        nombreCoro: coro.nombreCoro
+    };
+    appCorusV38GuardarSesionActualizada(sesion);
+    appCorusV38SincronizarGlobals();
+
+    const url = new URL(window.location.href);
+    url.searchParams.set("coro", idCoro);
+    window.history.replaceState({}, "", url.toString());
+
+    invalidarDatosApp();
+    if (typeof invalidarDatosAdminEsquemas === "function") invalidarDatosAdminEsquemas();
+
+    // Evita que Administración/Tesorería conserven visualmente el coro anterior.
+    actualizarIdentidadCoro({ meta: { nombreCoro: coro.nombreCoro } });
+
+    if (opciones.recargar !== false) {
+        appCorusInicializada = false;
+        appCorusInicializando = false;
+        await inicializarAppCorus();
+    }
+
+    return { idCoro, nombreCoro: coro.nombreCoro };
+}
+
+window.appCorusV38CambiarCoroActivo = appCorusV38CambiarCoroActivo;
+
 function appCorusV38CerrarSesion() {
     localStorage.removeItem(APPCORUS_V38_SESION_LOCAL);
     sessionStorage.removeItem(APPCORUS_V38_SESION_TEMP);
@@ -689,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 2,
-    build: 5
+    build: 6
 });
 
 function obtenerVersionAppCorus() {
@@ -801,79 +861,39 @@ function actualizarIdentidadCoro(
 // IDENTIDAD VISUAL DE ADMINISTRACIÓN
 // ======================================================
 
-function actualizarIdentidadAdministrador(
-    usuario
-) {
+function appCorusV38NombreCoroActivo(usuario = null) {
+    const sesion = typeof appCorusV38LeerSesion === "function" ? appCorusV38LeerSesion() : null;
+    const idCoro = String(sesion?.idCoroActual || usuario?.idCoro || "").trim().toUpperCase();
 
-    if (!usuario) {
+    const nombreCache = String(appDataCache?.meta?.nombreCoro || "").trim();
+    if (nombreCache) return nombreCache;
 
-        return;
+    try {
+        const coros = appCorusLeerCorosDisponiblesGuardados();
+        const coro = coros.find(item => String(item.idCoro || "").trim().toUpperCase() === idCoro);
+        if (coro?.nombreCoro) return String(coro.nombreCoro).trim();
+    } catch(error) {}
 
-    }
+    return String(usuario?.nombreCoro || "").trim();
+}
 
+function actualizarIdentidadAdministrador(usuario) {
+    if (!usuario) return;
 
-    let tituloVisible = "";
+    // V3.8.2.6: Administración ya no fuerza Reina de los Mártires para perfiles globales.
+    // Siempre muestra el mismo coro activo que Inicio, Tesorería y el selector de sesión.
+    const nombreCoro = appCorusV38NombreCoroActivo(usuario);
+    if (!nombreCoro) return;
 
+    const tituloVisible = /^coro\s/i.test(nombreCoro)
+        ? nombreCoro
+        : "Coro " + nombreCoro;
 
-    if (
-        esAdministradorGeneral(
-            usuario
-        )
-    ) {
+    const tituloHeader = document.querySelector(".header-identidad h1");
+    if (tituloHeader) tituloHeader.textContent = tituloVisible;
 
-        /*
-           El Administrador General no pertenece a un coro.
-           Por eso no debe heredar visualmente Alianza,
-           Genesis ni cualquier otro coro.
-        */
-        tituloVisible =
-            "Coro Reina de los Martires";
-
-    }
-    else {
-
-        const nombreCoro =
-            String(
-                usuario.nombreCoro ||
-                ""
-            )
-            .trim();
-
-
-        if (!nombreCoro) {
-
-            return;
-
-        }
-
-
-        tituloVisible =
-            /^coro\s/i.test(
-                nombreCoro
-            )
-                ? nombreCoro
-                : "Coro " + nombreCoro;
-
-    }
-
-
-    const tituloHeader =
-        document.querySelector(
-            ".header-identidad h1"
-        );
-
-
-    if (tituloHeader) {
-
-        tituloHeader.textContent =
-            tituloVisible;
-
-    }
-
-
-    document.title =
-        `${tituloVisible} · AppCorus`;
-
+    document.title = `${tituloVisible} · AppCorus`;
+    asegurarBotonCambiarCoro();
 }
 
 
@@ -21111,7 +21131,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.2.5-" + Date.now()
+        "3.8.2.6-" + Date.now()
     );
 
     try {
@@ -21496,10 +21516,19 @@ async function appCorusV38AbrirPanelSesion() {
       try {
         const coros=await obtenerCorosDisponibles(); const select=zona.querySelector("select");
         select.innerHTML=coros.map(c=>`<option value="${escaparHtml(c.idCoro)}" ${c.idCoro===sesion.idCoroActual?"selected":""}>${escaparHtml(c.nombreCoro)}</option>`).join("");
-        select.addEventListener("change",async()=>{
-          sesion.idCoroActual=select.value; appCorusV38GuardarSesionActualizada(sesion);
-          const url=new URL(window.location.href); url.searchParams.set("coro",select.value); window.history.replaceState({},"",url.toString());
-          invalidarDatosApp(); appCorusInicializada=false; appCorusInicializando=false; panel.remove(); await inicializarAppCorus();
+        select.addEventListener("change", async () => {
+          const anterior = sesion.idCoroActual;
+          select.disabled = true;
+          try {
+            await appCorusV38CambiarCoroActivo(select.value, { recargar:true });
+            panel.remove();
+          } catch(error) {
+            select.value = anterior;
+            console.error("No fue posible cambiar el coro activo:", error);
+            alert(error.message || "No fue posible cambiar el coro activo.");
+          } finally {
+            select.disabled = false;
+          }
         });
       } catch(e){ zona.textContent="No fue posible cargar los coros."; }
     } else {
@@ -26825,7 +26854,7 @@ console.log(
               <span>⌕</span>
               <input id="v3818BuscarUsuario" type="search" placeholder="Buscar por nombre o correo" autocomplete="off">
             </div>
-            <select id="v3818FiltroCoro" aria-label="Filtrar por coro"><option value="">Todos los coros</option></select>
+            <select id="v3818FiltroCoro" aria-label="Filtrar usuarios por coro" title="Este control solo filtra la lista de usuarios; no cambia el coro activo."><option value="">Filtrar usuarios: todos los coros</option></select>
             <select id="v3818FiltroEstado" aria-label="Filtrar por estado"><option value="ACTIVOS">Activos</option><option value="TODOS">Todos</option><option value="INACTIVOS">Inactivos</option></select>
             <button id="v3818NuevoUsuario" class="admin-btn-guardar v3818-new-user" type="button">＋ Agregar usuario</button>
           </div>
@@ -26888,7 +26917,7 @@ console.log(
         function cargarSelects(){
             const opciones=estructura.coros.filter(c=>c.activo).map(c=>`<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
             const sel=document.getElementById("v3818Coro");if(sel)sel.innerHTML=`<option value="">Selecciona un coro</option>${opciones}`;
-            const filtro=document.getElementById("v3818FiltroCoro");if(filtro)filtro.innerHTML=`<option value="">Todos los coros</option>${opciones}`;
+            const filtro=document.getElementById("v3818FiltroCoro");if(filtro)filtro.innerHTML=`<option value="">Filtrar usuarios: todos los coros</option>${opciones}`;
         }
 
         function render(){
@@ -27048,14 +27077,14 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.2.5 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
+// APPCORUS V3.8.2.6 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
 // - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.5";
+  const VERSION="3.8.2.6";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 

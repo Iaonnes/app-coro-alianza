@@ -17,7 +17,7 @@ small{display:block;margin-top:16px;color:#8290a2}
 <main>
 <div class="logo">🎵</div>
 <h1>Actualizar AppCorus</h1>
-<p><strong>Objetivo: V3.8.2.5</strong></p>
+<p><strong>Objetivo: V3.8.2.6</strong></p>
 <p>Esta herramienta elimina únicamente la caché de AppCorus y vuelve a cargar la versión publicada.</p>
 <div id="estado" class="estado">Listo para actualizar.</div>
 <button id="actualizar" type="button">Actualizar AppCorus ahora</button>
@@ -46,7 +46,7 @@ small{display:block;margin-top:16px;color:#8290a2}
       const valor=origen.searchParams.get(parametro);
       if(valor) url.searchParams.set(parametro,valor);
     });
-    url.searchParams.set('actualizado','3.8.2.5-'+Date.now());
+    url.searchParams.set('actualizado','3.8.2.6-'+Date.now());
 
     try{
       if('serviceWorker' in navigator){
