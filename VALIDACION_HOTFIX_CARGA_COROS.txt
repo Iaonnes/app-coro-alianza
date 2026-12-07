@@ -1,7 +1,0 @@
-Node --check boot.js: OK
-Versión funcional conservada: 3.8.2.0
-Intercepción limitada a accion=listarCoros
-Timeout configurado: 10 segundos
-Fallback 1: catálogo local previamente guardado
-Fallback 2: COR000001 Nueva Alianza con Cristo
-Resto de fetch(): sin modificación
