@@ -8283,3 +8283,34 @@ button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
    ===================================================== */
 .v3819-access-info,.v3819-permission-explain,.v3819-fixed-coro,.v3819-empty-treasurer{display:flex;align-items:flex-start;gap:12px;border:1px solid #dbe7f3;border-radius:16px;background:#fff;padding:14px 16px;margin:12px 0}.v3819-access-info{background:#f4fbf7;border-color:#bfe3ca}.v3819-access-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#16803c;color:#fff;font-weight:900}.v3819-access-info strong,.v3819-permission-explain strong,.v3819-empty-treasurer strong{display:block;color:#152238}.v3819-access-info small,.v3819-permission-explain small,.v3819-empty-treasurer small,.v3819-fixed-coro small{display:block;margin-top:3px;color:#64748b;line-height:1.4}.v3819-treasurer-card,.v3819-treasurer-form{margin-top:16px;border:1px solid #e1e8f0;border-radius:18px;background:#fff;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}.v3819-treasurer-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.v3819-treasurer-title h3{margin:3px 0 4px;color:#162033}.v3819-treasurer-title p{margin:0;color:#64748b}.v3819-current-treasurer{margin-top:14px}.v3819-treasurer-person{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border:1px solid #e5ebf2;border-radius:15px;background:#fbfdff}.v3819-treasurer-avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#e8f2ff;color:#1769aa;font-weight:900;font-size:1.05rem}.v3819-treasurer-data{min-width:0}.v3819-treasurer-data strong,.v3819-treasurer-data span,.v3819-treasurer-data small{display:block}.v3819-treasurer-data span{color:#475569;overflow-wrap:anywhere}.v3819-treasurer-data small{margin-top:3px;color:#64748b}.v3819-treasurer-actions{display:flex;gap:8px;flex-wrap:wrap}.v3819-treasurer-actions button{border:1px solid #cdd9e6;border-radius:10px;background:#fff;padding:9px 11px;font:inherit;font-weight:750;cursor:pointer}.v3819-treasurer-actions .danger{border-color:#efb3ad;color:#a5281d}.v3819-permission-explain{background:#f8fbff}.v3819-permission-explain>span{font-size:1.4rem}.v3819-fixed-coro{display:block}.v3819-fixed-coro>span{display:block;color:#64748b;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.v3819-fixed-coro>strong{display:block;margin-top:3px;font-size:1rem;color:#152238}
 @media(max-width:640px){.v3819-treasurer-card,.v3819-treasurer-form{padding:14px;border-radius:15px}.v3819-treasurer-title{display:grid}.v3819-treasurer-title .admin-btn-guardar{width:100%}.v3819-treasurer-person{grid-template-columns:44px minmax(0,1fr)}.v3819-treasurer-avatar{width:44px;height:44px}.v3819-treasurer-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.v3819-treasurer-actions button{width:100%}}
+
+
+/* ======================================================
+   APPCORUS V3.8.2.2 - LOGIN SIMPLE / ARRANQUE ROBUSTO
+   Completa estilos de las clases v3819 usadas por app.js.
+   ====================================================== */
+.appcorus-v3819-login-card{width:min(500px,100%);padding:30px 28px}
+.appcorus-v3819-login-panel{display:grid;gap:14px}
+.appcorus-v3819-step-head{display:grid;grid-template-columns:34px minmax(0,1fr);gap:11px;align-items:start;margin-top:4px}
+.appcorus-v3819-step-head>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e5f0ff;color:#0d5db8;font-weight:900;font-size:.88rem;line-height:1}
+.appcorus-v3819-step-head>div{min-width:0}
+.appcorus-v3819-step-head strong{display:block;color:#1d2b3a;font-size:.98rem;line-height:1.25}
+.appcorus-v3819-step-head small{display:block;margin-top:3px;color:#6b7b8c;font-size:.78rem;line-height:1.35;font-weight:500}
+.appcorus-v38-tabpanel .appcorus-v3819-field{display:grid;margin:0 0 3px 45px;font-weight:700;color:#37474f}
+.appcorus-v38-tabpanel .appcorus-v3819-field>span{display:block;margin:0 0 6px;color:#455a64;font-size:.76rem;font-weight:800}
+.appcorus-v38-tabpanel .appcorus-v3819-field select,
+.appcorus-v38-tabpanel .appcorus-v3819-field input{width:100%;box-sizing:border-box;min-height:50px;border:1px solid #cbd7e4;border-radius:14px;padding:0 14px;font:inherit;background:#fff;color:#263746;margin:0;outline:none}
+.appcorus-v38-tabpanel .appcorus-v3819-field select:focus,
+.appcorus-v38-tabpanel .appcorus-v3819-field input:focus{border-color:#1976d2;box-shadow:0 0 0 3px rgba(25,118,210,.11)}
+.appcorus-v3819-main-action{margin-top:2px}
+.appcorus-v3819-simple-note{display:grid;gap:4px;padding:13px 14px;border-radius:14px;background:#f5f9fe;border:1px solid #dce8f5;color:#526476;font-size:.82rem;line-height:1.4}
+.appcorus-v3819-simple-note strong{color:#1e3650}
+.appcorus-v3819-google-help{margin-left:45px;color:#6b7b8c;font-size:.78rem;line-height:1.4}
+.appcorus-v3819-google-disabled{width:100%;min-height:48px;border:0;border-radius:13px;background:#dce5ee;color:#718091;font:inherit;font-weight:800}
+@media(max-width:560px){
+  .appcorus-v3819-login-card{padding:24px 18px;border-radius:22px}
+  .appcorus-v3819-step-head{grid-template-columns:31px minmax(0,1fr);gap:9px}
+  .appcorus-v3819-step-head>span{width:28px;height:28px}
+  .appcorus-v38-tabpanel .appcorus-v3819-field,.appcorus-v3819-google-help{margin-left:40px}
+}
+.appcorus-v3819-login-panel[hidden]{display:none!important}

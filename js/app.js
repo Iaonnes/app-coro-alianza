@@ -602,7 +602,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 2,
-    build: 1
+    build: 2
 });
 
 function obtenerVersionAppCorus() {
@@ -11800,7 +11800,7 @@ async function mostrarPantallaAccesoCoro() {
           <div class="appcorus-v3819-step-head"><span>1</span><div><strong>Selecciona tu coro</strong><small>Elige el coro al que perteneces.</small></div></div>
           <label class="appcorus-v3819-field">
             <span>Coro</span>
-            <select id="appCorusAccesoSelect"><option value="">Cargando coros…</option></select>
+            <select id="appCorusAccesoSelect"><option value="COR000001">Nueva Alianza con Cristo</option></select>
           </label>
 
           <div class="appcorus-v3819-step-head"><span>2</span><div><strong>Escribe la clave</strong><small>Usa la clave que te dio tu Coordinador.</small></div></div>
@@ -11822,7 +11822,7 @@ async function mostrarPantallaAccesoCoro() {
           <div class="appcorus-v3819-step-head"><span>1</span><div><strong>Selecciona tu coro</strong><small>Debes elegirlo antes de continuar con Google.</small></div></div>
           <label class="appcorus-v3819-field">
             <span>Coro</span>
-            <select id="appCorusV38GoogleCoro"><option value="">Cargando coros…</option></select>
+            <select id="appCorusV38GoogleCoro"><option value="COR000001">Nueva Alianza con Cristo</option></select>
           </label>
 
           <div class="appcorus-v3819-step-head"><span>2</span><div><strong>Confirma tu cuenta</strong><small>Usa la cuenta de Google que fue registrada para este coro.</small></div></div>
@@ -11833,8 +11833,31 @@ async function mostrarPantallaAccesoCoro() {
       </div>`;
     document.body.appendChild(overlay);
 
-    appCorusV3802PrepararUIIOSLogin();
-    appCorusV3802MostrarErrorPendienteIOS();
+    // V3.8.2.2: nunca dejar el selector atrapado en "Cargando coros…".
+    // Primero mostramos el último catálogo conocido o, como mínimo, Nueva Alianza.
+    // Después intentamos sustituirlo con el catálogo real del backend.
+    const corosInicialesGuardados = appCorusLeerCorosDisponiblesGuardados();
+    const corosIniciales = corosInicialesGuardados.length
+      ? corosInicialesGuardados
+      : [{ idCoro: CORO_PREDETERMINADO, nombreCoro: "Nueva Alianza con Cristo" }];
+    const opcionesIniciales = `<option value="">Selecciona tu coro</option>` +
+      corosIniciales.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
+    const selectMiembroInicial = document.getElementById("appCorusAccesoSelect");
+    const selectGoogleInicial = document.getElementById("appCorusV38GoogleCoro");
+    if (selectMiembroInicial) selectMiembroInicial.innerHTML = opcionesIniciales;
+    if (selectGoogleInicial) selectGoogleInicial.innerHTML = opcionesIniciales;
+
+    // Estas mejoras son auxiliares. Nunca deben impedir el arranque del acceso.
+    try {
+      appCorusV3802PrepararUIIOSLogin();
+    } catch(error) {
+      console.warn("AppCorus: la preparación de UI iOS no pudo completarse.", error);
+    }
+    try {
+      appCorusV3802MostrarErrorPendienteIOS();
+    } catch(error) {
+      console.warn("AppCorus: no fue posible restaurar el estado de login iOS.", error);
+    }
 
     const mostrarError = texto => {
       const e = document.getElementById("appCorusAccesoError");
@@ -11854,7 +11877,9 @@ async function mostrarPantallaAccesoCoro() {
 
     try {
       const coros = await obtenerCorosDisponibles();
-      const opciones = `<option value="">Selecciona tu coro</option>` + coros.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
+      const opciones = coros.length === 1
+        ? coros.map(c => `<option value="${escaparHtml(c.idCoro)}" selected>${escaparHtml(c.nombreCoro)}</option>`).join("")
+        : `<option value="">Selecciona tu coro</option>` + coros.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
       const selectMiembro = document.getElementById("appCorusAccesoSelect");
       const selectGoogle = document.getElementById("appCorusV38GoogleCoro");
       if (selectMiembro) selectMiembro.innerHTML = opciones;
@@ -26921,14 +26946,14 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.2.1 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
+// APPCORUS V3.8.2.2 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
 // - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.1";
+  const VERSION="3.8.2.2";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 

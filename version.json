@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.2.1",
-  "revision": "3.8.2.1",
+  "version": "V3.8.2.2",
+  "revision": "3.8.2.2",
   "fecha": "2026-12-07",
-  "descripcion": "Corrección integral de arranque, carga de coros, PWA/caché y compatibilidad de Tesorería con backend. Evita Cargando coros infinito y alinea permisos, movimientos, pagos, exenciones y configuración."
+  "descripcion": "Hotfix definitivo de arranque del acceso: elimina Cargando coros infinito aun si falla código previo o backend, muestra respaldo inmediato y corrige estilos del login 3.8.2.x."
 }
