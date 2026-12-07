@@ -8,7 +8,7 @@
     // Revisión técnica de archivos del frontend.
     // No cambia la versión funcional de AppCorus.
     const revision =
-        "3.8.1.9";
+        "3.8.2.0";
 
 
     window.APPCORUS_REVISION =
@@ -16,39 +16,32 @@
 
 
     // ==================================================
-    // CARGAR CSS
+    // ASEGURAR CSS VERSIONADO
     // ==================================================
 
-    const css =
-        document.createElement(
-            "link"
-        );
+    function asegurarCss(id, ruta) {
+        let enlace = document.getElementById(id);
 
+        if (!enlace) {
+            enlace = document.createElement("link");
+            enlace.id = id;
+            enlace.rel = "stylesheet";
+            document.head.appendChild(enlace);
+        }
 
-    css.rel =
-        "stylesheet";
+        enlace.href =
+            ruta + "?v=" + encodeURIComponent(revision);
+    }
 
-
-    css.href =
-        "./css/style.css?t=" +
-        encodeURIComponent(
-            revision
-        );
-
-
-    document.head.appendChild(
-        css
+    asegurarCss(
+        "appCorusStylePrincipal",
+        "./css/style.css"
     );
 
-
-    // ==================================================
-    // CARGAR CSS DE TESORERÍA
-    // ==================================================
-
-    const cssTesoreria = document.createElement("link");
-    cssTesoreria.rel = "stylesheet";
-    cssTesoreria.href = "./css/tesoreria.css?t=" + encodeURIComponent(revision);
-    document.head.appendChild(cssTesoreria);
+    asegurarCss(
+        "appCorusStyleTesoreria",
+        "./css/tesoreria.css"
+    );
 
 
     // ==================================================

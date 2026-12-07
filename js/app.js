@@ -564,14 +564,26 @@ const GOOGLE_CLIENT_ID =
 // VERSIÓN DE APPCORUS
 // ======================================================
 
-const APPCORUS_VERSION = {
+const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
-    patch: 1,
-    build: 6
-};
+    patch: 2,
+    build: 0
+});
 
 function obtenerVersionAppCorus() {
+
+    // La revisión cargada por boot.js es la fuente técnica principal.
+    // Así la interfaz y el detector de actualizaciones no pueden quedar
+    // desfasados aunque una constante histórica de app.js se olvide.
+    const revisionBoot =
+        String(window.APPCORUS_REVISION || "").trim();
+
+    if (revisionBoot) {
+        return revisionBoot.toUpperCase().startsWith("V")
+            ? revisionBoot.toUpperCase()
+            : "V" + revisionBoot;
+    }
 
     return (
         "V" +
@@ -583,7 +595,6 @@ function obtenerVersionAppCorus() {
         "." +
         APPCORUS_VERSION.build
     );
-
 }
 
 function mostrarVersionAppCorus() {
@@ -20683,6 +20694,44 @@ async function appCorusForzarRevisionServiceWorker() {
     }
 }
 
+function appCorusPartesVersion(valor) {
+    const texto = String(valor || "")
+        .trim()
+        .replace(/^V/i, "");
+
+    if (!texto) return null;
+
+    const partes = texto
+        .split(".")
+        .map(parte => {
+            const coincidencia = String(parte).match(/^(\d+)/);
+            return coincidencia ? Number(coincidencia[1]) : NaN;
+        });
+
+    if (!partes.length || partes.some(numero => !Number.isFinite(numero))) {
+        return null;
+    }
+
+    while (partes.length < 4) partes.push(0);
+    return partes.slice(0, 4);
+}
+
+function appCorusCompararVersiones(remota, local) {
+    const a = appCorusPartesVersion(remota);
+    const b = appCorusPartesVersion(local);
+
+    if (!a || !b) return null;
+
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const av = Number(a[i] || 0);
+        const bv = Number(b[i] || 0);
+        if (av > bv) return 1;
+        if (av < bv) return -1;
+    }
+
+    return 0;
+}
+
 async function appCorusBuscarActualizacion(manual = false, forzar = false) {
 
     if (appCorusActualizando) return false;
@@ -20729,16 +20778,26 @@ async function appCorusBuscarActualizacion(manual = false, forzar = false) {
         const revisionRemota = String(info?.revision || "").trim();
         const revisionActual = APPCORUS_ACTUALIZACION.revisionActual();
 
+        const comparacionVersion =
+            appCorusCompararVersiones(versionRemota, versionActual);
+
+        const comparacionRevision =
+            appCorusCompararVersiones(revisionRemota, revisionActual);
+
+        // Solo se ofrece actualizar cuando lo publicado es REALMENTE más nuevo.
+        // Una versión igual o anterior jamás debe activar el aviso.
         const hayNuevaVersion = Boolean(
             versionRemota &&
             versionActual &&
-            versionRemota !== versionActual
+            comparacionVersion === 1
         );
 
         const hayNuevaRevision = Boolean(
+            !hayNuevaVersion &&
+            comparacionVersion === 0 &&
             revisionRemota &&
             revisionActual &&
-            revisionRemota !== revisionActual
+            comparacionRevision === 1
         );
 
         if (hayNuevaVersion || hayNuevaRevision) {
@@ -26825,14 +26884,14 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.1.9 - ACCESO SIMPLE + TESORERO POR CORO
+// APPCORUS V3.8.2.0 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
 // - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.1.9";
+  const VERSION="3.8.2.0";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 

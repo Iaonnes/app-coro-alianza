@@ -1,7 +1,7 @@
 // ======================================================
 // APPCORUS - SERVICE WORKER
 // Firebase Cloud Messaging + caché PWA actualizable
-// AppCorus 3.7.7 - revisión técnica r2
+// AppCorus 3.8.2.0 - versionado/PWA validado
 // ======================================================
 
 importScripts(
@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.8.1.9";
+    "appcorus-shell-v3.8.2.0";
 
 
 const APPCORUS_SHELL = [

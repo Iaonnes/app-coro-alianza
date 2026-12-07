@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.1.9",
-  "revision": "3.8.1.9",
+  "version": "V3.8.2.0",
+  "revision": "3.8.2.0",
   "fecha": "2026-12-07",
-  "descripcion": "Tesorería V1 + acceso de Coordinación simplificado: selección de coro y Google en la misma pantalla, Coordinador con acceso a Tesorería, Tesorero limitado únicamente a Tesorería y asignación sencilla desde Usuarios y accesos."
+  "descripcion": "Corrección integral de versionado/PWA y validación visual. Evita falsas actualizaciones a la misma versión y mantiene Tesorería + Usuarios y accesos."
 }

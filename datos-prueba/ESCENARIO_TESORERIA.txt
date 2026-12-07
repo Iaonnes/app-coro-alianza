@@ -1,4 +1,4 @@
-ESCENARIO AUTOMÁTICO DE PRUEBA · APPCORUS V3.8.1.9
+ESCENARIO AUTOMÁTICO DE PRUEBA · APPCORUS V3.8.2.0
 ==================================================
 
 Requisitos:
