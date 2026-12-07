@@ -58,7 +58,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.8.1.6";
+    "appcorus-shell-v3.8.1.9";
 
 
 const APPCORUS_SHELL = [
@@ -68,8 +68,10 @@ const APPCORUS_SHELL = [
     "./Manifest.json",
     "./version.json",
     "./css/style.css",
+    "./css/tesoreria.css",
     "./js/boot.js",
     "./js/app.js",
+    "./js/tesoreria.js",
     "./js/afinador.js",
     "./assets/logoAppCorus.png",
     "./assets/logoAppCorusSimbolo.png",

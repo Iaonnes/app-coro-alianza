@@ -1,6 +1,6 @@
 // ======================================================
 // APPCORUS
-// AFINADOR CROMÁTICO V2 - MOTOR YIN
+// AFINADOR CROMÁTICO V1
 // ======================================================
 
 let afinadorActivo = false;
@@ -13,19 +13,6 @@ let afinadorAnimacion = null;
 let afinadorBuffer = null;
 let historialFrecuencias = [];
 let ultimaDeteccionAfinador = 0;
-let ultimaAnalisisAfinador = 0;
-
-let midiActualAfinador = null;
-let midiCandidatoAfinador = null;
-let repeticionesMidiCandidato = 0;
-let ultimaFrecuenciaAceptada = null;
-
-/*
-   Suavizado visual ligero.
-   La precisión principal ahora la aporta el detector YIN.
-*/
-let centsSuavizados = null;
-let afinacionEstable = false;
 
 
 // ======================================================
@@ -63,22 +50,6 @@ const elementoAguja =
     );
 
 
-/*
-   Indicadores laterales Grave / Agudo.
-   Usa el HTML actual; no requiere modificar el index.
-*/
-const etiquetasExtremos =
-    document.querySelectorAll(
-        ".afinador-extremos span"
-    );
-
-const etiquetaGrave =
-    etiquetasExtremos[0] || null;
-
-const etiquetaAgudo =
-    etiquetasExtremos[1] || null;
-
-
 // ======================================================
 // NOTAS
 // ======================================================
@@ -97,134 +68,6 @@ const NOMBRES_NOTAS = [
     "A♯",
     "B"
 ];
-
-
-// ======================================================
-// REFERENCIA YIN / AFINACIÓN
-// ======================================================
-
-const FRECUENCIA_A4 =
-    440;
-
-const FRECUENCIA_MIN_AFINADOR =
-    55;
-
-const FRECUENCIA_MAX_AFINADOR =
-    1200;
-
-const UMBRAL_YIN =
-    0.15;
-
-const CONFIANZA_MINIMA_YIN =
-    0.85;
-
-/*
-   Ejecutar YIN unas 14 veces por segundo es suficiente para un afinador
-   y evita cargar innecesariamente el teléfono.
-*/
-const INTERVALO_ANALISIS_MS =
-    70;
-
-
-// ======================================================
-// COLOR DE GRAVE / AGUDO
-// ======================================================
-
-function actualizarColorExtremos(
-    cents = null,
-    afinado = false
-) {
-
-    const neutro =
-        "#66758d";
-
-    const verde =
-        "#2e7d32";
-
-    const rojo =
-        "#e53935";
-
-    const naranja =
-        "#ef6c00";
-
-
-    if (etiquetaGrave) {
-
-        etiquetaGrave.style.color =
-            neutro;
-
-    }
-
-
-    if (etiquetaAgudo) {
-
-        etiquetaAgudo.style.color =
-            neutro;
-
-    }
-
-
-    if (afinado) {
-
-        if (etiquetaGrave) {
-
-            etiquetaGrave.style.color =
-                verde;
-
-        }
-
-
-        if (etiquetaAgudo) {
-
-            etiquetaAgudo.style.color =
-                verde;
-
-        }
-
-
-        return;
-
-    }
-
-
-    if (
-        cents === null ||
-        !Number.isFinite(cents)
-    ) {
-
-        return;
-
-    }
-
-
-    if (
-        cents < 0
-    ) {
-
-        if (etiquetaGrave) {
-
-            etiquetaGrave.style.color =
-                Math.abs(cents) > 15
-                    ? rojo
-                    : naranja;
-
-        }
-
-    }
-    else if (
-        cents > 0
-    ) {
-
-        if (etiquetaAgudo) {
-
-            etiquetaAgudo.style.color =
-                naranja;
-
-        }
-
-    }
-
-}
 
 
 // ======================================================
@@ -362,27 +205,6 @@ async function iniciarAfinador() {
         ultimaDeteccionAfinador =
             0;
 
-        ultimaAnalisisAfinador =
-            0;
-
-        midiActualAfinador =
-            null;
-
-        midiCandidatoAfinador =
-            null;
-
-        repeticionesMidiCandidato =
-            0;
-
-        ultimaFrecuenciaAceptada =
-            null;
-
-        centsSuavizados =
-            null;
-
-        afinacionEstable =
-            false;
-
 
         btnAfinador.textContent =
             "■ Detener afinador";
@@ -515,21 +337,6 @@ function detenerAfinador() {
     ultimaDeteccionAfinador =
         0;
 
-    ultimaAnalisisAfinador =
-        0;
-
-    midiActualAfinador =
-        null;
-
-    midiCandidatoAfinador =
-        null;
-
-    repeticionesMidiCandidato =
-        0;
-
-    ultimaFrecuenciaAceptada =
-        null;
-
 
     if (btnAfinador) {
 
@@ -577,17 +384,6 @@ function reiniciarPantallaAfinador() {
     }
 
 
-    centsSuavizados = null;
-    afinacionEstable = false;
-    ultimaAnalisisAfinador = 0;
-
-    historialFrecuencias = [];
-    midiActualAfinador = null;
-    midiCandidatoAfinador = null;
-    repeticionesMidiCandidato = 0;
-    ultimaFrecuenciaAceptada = null;
-
-
     if (elementoAguja) {
 
     elementoAguja.style.transform =
@@ -605,9 +401,6 @@ function reiniciarPantallaAfinador() {
             "#66788a";
 
     }
-
-
-    actualizarColorExtremos();
 
 }
 
@@ -630,37 +423,13 @@ function procesarAfinador() {
     }
 
 
-    const ahora =
-        performance.now();
-
-
-    if (
-        ahora -
-        ultimaAnalisisAfinador <
-        INTERVALO_ANALISIS_MS
-    ) {
-
-        afinadorAnimacion =
-            requestAnimationFrame(
-                procesarAfinador
-            );
-
-        return;
-
-    }
-
-
-    ultimaAnalisisAfinador =
-        ahora;
-
-
     afinadorAnalizador
         .getFloatTimeDomainData(
             afinadorBuffer
         );
 
 
-    const deteccion =
+    const frecuencia =
         detectarFrecuencia(
             afinadorBuffer,
             afinadorAudioContext.sampleRate
@@ -668,13 +437,9 @@ function procesarAfinador() {
 
 
     if (
-        deteccion &&
-        deteccion.frecuencia >=
-            FRECUENCIA_MIN_AFINADOR &&
-        deteccion.frecuencia <=
-            FRECUENCIA_MAX_AFINADOR &&
-        deteccion.confianza >=
-            CONFIANZA_MINIMA_YIN
+        frecuencia &&
+        frecuencia >= 45 &&
+        frecuencia <= 2000
     ) {
 
         ultimaDeteccionAfinador =
@@ -683,20 +448,13 @@ function procesarAfinador() {
 
         const frecuenciaEstable =
             estabilizarFrecuencia(
-                deteccion.frecuencia,
-                deteccion.confianza
+                frecuencia
             );
 
 
-        if (
+        mostrarFrecuencia(
             frecuenciaEstable
-        ) {
-
-            mostrarFrecuencia(
-                frecuenciaEstable
-            );
-
-        }
+        );
 
     }
     else {
@@ -741,30 +499,8 @@ function mostrarEsperandoNota() {
         "0 cents";
 
 
-    centsSuavizados =
-        null;
-
-    afinacionEstable =
-        false;
-
-    historialFrecuencias =
-        [];
-
-    midiActualAfinador =
-        null;
-
-    midiCandidatoAfinador =
-        null;
-
-    repeticionesMidiCandidato =
-        0;
-
-    ultimaFrecuenciaAceptada =
-        null;
-
-
-    elementoAguja.style.transform =
-        "translateX(-50%) rotate(0deg)";
+    elementoAguja.style.left =
+        "50%";
 
 
     elementoNota.style.color =
@@ -778,15 +514,12 @@ function mostrarEsperandoNota() {
     elementoEstado.textContent =
         "Escuchando...";
 
-
-    actualizarColorExtremos();
-
 }
 
 
 // ======================================================
 // DETECTOR DE FRECUENCIA
-// YIN - FUNDAMENTAL MONOFÓNICA
+// AUTOCORRELACIÓN
 // ======================================================
 
 function detectarFrecuencia(
@@ -796,45 +529,6 @@ function detectarFrecuencia(
 
     const tamaño =
         buffer.length;
-
-
-    if (
-        tamaño < 256
-    ) {
-
-        return null;
-
-    }
-
-
-    /*
-       Quitar componente DC y comprobar que la señal tenga energía
-       suficiente antes de buscar periodicidad.
-    */
-    let media =
-        0;
-
-
-    for (
-        let i = 0;
-        i < tamaño;
-        i++
-    ) {
-
-        media +=
-            buffer[i];
-
-    }
-
-
-    media /=
-        tamaño;
-
-
-    const señal =
-        new Float32Array(
-            tamaño
-        );
 
 
     let sumaCuadrados =
@@ -847,18 +541,9 @@ function detectarFrecuencia(
         i++
     ) {
 
-        const valor =
-            buffer[i] -
-            media;
-
-
-        señal[i] =
-            valor;
-
-
         sumaCuadrados +=
-            valor *
-            valor;
+            buffer[i] *
+            buffer[i];
 
     }
 
@@ -879,37 +564,55 @@ function detectarFrecuencia(
     }
 
 
-    /*
-       tau = sampleRate / frecuencia.
-       Restringir tau al rango musical que realmente nos interesa
-       reduce falsos armónicos y trabajo de CPU.
-    */
-    const tauMin =
-        Math.max(
-            2,
-            Math.floor(
-                sampleRate /
-                FRECUENCIA_MAX_AFINADOR
-            )
+    let inicio =
+        0;
+
+
+    let fin =
+        tamaño - 1;
+
+
+    const limite =
+        0.02;
+
+
+    while (
+        inicio < tamaño / 2 &&
+        Math.abs(
+            buffer[inicio]
+        ) < limite
+    ) {
+
+        inicio++;
+
+    }
+
+
+    while (
+        fin > tamaño / 2 &&
+        Math.abs(
+            buffer[fin]
+        ) < limite
+    ) {
+
+        fin--;
+
+    }
+
+
+    const señal =
+        buffer.slice(
+            inicio,
+            fin + 1
         );
 
 
-    const tauMax =
-        Math.min(
-            Math.floor(
-                sampleRate /
-                FRECUENCIA_MIN_AFINADOR
-            ),
-            Math.floor(
-                tamaño /
-                2
-            )
-        );
+    const longitud =
+        señal.length;
 
 
     if (
-        tauMax <=
-        tauMin
+        longitud < 100
     ) {
 
         return null;
@@ -917,37 +620,16 @@ function detectarFrecuencia(
     }
 
 
-    /*
-       Paso 1 de YIN:
-       función de diferencia cuadrática.
-       Usamos una ventana de comparación fija para que todos los tau
-       se evalúen con el mismo número de muestras.
-    */
-    const ventanaComparacion =
-        tamaño -
-        tauMax;
-
-
-    if (
-        ventanaComparacion <
-        128
-    ) {
-
-        return null;
-
-    }
-
-
-    const diferencia =
-        new Float64Array(
-            tauMax + 1
+    const correlaciones =
+        new Float32Array(
+            longitud
         );
 
 
     for (
-        let tau = 1;
-        tau <= tauMax;
-        tau++
+        let desplazamiento = 0;
+        desplazamiento < longitud;
+        desplazamiento++
     ) {
 
         let suma =
@@ -956,109 +638,75 @@ function detectarFrecuencia(
 
         for (
             let i = 0;
-            i < ventanaComparacion;
+            i <
+            longitud -
+            desplazamiento;
             i++
         ) {
 
-            const delta =
-                señal[i] -
+            suma +=
+                señal[i] *
                 señal[
                     i +
-                    tau
+                    desplazamiento
                 ];
-
-
-            suma +=
-                delta *
-                delta;
 
         }
 
 
-        diferencia[tau] =
+        correlaciones[
+            desplazamiento
+        ] =
             suma;
 
     }
 
 
-    /*
-       Paso 2:
-       cumulative mean normalized difference (CMND).
-       Un mínimo cercano a 0 indica una periodicidad fuerte.
-    */
-    const cmnd =
-        new Float64Array(
-            tauMax + 1
-        );
-
-
-    cmnd[0] =
-        1;
-
-
-    let sumaAcumulada =
+    let desplazamiento =
         0;
 
 
-    for (
-        let tau = 1;
-        tau <= tauMax;
-        tau++
+    while (
+        desplazamiento + 1 <
+        longitud &&
+        correlaciones[
+            desplazamiento
+        ] >
+        correlaciones[
+            desplazamiento + 1
+        ]
     ) {
 
-        sumaAcumulada +=
-            diferencia[tau];
-
-
-        cmnd[tau] =
-            sumaAcumulada > 0
-                ? (
-                    diferencia[tau] *
-                    tau
-                ) /
-                sumaAcumulada
-                : 1;
+        desplazamiento++;
 
     }
 
 
-    /*
-       Paso 3:
-       tomar el primer mínimo local que cruza el umbral.
-       Elegir el primero ayuda a evitar errores de subarmónicos.
-    */
-    let tauEstimado =
+    let mejorDesplazamiento =
         -1;
 
 
+    let mejorCorrelacion =
+        -Infinity;
+
+
     for (
-        let tau = tauMin;
-        tau <= tauMax;
-        tau++
+        let i = desplazamiento;
+        i < longitud;
+        i++
     ) {
 
         if (
-            cmnd[tau] <
-            UMBRAL_YIN
+            correlaciones[i] >
+            mejorCorrelacion
         ) {
 
-            while (
-                tau + 1 <= tauMax &&
-                cmnd[
-                    tau + 1
-                ] <
-                cmnd[tau]
-            ) {
-
-                tau++;
-
-            }
+            mejorCorrelacion =
+                correlaciones[i];
 
 
-            tauEstimado =
-                tau;
-
-            break;
+            mejorDesplazamiento =
+                i;
 
         }
 
@@ -1066,7 +714,7 @@ function detectarFrecuencia(
 
 
     if (
-        tauEstimado < 0
+        mejorDesplazamiento <= 0
     ) {
 
         return null;
@@ -1074,80 +722,45 @@ function detectarFrecuencia(
     }
 
 
-    const confianza =
-        Math.max(
-            0,
-            Math.min(
-                1,
-                1 -
-                cmnd[
-                    tauEstimado
-                ]
-            )
-        );
-
-
-    if (
-        confianza <
-        CONFIANZA_MINIMA_YIN
-    ) {
-
-        return null;
-
-    }
-
-
-    /*
-       Paso 4:
-       interpolación parabólica alrededor del mínimo para obtener
-       un periodo fraccional y mejorar la precisión en cents.
-    */
     let periodo =
-        tauEstimado;
+        mejorDesplazamiento;
 
 
     if (
-        tauEstimado >
-            tauMin &&
-        tauEstimado <
-            tauMax
+        mejorDesplazamiento > 0 &&
+        mejorDesplazamiento <
+        longitud - 1
     ) {
 
         const izquierda =
-            cmnd[
-                tauEstimado -
-                1
+            correlaciones[
+                mejorDesplazamiento - 1
             ];
 
 
         const centro =
-            cmnd[
-                tauEstimado
+            correlaciones[
+                mejorDesplazamiento
             ];
 
 
         const derecha =
-            cmnd[
-                tauEstimado +
-                1
+            correlaciones[
+                mejorDesplazamiento + 1
             ];
 
 
         const denominador =
             izquierda -
-            2 *
-            centro +
+            2 * centro +
             derecha;
 
 
         if (
-            Math.abs(
-                denominador
-            ) >
-            1e-12
+            denominador !== 0
         ) {
 
-            const correccion =
+            periodo +=
                 0.5 *
                 (
                     izquierda -
@@ -1155,45 +768,15 @@ function detectarFrecuencia(
                 ) /
                 denominador;
 
-
-            if (
-                Math.abs(
-                    correccion
-                ) <= 1
-            ) {
-
-                periodo +=
-                    correccion;
-
-            }
-
         }
 
     }
 
 
-    const frecuencia =
+    return (
         sampleRate /
-        periodo;
-
-
-    if (
-        !Number.isFinite(
-            frecuencia
-        )
-    ) {
-
-        return null;
-
-    }
-
-
-    return {
-
-        frecuencia,
-        confianza
-
-    };
+        periodo
+    );
 
 }
 
@@ -1203,123 +786,14 @@ function detectarFrecuencia(
 // ======================================================
 
 function estabilizarFrecuencia(
-    frecuencia,
-    confianza
+    frecuencia
 ) {
-
-    const midiDetectado =
-        Math.round(
-
-            69 +
-            12 *
-            Math.log2(
-                frecuencia /
-                FRECUENCIA_A4
-            )
-
-        );
-
-
-    /*
-       Evita que un armónico aislado cambie la nota en pantalla.
-       Un cambio real se confirma con dos lecturas consecutivas.
-       Si YIN viene con una confianza excepcional, se permite
-       el cambio inmediato.
-    */
-    if (
-        midiActualAfinador ===
-        null
-    ) {
-
-        midiActualAfinador =
-            midiDetectado;
-
-        historialFrecuencias =
-            [];
-
-    }
-    else if (
-        midiDetectado !==
-        midiActualAfinador
-    ) {
-
-        if (
-            midiCandidatoAfinador ===
-            midiDetectado
-        ) {
-
-            repeticionesMidiCandidato++;
-
-        }
-        else {
-
-            midiCandidatoAfinador =
-                midiDetectado;
-
-            repeticionesMidiCandidato =
-                1;
-
-        }
-
-
-        const cambioConfirmado =
-            repeticionesMidiCandidato >=
-                2 ||
-            confianza >=
-                0.97;
-
-
-        if (
-            !cambioConfirmado
-        ) {
-
-            return (
-                ultimaFrecuenciaAceptada ||
-                null
-            );
-
-        }
-
-
-        midiActualAfinador =
-            midiDetectado;
-
-        midiCandidatoAfinador =
-            null;
-
-        repeticionesMidiCandidato =
-            0;
-
-        historialFrecuencias =
-            [];
-
-        centsSuavizados =
-            null;
-
-        afinacionEstable =
-            false;
-
-    }
-    else {
-
-        midiCandidatoAfinador =
-            null;
-
-        repeticionesMidiCandidato =
-            0;
-
-    }
-
 
     historialFrecuencias.push(
         frecuencia
     );
 
 
-    /*
-       Cinco lecturas son suficientes porque YIN ya rechazó
-       detecciones poco confiables. Una ventana grande añade retraso.
-    */
     if (
         historialFrecuencias.length >
         5
@@ -1345,43 +819,9 @@ function estabilizarFrecuencia(
         );
 
 
-    let mediana;
-
-
-    if (
-        ordenadas.length %
-        2 ===
-        0
-    ) {
-
-        mediana =
-            (
-                ordenadas[
-                    mitad -
-                    1
-                ] +
-                ordenadas[
-                    mitad
-                ]
-            ) /
-            2;
-
-    }
-    else {
-
-        mediana =
-            ordenadas[
-                mitad
-            ];
-
-    }
-
-
-    ultimaFrecuenciaAceptada =
-        mediana;
-
-
-    return mediana;
+    return ordenadas[
+        mitad
+    ];
 
 }
 
@@ -1401,7 +841,7 @@ function mostrarFrecuencia(
             12 *
             Math.log2(
                 frecuencia /
-                FRECUENCIA_A4
+                440
             )
 
         );
@@ -1409,19 +849,16 @@ function mostrarFrecuencia(
 
     const indiceNota =
         (
-            midi %
-            12 +
+            midi % 12 +
             12
-        ) %
-        12;
+        ) % 12;
 
 
     const octava =
         Math.floor(
             midi /
             12
-        ) -
-        1;
+        ) - 1;
 
 
     const nota =
@@ -1431,7 +868,7 @@ function mostrarFrecuencia(
 
 
     const frecuenciaObjetivo =
-        FRECUENCIA_A4 *
+        440 *
         Math.pow(
 
             2,
@@ -1453,70 +890,18 @@ function mostrarFrecuencia(
         );
 
 
-    /*
-       YIN ya estabiliza la detección, así que aquí solo suavizamos
-       ligeramente la animación. Un filtro demasiado fuerte haría
-       que el afinador pareciera preciso pero llegara tarde.
-    */
-    if (
-        centsSuavizados ===
-        null
-    ) {
-
-        centsSuavizados =
-            cents;
-
-    }
-    else {
-
-        centsSuavizados +=
-            (
-                cents -
-                centsSuavizados
-            ) *
-            0.35;
-
-    }
-
-
-    /*
-       Solo anulamos variaciones prácticamente imperceptibles.
-       Así no escondemos una desviación musical real de 2-3 cents.
-    */
-    if (
-        Math.abs(
-            centsSuavizados
-        ) <=
-        1
-    ) {
-
-        centsSuavizados =
-            0;
-
-    }
-
-
     const centsRedondeados =
         Math.round(
-            centsSuavizados
+            cents
         );
 
 
     elementoNota.textContent =
-        nota +
-        octava;
+        nota + octava;
 
 
-    /*
-       Mostrar lectura real y frecuencia objetivo permite comprobar
-       visualmente la afinación sin agregar nuevos elementos al HTML.
-    */
     elementoFrecuencia.textContent =
         frecuencia.toFixed(
-            1
-        ) +
-        " Hz · Obj. " +
-        frecuenciaObjetivo.toFixed(
             1
         ) +
         " Hz";
@@ -1524,8 +909,7 @@ function mostrarFrecuencia(
 
     elementoCents.textContent =
         (
-            centsRedondeados >
-            0
+            centsRedondeados > 0
                 ? "+"
                 : ""
         ) +
@@ -1538,7 +922,7 @@ function mostrarFrecuencia(
             -50,
             Math.min(
                 50,
-                centsSuavizados
+                cents
             )
         );
 
@@ -1556,7 +940,7 @@ function mostrarFrecuencia(
 
 
     actualizarEstadoAfinacion(
-        centsSuavizados
+        cents
     );
 
 }
@@ -1576,20 +960,9 @@ function actualizarEstadoAfinacion(
         );
 
 
-    const limiteAfinado =
-        afinacionEstable
-            ? 5
-            : 3;
-
-
     if (
-        desviacion <=
-        limiteAfinado
+        desviacion <= 5
     ) {
-
-        afinacionEstable =
-            true;
-
 
         elementoEstado.textContent =
             "✓ Afinado";
@@ -1603,49 +976,27 @@ function actualizarEstadoAfinacion(
             "#2e7d32";
 
 
-        actualizarColorExtremos(
-            cents,
-            true
-        );
-
-
         return;
 
     }
-
-
-    afinacionEstable =
-        false;
 
 
     elementoNota.style.color =
         "#172033";
 
 
+    elementoEstado.style.color =
+        "#ef6c00";
+
+
     if (
         cents < 0
     ) {
 
-        if (
+        elementoEstado.textContent =
             desviacion <= 15
-        ) {
-
-            elementoEstado.textContent =
-                "Un poco grave";
-
-            elementoEstado.style.color =
-                "#ef6c00";
-
-        }
-        else {
-
-            elementoEstado.textContent =
-                "♭ Demasiado grave";
-
-            elementoEstado.style.color =
-                "#e53935";
-
-        }
+                ? "Un poco grave"
+                : "♭ Demasiado grave";
 
     }
     else {
@@ -1655,16 +1006,7 @@ function actualizarEstadoAfinacion(
                 ? "Un poco agudo"
                 : "Demasiado agudo ♯";
 
-        elementoEstado.style.color =
-            "#ef6c00";
-
     }
-
-
-    actualizarColorExtremos(
-        cents,
-        false
-    );
 
 }
 
@@ -1747,5 +1089,5 @@ window.detenerAfinador =
 
 
 console.log(
-    "🎵 Afinador cromático AppCorus V2 YIN listo"
+    "🎵 Afinador cromático AppCorus V1 listo"
 );

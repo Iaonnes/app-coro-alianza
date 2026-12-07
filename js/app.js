@@ -16,6 +16,7 @@ const URL_API =
 const APPCORUS_IOS_RETORNO_LOGIN = "appcorus_ios_retorno_login";
 const APPCORUS_IOS_RECORDAR_LOGIN = "appcorus_ios_recordar_login";
 const APPCORUS_IOS_ERROR_LOGIN = "appcorus_ios_error_login";
+const APPCORUS_IOS_CORO_LOGIN = "appcorus_ios_coro_login";
 
 function appCorusEsIOS() {
     const ua = String(navigator.userAgent || "");
@@ -40,7 +41,9 @@ function appCorusV3802GuardarRetornoIOS() {
             actual.pathname + actual.search + actual.hash
         );
         const recordar = document.getElementById("appCorusV38RecordarGoogle")?.checked ?? true;
+        const idCoro = document.getElementById("appCorusV38GoogleCoro")?.value || "";
         sessionStorage.setItem(APPCORUS_IOS_RECORDAR_LOGIN, recordar ? "1" : "0");
+        if (idCoro) sessionStorage.setItem(APPCORUS_IOS_CORO_LOGIN, idCoro);
     } catch(error) {
         console.warn("No fue posible guardar el retorno de Google en iOS:", error);
     }
@@ -70,7 +73,9 @@ async function appCorusV3802ProcesarRetornoGoogleIOS() {
     if (!codigo) return false;
 
     const recordar = sessionStorage.getItem(APPCORUS_IOS_RECORDAR_LOGIN) !== "0";
+    const idCoro = sessionStorage.getItem(APPCORUS_IOS_CORO_LOGIN) || "";
     sessionStorage.removeItem(APPCORUS_IOS_RECORDAR_LOGIN);
+    sessionStorage.removeItem(APPCORUS_IOS_CORO_LOGIN);
 
     try {
         const respuesta = await fetch(URL_API, {
@@ -78,7 +83,8 @@ async function appCorusV3802ProcesarRetornoGoogleIOS() {
             body: JSON.stringify({
                 accion: "canjearLoginGoogleIOS",
                 codigo,
-                recordar
+                recordar,
+                idCoro
             })
         });
         const data = await respuesta.json();
@@ -11726,43 +11732,56 @@ function mostrarErrorAccesoCoro(
 
 async function mostrarPantallaAccesoCoro() {
     if (document.getElementById("appCorusAccesoCoro")) return;
+
     const overlay = document.createElement("div");
     overlay.id = "appCorusAccesoCoro";
     overlay.className = "appcorus-v38-login-overlay";
     overlay.innerHTML = `
-      <div class="appcorus-v38-login-card">
+      <div class="appcorus-v38-login-card appcorus-v3819-login-card">
         <div class="appcorus-v38-login-brand">
           <img src="assets/logoAppCorus.png" alt="AppCorus">
           <h1>AppCorus</h1>
-          <p>Selecciona cómo vas a entrar.</p>
+          <p>Elige cómo quieres entrar.</p>
         </div>
+
         <div id="appCorusAccesoError" class="appcorus-v38-login-error" hidden></div>
 
-        <div class="appcorus-v38-tabs" role="tablist">
-          <button type="button" class="activo" data-v38-tab="miembro">Miembro</button>
+        <div class="appcorus-v38-tabs appcorus-v3819-tabs" role="tablist" aria-label="Tipo de acceso">
+          <button type="button" class="activo" data-v38-tab="miembro">Integrante</button>
           <button type="button" data-v38-tab="google">Coordinador</button>
         </div>
 
-        <section id="appCorusV38TabMiembro" class="appcorus-v38-tabpanel">
-          <div class="appcorus-v38-google-info">
-            <strong>Acceso de consulta</strong>
-            <span>Los integrantes usan la clave compartida de su coro. No necesitan una cuenta individual.</span>
-          </div>
-          <label>Coro <span>Obligatorio</span>
+        <section id="appCorusV38TabMiembro" class="appcorus-v38-tabpanel appcorus-v3819-login-panel">
+          <div class="appcorus-v3819-step-head"><span>1</span><div><strong>Selecciona tu coro</strong><small>Elige el coro al que perteneces.</small></div></div>
+          <label class="appcorus-v3819-field">
+            <span>Coro</span>
             <select id="appCorusAccesoSelect"><option value="">Cargando coros…</option></select>
           </label>
-          <label>Clave del coro <span>Obligatorio</span>
+
+          <div class="appcorus-v3819-step-head"><span>2</span><div><strong>Escribe la clave</strong><small>Usa la clave que te dio tu Coordinador.</small></div></div>
+          <label class="appcorus-v3819-field">
+            <span>Clave del coro</span>
             <input id="appCorusAccesoClave" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="4 a 6 dígitos">
           </label>
-          <label class="appcorus-v38-recordar"><input id="appCorusV38Recordar" type="checkbox" checked> Mantener acceso en este dispositivo</label>
-          <button id="appCorusAccesoEntrar" class="appcorus-v38-primary" type="button">Entrar al coro</button>
+
+          <label class="appcorus-v38-recordar"><input id="appCorusV38Recordar" type="checkbox" checked> Recordar mi acceso en este dispositivo</label>
+          <button id="appCorusAccesoEntrar" class="appcorus-v38-primary appcorus-v3819-main-action" type="button">Entrar a AppCorus</button>
         </section>
 
-        <section id="appCorusV38TabGoogle" class="appcorus-v38-tabpanel" hidden>
-          <div class="appcorus-v38-google-info">
-            <strong>Coordinadores registrados</strong>
-            <span>Entra con tu cuenta de Google. Tu perfil y coro ya están definidos por AppCorus y esta misma sesión habilita Administración.</span>
+        <section id="appCorusV38TabGoogle" class="appcorus-v38-tabpanel appcorus-v3819-login-panel" hidden>
+          <div class="appcorus-v3819-simple-note">
+            <strong>Acceso de Coordinación</strong>
+            <span>También se usa para el acceso de Tesorería. AppCorus abrirá únicamente lo que tengas autorizado.</span>
           </div>
+
+          <div class="appcorus-v3819-step-head"><span>1</span><div><strong>Selecciona tu coro</strong><small>Debes elegirlo antes de continuar con Google.</small></div></div>
+          <label class="appcorus-v3819-field">
+            <span>Coro</span>
+            <select id="appCorusV38GoogleCoro"><option value="">Cargando coros…</option></select>
+          </label>
+
+          <div class="appcorus-v3819-step-head"><span>2</span><div><strong>Confirma tu cuenta</strong><small>Usa la cuenta de Google que fue registrada para este coro.</small></div></div>
+          <div id="appCorusV38GoogleHelp" class="appcorus-v3819-google-help">Selecciona un coro para continuar.</div>
           <div id="appCorusV38GoogleButton" class="appcorus-v38-google-button"></div>
           <label class="appcorus-v38-recordar"><input id="appCorusV38RecordarGoogle" type="checkbox" checked> Mantener mi sesión iniciada</label>
         </section>
@@ -11790,18 +11809,33 @@ async function mostrarPantallaAccesoCoro() {
 
     try {
       const coros = await obtenerCorosDisponibles();
-      const select = document.getElementById("appCorusAccesoSelect");
-      if (select) select.innerHTML = `<option value="">Selecciona tu coro</option>` + coros.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
+      const opciones = `<option value="">Selecciona tu coro</option>` + coros.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
+      const selectMiembro = document.getElementById("appCorusAccesoSelect");
+      const selectGoogle = document.getElementById("appCorusV38GoogleCoro");
+      if (selectMiembro) selectMiembro.innerHTML = opciones;
+      if (selectGoogle) selectGoogle.innerHTML = opciones;
     } catch(error) {
       mostrarError(error.message || "No fue posible cargar los coros.");
     }
+
+    document.getElementById("appCorusV38GoogleCoro")?.addEventListener("change", () => {
+      const contenedor = document.getElementById("appCorusV38GoogleButton");
+      if (contenedor) {
+        contenedor.dataset.renderizado = "";
+        contenedor.innerHTML = "";
+      }
+      appCorusV38RenderGoogleLogin();
+      mostrarError("");
+      if (appCorusEsIOS()) appCorusV3802GuardarRetornoIOS();
+    });
 
     const entrarMiembro = async () => {
       const boton = document.getElementById("appCorusAccesoEntrar");
       const idCoro = document.getElementById("appCorusAccesoSelect")?.value || "";
       const clave = document.getElementById("appCorusAccesoClave")?.value || "";
       const recordar = document.getElementById("appCorusV38Recordar")?.checked ?? true;
-      if (!idCoro || !clave) return mostrarError("Selecciona tu coro y escribe la clave.");
+      if (!idCoro) return mostrarError("Selecciona tu coro.");
+      if (!clave) return mostrarError("Escribe la clave que te proporcionó tu Coordinador.");
       boton.disabled = true;
       boton.textContent = "Entrando…";
       mostrarError("");
@@ -11813,14 +11847,13 @@ async function mostrarPantallaAccesoCoro() {
       } catch(error) {
         mostrarError(error.message || "No fue posible entrar al coro.");
         boton.disabled = false;
-        boton.textContent = "Entrar al coro";
+        boton.textContent = "Entrar a AppCorus";
       }
     };
 
     document.getElementById("appCorusAccesoEntrar")?.addEventListener("click", entrarMiembro);
     document.getElementById("appCorusAccesoClave")?.addEventListener("keydown", e => { if (e.key === "Enter") entrarMiembro(); });
 }
-
 
 function asegurarBotonCambiarCoro() {
     const header = document.querySelector(".app-header, header.app-header");
@@ -21145,19 +21178,44 @@ async function appCorusV38CompletarLogin(resultado, recordar) {
     if (sesion.idCoroActual) url.searchParams.set("coro", sesion.idCoroActual);
     window.history.replaceState({}, "", url.toString());
     await inicializarAppCorus();
+
+    const esTesorero = String(sesion.usuario?.perfil || "").trim().toUpperCase() === "TESORERO";
+    if (esTesorero) {
+        document.body.classList.add("appcorus-tesoreria-only");
+        // tesoreria.js se carga después de app.js; si ya está listo abre inmediatamente,
+        // y si no, el propio módulo detectará la sesión al terminar de cargar.
+        if (typeof window.abrirTesoreria === "function") {
+            mostrarSeccion("administracion");
+            await window.abrirTesoreria(sesion.idCoroActual);
+        }
+    } else {
+        document.body.classList.remove("appcorus-tesoreria-only");
+    }
 }
 
 function appCorusV38RenderGoogleLogin() {
     const contenedor = document.getElementById("appCorusV38GoogleButton");
-    if (!contenedor || contenedor.dataset.renderizado === "1") return;
+    const ayuda = document.getElementById("appCorusV38GoogleHelp");
+    const idCoro = document.getElementById("appCorusV38GoogleCoro")?.value || "";
+    if (!contenedor) return;
+
+    if (!idCoro) {
+        contenedor.innerHTML = `<button type="button" class="appcorus-v3819-google-disabled" disabled>Continuar con Google</button>`;
+        contenedor.dataset.renderizado = "";
+        if (ayuda) ayuda.textContent = "Selecciona un coro para continuar.";
+        return;
+    }
+
+    if (contenedor.dataset.renderizado === "1") return;
     if (!asegurarGoogleIdentityInicializada()) {
+        if (ayuda) ayuda.textContent = "Preparando el acceso seguro con Google…";
         setTimeout(appCorusV38RenderGoogleLogin, 400);
         return;
     }
 
+    if (ayuda) ayuda.textContent = "Listo. Continúa con tu cuenta autorizada.";
+
     if (appCorusEsIOS()) {
-        // Se guarda antes de mostrar el botón para que el retorno sobreviva
-        // incluso si WebKit no ejecuta click_listener antes de redirigir.
         appCorusV3802GuardarRetornoIOS();
         document.getElementById("appCorusV38RecordarGoogle")?.addEventListener(
             "change",
@@ -21165,6 +21223,7 @@ function appCorusV38RenderGoogleLogin() {
         );
     }
 
+    contenedor.innerHTML = "";
     google.accounts.id.renderButton(contenedor, {
         theme:"outline", size:"large", shape:"pill", text:"continue_with", width:300,
         click_listener:() => {
@@ -21178,13 +21237,15 @@ function appCorusV38RenderGoogleLogin() {
 async function appCorusV38ManejarLoginGoogle(respuestaGoogle) {
     const error = document.getElementById("appCorusAccesoError");
     const mostrar = t => { if(error){ error.textContent=t||""; error.hidden=!t; } };
+    const idCoro = document.getElementById("appCorusV38GoogleCoro")?.value || "";
+    if (!idCoro) return mostrar("Selecciona tu coro antes de continuar con Google.");
     if (!respuestaGoogle?.credential) return mostrar("No fue posible obtener tu cuenta de Google.");
     try {
         mostrar("");
         const recordar = document.getElementById("appCorusV38RecordarGoogle")?.checked ?? true;
-        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionGoogle",credential:respuestaGoogle.credential,recordar})});
+        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionGoogle",credential:respuestaGoogle.credential,recordar,idCoro})});
         const data = await r.json();
-        if (!data.ok) throw new Error(data.error || "Cuenta no autorizada.");
+        if (!data.ok) throw new Error(data.error || "Cuenta no autorizada para este coro.");
         await appCorusV38CompletarLogin(data,recordar);
     } catch(e) { mostrar(e.message || "No fue posible iniciar sesión con Google."); }
 }
@@ -21198,7 +21259,7 @@ async function appCorusV38AbrirPanelSesion() {
     panel.className="appcorus-v38-session-overlay";
     panel.innerHTML=`<div class="appcorus-v38-session-card">
       <button class="appcorus-v38-session-close" type="button">×</button>
-      <div class="appcorus-v38-session-user"><span>👤</span><div><strong>${escaparHtml(sesion.usuario?.nombre || "Usuario")}</strong><small>${escaparHtml(sesion.usuario?.perfil === "MIEMBRO" ? "Miembro · solo consulta" : (sesion.usuario?.perfil === "SUPERADMIN" ? "Superadministrador" : (sesion.usuario?.perfil === "COORDINADOR_GENERAL" ? "Coordinador General" : "Coordinador de coro")))}</small></div></div>
+      <div class="appcorus-v38-session-user"><span>👤</span><div><strong>${escaparHtml(sesion.usuario?.nombre || "Usuario")}</strong><small>${escaparHtml(sesion.usuario?.perfil === "MIEMBRO" ? "Miembro · solo consulta" : (sesion.usuario?.perfil === "SUPERADMIN" ? "Superadministrador" : (sesion.usuario?.perfil === "COORDINADOR_GENERAL" ? "Coordinador General" : (sesion.usuario?.perfil === "TESORERO" ? "Tesorero" : "Coordinador de coro"))))}</small></div></div>
       <div id="appCorusV38CoroSelector"></div>
       <button class="appcorus-v38-logout" type="button">Cerrar sesión</button>
     </div>`;
@@ -21456,7 +21517,7 @@ async function abrirAdminEstructuraV3801() {
           <label>Nombre <span>Obligatorio</span><input id="v3801CoordNombre" maxlength="100" placeholder="Ej. Juan Pérez" required></label>
           <label>Correo de Google <span>Obligatorio</span><input id="v3801CoordEmail" type="email" maxlength="160" placeholder="correo@gmail.com" required></label>
           <label>Coro <span>Obligatorio</span><select id="v3801CoordCoro" required><option value="">Cargando…</option></select></label>
-          ${esSuper ? `<label>Perfil <span>Obligatorio</span><select id="v3801CoordRol"><option>Coordinador de coro</option><option>Coordinador General</option><option>Superadministrador</option></select></label>` : `<input id="v3801CoordRol" type="hidden" value="Coordinador de coro">`}
+          ${esSuper ? `<label>Perfil <span>Obligatorio</span><select id="v3801CoordRol"><option>Coordinador de coro</option><option>Tesorero</option><option>Coordinador General</option><option>Superadministrador</option></select></label>` : `<input id="v3801CoordRol" type="hidden" value="Coordinador de coro">`}
           <div class="appcorus-v3805-form-actions"><button class="admin-btn-guardar" type="submit">Guardar coordinador</button><button class="admin-btn-secundario" id="v3805CancelarCoord" type="button">Cancelar</button></div>
         </form>
       </div>
@@ -26456,3 +26517,476 @@ appCorusCantoralV3814BotonIdentidad =
 console.log(
     "✅ AppCorus V3.8.1.6 - Administración reorganizada, nombre del Cantoral e identidad visible"
 );
+
+// ======================================================
+// APPCORUS V3.8.1.8 - USUARIOS Y PERMISOS SIMPLIFICADOS
+// Mejora UI/UX sin alterar la operación existente.
+// - Miembros del coro permanecen separados de usuarios administrativos.
+// - Tesorero deja de ser un perfil visible: es un permiso adicional.
+// - Alta y edición de coordinadores desde una sola pantalla.
+// ======================================================
+(function(){
+    const VERSION_USUARIOS = "3.8.1.8";
+
+    const normalizar = v => String(v || "").trim();
+    const correoNormal = v => normalizar(v).toLowerCase();
+
+    function esSuperActual(){
+        return typeof appCorusV3801EsSuper === "function" && appCorusV3801EsSuper(adminUsuario);
+    }
+
+    function rolVisible(u){
+        const rol = normalizar(u?.rol);
+        return /tesorer/i.test(rol) ? "Coordinador de coro" : (rol || "Coordinador de coro");
+    }
+
+    function usuarioTieneTesoreria(u){
+        return Boolean(u?.tesoreria) || /tesorer/i.test(normalizar(u?.rol));
+    }
+
+    function nombreCoro(estructura,id){
+        return estructura.coros.find(c=>c.idCoro===id)?.nombreCoro || id || "Sin coro";
+    }
+
+    function estadoBadge(activo){
+        return activo
+            ? `<span class="v3818-badge v3818-badge-ok">Activo</span>`
+            : `<span class="v3818-badge v3818-badge-off">Inactivo</span>`;
+    }
+
+    function permisoBadge(u){
+        return usuarioTieneTesoreria(u)
+            ? `<span class="v3818-badge v3818-badge-money">💰 Tesorería</span>`
+            : "";
+    }
+
+    async function apiUsuarios(accion,payload={}){
+        const r = await fetch(URL_API,{
+            method:"POST",
+            body:JSON.stringify({accion,sessionToken:adminCredential,...payload})
+        });
+        const d = await r.json();
+        if(!d?.ok) throw new Error(d?.error || "No fue posible completar la operación.");
+        return d;
+    }
+
+    async function abrirAdminUsuariosV3818(){
+        appCorusV38SincronizarGlobals?.();
+        if(!adminUsuario || !adminCredential || !appCorusV3801PuedeEstructura(adminUsuario)) return abrirAccesoAdministracion();
+        mostrarSeccion("administracion");
+        const seccion=document.getElementById("administracion");
+        if(!seccion)return;
+        const esSuper=esSuperActual();
+
+        seccion.innerHTML=`
+        <div class="admin-eventos v3818-users-screen">
+          <div class="admin-eventos-cabecera v3818-users-head">
+            <div>
+              <button class="admin-volver" id="v3818UsersVolver" type="button">← Administración</button>
+              <h2>👥 Usuarios y permisos</h2>
+              <p>Administra quién puede entrar con Google, a qué coro pertenece y qué funciones puede utilizar.</p>
+            </div>
+            <button id="v3818IrCoros" class="admin-btn-secundario v3818-coro-link" type="button">🎶 Administrar coros</button>
+          </div>
+
+          <div id="v3818UsersMensaje"></div>
+
+          <div class="v3818-summary" aria-label="Resumen de usuarios">
+            <div><span>Usuarios activos</span><strong id="v3818CountActivos">—</strong></div>
+            <div><span>Con Tesorería</span><strong id="v3818CountTes">—</strong></div>
+            <div><span>Coros</span><strong id="v3818CountCoros">—</strong></div>
+          </div>
+
+          <div class="v3818-toolbar">
+            <div class="v3818-search-wrap">
+              <span>⌕</span>
+              <input id="v3818BuscarUsuario" type="search" placeholder="Buscar por nombre o correo" autocomplete="off">
+            </div>
+            <select id="v3818FiltroCoro" aria-label="Filtrar por coro"><option value="">Todos los coros</option></select>
+            <select id="v3818FiltroEstado" aria-label="Filtrar por estado"><option value="ACTIVOS">Activos</option><option value="TODOS">Todos</option><option value="INACTIVOS">Inactivos</option></select>
+            <button id="v3818NuevoUsuario" class="admin-btn-guardar v3818-new-user" type="button">＋ Agregar usuario</button>
+          </div>
+
+          <div class="v3818-user-layout">
+            <section class="v3818-user-list-section">
+              <div class="appcorus-v38-member-title"><h3>Personas con acceso administrativo</h3><span id="v3818UsersConteo"></span></div>
+              <div id="v3818UsersLista" class="v3818-user-list"><div class="admin-validando">Cargando usuarios…</div></div>
+            </section>
+
+            <aside id="v3818Editor" class="v3818-editor" hidden>
+              <div class="v3818-editor-head">
+                <div><span class="v3818-eyebrow">ACCESO</span><h3 id="v3818EditorTitulo">Agregar usuario</h3><p id="v3818EditorAyuda">Si el correo todavía no existe, AppCorus creará el acceso automáticamente.</p></div>
+                <button id="v3818CerrarEditor" class="appcorus-v3805-cerrar" type="button" aria-label="Cerrar">×</button>
+              </div>
+              <form id="v3818UserForm" class="appcorus-v38-user-form v3818-flat-form" novalidate>
+                <label>Nombre <span>Obligatorio</span><input id="v3818Nombre" maxlength="100" placeholder="Ej. María López" required></label>
+                <label>Correo de Google <span>Obligatorio</span><input id="v3818Email" type="email" maxlength="160" placeholder="correo@gmail.com" required><small>Usará este correo para iniciar sesión en AppCorus.</small></label>
+                <label>Coro <span>Obligatorio</span><select id="v3818Coro" required><option value="">Selecciona un coro</option></select></label>
+                ${esSuper ? `<label>Tipo de acceso <span>Obligatorio</span><select id="v3818Rol"><option value="Coordinador de coro">Coordinador de coro</option><option value="Coordinador General">Coordinador General</option><option value="Superadministrador">Superadministrador</option></select><small>Para la mayoría de los casos usa “Coordinador de coro”.</small></label>` : `<input id="v3818Rol" type="hidden" value="Coordinador de coro">`}
+                ${esSuper ? `<label class="v3818-permission-toggle"><div><strong>Administrar Tesorería</strong><small>Puede cobrar cuotas y registrar ingresos/gastos del coro asignado.</small></div><input id="v3818Tesoreria" type="checkbox" role="switch"></label>` : ""}
+                <div class="v3818-form-note">ℹ️ No necesitas crear primero el usuario en Google Sheets. Si no existe, se dará de alta al guardar.</div>
+                <div class="appcorus-v3805-form-actions"><button id="v3818GuardarUsuario" class="admin-btn-guardar" type="submit">Guardar usuario</button><button id="v3818CancelarUsuario" class="admin-btn-secundario" type="button">Cancelar</button></div>
+              </form>
+            </aside>
+          </div>
+        </div>`;
+
+        document.getElementById("v3818UsersVolver")?.addEventListener("click",()=>mostrarPanelAdministracion(adminUsuario));
+        document.getElementById("v3818IrCoros")?.addEventListener("click",()=>abrirAdminCorosV3818());
+
+        let estructura={coros:[],coordinadores:[]};
+        let editando="";
+
+        const msg=html=>{const e=document.getElementById("v3818UsersMensaje");if(e)e.innerHTML=html||"";};
+        const editor=document.getElementById("v3818Editor");
+
+        function abrirEditor(usuario=null){
+            editando=correoNormal(usuario?.email);
+            document.getElementById("v3818EditorTitulo").textContent=usuario?"Editar usuario":"Agregar usuario";
+            document.getElementById("v3818EditorAyuda").textContent=usuario?"Actualiza sus datos y permisos. Los cambios se aplican al siguiente inicio de sesión.":"Si el correo todavía no existe, AppCorus creará el acceso automáticamente.";
+            document.getElementById("v3818Nombre").value=usuario?.nombre||"";
+            document.getElementById("v3818Email").value=usuario?.email||"";
+            document.getElementById("v3818Coro").value=usuario?.idCoro||"";
+            const rol=document.getElementById("v3818Rol");if(rol)rol.value=rolVisible(usuario);
+            const tes=document.getElementById("v3818Tesoreria");if(tes)tes.checked=usuarioTieneTesoreria(usuario);
+            editor.hidden=false;
+            editor.scrollIntoView({behavior:"smooth",block:"nearest"});
+            setTimeout(()=>document.getElementById("v3818Nombre")?.focus(),50);
+        }
+        function cerrarEditor(){
+            editando="";
+            document.getElementById("v3818UserForm")?.reset();
+            editor.hidden=true;
+        }
+        document.getElementById("v3818NuevoUsuario")?.addEventListener("click",()=>abrirEditor());
+        document.getElementById("v3818CerrarEditor")?.addEventListener("click",cerrarEditor);
+        document.getElementById("v3818CancelarUsuario")?.addEventListener("click",cerrarEditor);
+
+        function cargarSelects(){
+            const opciones=estructura.coros.filter(c=>c.activo).map(c=>`<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
+            const sel=document.getElementById("v3818Coro");if(sel)sel.innerHTML=`<option value="">Selecciona un coro</option>${opciones}`;
+            const filtro=document.getElementById("v3818FiltroCoro");if(filtro)filtro.innerHTML=`<option value="">Todos los coros</option>${opciones}`;
+        }
+
+        function render(){
+            cargarSelects();
+            const q=normalizar(document.getElementById("v3818BuscarUsuario")?.value).toLowerCase();
+            const fc=document.getElementById("v3818FiltroCoro")?.value||"";
+            const fe=document.getElementById("v3818FiltroEstado")?.value||"ACTIVOS";
+            let lista=[...estructura.coordinadores];
+            if(q)lista=lista.filter(u=>`${u.nombre||""} ${u.email||""}`.toLowerCase().includes(q));
+            if(fc)lista=lista.filter(u=>u.idCoro===fc);
+            if(fe==="ACTIVOS")lista=lista.filter(u=>u.activo);
+            if(fe==="INACTIVOS")lista=lista.filter(u=>!u.activo);
+
+            const activos=estructura.coordinadores.filter(u=>u.activo).length;
+            const tesCount=estructura.coordinadores.filter(u=>u.activo&&usuarioTieneTesoreria(u)).length;
+            document.getElementById("v3818CountActivos").textContent=activos;
+            document.getElementById("v3818CountTes").textContent=tesCount;
+            document.getElementById("v3818CountCoros").textContent=estructura.coros.filter(c=>c.activo).length;
+            document.getElementById("v3818UsersConteo").textContent=`${lista.length} mostrado${lista.length===1?"":"s"}`;
+
+            const zona=document.getElementById("v3818UsersLista");
+            if(!lista.length){zona.innerHTML=`<div class="appcorus-v38-user-empty"><strong>No hay usuarios con estos filtros.</strong><br><small>Prueba otra búsqueda o agrega un nuevo usuario.</small></div>`;return;}
+            zona.innerHTML=lista.map(u=>`
+              <article class="v3818-user-row ${u.activo?"":"is-inactive"}">
+                <div class="v3818-user-avatar">${escaparHtml((u.nombre||u.email||"U").charAt(0).toUpperCase())}</div>
+                <div class="v3818-user-info">
+                  <div class="v3818-user-name"><strong>${escaparHtml(u.nombre||u.email)}</strong>${estadoBadge(u.activo)}${permisoBadge(u)}</div>
+                  <span>${escaparHtml(rolVisible(u))} · ${escaparHtml(nombreCoro(estructura,u.idCoro))}</span>
+                  <small>${escaparHtml(u.email)}</small>
+                </div>
+                <div class="v3818-user-actions">
+                  <button type="button" data-edit="${escaparHtml(u.email)}">Editar</button>
+                  <button type="button" data-state="${escaparHtml(u.email)}" data-active="${u.activo?"0":"1"}">${u.activo?"Desactivar":"Reactivar"}</button>
+                </div>
+              </article>`).join("");
+
+            zona.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>{
+                const u=estructura.coordinadores.find(x=>correoNormal(x.email)===correoNormal(b.dataset.edit));if(u)abrirEditor(u);
+            }));
+            zona.querySelectorAll("[data-state]").forEach(b=>b.addEventListener("click",async()=>{
+                const u=estructura.coordinadores.find(x=>correoNormal(x.email)===correoNormal(b.dataset.state));
+                if(!u)return;
+                const activar=b.dataset.active==="1";
+                if(!activar && !confirm(`¿Desactivar el acceso de ${u.nombre||u.email}?`))return;
+                try{msg(`<div class="admin-validando">Actualizando acceso…</div>`);await apiUsuarios("cambiarEstadoCoordinadorAdmin",{email:u.email,activo:activar});msg(`<div class="admin-exito">✅ Acceso ${activar?"reactivado":"desactivado"}.</div>`);await cargar();}
+                catch(e){msg(`<div class="admin-error">${escaparHtml(e.message)}</div>`);}
+            }));
+        }
+
+        ["v3818BuscarUsuario","v3818FiltroCoro","v3818FiltroEstado"].forEach(id=>{
+            document.getElementById(id)?.addEventListener(id==="v3818BuscarUsuario"?"input":"change",render);
+        });
+
+        async function cargar(){
+            try{
+                const d=await apiUsuarios("obtenerEstructuraAdmin");
+                estructura=d;
+                render();
+            }catch(e){msg(`<div class="admin-error">${escaparHtml(e.message)}</div>`);}
+        }
+
+        document.getElementById("v3818Rol")?.addEventListener("change",e=>{
+            const tes=document.getElementById("v3818Tesoreria");
+            if(tes){
+                const coord=e.target.value==="Coordinador de coro";
+                tes.disabled=!coord;
+                if(!coord)tes.checked=false;
+            }
+            if(e.target.value==="Coordinador General"){
+                const global=estructura.coros.find(c=>String(c.nombreCoro||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes("reina de los martires"));
+                if(global)document.getElementById("v3818Coro").value=global.idCoro;
+            }
+        });
+
+        document.getElementById("v3818UserForm")?.addEventListener("submit",async e=>{
+            e.preventDefault();
+            const coordinador={
+                nombre:normalizar(document.getElementById("v3818Nombre")?.value),
+                email:correoNormal(document.getElementById("v3818Email")?.value),
+                idCoro:document.getElementById("v3818Coro")?.value||"",
+                rol:document.getElementById("v3818Rol")?.value||"Coordinador de coro",
+                emailOriginal:editando,
+                tesoreria:Boolean(document.getElementById("v3818Tesoreria")?.checked)
+            };
+            if(coordinador.nombre.length<2||!coordinador.email||!coordinador.idCoro){msg(`<div class="admin-error">Completa nombre, correo de Google y coro.</div>`);return;}
+            const btn=document.getElementById("v3818GuardarUsuario");btn.disabled=true;btn.textContent="Guardando…";
+            try{
+                const d=await apiUsuarios("guardarCoordinadorAdmin",{coordinador});
+                cerrarEditor();
+                let extra=d.tesoreriaReemplazada?` El responsable anterior de Tesorería fue sustituido.`:"";
+                msg(`<div class="admin-exito">✅ Usuario guardado correctamente.${extra}</div>`);
+                await cargar();
+            }catch(err){msg(`<div class="admin-error">${escaparHtml(err.message)}</div>`);}
+            finally{btn.disabled=false;btn.textContent="Guardar usuario";}
+        });
+
+        await cargar();
+    }
+
+    async function abrirAdminCorosV3818(){
+        appCorusV38SincronizarGlobals?.();
+        if(!adminUsuario || !adminCredential || !appCorusV3801PuedeEstructura(adminUsuario))return abrirAccesoAdministracion();
+        mostrarSeccion("administracion");
+        const seccion=document.getElementById("administracion");if(!seccion)return;
+        seccion.innerHTML=`
+        <div class="admin-eventos v3818-coros-screen">
+          <div class="admin-eventos-cabecera"><div><button class="admin-volver" id="v3818CorosVolver" type="button">← Usuarios y permisos</button><h2>🎶 Coros</h2><p>Alta y configuración básica de los coros disponibles en AppCorus.</p></div><button id="v3818NuevoCoro" class="admin-btn-guardar" type="button">＋ Crear coro</button></div>
+          <div id="v3818CorosMensaje"></div>
+          <form id="v3818CoroForm" class="appcorus-v38-user-form v3818-coro-form" hidden novalidate>
+            <div class="v3818-editor-head"><div><span class="v3818-eyebrow">CORO</span><h3 id="v3818CoroTitulo">Crear coro</h3><p>La clave es la que usarán los integrantes para entrar en modo consulta.</p></div><button id="v3818CerrarCoro" class="appcorus-v3805-cerrar" type="button">×</button></div>
+            <label>Nombre del coro <span>Obligatorio</span><input id="v3818CoroNombre" maxlength="90" required></label>
+            <label>Clave de miembros <span id="v3818ClaveObligatoria">Obligatorio</span><input id="v3818CoroClave" type="password" inputmode="numeric" maxlength="6" placeholder="4 a 6 dígitos"></label>
+            <div class="appcorus-v3805-form-actions"><button class="admin-btn-guardar" type="submit">Guardar coro</button><button id="v3818CancelarCoro" class="admin-btn-secundario" type="button">Cancelar</button></div>
+          </form>
+          <section class="appcorus-v3801-listado"><div class="appcorus-v38-member-title"><h3>Coros registrados</h3><span id="v3818CorosConteo"></span></div><div id="v3818CorosLista" class="v3818-coro-grid"><div class="admin-validando">Cargando coros…</div></div></section>
+        </div>`;
+        document.getElementById("v3818CorosVolver")?.addEventListener("click",abrirAdminUsuariosV3818);
+        let estructura={coros:[],coordinadores:[]},editando="";
+        const msg=html=>{const e=document.getElementById("v3818CorosMensaje");if(e)e.innerHTML=html||"";};
+        function cerrar(){editando="";document.getElementById("v3818CoroForm")?.reset();document.getElementById("v3818CoroForm").hidden=true;document.getElementById("v3818CoroTitulo").textContent="Crear coro";document.getElementById("v3818ClaveObligatoria").textContent="Obligatorio";document.getElementById("v3818CoroClave").placeholder="4 a 6 dígitos";}
+        function abrir(c=null){editando=c?.idCoro||"";document.getElementById("v3818CoroTitulo").textContent=c?`Editar ${c.nombreCoro}`:"Crear coro";document.getElementById("v3818CoroNombre").value=c?.nombreCoro||"";document.getElementById("v3818CoroClave").value="";document.getElementById("v3818ClaveObligatoria").textContent=c?"Opcional":"Obligatorio";document.getElementById("v3818CoroClave").placeholder=c?"Deja vacío para conservar la actual":"4 a 6 dígitos";document.getElementById("v3818CoroForm").hidden=false;document.getElementById("v3818CoroForm").scrollIntoView({behavior:"smooth",block:"nearest"});}
+        document.getElementById("v3818NuevoCoro")?.addEventListener("click",()=>abrir());document.getElementById("v3818CerrarCoro")?.addEventListener("click",cerrar);document.getElementById("v3818CancelarCoro")?.addEventListener("click",cerrar);
+        function render(){const z=document.getElementById("v3818CorosLista");document.getElementById("v3818CorosConteo").textContent=`${estructura.coros.filter(c=>c.activo).length} activos`;z.innerHTML=estructura.coros.map(c=>{const n=estructura.coordinadores.filter(u=>u.activo&&u.idCoro===c.idCoro).length;return `<article class="v3818-coro-card ${c.activo?"":"is-inactive"}"><div class="v3818-coro-icon">🎼</div><div><strong>${escaparHtml(c.nombreCoro)}</strong><span>${n} coordinador${n===1?"":"es"}</span><small>${escaparHtml(c.idCoro)}</small></div><button type="button" data-coro="${escaparHtml(c.idCoro)}">Editar</button></article>`;}).join("")||`<div class="appcorus-v38-user-empty">No hay coros registrados.</div>`;z.querySelectorAll("[data-coro]").forEach(b=>b.addEventListener("click",()=>{const c=estructura.coros.find(x=>x.idCoro===b.dataset.coro);if(c)abrir(c);}));}
+        async function cargar(){try{estructura=await apiUsuarios("obtenerEstructuraAdmin");render();}catch(e){msg(`<div class="admin-error">${escaparHtml(e.message)}</div>`);}}
+        document.getElementById("v3818CoroForm")?.addEventListener("submit",async e=>{e.preventDefault();const nombre=normalizar(document.getElementById("v3818CoroNombre")?.value),clave=normalizar(document.getElementById("v3818CoroClave")?.value);if(nombre.length<3)return msg(`<div class="admin-error">Escribe el nombre del coro.</div>`);if(!editando&&!/^\d{4,6}$/.test(clave))return msg(`<div class="admin-error">La clave debe tener entre 4 y 6 dígitos.</div>`);if(editando&&clave&&!/^\d{4,6}$/.test(clave))return msg(`<div class="admin-error">La nueva clave debe tener entre 4 y 6 dígitos.</div>`);try{msg(`<div class="admin-validando">Guardando coro…</div>`);if(editando)await apiUsuarios("editarCoroAdmin",{coro:{idCoro:editando,nombreCoro:nombre,clave}});else await apiUsuarios("crearCoro",{nombreCoro:nombre,clave});cerrar();msg(`<div class="admin-exito">✅ Coro guardado correctamente.</div>`);await cargar();}catch(err){msg(`<div class="admin-error">${escaparHtml(err.message)}</div>`);}});
+        await cargar();
+    }
+
+    // Mantiene compatibilidad con cualquier enlace anterior.
+    window.abrirAdminUsuariosV3818=abrirAdminUsuariosV3818;
+    window.abrirAdminCorosV3818=abrirAdminCorosV3818;
+    window.abrirAdminEstructuraV3801=abrirAdminUsuariosV3818;
+
+    // Ajusta la tarjeta existente sin agregar más ruido al panel principal.
+    const basePanel=window.mostrarPanelAdministracion;
+    if(typeof basePanel==="function" && !basePanel.__v3818Users){
+        const nuevo=function(usuario){
+            basePanel(usuario);
+            setTimeout(()=>{
+                const b=document.getElementById("btnAdminEstructuraV3801");
+                if(b){
+                    b.innerHTML=`<span class="admin-card-icono">🔐</span><div><strong>Usuarios y permisos</strong><small>Coordinadores, accesos y Tesorería</small></div><span>›</span>`;
+                    const sec=b.closest(".v3816-admin-section");
+                    const h=sec?.querySelector(".v3816-admin-section-head h3");
+                    const p=sec?.querySelector(".v3816-admin-section-head p");
+                    if(h)h.textContent="Usuarios de AppCorus";
+                    if(p)p.textContent="Controla quién administra cada coro y qué funciones tiene habilitadas.";
+                }
+            },0);
+        };
+        nuevo.__v3818Users=true;
+        window.mostrarPanelAdministracion=nuevo;
+    }
+
+    console.log("✅ AppCorus V"+VERSION_USUARIOS+" · Administración de usuarios simplificada");
+})();
+
+
+// ======================================================
+// APPCORUS V3.8.1.9 - ACCESO SIMPLE + TESORERO POR CORO
+// - Coordinador: selecciona coro + Google en la misma pantalla.
+// - Coordinador del coro puede asignar/revocar al Tesorero.
+// - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
+// - Superadministrador conserva acceso completo.
+// ======================================================
+(function(){
+  const VERSION="3.8.1.9";
+  const baseUsuarios=window.abrirAdminUsuariosV3818;
+  const baseEstructura=window.abrirAdminEstructuraV3801;
+
+  const norm=v=>String(v||"").trim();
+  const mail=v=>norm(v).toLowerCase();
+  const roleNorm=u=>norm(u?.rol).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const perfil=u=>norm(u?.perfil).toUpperCase();
+  const esSuper=u=>typeof appCorusV3801EsSuper==="function"&&appCorusV3801EsSuper(u);
+  const esGeneral=u=>!esSuper(u)&&typeof esAdministradorGeneral==="function"&&esAdministradorGeneral(u);
+  const esTesorero=u=>perfil(u)==="TESORERO"||["tesorero","tesoreria"].includes(roleNorm(u));
+  const esCoordinadorLocal=u=>!esSuper(u)&&!esGeneral(u)&&!esTesorero(u)&&(
+    perfil(u)==="COORDINADOR"||["coordinador","coordinador de coro","administrador de coro"].includes(roleNorm(u))
+  );
+
+  async function api(accion,payload={}){
+    const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion,sessionToken:adminCredential,...payload})});
+    const d=await r.json();
+    if(!d?.ok)throw new Error(d?.error||"No fue posible completar la operación.");
+    return d;
+  }
+
+  async function abrirTesoreroCoordinador(){
+    appCorusV38SincronizarGlobals?.();
+    if(!adminUsuario||!adminCredential||!esCoordinadorLocal(adminUsuario))return abrirAccesoAdministracion();
+    mostrarSeccion("administracion");
+    const sec=document.getElementById("administracion");
+    if(!sec)return;
+    const ses=appCorusV38LeerSesion?.();
+    const idCoro=String(ses?.idCoroActual||adminUsuario.idCoro||"").trim().toUpperCase();
+    const nombreCoro=adminUsuario.nombreCoro||"Tu coro";
+
+    sec.innerHTML=`
+      <div class="admin-eventos v3819-tes-user-screen">
+        <div class="admin-eventos-cabecera">
+          <div>
+            <button class="admin-volver" id="v3819TesVolver" type="button">← Administración</button>
+            <h2>🔐 Acceso de Tesorería</h2>
+            <p>Asigna a la persona que ayudará a llevar las cuotas y movimientos de <strong>${escaparHtml(nombreCoro)}</strong>.</p>
+          </div>
+        </div>
+
+        <div class="v3819-access-info">
+          <span class="v3819-access-icon">✓</span>
+          <div><strong>Tú ya tienes acceso</strong><small>Como Coordinador puedes entrar a Tesorería y supervisar todos sus movimientos.</small></div>
+        </div>
+
+        <div id="v3819TesMensaje"></div>
+
+        <section class="v3819-treasurer-card">
+          <div class="v3819-treasurer-title">
+            <div><span class="v3818-eyebrow">TESORERO</span><h3>Persona encargada</h3><p>Entrará desde <b>Coordinador</b>, seleccionará este coro y continuará con su cuenta de Google.</p></div>
+            <button id="v3819AsignarTes" class="admin-btn-guardar" type="button">＋ Asignar tesorero</button>
+          </div>
+          <div id="v3819TesActual" class="v3819-current-treasurer"><div class="admin-validando">Cargando acceso…</div></div>
+        </section>
+
+        <form id="v3819TesForm" class="appcorus-v38-user-form v3819-treasurer-form" hidden novalidate>
+          <div class="v3818-editor-head">
+            <div><span class="v3818-eyebrow">NUEVO ACCESO</span><h3 id="v3819TesFormTitle">Asignar tesorero</h3><p>No necesitas registrar primero a la persona en Google Sheets.</p></div>
+            <button id="v3819TesCerrar" class="appcorus-v3805-cerrar" type="button" aria-label="Cerrar">×</button>
+          </div>
+          <label>Nombre <span>Obligatorio</span><input id="v3819TesNombre" maxlength="100" placeholder="Ej. María López" required></label>
+          <label>Correo de Google <span>Obligatorio</span><input id="v3819TesEmail" type="email" maxlength="160" placeholder="correo@gmail.com" required><small>Debe ser la cuenta de Google que utilizará para entrar.</small></label>
+          <div class="v3819-fixed-coro"><span>Coro</span><strong>${escaparHtml(nombreCoro)}</strong><small>El acceso quedará limitado a este coro.</small></div>
+          <div class="v3819-permission-explain"><span>💰</span><div><strong>Solo Tesorería</strong><small>Podrá cobrar cuotas, registrar ingresos y gastos, consultar adeudos y reportes. No verá Eventos, Esquemas, Cantoral, Integrantes ni Usuarios.</small></div></div>
+          <div class="appcorus-v3805-form-actions"><button id="v3819TesGuardar" class="admin-btn-guardar" type="submit">Dar acceso a Tesorería</button><button id="v3819TesCancelar" class="admin-btn-secundario" type="button">Cancelar</button></div>
+        </form>
+      </div>`;
+
+    document.getElementById("v3819TesVolver")?.addEventListener("click",()=>mostrarPanelAdministracion(adminUsuario));
+    const form=document.getElementById("v3819TesForm");
+    const msg=t=>{const e=document.getElementById("v3819TesMensaje");if(e)e.innerHTML=t||"";};
+    let actual=null;
+
+    function cerrar(){form.hidden=true;form.reset();actual=null;document.getElementById("v3819TesFormTitle").textContent="Asignar tesorero";}
+    function abrir(u=null){actual=u||null;document.getElementById("v3819TesNombre").value=u?.nombre||"";document.getElementById("v3819TesEmail").value=u?.email||"";document.getElementById("v3819TesFormTitle").textContent=u?"Editar acceso de Tesorería":"Asignar tesorero";form.hidden=false;form.scrollIntoView({behavior:"smooth",block:"nearest"});setTimeout(()=>document.getElementById("v3819TesNombre")?.focus(),50);}
+    document.getElementById("v3819AsignarTes")?.addEventListener("click",()=>abrir());
+    document.getElementById("v3819TesCerrar")?.addEventListener("click",cerrar);
+    document.getElementById("v3819TesCancelar")?.addEventListener("click",cerrar);
+
+    async function cargar(){
+      try{
+        const d=await api("obtenerEstructuraAdmin");
+        const lista=Array.isArray(d.coordinadores)?d.coordinadores:[];
+        const vigentes=lista.filter(u=>u.activo&&u.idCoro===idCoro&&(/tesorer/i.test(String(u.rol||""))||u.tesoreria));
+        const z=document.getElementById("v3819TesActual");
+        if(!vigentes.length){
+          z.innerHTML=`<div class="v3819-empty-treasurer"><span>💰</span><div><strong>Aún no hay tesorero asignado</strong><small>Puedes usar Tesorería tú mismo o dar acceso a otra persona.</small></div></div>`;
+          return;
+        }
+        const u=vigentes[0];
+        z.innerHTML=`<article class="v3819-treasurer-person"><div class="v3819-treasurer-avatar">${escaparHtml(String(u.nombre||"T").charAt(0).toUpperCase())}</div><div class="v3819-treasurer-data"><strong>${escaparHtml(u.nombre||"Tesorero")}</strong><span>${escaparHtml(u.email||"")}</span><small>💰 Solo Tesorería · ${escaparHtml(nombreCoro)}</small></div><div class="v3819-treasurer-actions"><button type="button" data-edit>Editar</button><button type="button" class="danger" data-off>Quitar acceso</button></div></article>`;
+        z.querySelector("[data-edit]")?.addEventListener("click",()=>abrir(u));
+        z.querySelector("[data-off]")?.addEventListener("click",async()=>{
+          if(!confirm(`¿Quitar el acceso de Tesorería a ${u.nombre||u.email}?`))return;
+          try{await api("cambiarEstadoCoordinadorAdmin",{email:u.email,activo:false});msg(`<div class="admin-exito">✅ Acceso de Tesorería retirado.</div>`);await cargar();}
+          catch(e){msg(`<div class="admin-error">${escaparHtml(e.message)}</div>`);}
+        });
+      }catch(e){msg(`<div class="admin-error">${escaparHtml(e.message)}</div>`);}
+    }
+
+    form?.addEventListener("submit",async e=>{
+      e.preventDefault();
+      const nombre=norm(document.getElementById("v3819TesNombre")?.value);
+      const email=mail(document.getElementById("v3819TesEmail")?.value);
+      if(nombre.length<2)return msg(`<div class="admin-error">Escribe el nombre de la persona.</div>`);
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return msg(`<div class="admin-error">Escribe un correo de Google válido.</div>`);
+      const btn=document.getElementById("v3819TesGuardar");btn.disabled=true;btn.textContent="Guardando…";
+      try{
+        const d=await api("guardarCoordinadorAdmin",{coordinador:{nombre,email,idCoro,rol:"Tesorero",emailOriginal:mail(actual?.email),tesoreria:true}});
+        cerrar();
+        msg(`<div class="admin-exito">✅ ${escaparHtml(nombre)} ya puede entrar a Tesorería con Google.${d.tesoreriaReemplazada?" El acceso anterior fue sustituido.":""}</div>`);
+        await cargar();
+      }catch(err){msg(`<div class="admin-error">${escaparHtml(err.message)}</div>`);}
+      finally{btn.disabled=false;btn.textContent="Dar acceso a Tesorería";}
+    });
+
+    await cargar();
+  }
+
+  function abrirUsuarios(){
+    appCorusV38SincronizarGlobals?.();
+    if(esCoordinadorLocal(adminUsuario))return abrirTesoreroCoordinador();
+    if(typeof baseUsuarios==="function")return baseUsuarios();
+    if(typeof baseEstructura==="function")return baseEstructura();
+  }
+
+  window.abrirAdminUsuariosV3819=abrirUsuarios;
+  window.abrirAdminUsuariosV3818=abrirUsuarios;
+  window.abrirAdminEstructuraV3801=abrirUsuarios;
+
+  // El Coordinador local obtiene una sola entrada adicional: Usuarios y accesos.
+  // El Tesorero nunca la recibe; su panel queda limitado a Tesorería.
+  const basePanel=window.mostrarPanelAdministracion;
+  if(typeof basePanel==="function"&&!basePanel.__v3819TesUsers){
+    const wrapped=function(usuario){
+      basePanel(usuario);
+      setTimeout(()=>{
+        if(!esCoordinadorLocal(usuario))return;
+        let b=document.getElementById("btnAdminEstructuraV3801");
+        if(!b){
+          const cont=document.querySelector("#administracion .v3816-admin-cards")||document.querySelector("#administracion .admin-opciones");
+          if(!cont)return;
+          b=document.createElement("button");
+          b.id="btnAdminEstructuraV3801";b.className="admin-card";b.type="button";
+          cont.appendChild(b);
+        }
+        b.innerHTML=`<span class="admin-card-icono">🔐</span><div><strong>Usuarios y accesos</strong><small>Asignar o cambiar al tesorero</small></div><span>›</span>`;
+        b.onclick=e=>{e.preventDefault();abrirTesoreroCoordinador();};
+      },0);
+    };
+    wrapped.__v3819TesUsers=true;
+    window.mostrarPanelAdministracion=wrapped;
+  }
+
+  console.log("✅ AppCorus V"+VERSION+" · Acceso por coro y Tesorero simplificado");
+})();

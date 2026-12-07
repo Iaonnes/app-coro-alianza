@@ -2,7 +2,7 @@
   "id": "./",
   "name": "AppCorus",
   "short_name": "AppCorus",
-  "description": "Calendario, esquemas y cantoral para coros.",
+  "description": "Calendario, esquemas, cantoral y tesorería sencilla para coros.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
