@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.2.0",
-  "revision": "3.8.2.0",
+  "version": "V3.8.2.1",
+  "revision": "3.8.2.1",
   "fecha": "2026-12-07",
-  "descripcion": "Corrección integral de versionado/PWA y validación visual. Evita falsas actualizaciones a la misma versión y mantiene Tesorería + Usuarios y accesos."
+  "descripcion": "Corrección integral de arranque, carga de coros, PWA/caché y compatibilidad de Tesorería con backend. Evita Cargando coros infinito y alinea permisos, movimientos, pagos, exenciones y configuración."
 }

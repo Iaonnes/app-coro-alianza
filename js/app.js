@@ -393,51 +393,85 @@ function obtenerUrlListaCoros() {
 }
 
 
+const APPCORUS_COROS_CACHE_STORAGE = "appcorus_coros_disponibles_v3821";
+const APPCORUS_COROS_TIMEOUT_MS = 10000;
+
+function appCorusNormalizarCoros(lista) {
+    if (!Array.isArray(lista)) return [];
+    return lista
+        .map(coro => ({
+            idCoro: String(coro?.idCoro || "").trim().toUpperCase(),
+            nombreCoro: String(coro?.nombreCoro || "").trim()
+        }))
+        .filter(coro => /^COR\d{6}$/.test(coro.idCoro) && coro.nombreCoro);
+}
+
+function appCorusGuardarCorosDisponibles(coros) {
+    try {
+        const normalizados = appCorusNormalizarCoros(coros);
+        if (!normalizados.length) return;
+        localStorage.setItem(
+            APPCORUS_COROS_CACHE_STORAGE,
+            JSON.stringify({ fecha: Date.now(), coros: normalizados })
+        );
+    } catch(error) {
+        console.warn("AppCorus: no fue posible guardar el catálogo de coros.", error);
+    }
+}
+
+function appCorusLeerCorosDisponiblesGuardados() {
+    try {
+        const raw = localStorage.getItem(APPCORUS_COROS_CACHE_STORAGE);
+        if (!raw) return [];
+        return appCorusNormalizarCoros(JSON.parse(raw)?.coros);
+    } catch(error) {
+        return [];
+    }
+}
+
 async function obtenerCorosDisponibles() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), APPCORUS_COROS_TIMEOUT_MS);
 
-    const respuesta =
-        await fetch(
+    try {
+        const respuesta = await fetch(
             obtenerUrlListaCoros(),
-            {
-                cache:
-                    "no-store"
-            }
+            { cache: "no-store", signal: controller.signal }
         );
 
+        if (!respuesta.ok) {
+            throw new Error("No fue posible cargar los coros (HTTP " + respuesta.status + ").");
+        }
 
-    if (
-        !respuesta.ok
-    ) {
+        const resultado = await respuesta.json();
+        if (!resultado?.ok) {
+            throw new Error(resultado?.error || "No fue posible cargar los coros.");
+        }
 
-        throw new Error(
-            "No fue posible cargar los coros."
-        );
+        const coros = appCorusNormalizarCoros(resultado.coros);
+        if (!coros.length) {
+            throw new Error("El servidor no devolvió coros disponibles.");
+        }
 
+        appCorusGuardarCorosDisponibles(coros);
+        window.APPCORUS_COROS_MODO_RESPALDO = false;
+        return coros;
+    } catch(error) {
+        const guardados = appCorusLeerCorosDisponiblesGuardados();
+        if (guardados.length) {
+            console.warn("AppCorus: se usa el último catálogo de coros guardado.", error);
+            window.APPCORUS_COROS_MODO_RESPALDO = true;
+            return guardados;
+        }
+
+        console.error("AppCorus: no fue posible consultar el catálogo de coros.", error);
+        window.APPCORUS_COROS_MODO_RESPALDO = true;
+
+        // Respaldo mínimo conocido. Evita que la pantalla quede congelada.
+        return [{ idCoro: CORO_PREDETERMINADO, nombreCoro: "Nueva Alianza con Cristo" }];
+    } finally {
+        clearTimeout(timeout);
     }
-
-
-    const resultado =
-        await respuesta.json();
-
-
-    if (
-        !resultado.ok
-    ) {
-
-        throw new Error(
-            resultado.error ||
-            "No fue posible cargar los coros."
-        );
-
-    }
-
-
-    return Array.isArray(
-        resultado.coros
-    )
-        ? resultado.coros
-        : [];
-
 }
 
 
@@ -568,7 +602,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 2,
-    build: 0
+    build: 1
 });
 
 function obtenerVersionAppCorus() {
@@ -11825,6 +11859,9 @@ async function mostrarPantallaAccesoCoro() {
       const selectGoogle = document.getElementById("appCorusV38GoogleCoro");
       if (selectMiembro) selectMiembro.innerHTML = opciones;
       if (selectGoogle) selectGoogle.innerHTML = opciones;
+      if (window.APPCORUS_COROS_MODO_RESPALDO) {
+        mostrarError("El servidor tardó demasiado en responder. Se cargó un catálogo de respaldo; puedes intentar nuevamente recargando AppCorus.");
+      }
     } catch(error) {
       mostrarError(error.message || "No fue posible cargar los coros.");
     }
@@ -26884,14 +26921,14 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.2.0 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
+// APPCORUS V3.8.2.1 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
 // - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.0";
+  const VERSION="3.8.2.1";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
