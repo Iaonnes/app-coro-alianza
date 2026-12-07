@@ -1,56 +1,72 @@
 // ======================================================
 // APPCORUS - SERVICE WORKER
 // Firebase Cloud Messaging + caché PWA actualizable
-// AppCorus 3.8.2.2 - versionado/PWA validado
+// AppCorus 3.8.2.4 - versionado/PWA validado
 // ======================================================
 
-importScripts(
-    "https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"
-);
+let messaging = null;
 
-importScripts(
-    "https://www.gstatic.com/firebasejs/12.18.0/firebase-messaging-compat.js"
-);
+try {
 
+    importScripts(
+        "https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"
+    );
 
-// ======================================================
-// CONFIGURACIÓN FIREBASE - APPCORUS
-// ======================================================
-
-firebase.initializeApp({
-
-    apiKey:
-        "AIzaSyCI6KNesshXevS2bUHKwGyUnUB8pDjJ3cY",
-
-    authDomain:
-        "appcorus-42c1c.firebaseapp.com",
-
-    projectId:
-        "appcorus-42c1c",
-
-    storageBucket:
-        "appcorus-42c1c.firebasestorage.app",
-
-    messagingSenderId:
-        "925195621904",
-
-    appId:
-        "1:925195621904:web:19999aa2d52c188c5a5c95"
-
-});
+    importScripts(
+        "https://www.gstatic.com/firebasejs/12.18.0/firebase-messaging-compat.js"
+    );
 
 
-// ======================================================
-// FIREBASE CLOUD MESSAGING
-// ======================================================
+    // ======================================================
+    // CONFIGURACIÓN FIREBASE - APPCORUS
+    // ======================================================
 
-const messaging =
-    firebase.messaging();
+    firebase.initializeApp({
+
+        apiKey:
+            "AIzaSyCI6KNesshXevS2bUHKwGyUnUB8pDjJ3cY",
+
+        authDomain:
+            "appcorus-42c1c.firebaseapp.com",
+
+        projectId:
+            "appcorus-42c1c",
+
+        storageBucket:
+            "appcorus-42c1c.firebasestorage.app",
+
+        messagingSenderId:
+            "925195621904",
+
+        appId:
+            "1:925195621904:web:19999aa2d52c188c5a5c95"
+
+    });
 
 
-console.log(
-    "✅ AppCorus Firebase Messaging Service Worker cargado"
-);
+    // ======================================================
+    // FIREBASE CLOUD MESSAGING
+    // ======================================================
+
+    messaging =
+        firebase.messaging();
+
+
+    console.log(
+        "✅ AppCorus Firebase Messaging Service Worker cargado"
+    );
+
+} catch(error) {
+
+    // Firebase/FCM es opcional para el modo offline.
+    // Si el CDN está bloqueado, el Service Worker de caché debe
+    // seguir instalándose y actualizándose normalmente.
+    console.warn(
+        "⚠️ Firebase Messaging no está disponible en el Service Worker. El modo offline continúa activo.",
+        error
+    );
+
+}
 
 
 // ======================================================
@@ -58,7 +74,7 @@ console.log(
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.8.2.2";
+    "appcorus-shell-v3.8.2.4";
 
 
 const APPCORUS_SHELL = [
@@ -212,34 +228,39 @@ function solicitudRedSinCache(
 // AYUDANTE: RED CON TIMEOUT
 // ======================================================
 
-function fetchConTimeout(
+async function fetchConTimeout(
     request,
     milisegundos = 5000
 ) {
 
-    return Promise.race([
+    const controller =
+        new AbortController();
 
-        fetch(
-            request
-        ),
+    const timer =
+        setTimeout(
+            () => controller.abort(),
+            milisegundos
+        );
 
-        new Promise(
-            (
-                _,
-                reject
-            ) =>
-                setTimeout(
-                    () =>
-                        reject(
-                            new Error(
-                                "Tiempo de espera agotado"
-                            )
-                        ),
-                    milisegundos
-                )
-        )
+    try {
 
-    ]);
+        return await fetch(
+            new Request(
+                request,
+                {
+                    signal:
+                        controller.signal
+                }
+            )
+        );
+
+    } finally {
+
+        clearTimeout(
+            timer
+        );
+
+    }
 
 }
 
@@ -400,42 +421,64 @@ self.addEventListener(
                             }
 
 
-                            const indexCache =
-                                await caches.match(
-                                    "./index.html",
-                                    {
-                                        ignoreSearch:
-                                            true
-                                    }
-                                );
+                            // Solo la entrada principal de AppCorus puede
+                            // caer al index offline. Una URL específica como
+                            // actualizar.html o diagnostico-appcorus.html jamás
+                            // debe transformarse silenciosamente en el login.
+                            const rutaScope =
+                                new URL(
+                                    self.registration.scope
+                                ).pathname;
+
+                            const esInicioApp =
+                                url.pathname === rutaScope ||
+                                url.pathname === rutaScope + "index.html";
 
 
                             if (
-                                indexCache
+                                esInicioApp
                             ) {
-                                return indexCache;
-                            }
+
+                                const indexCache =
+                                    await caches.match(
+                                        "./index.html",
+                                        {
+                                            ignoreSearch:
+                                                true
+                                        }
+                                    );
 
 
-                            const inicioCache =
-                                await caches.match(
-                                    "./",
-                                    {
-                                        ignoreSearch:
-                                            true
-                                    }
-                                );
+                                if (
+                                    indexCache
+                                ) {
+                                    return indexCache;
+                                }
 
 
-                            if (
-                                inicioCache
-                            ) {
-                                return inicioCache;
+                                const inicioCache =
+                                    await caches.match(
+                                        "./",
+                                        {
+                                            ignoreSearch:
+                                                true
+                                        }
+                                    );
+
+
+                                if (
+                                    inicioCache
+                                ) {
+                                    return inicioCache;
+                                }
+
                             }
 
 
                             return new Response(
-                                "AppCorus no pudo iniciar. Revisa tu conexión e inténtalo nuevamente.",
+                                esInicioApp
+                                    ? "AppCorus no pudo iniciar. Revisa tu conexión e inténtalo nuevamente."
+                                    : "Esta página no está disponible sin conexión.",
                                 {
                                     status:
                                         503,

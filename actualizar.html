@@ -17,7 +17,7 @@ small{display:block;margin-top:16px;color:#8290a2}
 <main>
 <div class="logo">🎵</div>
 <h1>Actualizar AppCorus</h1>
-<p><strong>Objetivo: V3.8.2.2</strong></p>
+<p><strong>Objetivo: V3.8.2.4</strong></p>
 <p>Esta herramienta elimina únicamente la caché de AppCorus y vuelve a cargar la versión publicada.</p>
 <div id="estado" class="estado">Listo para actualizar.</div>
 <button id="actualizar" type="button">Actualizar AppCorus ahora</button>
@@ -28,37 +28,60 @@ small{display:block;margin-top:16px;color:#8290a2}
 (function(){
   const estado=document.getElementById('estado');
   const boton=document.getElementById('actualizar');
+
+  function limite(promesa,ms,valor=null){
+    return Promise.race([
+      Promise.resolve(promesa),
+      new Promise(resolve=>setTimeout(()=>resolve(valor),ms))
+    ]);
+  }
+
   async function ejecutar(){
     boton.disabled=true;
-    estado.textContent='Limpiando versión anterior…';
+    estado.textContent='Limpiando únicamente la PWA de AppCorus…';
+
+    const origen=new URL(window.location.href);
+    const url=new URL('./index.html',origen);
+    ['canto','coro'].forEach(parametro=>{
+      const valor=origen.searchParams.get(parametro);
+      if(valor) url.searchParams.set(parametro,valor);
+    });
+    url.searchParams.set('actualizado','3.8.2.4-'+Date.now());
+
     try{
       if('serviceWorker' in navigator){
-        const registros=await navigator.serviceWorker.getRegistrations();
-        await Promise.all(registros.map(async r=>{
-          try{ await r.update(); }catch(e){}
-          try{ if(r.waiting) r.waiting.postMessage({tipo:'APPCORUS_ACTIVAR_ACTUALIZACION'}); }catch(e){}
-          try{ await r.unregister(); }catch(e){}
-        }));
+        const registros=await limite(
+          navigator.serviceWorker.getRegistrations().catch(()=>[]),
+          3000,
+          []
+        );
+        const rutaApp=new URL('./',window.location.href).pathname;
+
+        await Promise.all((Array.isArray(registros)?registros:[])
+          .filter(r=>{
+            try{return new URL(r.scope).pathname.startsWith(rutaApp);}
+            catch(e){return false;}
+          })
+          .map(r=>limite(r.unregister().catch(()=>false),2500,false)));
       }
+
       if('caches' in window){
-        const nombres=await caches.keys();
-        await Promise.all(nombres.filter(n=>n.startsWith('appcorus-shell-')).map(n=>caches.delete(n)));
+        const nombres=await limite(caches.keys(),3000,[]);
+        await Promise.all((Array.isArray(nombres)?nombres:[])
+          .filter(n=>n.startsWith('appcorus-shell-'))
+          .map(n=>limite(caches.delete(n).catch(()=>false),2500,false)));
       }
-      estado.textContent='Versión anterior eliminada. Cargando AppCorus…';
-      const origen=new URL(window.location.href);
-      const url=new URL('./index.html',origen);
-      ['canto','coro'].forEach(parametro=>{
-        const valor=origen.searchParams.get(parametro);
-        if(valor) url.searchParams.set(parametro,valor);
-      });
-      url.searchParams.set('actualizado','3.8.2.2-'+Date.now());
-      setTimeout(()=>window.location.replace(url.toString()),350);
+
+      estado.textContent='PWA limpiada. Abriendo la versión publicada…';
     }catch(error){
-      console.error(error);
-      estado.textContent='No se pudo completar. Intenta nuevamente.';
-      boton.disabled=false;
+      console.warn(error);
+      estado.textContent='La limpieza fue parcial. Se abrirá AppCorus desde red.';
     }
+
+    // Nunca dejamos esta pantalla esperando indefinidamente.
+    setTimeout(()=>window.location.replace(url.toString()),200);
   }
+
   boton.addEventListener('click',ejecutar);
 })();
 </script>

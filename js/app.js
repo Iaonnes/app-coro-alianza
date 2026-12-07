@@ -10,6 +10,92 @@
 const URL_API =
 "https://script.google.com/macros/s/AKfycbx7IkTSR91bHhRS0OL_48OUBM7GNkvBkgZY5casEGFqYUN2vM2W6ylUlYiR-LLxF112/exec";
 
+
+// ======================================================
+// RED SEGURA
+// Ninguna llamada crítica debe dejar AppCorus esperando
+// indefinidamente si la red, proxy o backend no responde.
+// ======================================================
+async function appCorusFetchConTimeout(url, opciones = {}, milisegundos = 12000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), milisegundos);
+
+    try {
+        return await fetch(url, {
+            ...opciones,
+            signal: controller.signal
+        });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function appCorusPromesaConTimeout(promesa, milisegundos = 4000, valorTimeout = null) {
+    return Promise.race([
+        Promise.resolve(promesa),
+        new Promise(resolve => setTimeout(() => resolve(valorTimeout), milisegundos))
+    ]);
+}
+
+
+const appCorusScriptsExternos = new Map();
+
+function appCorusCargarScriptExterno(id, src, milisegundos = 8000) {
+    if (appCorusScriptsExternos.has(id)) {
+        return appCorusScriptsExternos.get(id);
+    }
+
+    const promesa = new Promise(resolve => {
+        let script = document.getElementById(id);
+        let terminado = false;
+
+        const finalizar = valor => {
+            if (terminado) return;
+            terminado = true;
+            resolve(Boolean(valor));
+        };
+
+        const timer = setTimeout(
+            () => finalizar(false),
+            milisegundos
+        );
+
+        const listo = () => {
+            clearTimeout(timer);
+            finalizar(true);
+        };
+
+        const fallo = () => {
+            clearTimeout(timer);
+            finalizar(false);
+        };
+
+        if (script) {
+            if (script.dataset.appcorusLoaded === "1") {
+                listo();
+                return;
+            }
+            script.addEventListener("load", listo, { once: true });
+            script.addEventListener("error", fallo, { once: true });
+            return;
+        }
+
+        script = document.createElement("script");
+        script.id = id;
+        script.src = src;
+        script.async = true;
+        script.addEventListener("load", () => {
+            script.dataset.appcorusLoaded = "1";
+            listo();
+        }, { once: true });
+        script.addEventListener("error", fallo, { once: true });
+        document.head.appendChild(script);
+    });
+
+    appCorusScriptsExternos.set(id, promesa);
+    return promesa;
+}
+
 // ======================================================
 // APPCORUS V3.8.0.2 - COMPATIBILIDAD iPHONE / iPAD
 // ======================================================
@@ -78,15 +164,16 @@ async function appCorusV3802ProcesarRetornoGoogleIOS() {
     sessionStorage.removeItem(APPCORUS_IOS_CORO_LOGIN);
 
     try {
-        const respuesta = await fetch(URL_API, {
+        const respuesta = await appCorusFetchConTimeout(URL_API, {
             method: "POST",
+            cache: "no-store",
             body: JSON.stringify({
                 accion: "canjearLoginGoogleIOS",
                 codigo,
                 recordar,
                 idCoro
             })
-        });
+        }, 12000);
         const data = await respuesta.json();
         if (!data.ok) throw new Error(data.error || "No fue posible completar el acceso con Google.");
 
@@ -602,7 +689,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 2,
-    build: 2
+    build: 4
 });
 
 function obtenerVersionAppCorus() {
@@ -839,10 +926,10 @@ async function obtenerDatosApp(forzar = false) {
     }
     const generacion = ++appDataGeneracion;
     const idCoro = String(sesion.idCoroActual || sesion.usuario?.idCoro || CORO_PREDETERMINADO).trim().toUpperCase();
-    const consulta = fetch(URL_API, {
+    const consulta = appCorusFetchConTimeout(URL_API, {
         method:"POST", cache:"no-store",
         body:JSON.stringify({ accion:"obtenerDatosCoro", sessionToken:sesion.sessionToken, idCoro })
-    }).then(async respuesta => {
+    }, 15000).then(async respuesta => {
         if (!respuesta.ok) throw new Error("Error HTTP " + respuesta.status);
         const data = await respuesta.json();
         if (data.meta?.ok === false) {
@@ -11802,6 +11889,7 @@ async function mostrarPantallaAccesoCoro() {
             <span>Coro</span>
             <select id="appCorusAccesoSelect"><option value="COR000001">Nueva Alianza con Cristo</option></select>
           </label>
+          <div id="appCorusCorosEstado" class="appcorus-v3823-estado appcorus-v3823-estado-info" role="status" aria-live="polite">Catálogo local disponible. Consultando servidor…</div>
 
           <div class="appcorus-v3819-step-head"><span>2</span><div><strong>Escribe la clave</strong><small>Usa la clave que te dio tu Coordinador.</small></div></div>
           <label class="appcorus-v3819-field">
@@ -11824,6 +11912,7 @@ async function mostrarPantallaAccesoCoro() {
             <span>Coro</span>
             <select id="appCorusV38GoogleCoro"><option value="COR000001">Nueva Alianza con Cristo</option></select>
           </label>
+          <div id="appCorusCorosEstadoGoogle" class="appcorus-v3823-estado appcorus-v3823-estado-info" role="status" aria-live="polite">Catálogo local disponible. Consultando servidor…</div>
 
           <div class="appcorus-v3819-step-head"><span>2</span><div><strong>Confirma tu cuenta</strong><small>Usa la cuenta de Google que fue registrada para este coro.</small></div></div>
           <div id="appCorusV38GoogleHelp" class="appcorus-v3819-google-help">Selecciona un coro para continuar.</div>
@@ -11833,21 +11922,43 @@ async function mostrarPantallaAccesoCoro() {
       </div>`;
     document.body.appendChild(overlay);
 
-    // V3.8.2.2: nunca dejar el selector atrapado en "Cargando coros…".
-    // Primero mostramos el último catálogo conocido o, como mínimo, Nueva Alianza.
-    // Después intentamos sustituirlo con el catálogo real del backend.
+    const mostrarError = texto => {
+      const e = document.getElementById("appCorusAccesoError");
+      if (!e) return;
+      e.textContent = texto || "";
+      e.hidden = !texto;
+    };
+
+    const mostrarEstadoCoros = (texto, tipo = "info") => {
+      ["appCorusCorosEstado", "appCorusCorosEstadoGoogle"].forEach(id => {
+        const e = document.getElementById(id);
+        if (!e) return;
+        e.textContent = texto || "";
+        e.className = `appcorus-v3823-estado appcorus-v3823-estado-${tipo}`;
+      });
+    };
+
+    const aplicarCoros = (coros, seleccionarUnico = false) => {
+      const lista = appCorusNormalizarCoros(coros);
+      if (!lista.length) return false;
+      const opciones = (lista.length === 1 && seleccionarUnico)
+        ? lista.map(c => `<option value="${escaparHtml(c.idCoro)}" selected>${escaparHtml(c.nombreCoro)}</option>`).join("")
+        : `<option value="">Selecciona tu coro</option>` + lista.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
+      const selectMiembro = document.getElementById("appCorusAccesoSelect");
+      const selectGoogle = document.getElementById("appCorusV38GoogleCoro");
+      if (selectMiembro) selectMiembro.innerHTML = opciones;
+      if (selectGoogle) selectGoogle.innerHTML = opciones;
+      return true;
+    };
+
+    // V3.8.2.4: el login queda interactivo ANTES de consultar el backend.
+    // Nunca se bloquean botones/eventos esperando listarCoros.
     const corosInicialesGuardados = appCorusLeerCorosDisponiblesGuardados();
     const corosIniciales = corosInicialesGuardados.length
       ? corosInicialesGuardados
       : [{ idCoro: CORO_PREDETERMINADO, nombreCoro: "Nueva Alianza con Cristo" }];
-    const opcionesIniciales = `<option value="">Selecciona tu coro</option>` +
-      corosIniciales.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
-    const selectMiembroInicial = document.getElementById("appCorusAccesoSelect");
-    const selectGoogleInicial = document.getElementById("appCorusV38GoogleCoro");
-    if (selectMiembroInicial) selectMiembroInicial.innerHTML = opcionesIniciales;
-    if (selectGoogleInicial) selectGoogleInicial.innerHTML = opcionesIniciales;
+    aplicarCoros(corosIniciales, corosIniciales.length === 1);
 
-    // Estas mejoras son auxiliares. Nunca deben impedir el arranque del acceso.
     try {
       appCorusV3802PrepararUIIOSLogin();
     } catch(error) {
@@ -11859,13 +11970,6 @@ async function mostrarPantallaAccesoCoro() {
       console.warn("AppCorus: no fue posible restaurar el estado de login iOS.", error);
     }
 
-    const mostrarError = texto => {
-      const e = document.getElementById("appCorusAccesoError");
-      if (!e) return;
-      e.textContent = texto || "";
-      e.hidden = !texto;
-    };
-
     document.querySelectorAll("[data-v38-tab]").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("[data-v38-tab]").forEach(x => x.classList.toggle("activo", x === b));
       const miembro = b.dataset.v38Tab === "miembro";
@@ -11874,22 +11978,6 @@ async function mostrarPantallaAccesoCoro() {
       if (!miembro) appCorusV38RenderGoogleLogin();
       mostrarError("");
     }));
-
-    try {
-      const coros = await obtenerCorosDisponibles();
-      const opciones = coros.length === 1
-        ? coros.map(c => `<option value="${escaparHtml(c.idCoro)}" selected>${escaparHtml(c.nombreCoro)}</option>`).join("")
-        : `<option value="">Selecciona tu coro</option>` + coros.map(c => `<option value="${escaparHtml(c.idCoro)}">${escaparHtml(c.nombreCoro)}</option>`).join("");
-      const selectMiembro = document.getElementById("appCorusAccesoSelect");
-      const selectGoogle = document.getElementById("appCorusV38GoogleCoro");
-      if (selectMiembro) selectMiembro.innerHTML = opciones;
-      if (selectGoogle) selectGoogle.innerHTML = opciones;
-      if (window.APPCORUS_COROS_MODO_RESPALDO) {
-        mostrarError("El servidor tardó demasiado en responder. Se cargó un catálogo de respaldo; puedes intentar nuevamente recargando AppCorus.");
-      }
-    } catch(error) {
-      mostrarError(error.message || "No fue posible cargar los coros.");
-    }
 
     document.getElementById("appCorusV38GoogleCoro")?.addEventListener("change", () => {
       const contenedor = document.getElementById("appCorusV38GoogleButton");
@@ -11909,23 +11997,52 @@ async function mostrarPantallaAccesoCoro() {
       const recordar = document.getElementById("appCorusV38Recordar")?.checked ?? true;
       if (!idCoro) return mostrarError("Selecciona tu coro.");
       if (!clave) return mostrarError("Escribe la clave que te proporcionó tu Coordinador.");
+
       boton.disabled = true;
       boton.textContent = "Entrando…";
       mostrarError("");
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
       try {
-        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionCoro",idCoro,clave,recordar})});
+        const r = await fetch(URL_API, {
+          method: "POST",
+          body: JSON.stringify({accion:"iniciarSesionCoro", idCoro, clave, recordar}),
+          signal: controller.signal,
+          cache: "no-store"
+        });
         const data = await r.json();
         if (!data.ok) throw new Error(data.error || "No fue posible entrar al coro.");
-        await appCorusV38CompletarLogin(data,recordar);
+        await appCorusV38CompletarLogin(data, recordar);
       } catch(error) {
-        mostrarError(error.message || "No fue posible entrar al coro.");
+        const mensaje = error?.name === "AbortError"
+          ? "No fue posible contactar el servidor de AppCorus en 12 segundos. Si estás en una red corporativa, prueba desde otra red o dispositivo."
+          : (error.message || "No fue posible entrar al coro.");
+        mostrarError(mensaje);
         boton.disabled = false;
         boton.textContent = "Entrar a AppCorus";
+      } finally {
+        clearTimeout(timeout);
       }
     };
 
     document.getElementById("appCorusAccesoEntrar")?.addEventListener("click", entrarMiembro);
     document.getElementById("appCorusAccesoClave")?.addEventListener("keydown", e => { if (e.key === "Enter") entrarMiembro(); });
+
+    // Carga del catálogo real EN SEGUNDO PLANO. Nunca bloquea el login.
+    void (async () => {
+      try {
+        const coros = await obtenerCorosDisponibles();
+        aplicarCoros(coros, coros.length === 1);
+        if (window.APPCORUS_COROS_MODO_RESPALDO) {
+          mostrarEstadoCoros("Servidor no disponible: usando catálogo de respaldo.", "warn");
+        } else {
+          mostrarEstadoCoros(`${coros.length} coro${coros.length === 1 ? "" : "s"} disponible${coros.length === 1 ? "" : "s"}.`, "ok");
+        }
+      } catch(error) {
+        mostrarEstadoCoros("No fue posible consultar el servidor. Puedes usar el catálogo de respaldo.", "warn");
+      }
+    })();
 }
 
 function asegurarBotonCambiarCoro() {
@@ -16991,17 +17108,42 @@ async function inicializarFirebaseAppCorus() {
 
                 try {
 
+                    // Firebase es opcional para el arranque. Se carga aquí
+                    // en segundo plano y nunca antes de boot.js.
+                    if (typeof firebase === "undefined") {
+                        await appCorusCargarScriptExterno(
+                            "appCorusFirebaseAppSdk",
+                            "https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js",
+                            8000
+                        );
+                    }
+
                     if (
                         typeof firebase ===
                         "undefined"
                     ) {
 
                         console.warn(
-                            "Firebase SDK aún no está disponible."
+                            "Firebase SDK no está disponible; AppCorus continúa sin notificaciones."
                         );
 
                         return false;
 
+                    }
+
+                    if (typeof firebase.messaging !== "function") {
+                        await appCorusCargarScriptExterno(
+                            "appCorusFirebaseMessagingSdk",
+                            "https://www.gstatic.com/firebasejs/12.18.0/firebase-messaging-compat.js",
+                            8000
+                        );
+                    }
+
+                    if (typeof firebase.messaging !== "function") {
+                        console.warn(
+                            "Firebase Messaging no está disponible; AppCorus continúa sin notificaciones."
+                        );
+                        return false;
                     }
 
 
@@ -17040,13 +17182,9 @@ async function inicializarFirebaseAppCorus() {
                             );
 
 
-                        // Fuerza una comprobación del Service Worker al iniciar.
-                        // Así no dependemos de la caché HTTP del navegador.
-                        appCorusFirebaseServiceWorker
-                            .update()
-                            .catch(
-                                () => {}
-                            );
+                        // El navegador revisa el Service Worker en segundo plano.
+                        // No forzamos update() durante el arranque: una actualización
+                        // del SW nunca debe bloquear el uso normal de AppCorus.
 
 
                         console.log(
@@ -19872,7 +20010,17 @@ async function appCorusCantoralObtenerPdf() {
     }
 
     if (!window.pdfjsLib) {
-        throw new Error("No se pudo cargar el visor de cantos.");
+        await appCorusCargarScriptExterno(
+            "appCorusPdfJs",
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+            8000
+        );
+    }
+
+    if (!window.pdfjsLib) {
+        throw new Error(
+            "No se pudo cargar el visor de cantos. Revisa tu conexión e inténtalo nuevamente."
+        );
     }
 
     window.pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -20725,35 +20873,18 @@ function appCorusMostrarNuevaVersion(info) {
 async function appCorusLeerVersionPublicada() {
     const url = APPCORUS_ACTUALIZACION.urlVersion + "?t=" + Date.now();
 
-    const respuesta = await fetch(url, {
+    const respuesta = await appCorusFetchConTimeout(url, {
         cache: "no-store",
         headers: {
             "Cache-Control": "no-cache"
         }
-    });
+    }, 8000);
 
     if (!respuesta.ok) {
         throw new Error("No se pudo consultar la versión publicada.");
     }
 
     return respuesta.json();
-}
-
-async function appCorusForzarRevisionServiceWorker() {
-    if (!("serviceWorker" in navigator)) return null;
-
-    try {
-        const registro = await navigator.serviceWorker.register(
-            "./firebase-messaging-sw.js",
-            { updateViaCache: "none" }
-        );
-
-        await registro.update().catch(() => {});
-        return registro;
-    } catch(error) {
-        console.warn("No fue posible revisar el Service Worker:", error);
-        return null;
-    }
 }
 
 function appCorusPartesVersion(valor) {
@@ -20830,8 +20961,6 @@ async function appCorusBuscarActualizacion(manual = false, forzar = false) {
             return false;
         }
 
-        await appCorusForzarRevisionServiceWorker();
-
         const info = await appCorusLeerVersionPublicada();
         appCorusVersionRemota = info;
 
@@ -20865,18 +20994,10 @@ async function appCorusBuscarActualizacion(manual = false, forzar = false) {
         if (hayNuevaVersion || hayNuevaRevision) {
             appCorusMostrarNuevaVersion(info);
 
-            // En la PWA aplicamos cada versión o revisión técnica una sola vez.
-            // Esto permite publicar correcciones dentro de la misma versión visible.
-            const identificadorActualizacion = revisionRemota || versionRemota;
-            const llave =
-                "appcorus_actualizacion_auto_" +
-                identificadorActualizacion.replace(/[^A-Za-z0-9._-]/g, "_");
-
-            if (!manual && sessionStorage.getItem(llave) !== "1") {
-                sessionStorage.setItem(llave, "1");
-                setTimeout(() => appCorusActualizarAhora(true), 250);
-            }
-
+            // V3.8.2.4: nunca actualizamos automáticamente al abrir la app.
+            // Se informa que existe una versión nueva y el usuario decide cuándo
+            // aplicarla. Así una actualización del Service Worker no puede dejar
+            // el arranque atrapado en "Actualizando...".
             return true;
         }
 
@@ -20919,35 +21040,49 @@ async function appCorusBuscarActualizacion(manual = false, forzar = false) {
 async function appCorusLimpiarCachesAntiguos() {
     if (!("caches" in window)) return;
 
-    const nombres = await caches.keys();
+    const nombres = await appCorusPromesaConTimeout(caches.keys(), 3000, []);
 
     await Promise.all(
-        nombres
+        (Array.isArray(nombres) ? nombres : [])
             .filter(nombre => nombre.startsWith("appcorus-shell-"))
-            .map(nombre => caches.delete(nombre))
+            .map(nombre =>
+                appCorusPromesaConTimeout(
+                    caches.delete(nombre).catch(() => false),
+                    2500,
+                    false
+                )
+            )
     );
 }
 
-async function appCorusEsperarCambioServiceWorker(ms = 3500) {
-    if (!("serviceWorker" in navigator)) return false;
+async function appCorusDesregistrarServiceWorkerPropio() {
+    if (!("serviceWorker" in navigator)) return;
 
-    return new Promise(resolve => {
-        let terminado = false;
+    const registros = await appCorusPromesaConTimeout(
+        navigator.serviceWorker.getRegistrations().catch(() => []),
+        3000,
+        []
+    );
 
-        const finalizar = valor => {
-            if (terminado) return;
-            terminado = true;
-            resolve(valor);
-        };
+    const rutaApp = new URL("./", window.location.href).pathname;
 
-        navigator.serviceWorker.addEventListener(
-            "controllerchange",
-            () => finalizar(true),
-            { once: true }
-        );
-
-        setTimeout(() => finalizar(false), ms);
-    });
+    await Promise.all(
+        (Array.isArray(registros) ? registros : [])
+            .filter(registro => {
+                try {
+                    return new URL(registro.scope).pathname.startsWith(rutaApp);
+                } catch(error) {
+                    return false;
+                }
+            })
+            .map(registro =>
+                appCorusPromesaConTimeout(
+                    registro.unregister().catch(() => false),
+                    2500,
+                    false
+                )
+            )
+    );
 }
 
 async function appCorusActualizarAhora(automatico = false) {
@@ -20960,103 +21095,66 @@ async function appCorusActualizarAhora(automatico = false) {
 
     if (botonAhora) {
         botonAhora.disabled = true;
-        botonAhora.textContent = automatico ? "Actualizando..." : "Actualizando...";
+        botonAhora.textContent = "Actualizando...";
     }
 
     if (botonBuscar) botonBuscar.disabled = true;
 
+    // Preparamos el destino ANTES de tocar Service Worker o caché.
+    const origen = new URL(window.location.href);
+    const destino = new URL("./index.html", origen);
+
+    ["canto", "coro"].forEach(parametro => {
+        const valor = origen.searchParams.get(parametro);
+        if (valor) destino.searchParams.set(parametro, valor);
+    });
+
+    destino.searchParams.set(
+        "actualizado",
+        "3.8.2.4-" + Date.now()
+    );
+
     try {
         appCorusMostrarEstadoActualizacion(
-            automatico
-                ? "Nueva versión encontrada. Actualizando AppCorus..."
-                : "Actualizando AppCorus...",
+            "Preparando la versión nueva de AppCorus...",
             "info"
         );
 
-        let cambioControl = Promise.resolve(false);
-
-        if ("serviceWorker" in navigator) {
-            const registro = await navigator.serviceWorker.register(
-                "./firebase-messaging-sw.js",
-                { updateViaCache: "none" }
-            );
-
-            cambioControl = appCorusEsperarCambioServiceWorker();
-            await registro.update();
-
-            if (registro.waiting) {
-                registro.waiting.postMessage({
-                    tipo: "APPCORUS_ACTIVAR_ACTUALIZACION"
-                });
-            }
-
-            if (registro.installing) {
-                registro.installing.addEventListener("statechange", () => {
-                    if (registro.waiting) {
-                        registro.waiting.postMessage({
-                            tipo: "APPCORUS_ACTIVAR_ACTUALIZACION"
-                        });
-                    }
-                });
-            }
-        }
-
-        await cambioControl;
+        // Reinicio controlado: no intentamos hot-swap del Service Worker.
+        // Desregistramos solo el SW de AppCorus, limpiamos solo sus cachés
+        // y arrancamos de red. Cada operación tiene límite de tiempo.
+        await appCorusDesregistrarServiceWorkerPropio();
         await appCorusLimpiarCachesAntiguos();
 
-        // Siempre volvemos al index principal, pero conservamos los
-        // parámetros funcionales. Esto evita perder un canto compartido
-        // cuando la PWA se actualiza justo al abrir el enlace.
-        const origen = new URL(window.location.href);
-        const destino = new URL("./index.html", origen);
-
-        ["canto", "coro"].forEach(parametro => {
-            const valor = origen.searchParams.get(parametro);
-            if (valor) destino.searchParams.set(parametro, valor);
-        });
-
-        destino.searchParams.set("actualizado", Date.now());
-        window.location.replace(destino.toString());
-
-    } catch(error) {
-        console.error("Error actualizando AppCorus:", error);
-
         appCorusMostrarEstadoActualizacion(
-            "No fue posible actualizar ahora. Puedes seguir usando la versión guardada.",
-            "error"
+            "Actualización preparada. Abriendo AppCorus...",
+            "info"
         );
 
-        appCorusActualizando = false;
-
-        if (botonAhora) {
-            botonAhora.disabled = false;
-            botonAhora.textContent = "Actualizar ahora";
-        }
-
-        if (botonBuscar) botonBuscar.disabled = false;
+    } catch(error) {
+        console.warn(
+            "La limpieza de actualización no terminó por completo; se continuará con arranque limpio.",
+            error
+        );
     }
+
+    // La navegación SIEMPRE ocurre aunque la limpieza parcial falle.
+    // Esto evita dejar la interfaz atrapada en "Actualizando...".
+    setTimeout(() => {
+        window.location.replace(destino.toString());
+    }, 150);
 }
 
 function appCorusInicializarActualizaciones() {
 
     appCorusAsegurarUIActualizacion();
 
-    // Revisión inmediata al abrir AppCorus.
+    // Solo comprobamos si existe una versión nueva.
+    // Nunca se aplica automáticamente durante el arranque.
     setTimeout(
         () => appCorusBuscarActualizacion(false, true),
-        250
+        1200
     );
-
-    // También cuando el navegador restaura una PWA que seguía viva en memoria.
-    window.addEventListener("pageshow", () => {
-        appCorusBuscarActualizacion(false, true);
-    });
-
-    document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) {
-            appCorusBuscarActualizacion(false, true);
-        }
-    });
 
     window.addEventListener("online", () => {
         appCorusBuscarActualizacion(false, true);
@@ -21364,7 +21462,11 @@ async function appCorusV38ManejarLoginGoogle(respuestaGoogle) {
     try {
         mostrar("");
         const recordar = document.getElementById("appCorusV38RecordarGoogle")?.checked ?? true;
-        const r = await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"iniciarSesionGoogle",credential:respuestaGoogle.credential,recordar,idCoro})});
+        const r = await appCorusFetchConTimeout(URL_API,{
+            method:"POST",
+            cache:"no-store",
+            body:JSON.stringify({accion:"iniciarSesionGoogle",credential:respuestaGoogle.credential,recordar,idCoro})
+        },12000);
         const data = await r.json();
         if (!data.ok) throw new Error(data.error || "Cuenta no autorizada para este coro.");
         await appCorusV38CompletarLogin(data,recordar);
@@ -26946,14 +27048,14 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.2.2 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
+// APPCORUS V3.8.2.4 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
 // - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.2";
+  const VERSION="3.8.2.4";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 

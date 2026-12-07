@@ -25,12 +25,12 @@
     <link
         id="appCorusStylePrincipal"
         rel="stylesheet"
-        href="css/style.css?v=3.8.2.2">
+        href="css/style.css?v=3.8.2.4">
 
     <link
         id="appCorusStyleTesoreria"
         rel="stylesheet"
-        href="css/tesoreria.css?v=3.8.2.2">
+        href="css/tesoreria.css?v=3.8.2.4">
 
 
     <!-- =========================
@@ -654,9 +654,6 @@
          ARRANQUE APPCORUS
     ====================================================== -->
 
-        <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-messaging-compat.js"></script>
-
         <script>
         (function(){
             const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
@@ -665,22 +662,22 @@
         })();
     </script>
 
-    <!-- PDF.js: renderiza las páginas del cantoral dentro de AppCorus, sin visor PDF del navegador -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Firebase y PDF.js se cargan bajo demanda desde app.js.
+         Ningún CDN externo puede bloquear el arranque principal. -->
 
     <script>
-        // AppCorus: revisar el Service Worker en cada arranque de la PWA.
-        // Si no hay conexión, el Service Worker conserva la última copia funcional.
+        // AppCorus registra el Service Worker sin bloquear el arranque.
+        // El navegador gestiona su actualización en segundo plano.
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register(
                 "./firebase-messaging-sw.js",
                 { updateViaCache: "none" }
-            ).then(registro => registro.update()).catch(() => {});
+            ).catch(() => {});
         }
     </script>
 
-    <script src="js/boot.js?v=3.8.2.2"></script>
-        <script src="js/afinador.js?v=3.8.2.2"></script>
+    <script src="js/boot.js?v=3.8.2.4"></script>
+        <script src="js/afinador.js?v=3.8.2.4"></script>
 
 
 </body>

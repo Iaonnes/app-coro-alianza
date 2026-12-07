@@ -8314,3 +8314,18 @@ button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
   .appcorus-v38-tabpanel .appcorus-v3819-field,.appcorus-v3819-google-help{margin-left:40px}
 }
 .appcorus-v3819-login-panel[hidden]{display:none!important}
+
+
+/* AppCorus V3.8.2.4 - estado visible del backend en login */
+.appcorus-v3823-estado {
+    margin: -8px 0 18px 60px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    font-weight: 650;
+}
+.appcorus-v3823-estado-info { color: #5e6d7a; }
+.appcorus-v3823-estado-ok { color: #1f7a4d; }
+.appcorus-v3823-estado-warn { color: #9a6700; }
+@media (max-width: 620px) {
+    .appcorus-v3823-estado { margin-left: 0; }
+}

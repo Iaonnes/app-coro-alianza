@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.2.2",
-  "revision": "3.8.2.2",
+  "version": "V3.8.2.4",
+  "revision": "3.8.2.4",
   "fecha": "2026-12-07",
-  "descripcion": "Hotfix definitivo de arranque del acceso: elimina Cargando coros infinito aun si falla código previo o backend, muestra respaldo inmediato y corrige estilos del login 3.8.2.x."
+  "descripcion": "Estabilización integral de arranque y PWA: elimina actualización automática bloqueante, agrega timeouts de red, evita fallback incorrecto a index, desacopla Firebase/PDF del arranque y mantiene login operativo con respaldo."
 }
