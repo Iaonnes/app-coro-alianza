@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.2.4",
-  "revision": "3.8.2.4",
+  "version": "V3.8.2.5",
+  "revision": "3.8.2.5",
   "fecha": "2026-12-07",
-  "descripcion": "Estabilización integral de arranque y PWA: elimina actualización automática bloqueante, agrega timeouts de red, evita fallback incorrecto a index, desacopla Firebase/PDF del arranque y mantiene login operativo con respaldo."
+  "descripcion": "Hotfix de congelamiento en login: elimina el MutationObserver recursivo de Tesorería que generaba un bucle infinito de DOM. Conserva estabilización PWA, timeouts y arranque de V3.8.2.4."
 }

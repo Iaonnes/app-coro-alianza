@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS V3.8.2.4 · TESORERÍA V1
+// APPCORUS V3.8.2.5 · TESORERÍA V1
 // Frontend aislado del núcleo de AppCorus.
 // ======================================================
 
 (function(){
 "use strict";
 
-const TES_VERSION="3.8.2.4";
+const TES_VERSION="3.8.2.5";
 let tesData=null;
 let tesIdCoro="";
 let tesTipoMovimiento="ENTRADA";
@@ -204,16 +204,24 @@ function renderConfig(){
 }
 
 function patchLoginUI(){
-  // Tesorería es un permiso del Coordinador, no un tipo de inicio de sesión.
-  const ajustar=()=>{
-    document.querySelectorAll('[data-v38-tab="google"]').forEach(b=>{b.textContent="Coordinador";});
-    document.querySelectorAll(".appcorus-v38-google-info strong").forEach(x=>{
-      if(/Coordinadores|Tesoreros|coordinación|Tesorería/i.test(x.textContent||""))x.textContent="Coordinadores registrados";
-    });
-  };
-  ajustar();
-  const mo=new MutationObserver(ajustar);
-  mo.observe(document.documentElement,{subtree:true,childList:true});
+  // V3.8.2.5: ajuste de texto de una sola pasada.
+  // Antes se observaba TODO el documento con MutationObserver y el propio
+  // ajuste de textContent generaba una nueva mutación, provocando un bucle
+  // infinito que congelaba la página en el login.
+  document.querySelectorAll('[data-v38-tab="google"]').forEach(b=>{
+    if(String(b.textContent||"").trim()!=="Coordinador"){
+      b.textContent="Coordinador";
+    }
+  });
+  document.querySelectorAll(".appcorus-v38-google-info strong").forEach(x=>{
+    const actual=String(x.textContent||"").trim();
+    if(
+      actual!=="Coordinadores registrados" &&
+      /Coordinadores|Tesoreros|coordinación|Tesorería/i.test(actual)
+    ){
+      x.textContent="Coordinadores registrados";
+    }
+  });
 }
 
 function patchFrontendRole(){

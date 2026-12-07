@@ -689,7 +689,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 2,
-    build: 4
+    build: 5
 });
 
 function obtenerVersionAppCorus() {
@@ -21111,7 +21111,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.2.4-" + Date.now()
+        "3.8.2.5-" + Date.now()
     );
 
     try {
@@ -27048,14 +27048,14 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.2.4 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
+// APPCORUS V3.8.2.5 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
 // - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.4";
+  const VERSION="3.8.2.5";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
