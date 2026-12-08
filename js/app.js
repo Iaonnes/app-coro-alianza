@@ -749,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 2,
-    build: 7
+    build: 8
 });
 
 function obtenerVersionAppCorus() {
@@ -21131,7 +21131,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.2.7-" + Date.now()
+        "3.8.2.8-" + Date.now()
     );
 
     try {
@@ -27077,15 +27077,15 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.2.7 - UI/UX INTEGRAL SOBRE BASE FUNCIONAL V3.8.2.6
-// Sin cambios de lógica: la capa visual vive en css/uiux-3827.css.
+// APPCORUS V3.8.2.8 - UI/UX INTEGRAL SOBRE BASE FUNCIONAL V3.8.2.6
+// Sin cambios de lógica: la capa visual vive en css/uiux-3828.css.
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
 // - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.7";
+  const VERSION="3.8.2.8";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 

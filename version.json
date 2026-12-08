@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.2.7",
-  "revision": "3.8.2.7",
+  "version": "V3.8.2.8",
+  "revision": "3.8.2.8",
   "fecha": "2026-12-07",
-  "descripcion": "Pulido integral UI/UX sin cambios funcionales: identidad visual, iconografía PWA, login, header, navegación, Inicio, Administración, formularios, responsive y accesibilidad."
+  "descripcion": "Rediseño visual integral UI/UX de AppCorus sin cambios funcionales: identidad, header, login, Inicio, navegación, Administración, Tesorería y responsive; iconografía PWA optimizada."
 }

@@ -1,9 +1,9 @@
-AppCorus V3.8.2.7
+AppCorus V3.8.2.8
 
 Pulido integral UI/UX sobre la base funcional V3.8.2.6.
 
 Cambios de esta versión:
-- Nueva capa visual aislada css/uiux-3827.css.
+- Nueva capa visual aislada css/uiux-3828.css.
 - Identidad visual y header más compactos y consistentes.
 - Login, Inicio, navegación, Administración, formularios y Tesorería refinados.
 - Responsive para móvil, tablet, escritorio y PWA instalada.
