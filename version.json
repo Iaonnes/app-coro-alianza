@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.2.6",
-  "revision": "3.8.2.6",
+  "version": "V3.8.2.7",
+  "revision": "3.8.2.7",
   "fecha": "2026-12-07",
-  "descripcion": "Unifica el coro activo entre Inicio, Administración y Tesorería; corrige selección de coro del Superadmin y elimina el encabezado fijo de Reina de los Mártires."
+  "descripcion": "Pulido integral UI/UX sin cambios funcionales: identidad visual, iconografía PWA, login, header, navegación, Inicio, Administración, formularios, responsive y accesibilidad."
 }

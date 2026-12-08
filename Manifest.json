@@ -3,17 +3,31 @@
   "name": "AppCorus",
   "short_name": "AppCorus",
   "description": "Calendario, esquemas, cantoral y tesorería sencilla para coros.",
+  "lang": "es-MX",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0f5fb8",
+  "orientation": "any",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f67c9",
   "icons": [
     {
-      "src": "assets/logoAppCorus.png",
+      "src": "assets/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "assets/app-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

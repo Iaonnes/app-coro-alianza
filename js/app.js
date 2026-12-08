@@ -749,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 2,
-    build: 6
+    build: 7
 });
 
 function obtenerVersionAppCorus() {
@@ -11891,7 +11891,7 @@ async function mostrarPantallaAccesoCoro() {
     overlay.innerHTML = `
       <div class="appcorus-v38-login-card appcorus-v3819-login-card">
         <div class="appcorus-v38-login-brand">
-          <img src="assets/logoAppCorus.png" alt="AppCorus">
+          <img src="assets/logoAppCorusSimbolo.png" alt="AppCorus">
           <h1>AppCorus</h1>
           <p>Elige cómo quieres entrar.</p>
         </div>
@@ -16938,10 +16938,10 @@ function registrarRecepcionPushPrimerPlanoAppCorus() {
                             cuerpo,
 
                         icon:
-                            "https://iaonnes.github.io/app-coro-alianza/assets/IconAppCorus.png",
+                            "https://iaonnes.github.io/app-coro-alianza/assets/app-icon-192.png",
 
                         badge:
-                            "https://iaonnes.github.io/app-coro-alianza/assets/IconAppCorus.png",
+                            "https://iaonnes.github.io/app-coro-alianza/assets/app-icon-192.png",
 
                         tag:
                             idEvento
@@ -21131,7 +21131,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.2.6-" + Date.now()
+        "3.8.2.7-" + Date.now()
     );
 
     try {
@@ -27077,14 +27077,15 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.2.6 - ACCESO SIMPLE + TESORERO POR CORO + VERSIONADO VALIDADO
+// APPCORUS V3.8.2.7 - UI/UX INTEGRAL SOBRE BASE FUNCIONAL V3.8.2.6
+// Sin cambios de lógica: la capa visual vive en css/uiux-3827.css.
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
 // - Tesorero usa la misma entrada "Coordinador", pero solo ve Tesorería.
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.6";
+  const VERSION="3.8.2.7";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 

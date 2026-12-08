@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.2.6
+// APPCORUS BOOT · V3.8.2.7
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.2.6";
+    const revision = "3.8.2.7";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -22,6 +22,7 @@
 
     asegurarCss("appCorusStylePrincipal", "./css/style.css");
     asegurarCss("appCorusStyleTesoreria", "./css/tesoreria.css");
+    asegurarCss("appCorusStyleUIUX", "./css/uiux-3827.css");
 
     const script = document.createElement("script");
     script.src = "./js/app.js?v=" + encodeURIComponent(revision);
