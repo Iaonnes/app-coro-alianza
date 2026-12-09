@@ -4,21 +4,21 @@
    ========================================================= */
 
 :root{
-    --ac-primary:#0f67c9;
-    --ac-primary-700:#0a4f9e;
-    --ac-primary-900:#103b66;
-    --ac-accent:#16a6b6;
+    --ac-primary:#650D2B;
+    --ac-primary-700:#4A0720;
+    --ac-primary-900:#4A0720;
+    --ac-accent:#D4B66B;
     --ac-success:#1d8a5a;
     --ac-warning:#b8750b;
     --ac-danger:#bc3f39;
-    --ac-bg:#f4f7fb;
-    --ac-bg-soft:#edf4fb;
+    --ac-bg:#FBF9F9;
+    --ac-bg-soft:#F9F8F9;
     --ac-surface:#ffffff;
     --ac-surface-soft:#f8fbfe;
     --ac-border:#dce6ef;
     --ac-border-strong:#c8d6e3;
-    --ac-text:#1c3146;
-    --ac-muted:#6d7f90;
+    --ac-text:#3A2A2C;
+    --ac-muted:#74686C;
     --ac-muted-2:#8796a5;
     --ac-shadow-sm:0 4px 14px rgba(31,62,92,.07);
     --ac-shadow-md:0 12px 34px rgba(24,60,96,.10);
@@ -94,8 +94,8 @@ header.app-header{
     border-radius:0 0 26px 26px !important;
     background:
         radial-gradient(circle at 12% 0%,rgba(255,255,255,.11),transparent 22rem),
-        linear-gradient(118deg,#0b56ad 0%,#1374d9 54%,#1493db 100%) !important;
-    box-shadow:0 10px 34px rgba(11,72,137,.22) !important;
+        linear-gradient(118deg,#4A0720 0%,#650D2B 58%,#86143B 100%) !important;
+    box-shadow:0 10px 34px rgba(74,7,32,.22) !important;
     overflow:hidden !important;
 }
 

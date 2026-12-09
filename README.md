@@ -1,4 +1,4 @@
-AppCorus V3.8.3.1
+AppCorus V3.8.3.2
 ==================
 
 Base: V3.8.2.8 UI/UX + V3.8.2.9 Cantoral inteligente, sobre la base funcional V3.8.2.6.
@@ -9,7 +9,7 @@ Dejar una experiencia más simple y preparada para crecer sin rehacer la navegac
 
 Cambios principales
 -------------------
-- Corrección V3.8.3.1: “Elegir canto” ahora modifica el control visible al editar un esquema ya guardado.
+- Conserva la corrección V3.8.3.1: “Elegir canto” modifica el control visible al editar un esquema ya guardado.
 - Los cantos con varios momentos aparecen en cada momento correspondiente; ya no se toma solamente el primer momento.
 - Un canto del Cantoral puede guardarse en el esquema aunque no dependa de un archivo/carpeta de Google Drive.
 - Cantos con múltiples tiempos litúrgicos y múltiples momentos de celebración.
@@ -26,15 +26,26 @@ Cambios principales
 
 Backend
 -------
-Esta versión incluye backend/Codigo_AppCorus_V3.8.3.1_LISTO.gs.
+Esta versión incluye backend/Codigo_AppCorus_V3.8.3.2_LISTO.gs.
 La lógica de persistencia múltiple corresponde a la introducida en V3.8.2.9; el backend se renombra/versiona para mantener el paquete alineado.
 
 Actualización
 -------------
 1. Conserva una copia de tu versión publicada actual.
 2. Publica el contenido de este ZIP en el mismo repositorio/sitio de AppCorus.
-3. Sustituye el código de Apps Script por backend/Codigo_AppCorus_V3.8.3.1_LISTO.gs y crea una nueva versión de la misma implementación Web App.
-4. Al publicar V3.8.3.1, version.json hará que los usuarios de una versión anterior reciban el aviso de nueva versión. El usuario decide cuándo pulsar “Actualizar ahora”. actualizar.html queda únicamente como recuperación manual si algún dispositivo conserva una caché anómala.
+3. Sustituye el código de Apps Script por backend/Codigo_AppCorus_V3.8.3.2_LISTO.gs y crea una nueva versión de la misma implementación Web App.
+4. Al publicar V3.8.3.2, version.json hará que los usuarios de una versión anterior reciban el aviso de nueva versión. El usuario decide cuándo pulsar “Actualizar ahora”. actualizar.html queda únicamente como recuperación manual si algún dispositivo conserva una caché anómala.
 5. Prueba principal de esta corrección: abre un esquema ya guardado, pulsa “Elegir canto”, selecciona otro canto y confirma que el desplegable cambia antes de guardar. Después guarda, vuelve a abrir el esquema y verifica que conserva el canto nuevo. También valida un canto con varios momentos (por ejemplo Entrada y Salida) en ambos momentos.
 
 No se agregan columnas nuevas al Cantoral_App para las selecciones múltiples: se mantienen las columnas actuales y los valores se serializan de forma compatible con los registros anteriores.
+
+## Identidad visual V3.8.3.2
+
+- Icono oficial circular sin texto, optimizado para PWA, iPhone y Android.
+- Borgoña principal: `#650D2B`.
+- Borgoña oscuro: `#4A0720`.
+- Blanco perla: `#FFFFFF`.
+- Blanco marfil: `#F9F8F9`.
+- Oro refinado: `#D4B66B`.
+- El dorado se usa como acento; las superficies se mantienen mayormente blancas/perla para no saturar.
+- Los colores litúrgicos semánticos (Adviento/Cuaresma, rojo, rosa, etc.) se conservan donde tienen significado funcional.

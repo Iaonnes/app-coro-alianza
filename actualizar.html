@@ -8,21 +8,21 @@
 :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d3557;background:#f5f8fc}
 body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px;box-sizing:border-box}
 main{width:min(440px,100%);background:#fff;border:1px solid #dce6f2;border-radius:22px;padding:26px;box-shadow:0 14px 40px rgba(29,53,87,.10);text-align:center}
-.logo{font-size:44px;margin-bottom:8px}h1{font-size:1.35rem;margin:0 0 10px}p{color:#61738a;line-height:1.5;margin:8px 0 18px}
-.estado{padding:13px 14px;border-radius:14px;background:#eef5ff;color:#245995;font-weight:700}button{width:100%;border:0;border-radius:14px;padding:13px 16px;background:#1976d2;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;margin-top:14px}button:disabled{opacity:.6}
-small{display:block;margin-top:16px;color:#8290a2}
+.logo{font-size:44px;margin-bottom:8px}h1{font-size:1.35rem;margin:0 0 10px}p{color:#74686C;line-height:1.5;margin:8px 0 18px}
+.estado{padding:13px 14px;border-radius:14px;background:#eef5ff;color:#245995;font-weight:700}button{width:100%;border:0;border-radius:14px;padding:13px 16px;background:#650D2B;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;margin-top:14px}button:disabled{opacity:.6}
+small{display:block;margin-top:16px;color:#92868A}
 </style>
 </head>
 <body>
 <main>
 <div class="logo">🎵</div>
 <h1>Actualizar AppCorus</h1>
-<p><strong>Objetivo: V3.8.3.1</strong></p>
+<p><strong>Objetivo: V3.8.3.2</strong></p>
 <p>Esta herramienta elimina únicamente la caché de AppCorus y vuelve a cargar la versión publicada.</p>
 <div id="estado" class="estado">Listo para actualizar.</div>
 <button id="actualizar" type="button">Actualizar AppCorus ahora</button>
 <small>No elimina tus datos del coro ni modifica Google Sheets.</small>
-<a id="abrirApp" href="./index.html" style="display:inline-block;margin-top:14px;color:#1976d2;font-weight:700;text-decoration:none">Abrir AppCorus</a>
+<a id="abrirApp" href="./index.html" style="display:inline-block;margin-top:14px;color:#650D2B;font-weight:700;text-decoration:none">Abrir AppCorus</a>
 </main>
 <script>
 (function(){
@@ -46,7 +46,7 @@ small{display:block;margin-top:16px;color:#8290a2}
       const valor=origen.searchParams.get(parametro);
       if(valor) url.searchParams.set(parametro,valor);
     });
-    url.searchParams.set('actualizado','3.8.3.1-'+Date.now());
+    url.searchParams.set('actualizado','3.8.3.2-'+Date.now());
 
     try{
       if('serviceWorker' in navigator){

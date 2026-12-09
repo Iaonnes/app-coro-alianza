@@ -1,5 +1,5 @@
 /* =====================================================
-   APPCORUS V3.8.3.1 · UX SIMPLIFICADA Y ESCALABLE
+   APPCORUS V3.8.3.2 · UX SIMPLIFICADA Y ESCALABLE
    Capa no destructiva sobre UIUX 3.8.2.8/3.8.2.9
    ===================================================== */
 
@@ -19,8 +19,8 @@
 
 /* Patrón universal + Agregar */
 .v3830-inline-add,.v3830-add-primary,.v3830-form-cancel{border-radius:12px;font-weight:820;cursor:pointer}
-.v3830-inline-add{margin-top:8px;border:1px dashed #75a9da;background:#f7fbff;color:#1267b1;padding:8px 11px}
-.v3830-add-primary{border:0;background:#1976d2;color:#fff;padding:10px 14px;box-shadow:0 6px 16px rgba(25,118,210,.16)}
+.v3830-inline-add{margin-top:8px;border:1px dashed #D4B66B;background:#FFFCF7;color:#650D2B;padding:8px 11px}
+.v3830-add-primary{border:0;background:#650D2B;color:#fff;padding:10px 14px;box-shadow:0 6px 16px rgba(25,118,210,.16)}
 .v3830-form-cancel{border:1px solid #d7e2ec;background:#fff;color:#516b82;padding:10px 14px}
 .v3830-primary-action{box-shadow:0 8px 18px rgba(20,105,188,.16)!important}
 
@@ -29,10 +29,10 @@
 @keyframes v3830In{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
 
 /* Cantoral: búsqueda dominante + filtros opcionales */
-.v3830-search-actions{display:flex;justify-content:flex-end;margin:8px 0 10px}.v3830-filter-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #d4e1ed;background:#fff;color:#315875;border-radius:12px;padding:8px 11px;font-weight:820;cursor:pointer}.v3830-filter-toggle.activo{border-color:#75aade;background:#f0f7ff;color:#0e63ad}.v3830-filter-toggle span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#1976d2;color:#fff;font-size:.72rem}.v3830-filter-toggle span[hidden]{display:none}.v3830-filters-panel[hidden]{display:none!important}.v3830-filters-panel{animation:v3830In .15s ease}
+.v3830-search-actions{display:flex;justify-content:flex-end;margin:8px 0 10px}.v3830-filter-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #E7DCDD;background:#fff;color:#650D2B;border-radius:12px;padding:8px 11px;font-weight:820;cursor:pointer}.v3830-filter-toggle.activo{border-color:#D4B66B;background:#F9F2E4;color:#650D2B}.v3830-filter-toggle span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#650D2B;color:#fff;font-size:.72rem}.v3830-filter-toggle span[hidden]{display:none}.v3830-filters-panel[hidden]{display:none!important}.v3830-filters-panel{animation:v3830In .15s ease}
 
 /* Administración: intención clara, sin párrafos largos */
-.v3830-admin-intro{margin:4px 0 14px;padding:14px 16px;border:1px solid #e0eaf3;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#f1f7fc)}.v3830-admin-intro span{display:block;color:#1976d2;font-size:.68rem;font-weight:900;letter-spacing:.11em}.v3830-admin-intro strong{display:block;margin-top:3px;color:#193d5e;font-size:1rem}.v3830-admin-intro small{display:block;margin-top:3px;color:#728598;line-height:1.35}.v3830-action-card{min-height:78px!important}
+.v3830-admin-intro{margin:4px 0 14px;padding:14px 16px;border:1px solid #E7DCDD;border-radius:16px;background:linear-gradient(135deg,#FFFEFD,#FAF5F6)}.v3830-admin-intro span{display:block;color:#650D2B;font-size:.68rem;font-weight:900;letter-spacing:.11em}.v3830-admin-intro strong{display:block;margin-top:3px;color:#4A0720;font-size:1rem}.v3830-admin-intro small{display:block;margin-top:3px;color:#728598;line-height:1.35}.v3830-action-card{min-height:78px!important}
 
 /* Vacíos y acciones se sienten intencionales */
 .appcorus-v38-user-empty,.appcorus-calendario-vacio,.v3829-song-empty{border:1px dashed #cad9e6!important;border-radius:16px!important;background:#fbfdff!important}

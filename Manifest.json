@@ -2,14 +2,14 @@
   "id": "./",
   "name": "AppCorus",
   "short_name": "AppCorus",
-  "description": "Calendario, esquemas, cantoral y tesorería sencilla para coros.",
+  "description": "Calendario, esquemas, cantoral y tesorería para los coros de la Parroquia Reina de los Mártires.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4f7fb",
-  "theme_color": "#0f67c9",
+  "background_color": "#F9F8F9",
+  "theme_color": "#650D2B",
   "icons": [
     {
       "src": "assets/app-icon-192.png",

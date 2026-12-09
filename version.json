@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.3.1",
-  "revision": "3.8.3.1",
+  "version": "V3.8.3.2",
+  "revision": "3.8.3.2",
   "fecha": "2026-12-09",
-  "descripcion": "Corrige edición de esquemas: Elegir canto modifica el control visible, los cantos con múltiples momentos aparecen en cada momento correspondiente y el esquema puede guardar cantos del Cantoral sin depender de una carpeta de Drive. Conserva UX simplificada y cantoral inteligente."
+  "descripcion": "Nueva identidad visual de AppCorus para la Parroquia Reina de los Mártires: icono circular oficial sin texto, paleta borgoña, blanco perla/marfil y oro refinado aplicada a la interfaz. Conserva cantoral inteligente, UX simplificada y corrección de edición de esquemas."
 }
