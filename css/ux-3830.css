@@ -1,17 +1,17 @@
 /* =====================================================
-   APPCORUS V3.8.3.2 · UX SIMPLIFICADA Y ESCALABLE
+   APPCORUS V3.8.3.3 · UX SIMPLIFICADA Y ESCALABLE
    Capa no destructiva sobre UIUX 3.8.2.8/3.8.2.9
    ===================================================== */
 
 /* Feedback ligero */
 .v3830-toasts{position:fixed;right:18px;bottom:92px;z-index:120000;display:grid;gap:10px;width:min(390px,calc(100vw - 28px));pointer-events:none}
 .v3830-toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid #d8e6f1;border-radius:15px;background:rgba(255,255,255,.98);box-shadow:0 14px 38px rgba(22,54,86,.18);transform:translateY(8px);opacity:0;transition:.2s ease;color:#29435c}
-.v3830-toast.visible{transform:none;opacity:1}.v3830-toast>span{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:50%;background:#e6f6ec;color:#168342;font-weight:900}.v3830-toast.error>span{background:#fdeaea;color:#c63434}.v3830-toast.info>span{background:#eaf4ff;color:#1669b7}.v3830-toast p{margin:2px 0 0;font-size:.9rem;font-weight:700;line-height:1.35}
+.v3830-toast.visible{transform:none;opacity:1}.v3830-toast>span{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:50%;background:#e6f6ec;color:#168342;font-weight:900}.v3830-toast.error>span{background:#fdeaea;color:#c63434}.v3830-toast.info>span{background:#eaf4ff;color:#650D2B}.v3830-toast p{margin:2px 0 0;font-size:.9rem;font-weight:700;line-height:1.35}
 .admin-exito{padding:10px 12px!important;border-radius:12px!important;font-size:.9rem!important}
 
 /* Ayuda contextual: visible sólo cuando se pide */
-.v3830-help{display:inline-grid!important;place-items:center!important;width:22px!important;height:22px!important;margin-left:7px!important;padding:0!important;border:1px solid #bdd3e8!important;border-radius:50%!important;background:#f3f8fd!important;color:#1668b3!important;font:800 .78rem/1 system-ui!important;vertical-align:middle!important;cursor:help!important;position:relative!important}
-.v3830-help:hover::after,.v3830-help:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-30%);z-index:1000;width:min(300px,74vw);padding:10px 12px;border-radius:11px;background:#173a5a;color:#fff;font-size:.78rem;font-weight:650;line-height:1.4;box-shadow:0 10px 25px rgba(0,0,0,.2);text-align:left}
+.v3830-help{display:inline-grid!important;place-items:center!important;width:22px!important;height:22px!important;margin-left:7px!important;padding:0!important;border:1px solid #bdd3e8!important;border-radius:50%!important;background:#f3f8fd!important;color:#650D2B!important;font:800 .78rem/1 system-ui!important;vertical-align:middle!important;cursor:help!important;position:relative!important}
+.v3830-help:hover::after,.v3830-help:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-30%);z-index:1000;width:min(300px,74vw);padding:10px 12px;border-radius:11px;background:#4A0720;color:#fff;font-size:.78rem;font-weight:650;line-height:1.4;box-shadow:0 10px 25px rgba(0,0,0,.2);text-align:left}
 
 /* Más opciones */
 .v3830-more{grid-column:1/-1;margin:4px 0 10px;border:1px solid #e1eaf2;border-radius:14px;background:#fbfdff;overflow:hidden}
@@ -20,9 +20,9 @@
 /* Patrón universal + Agregar */
 .v3830-inline-add,.v3830-add-primary,.v3830-form-cancel{border-radius:12px;font-weight:820;cursor:pointer}
 .v3830-inline-add{margin-top:8px;border:1px dashed #D4B66B;background:#FFFCF7;color:#650D2B;padding:8px 11px}
-.v3830-add-primary{border:0;background:#650D2B;color:#fff;padding:10px 14px;box-shadow:0 6px 16px rgba(25,118,210,.16)}
+.v3830-add-primary{border:0;background:#650D2B;color:#fff;padding:10px 14px;box-shadow:0 6px 16px rgba(101,13,43,.16)}
 .v3830-form-cancel{border:1px solid #d7e2ec;background:#fff;color:#516b82;padding:10px 14px}
-.v3830-primary-action{box-shadow:0 8px 18px rgba(20,105,188,.16)!important}
+.v3830-primary-action{box-shadow:0 8px 18px rgba(101,13,43,.16)!important}
 
 /* Miembros: primero la lista, formulario sólo al pedirlo */
 .v3830-member-grid{grid-template-columns:1fr!important}.v3830-member-grid>.appcorus-v38-user-form{order:2;max-width:680px;width:100%;margin:12px auto 0}.v3830-member-grid>div:not(.appcorus-v38-user-form){order:1}.v3830-member-grid .appcorus-v38-member-title{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.v3830-member-grid .appcorus-v38-user-form[hidden]{display:none!important}.v3830-member-grid .appcorus-v38-user-form.v3830-open{animation:v3830In .18s ease}.v3830-member-grid .v3830-form-cancel{margin-right:8px}

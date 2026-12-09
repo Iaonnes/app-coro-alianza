@@ -1,4 +1,4 @@
-AppCorus V3.8.3.2
+AppCorus V3.8.3.3
 ==================
 
 Base: V3.8.2.8 UI/UX + V3.8.2.9 Cantoral inteligente, sobre la base funcional V3.8.2.6.
@@ -26,20 +26,20 @@ Cambios principales
 
 Backend
 -------
-Esta versión incluye backend/Codigo_AppCorus_V3.8.3.2_LISTO.gs.
+Esta versión conserva backend/Codigo_AppCorus_V3.8.3.2_LISTO.gs como referencia; V3.8.3.3 es una actualización visual del frontend.
 La lógica de persistencia múltiple corresponde a la introducida en V3.8.2.9; el backend se renombra/versiona para mantener el paquete alineado.
 
 Actualización
 -------------
 1. Conserva una copia de tu versión publicada actual.
 2. Publica el contenido de este ZIP en el mismo repositorio/sitio de AppCorus.
-3. Sustituye el código de Apps Script por backend/Codigo_AppCorus_V3.8.3.2_LISTO.gs y crea una nueva versión de la misma implementación Web App.
-4. Al publicar V3.8.3.2, version.json hará que los usuarios de una versión anterior reciban el aviso de nueva versión. El usuario decide cuándo pulsar “Actualizar ahora”. actualizar.html queda únicamente como recuperación manual si algún dispositivo conserva una caché anómala.
+3. El backend no cambia en V3.8.3.3. Si ya tienes Codigo_AppCorus_V3.8.3.2_LISTO.gs publicado y funcionando, NO necesitas volver a desplegar Apps Script.
+4. Al publicar V3.8.3.3, version.json hará que los usuarios de una versión anterior reciban el aviso de nueva versión. El usuario decide cuándo pulsar “Actualizar ahora”. actualizar.html queda únicamente como recuperación manual si algún dispositivo conserva una caché anómala.
 5. Prueba principal de esta corrección: abre un esquema ya guardado, pulsa “Elegir canto”, selecciona otro canto y confirma que el desplegable cambia antes de guardar. Después guarda, vuelve a abrir el esquema y verifica que conserva el canto nuevo. También valida un canto con varios momentos (por ejemplo Entrada y Salida) en ambos momentos.
 
 No se agregan columnas nuevas al Cantoral_App para las selecciones múltiples: se mantienen las columnas actuales y los valores se serializan de forma compatible con los registros anteriores.
 
-## Identidad visual V3.8.3.2
+## Identidad visual V3.8.3.3
 
 - Icono oficial circular sin texto, optimizado para PWA, iPhone y Android.
 - Borgoña principal: `#650D2B`.
@@ -49,3 +49,13 @@ No se agregan columnas nuevas al Cantoral_App para las selecciones múltiples: s
 - Oro refinado: `#D4B66B`.
 - El dorado se usa como acento; las superficies se mantienen mayormente blancas/perla para no saturar.
 - Los colores litúrgicos semánticos (Adviento/Cuaresma, rojo, rosa, etc.) se conservan donde tienen significado funcional.
+
+## Homologación visual V3.8.3.3
+- Se retiraron los azules residuales de botones, links, formularios, actualización, Afinador, administración y Cantoral.
+- El evento destacado de Inicio adopta borgoña con detalle dorado.
+- El oro refinado #D4B66B ahora aparece como acento visible en bordes, estados activos, versión, actualización, chips y separadores.
+- Se mantienen sin cambios los colores litúrgicos con significado funcional.
+- El backend no cambia respecto de V3.8.3.2.
+
+### V3.8.3.3 · Evento destacado
+El evento principal de Inicio usa una tarjeta marfil/dorada con acentos borgoña para contrastar con el encabezado, sin alterar los colores litúrgicos semánticos.
