@@ -21131,7 +21131,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.3.0-" + Date.now()
+        "3.8.3.1-" + Date.now()
     );
 
     try {
@@ -22008,9 +22008,19 @@ function v3810MezclarCantoralEnArchivos(datosArchivos, datosApp) {
         ? datosArchivos.archivos.map(item => ({ ...item }))
         : [];
 
-    const cantoral = Array.isArray(datosApp?.cantoral)
-        ? datosApp.cantoral
-        : [];
+    // V3.8.3.1: el selector de esquemas ya no depende de una sola carpeta
+    // ni de un solo momento. Integramos el Cantoral ya enriquecido para que
+    // un canto con varios momentos aparezca en cada uno de ellos.
+    try {
+        appCorusCantoralEnriquecerBase?.();
+        appCorusCantoralIntegrarDinamicos?.(datosApp || {});
+    } catch (error) {
+        console.warn("No fue posible enriquecer el Cantoral para el esquema:", error);
+    }
+
+    const cantoral = (typeof APPCORUS_CANTORAL !== "undefined" && Array.isArray(APPCORUS_CANTORAL))
+        ? APPCORUS_CANTORAL
+        : (Array.isArray(datosApp?.cantoral) ? datosApp.cantoral : []);
 
     const existentes = new Set(
         archivos.map(item => {
@@ -22020,26 +22030,42 @@ function v3810MezclarCantoralEnArchivos(datosArchivos, datosApp) {
         })
     );
 
+    const listaValores = valor => {
+        const baseValor = Array.isArray(valor)
+            ? valor
+            : String(valor || "").split(/\s*\|\s*|\s*;\s*/);
+        const vistos = new Set();
+        return baseValor.map(v => String(v || "").trim()).filter(v => {
+            if (!v) return false;
+            const clave = normalizarTextoEsquema(v);
+            if (vistos.has(clave)) return false;
+            vistos.add(clave);
+            return true;
+        });
+    };
+
     cantoral.forEach(item => {
         if (!v3810CantoralVisibleEnCoro(item)) return;
 
         const codigo = String(item?.codigo || "").trim().toUpperCase();
         const titulo = String(item?.titulo || "").trim();
-        const momento = String(item?.momento || "").trim();
+        const momentos = listaValores(item?.momentos?.length ? item.momentos : item?.momento);
 
-        if (!codigo || !titulo || !momento) return;
+        if (!codigo || !titulo || !momentos.length) return;
 
-        const clave = `${normalizarTextoEsquema(momento)}|${v3810NormalizarCantoEsquema(titulo)}`;
-        if (existentes.has(clave)) return;
+        momentos.forEach(momento => {
+            const clave = `${normalizarTextoEsquema(momento)}|${v3810NormalizarCantoEsquema(titulo)}`;
+            if (existentes.has(clave)) return;
 
-        archivos.push({
-            idArchivo: `cantoral:${codigo}`,
-            nombre: `${codigo} · ${titulo}`,
-            momento,
-            codigo,
-            origen: "cantoral_app"
+            archivos.push({
+                idArchivo: `cantoral:${codigo}`,
+                nombre: titulo,
+                momento,
+                codigo,
+                origen: "cantoral_app"
+            });
+            existentes.add(clave);
         });
-        existentes.add(clave);
     });
 
     archivos.sort((a, b) => {
@@ -27085,7 +27111,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.3.0";
+  const VERSION="3.8.3.1";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27255,7 +27281,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = "3.8.3.0";
+  const VERSION = "3.8.3.1";
   window.APPCORUS_REVISION = VERSION;
 
   const normalizar = texto => String(texto || "")
@@ -27591,14 +27617,37 @@ console.log(
       lista.querySelectorAll(".v3829-song-row").forEach(btn => btn.addEventListener("click", () => {
         const canto = cantos.find(c => String(c.codigo || "") === String(btn.dataset.code || ""));
         if (!canto) return;
+
         if (input.tagName === "SELECT") {
-          const opcion = [...input.options].find(o => normalizar(o.dataset?.nombre || o.textContent) === normalizar(canto.titulo));
-          if (opcion) input.value = opcion.value;
+          const idCantoral = `cantoral:${String(canto.codigo || "").trim().toUpperCase()}`;
+          let opcion = [...input.options].find(o => String(o.value || "") === idCantoral);
+
+          if (!opcion) {
+            opcion = [...input.options].find(o => normalizar(o.dataset?.nombre || o.textContent) === normalizar(canto.titulo));
+          }
+
+          // Si el catálogo de Drive todavía no contiene esta combinación,
+          // creamos una opción válida del Cantoral. El esquema puede guardar
+          // el canto sin depender de que exista un archivo en una carpeta.
+          if (!opcion) {
+            opcion = document.createElement("option");
+            opcion.value = idCantoral;
+            opcion.dataset.nombre = canto.titulo || "";
+            opcion.textContent = canto.titulo || canto.codigo || "Canto";
+            input.appendChild(opcion);
+          }
+
+          input.value = opcion.value;
+          input.dataset.idArchivoActual = opcion.value;
+          input.dataset.cantoActual = canto.titulo || "";
+          input.dispatchEvent(new Event("input", {bubbles:true}));
+          input.dispatchEvent(new Event("change", {bubbles:true}));
         } else {
           input.value = canto.titulo || "";
           input.dispatchEvent(new Event("input", {bubbles:true}));
           input.dispatchEvent(new Event("change", {bubbles:true}));
         }
+
         modal.hidden = true;
       }));
     }
@@ -27610,15 +27659,39 @@ console.log(
   }
 
   function mejorarCamposEsquema() {
-    document.querySelectorAll(".esquema-canto-input, .editar-esquema-canto-input, .appcorus-actividad-canto-select").forEach(input => {
-      if (input.dataset.v3829Picker === "1") return;
+    document.querySelectorAll(
+      ".esquema-canto-input, .editar-esquema-canto-input, " +
+      ".esquema-canto-select, .editar-esquema-canto-select, " +
+      ".appcorus-actividad-canto-select"
+    ).forEach(input => {
+      const padre = input.parentElement;
+      if (!padre) return;
+
+      // V3.8.3.1: si el input original fue reemplazado por un SELECT,
+      // el botón viejo conservaba una referencia al nodo eliminado.
+      // Reemplazar el botón elimina ese listener obsoleto y lo enlaza al
+      // control que realmente está visible y que será guardado.
+      if (input.dataset.v3831Picker === "1") return;
+
+      let btn = padre.querySelector(":scope > .v3829-pick-song");
+      if (btn) {
+        // Puede ser el botón que quedó del INPUT que v35 sustituyó por SELECT.
+        // Clonarlo es la forma segura de retirar todos sus listeners anteriores.
+        const limpio = btn.cloneNode(true);
+        btn.replaceWith(limpio);
+        btn = limpio;
+      } else {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "v3829-pick-song";
+        btn.innerHTML = "＋ Elegir canto";
+        input.insertAdjacentElement("afterend", btn);
+      }
+
+      btn.dataset.controlActual = "1";
       input.dataset.v3829Picker = "1";
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "v3829-pick-song";
-      btn.innerHTML = "＋ Elegir canto";
+      input.dataset.v3831Picker = "1";
       btn.addEventListener("click", () => abrirSelectorCantoEsquema(input));
-      input.insertAdjacentElement("afterend", btn);
     });
   }
 
