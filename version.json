@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.2.9",
-  "revision": "3.8.2.9",
+  "version": "V3.8.3.0",
+  "revision": "3.8.3.0",
   "fecha": "2026-12-09",
-  "descripcion": "Cantoral escalable: múltiples tiempos litúrgicos y momentos por canto, patrón + Agregar y selector inteligente de cantos en Esquemas con búsqueda global sin restricciones."
+  "descripcion": "UX simplificada y escalable: cantoral inteligente con múltiples tiempos/momentos, patrón + Agregar, filtros bajo demanda, alta rápida de miembros, opciones secundarias plegables, ayudas contextuales y feedback tipo toast."
 }

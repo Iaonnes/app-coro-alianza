@@ -21131,7 +21131,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.2.9-" + Date.now()
+        "3.8.3.0-" + Date.now()
     );
 
     try {
@@ -27085,7 +27085,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.9";
+  const VERSION="3.8.3.0";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27255,7 +27255,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = "3.8.2.9";
+  const VERSION = "3.8.3.0";
   window.APPCORUS_REVISION = VERSION;
 
   const normalizar = texto => String(texto || "")

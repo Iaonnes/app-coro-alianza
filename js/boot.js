@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.2.9
+// APPCORUS BOOT · V3.8.3.0
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.2.9";
+    const revision = "3.8.3.0";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -23,6 +23,7 @@
     asegurarCss("appCorusStylePrincipal", "./css/style.css");
     asegurarCss("appCorusStyleTesoreria", "./css/tesoreria.css");
     asegurarCss("appCorusStyleUIUX", "./css/uiux-3828.css");
+    asegurarCss("appCorusStyleUX3830", "./css/ux-3830.css");
 
     const script = document.createElement("script");
     script.src = "./js/app.js?v=" + encodeURIComponent(revision);
@@ -30,8 +31,19 @@
     script.onload = () => {
         const tesoreria = document.createElement("script");
         tesoreria.src = "./js/tesoreria.js?v=" + encodeURIComponent(revision);
-        tesoreria.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-        tesoreria.onerror = () => console.error("❌ No se pudo cargar Tesorería.");
+        tesoreria.onload = () => {
+            const ux = document.createElement("script");
+            ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
+            ux.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.3.0.");
+            document.body.appendChild(ux);
+        };
+        tesoreria.onerror = () => {
+            console.error("❌ No se pudo cargar Tesorería.");
+            const ux = document.createElement("script");
+            ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
+            document.body.appendChild(ux);
+        };
         document.body.appendChild(tesoreria);
     };
 

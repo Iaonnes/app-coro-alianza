@@ -1,0 +1,53 @@
+/* =====================================================
+   APPCORUS V3.8.3.0 · UX SIMPLIFICADA Y ESCALABLE
+   Capa no destructiva sobre UIUX 3.8.2.8/3.8.2.9
+   ===================================================== */
+
+/* Feedback ligero */
+.v3830-toasts{position:fixed;right:18px;bottom:92px;z-index:120000;display:grid;gap:10px;width:min(390px,calc(100vw - 28px));pointer-events:none}
+.v3830-toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid #d8e6f1;border-radius:15px;background:rgba(255,255,255,.98);box-shadow:0 14px 38px rgba(22,54,86,.18);transform:translateY(8px);opacity:0;transition:.2s ease;color:#29435c}
+.v3830-toast.visible{transform:none;opacity:1}.v3830-toast>span{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:50%;background:#e6f6ec;color:#168342;font-weight:900}.v3830-toast.error>span{background:#fdeaea;color:#c63434}.v3830-toast.info>span{background:#eaf4ff;color:#1669b7}.v3830-toast p{margin:2px 0 0;font-size:.9rem;font-weight:700;line-height:1.35}
+.admin-exito{padding:10px 12px!important;border-radius:12px!important;font-size:.9rem!important}
+
+/* Ayuda contextual: visible sólo cuando se pide */
+.v3830-help{display:inline-grid!important;place-items:center!important;width:22px!important;height:22px!important;margin-left:7px!important;padding:0!important;border:1px solid #bdd3e8!important;border-radius:50%!important;background:#f3f8fd!important;color:#1668b3!important;font:800 .78rem/1 system-ui!important;vertical-align:middle!important;cursor:help!important;position:relative!important}
+.v3830-help:hover::after,.v3830-help:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-30%);z-index:1000;width:min(300px,74vw);padding:10px 12px;border-radius:11px;background:#173a5a;color:#fff;font-size:.78rem;font-weight:650;line-height:1.4;box-shadow:0 10px 25px rgba(0,0,0,.2);text-align:left}
+
+/* Más opciones */
+.v3830-more{grid-column:1/-1;margin:4px 0 10px;border:1px solid #e1eaf2;border-radius:14px;background:#fbfdff;overflow:hidden}
+.v3830-more summary{list-style:none;cursor:pointer;padding:11px 13px;color:#35607f;font-size:.88rem;font-weight:820}.v3830-more summary::-webkit-details-marker{display:none}.v3830-more[open] summary{border-bottom:1px solid #e7eef5;background:#f5f9fc}.v3830-more-body{display:grid;gap:14px;padding:14px}
+
+/* Patrón universal + Agregar */
+.v3830-inline-add,.v3830-add-primary,.v3830-form-cancel{border-radius:12px;font-weight:820;cursor:pointer}
+.v3830-inline-add{margin-top:8px;border:1px dashed #75a9da;background:#f7fbff;color:#1267b1;padding:8px 11px}
+.v3830-add-primary{border:0;background:#1976d2;color:#fff;padding:10px 14px;box-shadow:0 6px 16px rgba(25,118,210,.16)}
+.v3830-form-cancel{border:1px solid #d7e2ec;background:#fff;color:#516b82;padding:10px 14px}
+.v3830-primary-action{box-shadow:0 8px 18px rgba(20,105,188,.16)!important}
+
+/* Miembros: primero la lista, formulario sólo al pedirlo */
+.v3830-member-grid{grid-template-columns:1fr!important}.v3830-member-grid>.appcorus-v38-user-form{order:2;max-width:680px;width:100%;margin:12px auto 0}.v3830-member-grid>div:not(.appcorus-v38-user-form){order:1}.v3830-member-grid .appcorus-v38-member-title{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.v3830-member-grid .appcorus-v38-user-form[hidden]{display:none!important}.v3830-member-grid .appcorus-v38-user-form.v3830-open{animation:v3830In .18s ease}.v3830-member-grid .v3830-form-cancel{margin-right:8px}
+@keyframes v3830In{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+
+/* Cantoral: búsqueda dominante + filtros opcionales */
+.v3830-search-actions{display:flex;justify-content:flex-end;margin:8px 0 10px}.v3830-filter-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid #d4e1ed;background:#fff;color:#315875;border-radius:12px;padding:8px 11px;font-weight:820;cursor:pointer}.v3830-filter-toggle.activo{border-color:#75aade;background:#f0f7ff;color:#0e63ad}.v3830-filter-toggle span{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#1976d2;color:#fff;font-size:.72rem}.v3830-filter-toggle span[hidden]{display:none}.v3830-filters-panel[hidden]{display:none!important}.v3830-filters-panel{animation:v3830In .15s ease}
+
+/* Administración: intención clara, sin párrafos largos */
+.v3830-admin-intro{margin:4px 0 14px;padding:14px 16px;border:1px solid #e0eaf3;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#f1f7fc)}.v3830-admin-intro span{display:block;color:#1976d2;font-size:.68rem;font-weight:900;letter-spacing:.11em}.v3830-admin-intro strong{display:block;margin-top:3px;color:#193d5e;font-size:1rem}.v3830-admin-intro small{display:block;margin-top:3px;color:#728598;line-height:1.35}.v3830-action-card{min-height:78px!important}
+
+/* Vacíos y acciones se sienten intencionales */
+.appcorus-v38-user-empty,.appcorus-calendario-vacio,.v3829-song-empty{border:1px dashed #cad9e6!important;border-radius:16px!important;background:#fbfdff!important}
+
+@media(max-width:720px){
+  .v3830-toasts{left:14px;right:14px;bottom:84px;width:auto}
+  .v3830-help:hover::after,.v3830-help:focus-visible::after{left:auto;right:-8px;transform:none;width:min(280px,78vw)}
+  .v3830-add-primary{width:100%}
+  .v3830-member-grid .appcorus-v38-member-title{align-items:stretch}
+  .v3830-search-actions{justify-content:stretch}.v3830-filter-toggle{width:100%;justify-content:center}
+}
+
+/* Acciones previsibles: la principal siempre queda a la derecha y visible en móvil. */
+.admin-form-acciones,.appcorus-v3805-form-actions,.v3829-modal-actions{gap:10px!important}
+@media(max-width:720px){
+  .admin-form-acciones{position:sticky;bottom:72px;z-index:40;margin:12px -10px -10px!important;padding:10px!important;border-top:1px solid #e3ebf2;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);box-shadow:0 -8px 22px rgba(28,61,91,.06)}
+  .admin-form-acciones button{min-height:46px}
+}
