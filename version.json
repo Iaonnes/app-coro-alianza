@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.2.8",
-  "revision": "3.8.2.8",
-  "fecha": "2026-12-07",
-  "descripcion": "Rediseño visual integral UI/UX de AppCorus sin cambios funcionales: identidad, header, login, Inicio, navegación, Administración, Tesorería y responsive; iconografía PWA optimizada."
+  "version": "V3.8.2.9",
+  "revision": "3.8.2.9",
+  "fecha": "2026-12-09",
+  "descripcion": "Cantoral escalable: múltiples tiempos litúrgicos y momentos por canto, patrón + Agregar y selector inteligente de cantos en Esquemas con búsqueda global sin restricciones."
 }

@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.2.8
+// APPCORUS BOOT · V3.8.2.9
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.2.8";
+    const revision = "3.8.2.9";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {

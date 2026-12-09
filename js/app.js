@@ -21131,7 +21131,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.2.8-" + Date.now()
+        "3.8.2.9-" + Date.now()
     );
 
     try {
@@ -27077,7 +27077,7 @@ console.log(
 
 
 // ======================================================
-// APPCORUS V3.8.2.8 - UI/UX INTEGRAL SOBRE BASE FUNCIONAL V3.8.2.6
+// APPCORUS V3.8.2.9 - UI/UX INTEGRAL SOBRE BASE FUNCIONAL V3.8.2.6
 // Sin cambios de lógica: la capa visual vive en css/uiux-3828.css.
 // - Coordinador: selecciona coro + Google en la misma pantalla.
 // - Coordinador del coro puede asignar/revocar al Tesorero.
@@ -27085,7 +27085,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.2.8";
+  const VERSION="3.8.2.9";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27242,4 +27242,396 @@ console.log(
   }
 
   console.log("✅ AppCorus V"+VERSION+" · Acceso por coro y Tesorero simplificado");
+})();
+
+// ======================================================
+// APPCORUS V3.8.2.9 · CANTORAL ESCALABLE + SELECTOR INTELIGENTE
+// - Varios tiempos litúrgicos por canto
+// - Varios momentos por canto
+// - Patrón visual: elementos seleccionados + "+ Agregar"
+// - En Esquemas: sugerencias por tiempo del evento + momento
+// - La búsqueda por nombre siempre consulta TODO el Cantoral
+// ======================================================
+(function appCorusV3829CantoralEscalable(){
+  "use strict";
+
+  const VERSION = "3.8.2.9";
+  window.APPCORUS_REVISION = VERSION;
+
+  const normalizar = texto => String(texto || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+  function listaMultiple(valor) {
+    const base = Array.isArray(valor)
+      ? valor
+      : String(valor || "").split(/\s*\|\s*|\s*;\s*/);
+    const vistos = new Set();
+    return base.map(v => String(v || "").trim()).filter(v => {
+      if (!v) return false;
+      const k = normalizar(v);
+      if (vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    });
+  }
+
+  function coincide(lista, valor) {
+    const objetivo = normalizar(valor);
+    if (!objetivo) return true;
+    return listaMultiple(lista).some(item => normalizar(item) === objetivo);
+  }
+
+  // ------------------------------------------------------
+  // Los registros dinámicos ahora pueden traer arreglos.
+  // Se conserva compatibilidad con los cantos históricos.
+  // ------------------------------------------------------
+  const integrarBase = window.appCorusCantoralIntegrarDinamicos;
+  if (typeof integrarBase === "function") {
+    window.appCorusCantoralIntegrarDinamicos = function(data) {
+      integrarBase(data || {});
+      const lista = Array.isArray(data?.cantoral) ? data.cantoral : [];
+      lista.forEach(item => {
+        const codigo = String(item.codigo || "").trim().toUpperCase();
+        const canto = ((typeof APPCORUS_CANTORAL !== "undefined" ? APPCORUS_CANTORAL : [])).find(x => String(x.codigo || "").trim().toUpperCase() === codigo);
+        if (!canto) return;
+        const tiempos = listaMultiple(item.tiempos?.length ? item.tiempos : item.tiempo);
+        const momentos = listaMultiple(item.momentos?.length ? item.momentos : item.momento);
+        canto.tiempos = tiempos;
+        canto.momentos = momentos;
+        canto.tiempo = tiempos[0] || "";
+        canto.momento = momentos[0] || "";
+        canto.uso = [momentos.join(" · "), canto.clasificacion && canto.clasificacion !== "Ninguna" ? canto.clasificacion : ""]
+          .filter(Boolean).join(" · ");
+      });
+    };
+  }
+
+  // ------------------------------------------------------
+  // MODAL GENÉRICO REUTILIZABLE
+  // ------------------------------------------------------
+  function asegurarModal() {
+    let modal = document.getElementById("appCorusV3829Modal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "appCorusV3829Modal";
+    modal.className = "v3829-modal-backdrop";
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="v3829-modal" role="dialog" aria-modal="true" aria-labelledby="v3829ModalTitulo">
+        <div class="v3829-modal-head">
+          <div><span class="v3829-eyebrow">APPCORUS</span><h3 id="v3829ModalTitulo"></h3><p id="v3829ModalSubtitulo"></p></div>
+          <button type="button" class="v3829-modal-close" data-v3829-close aria-label="Cerrar">×</button>
+        </div>
+        <div id="v3829ModalBody" class="v3829-modal-body"></div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener("click", e => {
+      if (e.target === modal || e.target.closest("[data-v3829-close]")) modal.hidden = true;
+    });
+    return modal;
+  }
+
+  function abrirModal({titulo, subtitulo="", contenido=""}) {
+    const modal = asegurarModal();
+    modal.querySelector("#v3829ModalTitulo").textContent = titulo;
+    modal.querySelector("#v3829ModalSubtitulo").textContent = subtitulo;
+    modal.querySelector("#v3829ModalBody").innerHTML = contenido;
+    modal.hidden = false;
+    return modal;
+  }
+
+  // ------------------------------------------------------
+  // MULTISELECCIÓN: chips + botón + Agregar
+  // ------------------------------------------------------
+  function leerValoresControl(select) {
+    try {
+      const guardados = JSON.parse(select?.dataset?.multivalues || "[]");
+      if (Array.isArray(guardados) && guardados.length) return listaMultiple(guardados);
+    } catch (_) {}
+    return listaMultiple(select?.value || "");
+  }
+
+  function guardarValoresControl(select, valores) {
+    const lista = listaMultiple(valores);
+    if (!select) return;
+    select.dataset.multivalues = JSON.stringify(lista);
+    select.value = lista[0] || "";
+    renderMultiControl(select);
+  }
+
+  function renderMultiControl(select) {
+    const host = select?.parentElement?.querySelector(".v3829-multi-host");
+    if (!host) return;
+    const valores = leerValoresControl(select);
+    host.innerHTML = `
+      <div class="v3829-chips">
+        ${valores.length ? valores.map(v => `<span class="v3829-chip">${escaparHtml(v)}<button type="button" data-remove="${escaparHtml(v)}" aria-label="Quitar ${escaparHtml(v)}">×</button></span>`).join("") : `<span class="v3829-empty-chip">Aún no has agregado ninguno</span>`}
+      </div>
+      <button type="button" class="v3829-add" data-add>＋ Agregar</button>`;
+
+    host.querySelectorAll("[data-remove]").forEach(btn => btn.addEventListener("click", () => {
+      guardarValoresControl(select, valores.filter(v => normalizar(v) !== normalizar(btn.dataset.remove)));
+    }));
+    host.querySelector("[data-add]")?.addEventListener("click", () => abrirSelectorMultiple(select));
+  }
+
+  function abrirSelectorMultiple(select) {
+    const tipo = select.id === "adminCantoTiempo" ? "tiempo" : "momento";
+    const opciones = tipo === "tiempo"
+      ? (typeof APPCORUS_CANTORAL_TIEMPOS !== "undefined" ? APPCORUS_CANTORAL_TIEMPOS : [])
+      : (typeof APPCORUS_CANTORAL_MOMENTOS_ALTA !== "undefined" ? APPCORUS_CANTORAL_MOMENTOS_ALTA : []);
+    let seleccion = leerValoresControl(select);
+    const modal = abrirModal({
+      titulo: tipo === "tiempo" ? "Agregar tiempo litúrgico" : "Agregar momento de la celebración",
+      subtitulo: "Puedes elegir uno o varios. Los ya agregados permanecen seleccionados.",
+      contenido: `
+        <div class="v3829-option-grid">
+          ${opciones.map(op => `<button type="button" class="v3829-option ${coincide(seleccion, op) ? "selected" : ""}" data-value="${escaparHtml(op)}"><span>${escaparHtml(op)}</span><b>✓</b></button>`).join("")}
+        </div>
+        <div class="v3829-modal-actions"><button type="button" class="v3829-secondary" data-v3829-close>Cancelar</button><button type="button" class="v3829-primary" id="v3829GuardarMulti">Agregar selección</button></div>`
+    });
+
+    modal.querySelectorAll(".v3829-option").forEach(btn => btn.addEventListener("click", () => {
+      const valor = btn.dataset.value || "";
+      if (coincide(seleccion, valor)) seleccion = seleccion.filter(x => normalizar(x) !== normalizar(valor));
+      else seleccion.push(valor);
+      btn.classList.toggle("selected", coincide(seleccion, valor));
+    }));
+    modal.querySelector("#v3829GuardarMulti")?.addEventListener("click", () => {
+      guardarValoresControl(select, seleccion);
+      modal.hidden = true;
+    });
+  }
+
+  function mejorarFormularioCanto() {
+    ["adminCantoTiempo", "adminCantoMomento"].forEach(id => {
+      const select = document.getElementById(id);
+      if (!select || select.dataset.v3829 === "1") return;
+      select.dataset.v3829 = "1";
+      const etiqueta = select.closest(".v3811-field")?.querySelector(":scope > span");
+      if (etiqueta) etiqueta.innerHTML = id === "adminCantoTiempo"
+        ? 'Tiempos litúrgicos <b>Obligatorio</b>'
+        : 'Momentos de la celebración <b>Obligatorio</b>';
+      const form = select.closest("#formAdminCanto");
+      const codigo = String(form?.dataset?.codigo || "").trim().toUpperCase();
+      const canto = ((typeof APPCORUS_CANTORAL !== "undefined" ? APPCORUS_CANTORAL : [])).find(x => String(x.codigo || "").trim().toUpperCase() === codigo);
+      const inicial = id === "adminCantoTiempo"
+        ? listaMultiple(canto?.tiempos?.length ? canto.tiempos : (canto?.tiempo || select.value))
+        : listaMultiple(canto?.momentos?.length ? canto.momentos : (canto?.momento || select.value));
+      select.dataset.multivalues = JSON.stringify(inicial);
+      select.classList.add("v3829-native-hidden");
+      const host = document.createElement("div");
+      host.className = "v3829-multi-host";
+      select.insertAdjacentElement("afterend", host);
+      renderMultiControl(select);
+    });
+  }
+
+  const abrirAdminBase = window.abrirAdminCantoral;
+  if (typeof abrirAdminBase === "function") {
+    window.abrirAdminCantoral = async function(...args) {
+      const r = await abrirAdminBase.apply(this, args);
+      setTimeout(mejorarFormularioCanto, 0);
+      return r;
+    };
+  }
+
+  // ------------------------------------------------------
+  // GUARDADO con tiempos/momentos múltiples
+  // ------------------------------------------------------
+  window.appCorusCantoralV3811Guardar = async function(event) {
+    event.preventDefault();
+    const contexto = appCorusCantoralV3812ContextoAdmin();
+    if (!contexto.usuario || !contexto.credential) return abrirAccesoAdministracion();
+
+    const form = event.currentTarget;
+    const modoEditar = form?.dataset?.modo === "editar";
+    const esHistorico = form?.dataset?.historico === "1";
+    const codigo = String(form?.dataset?.codigo || "").trim().toUpperCase();
+    const alcanceObjetivo = String(form?.dataset?.alcance || "").trim().toUpperCase();
+    const idCoroObjetivo = String(form?.dataset?.idCoro || "").trim().toUpperCase();
+    const titulo = String(document.getElementById("adminCantoTitulo")?.value || "").trim();
+    const tiempos = leerValoresControl(document.getElementById("adminCantoTiempo"));
+    const momentos = leerValoresControl(document.getElementById("adminCantoMomento"));
+    const clasificacion = String(document.getElementById("adminCantoClasificacion")?.value || "Ninguna").trim();
+    const letra = String(document.getElementById("adminCantoLetra")?.value || "").trim();
+    const urlVideo = String(document.getElementById("adminCantoVideo")?.value || "").trim();
+
+    ["adminCantoTitulo","adminCantoTiempo","adminCantoMomento","adminCantoLetra","adminCantoVideo"].forEach(id => appCorusCantoralErrorCampo(id, ""));
+    let primero = null;
+    if (!titulo) { appCorusCantoralErrorCampo("adminCantoTitulo", "Escribe el título del canto."); primero ||= "adminCantoTitulo"; }
+    if (!tiempos.length) { appCorusCantoralErrorCampo("adminCantoTiempo", "Agrega al menos un tiempo litúrgico."); primero ||= "adminCantoTiempo"; }
+    if (!momentos.length) { appCorusCantoralErrorCampo("adminCantoMomento", "Agrega al menos un momento de la misa."); primero ||= "adminCantoMomento"; }
+    if (!esHistorico && !letra) { appCorusCantoralErrorCampo("adminCantoLetra", "Pega la letra y los acordes del canto."); primero ||= "adminCantoLetra"; }
+    if (!appCorusCantoralYoutubeValido(urlVideo)) { appCorusCantoralErrorCampo("adminCantoVideo", "Pega un enlace válido de YouTube o déjalo vacío."); primero ||= "adminCantoVideo"; }
+    if (primero) {
+      const objetivo = document.getElementById(primero)?.closest(".v3811-field") || document.getElementById(primero);
+      objetivo?.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+
+    const boton = document.getElementById("adminCantoGuardar");
+    const mensaje = document.getElementById("adminCantoMensaje");
+    if (boton) { boton.disabled = true; boton.textContent = modoEditar ? "Guardando cambios..." : "Guardando..."; }
+
+    try {
+      const accion = esHistorico ? "guardarCantoHistoricoCantoral" : (modoEditar ? "editarCantoCantoral" : "crearCantoCantoral");
+      const respuesta = await fetch(URL_API, {
+        method:"POST", cache:"no-store",
+        body:JSON.stringify({accion, credential:contexto.credential, alcanceObjetivo, idCoroObjetivo,
+          canto:{codigo, titulo, tiempos, momentos, tiempo:tiempos[0] || "", momento:momentos[0] || "", clasificacion, letra, urlVideo}})
+      });
+      const resultado = await respuesta.json();
+      if (!resultado.ok) throw new Error(resultado.error || "No fue posible guardar el canto.");
+      const codigoResultado = String(resultado.codigo || codigo || "").trim().toUpperCase();
+      if (mensaje) {
+        mensaje.hidden = false;
+        mensaje.className = "admin-canto-mensaje v3811-success";
+        mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>${tiempos.length} tiempo${tiempos.length===1?"":"s"} · ${momentos.length} momento${momentos.length===1?"":"s"}</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
+      }
+      invalidarDatosApp();
+      await obtenerDatosApp(true);
+      document.getElementById("v3811VerGuardado")?.addEventListener("click", async () => { await appCorusCantoralV3811IrIndice(); setTimeout(() => appCorusCantoralAbrir(codigoResultado),120); });
+      document.getElementById("v3811OtroCanto")?.addEventListener("click", () => window.abrirAdminCantoral());
+      document.getElementById("v3811IndiceGuardado")?.addEventListener("click", appCorusCantoralV3811IrIndice);
+    } catch(error) {
+      if (mensaje) { mensaje.hidden = false; mensaje.className = "admin-canto-mensaje error"; mensaje.textContent = error.message || "No fue posible guardar el canto."; }
+    } finally {
+      if (boton) { boton.disabled = false; boton.textContent = modoEditar ? "Guardar cambios" : "Guardar canto"; }
+    }
+  };
+
+  // ------------------------------------------------------
+  // SELECTOR INTELIGENTE PARA ESQUEMAS
+  // ------------------------------------------------------
+  function prepararCantoral() {
+    try {
+      window.appCorusCantoralEnriquecerBase?.();
+      window.appCorusCantoralIntegrarDinamicos?.((typeof appDataCache !== "undefined" ? appDataCache : {}));
+    } catch (e) { console.warn("Cantoral no pudo enriquecerse:", e); }
+    return typeof APPCORUS_CANTORAL !== "undefined" && Array.isArray(APPCORUS_CANTORAL) ? APPCORUS_CANTORAL : [];
+  }
+
+  function tiempoEventoActual() {
+    const ids = ["nuevoEsquemaCelebracion","editarEsquemaCelebracion","actividadEvento","actividadCelebracion"];
+    let idEvento = "";
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el?.value) { idEvento = el.value; break; }
+    }
+    if (!idEvento) return "";
+    const eventos = typeof appDataCache !== "undefined" && Array.isArray(appDataCache?.eventos) ? appDataCache.eventos : [];
+    const evento = eventos.find(e => String(e.idEvento || "") === String(idEvento));
+    if (!evento) return "";
+    try { return String(window.appCorusTiempoLiturgicoEvento?.(evento) || evento.tiempoLiturgico || "").trim(); }
+    catch (_) { return String(evento.tiempoLiturgico || "").trim(); }
+  }
+
+  function metadatosCanto(canto) {
+    return {
+      tiempos: listaMultiple(canto?.tiempos?.length ? canto.tiempos : canto?.tiempo),
+      momentos: listaMultiple(canto?.momentos?.length ? canto.momentos : canto?.momento || canto?.uso),
+    };
+  }
+
+  function abrirSelectorCantoEsquema(input) {
+    const momento = String(input?.dataset?.momento || "").trim();
+    const tiempo = tiempoEventoActual();
+    const cantos = prepararCantoral();
+    let modoTodos = false;
+
+    const modal = abrirModal({
+      titulo: `Elegir canto · ${momento || "Momento"}`,
+      subtitulo: tiempo ? `Sugerencias para ${tiempo}. Puedes buscar cualquier canto del Cantoral.` : "Puedes buscar cualquier canto del Cantoral.",
+      contenido: `
+        <div class="v3829-song-search"><span>🔎</span><input id="v3829BuscarCanto" type="search" autocomplete="off" placeholder="Buscar cualquier canto por nombre o código..."></div>
+        <div class="v3829-song-context"><div><span>Tiempo</span><strong>${escaparHtml(tiempo || "Sin especificar")}</strong></div><div><span>Momento</span><strong>${escaparHtml(momento || "Sin especificar")}</strong></div><button type="button" id="v3829VerTodos">Ver todo el cantoral</button></div>
+        <div id="v3829SongResumen" class="v3829-song-resumen"></div>
+        <div id="v3829SongList" class="v3829-song-list"></div>`
+    });
+
+    const buscar = modal.querySelector("#v3829BuscarCanto");
+    const lista = modal.querySelector("#v3829SongList");
+    const resumen = modal.querySelector("#v3829SongResumen");
+    const btnTodos = modal.querySelector("#v3829VerTodos");
+
+    function render() {
+      const q = normalizar(buscar?.value || "");
+      let resultados;
+      if (q) {
+        // IMPORTANTE: la búsqueda escrita es GLOBAL, nunca queda limitada
+        // por tiempo litúrgico ni por momento.
+        resultados = cantos.filter(c => normalizar(`${c.codigo} ${c.titulo} ${c.uso || ""} ${(c.tiempos || []).join(" ")} ${(c.momentos || []).join(" ")}`).includes(q));
+        resumen.textContent = `Resultados en todo el Cantoral para “${buscar.value.trim()}”`;
+      } else if (modoTodos) {
+        resultados = [...cantos];
+        resumen.textContent = "Todo el Cantoral";
+      } else {
+        resultados = cantos.filter(c => {
+          const meta = metadatosCanto(c);
+          return (!tiempo || coincide(meta.tiempos, tiempo)) && (!momento || coincide(meta.momentos, momento));
+        });
+        resumen.textContent = tiempo
+          ? `Sugeridos para ${tiempo} · ${momento}`
+          : `Sugeridos para ${momento}`;
+      }
+
+      resultados.sort((a,b) => String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"}));
+      if (!resultados.length) {
+        lista.innerHTML = `<div class="v3829-song-empty"><span>🎵</span><strong>No encontré coincidencias aquí.</strong><small>Escribe el nombre arriba: la búsqueda revisa todo tu Cantoral.</small></div>`;
+        return;
+      }
+      lista.innerHTML = resultados.slice(0,150).map(c => {
+        const meta = metadatosCanto(c);
+        return `<button type="button" class="v3829-song-row" data-code="${escaparHtml(c.codigo || "")}"><div><strong>${escaparHtml(c.titulo || "Sin título")}</strong><span>${escaparHtml(c.codigo || "")} · ${escaparHtml(meta.tiempos.join(", ") || "Sin tiempo")}</span><small>${escaparHtml(meta.momentos.join(" · ") || "Sin momento")}</small></div><b>Agregar</b></button>`;
+      }).join("");
+      lista.querySelectorAll(".v3829-song-row").forEach(btn => btn.addEventListener("click", () => {
+        const canto = cantos.find(c => String(c.codigo || "") === String(btn.dataset.code || ""));
+        if (!canto) return;
+        if (input.tagName === "SELECT") {
+          const opcion = [...input.options].find(o => normalizar(o.dataset?.nombre || o.textContent) === normalizar(canto.titulo));
+          if (opcion) input.value = opcion.value;
+        } else {
+          input.value = canto.titulo || "";
+          input.dispatchEvent(new Event("input", {bubbles:true}));
+          input.dispatchEvent(new Event("change", {bubbles:true}));
+        }
+        modal.hidden = true;
+      }));
+    }
+
+    buscar?.addEventListener("input", render);
+    btnTodos?.addEventListener("click", () => { modoTodos = !modoTodos; btnTodos.textContent = modoTodos ? "Volver a sugeridos" : "Ver todo el cantoral"; if (buscar) buscar.value=""; render(); });
+    render();
+    setTimeout(() => buscar?.focus(), 50);
+  }
+
+  function mejorarCamposEsquema() {
+    document.querySelectorAll(".esquema-canto-input, .editar-esquema-canto-input, .appcorus-actividad-canto-select").forEach(input => {
+      if (input.dataset.v3829Picker === "1") return;
+      input.dataset.v3829Picker = "1";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "v3829-pick-song";
+      btn.innerHTML = "＋ Elegir canto";
+      btn.addEventListener("click", () => abrirSelectorCantoEsquema(input));
+      input.insertAdjacentElement("afterend", btn);
+    });
+  }
+
+  const observer = new MutationObserver(() => {
+    mejorarFormularioCanto();
+    mejorarCamposEsquema();
+  });
+  observer.observe(document.documentElement, {childList:true, subtree:true});
+
+  document.addEventListener("DOMContentLoaded", () => {
+    mejorarFormularioCanto();
+    mejorarCamposEsquema();
+  });
+
+  console.log("✅ AppCorus V" + VERSION + " · Cantoral escalable y selector inteligente activos");
 })();
