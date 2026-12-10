@@ -1,11 +1,11 @@
 // ======================================================
-// APPCORUS V3.8.3.5 · UX SIMPLIFICADA Y ESCALABLE
+// APPCORUS V3.8.3.6 · UX SIMPLIFICADA Y ESCALABLE
 // Capa no destructiva sobre la base funcional.
 // ======================================================
 (function appCorusV3830UX(){
   "use strict";
 
-  const VERSION = "3.8.3.5";
+  const VERSION = "3.8.3.6";
   window.APPCORUS_REVISION = VERSION;
 
   const $ = (selector, root=document) => root.querySelector(selector);

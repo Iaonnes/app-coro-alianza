@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.3.5",
-  "revision": "3.8.3.5",
+  "version": "V3.8.3.6",
+  "revision": "3.8.3.6",
   "fecha": "2026-12-09",
-  "descripcion": "Pulido visual global Reina de los Mártires: se eliminan tonos azul-gris residuales de Esquemas, Biblioteca, Administración, Tesorería, login y estados auxiliares; se rediseña el Afinador en borgoña, perla/marfil y oro. Los colores litúrgicos y los colores funcionales del medidor de afinación se conservan."
+  "descripcion": "Afinador corregido: aguja de alto contraste, más ancha, con borde dorado, punta triangular y pivote visible. Conserva la paleta rojo más vivo + oro luminoso, colores litúrgicos y lógica funcional."
 }
