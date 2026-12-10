@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.3.3
+// APPCORUS BOOT · V3.8.3.4
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.3.3";
+    const revision = "3.8.3.4";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -36,7 +36,7 @@
             const ux = document.createElement("script");
             ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
             ux.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.3.3.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.3.4.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {

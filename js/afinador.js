@@ -122,7 +122,7 @@ async function iniciarAfinador() {
 
 
         elementoEstado.style.color =
-            "#66788a";
+            "#7A6C70";
 
 
         afinadorStream =
@@ -363,7 +363,7 @@ function reiniciarPantallaAfinador() {
             "—";
 
         elementoNota.style.color =
-            "#172033";
+            "#34282B";
 
     }
 
@@ -398,7 +398,7 @@ function reiniciarPantallaAfinador() {
             "Afinador detenido";
 
         elementoEstado.style.color =
-            "#66788a";
+            "#7A6C70";
 
     }
 
@@ -504,11 +504,11 @@ function mostrarEsperandoNota() {
 
 
     elementoNota.style.color =
-        "#172033";
+        "#34282B";
 
 
     elementoEstado.style.color =
-        "#66788a";
+        "#7A6C70";
 
 
     elementoEstado.textContent =
@@ -982,7 +982,7 @@ function actualizarEstadoAfinacion(
 
 
     elementoNota.style.color =
-        "#172033";
+        "#34282B";
 
 
     elementoEstado.style.color =

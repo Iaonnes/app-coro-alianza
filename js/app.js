@@ -1191,7 +1191,7 @@ async function manejarIdentidadGoogleNuevoCoro(
             "Validando cuenta de Google...";
 
         estado.style.color =
-            "#607d8b";
+            "#74686C";
 
     }
 
@@ -14692,7 +14692,7 @@ function v35InyectarEstilosActualizacionCantos() {
         .v35-cantos-estado {
             flex:1 1 180px;
             min-width:0;
-            color:#607086;
+            color:#74686C;
             font-size:.82rem;
             line-height:1.35;
         }
@@ -21131,7 +21131,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.3.3-" + Date.now()
+        "3.8.3.4-" + Date.now()
     );
 
     try {
@@ -22008,7 +22008,7 @@ function v3810MezclarCantoralEnArchivos(datosArchivos, datosApp) {
         ? datosArchivos.archivos.map(item => ({ ...item }))
         : [];
 
-    // V3.8.3.3: el selector de esquemas ya no depende de una sola carpeta
+    // V3.8.3.4: el selector de esquemas ya no depende de una sola carpeta
     // ni de un solo momento. Integramos el Cantoral ya enriquecido para que
     // un canto con varios momentos aparezca en cada uno de ellos.
     try {
@@ -22110,19 +22110,19 @@ function appCorusCantoralV3811InyectarEstilos() {
         .appcorus-cantoral-admin-v3811{max-width:980px;margin:0 auto;padding:4px 0 28px}
         .appcorus-cantoral-admin-v3811 .v3811-admin-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
         .appcorus-cantoral-admin-v3811 .v3811-admin-top h2{margin:6px 0 4px;font-size:clamp(1.55rem,3vw,2rem);color:#650D2B}
-        .appcorus-cantoral-admin-v3811 .v3811-admin-top p{margin:0;color:#667085;line-height:1.45}
+        .appcorus-cantoral-admin-v3811 .v3811-admin-top p{margin:0;color:#756A6D;line-height:1.45}
         .v3811-admin-nav{display:flex;gap:8px;flex-wrap:wrap}
         .v3811-btn{min-height:44px;border-radius:12px;border:1px solid #DCCFD2;background:#fff;color:#650D2B;padding:10px 14px;font-weight:700;cursor:pointer}
         .v3811-btn:hover{background:#FFF9FA}.v3811-btn.primary{background:#650D2B;color:#fff;border-color:#650D2B}.v3811-btn.danger{background:#fff3f3;color:#b42318;border-color:#f6b7b2}
         .v3811-form-card{background:#fff;border:1px solid #E7DCDD;border-radius:20px;padding:22px;box-shadow:0 12px 30px rgba(38,71,110,.08);margin-bottom:16px}
-        .v3811-form-card h3{margin:0 0 4px;color:#650D2B;font-size:1.08rem}.v3811-form-card>p{margin:0 0 18px;color:#778399;font-size:.92rem}
+        .v3811-form-card h3{margin:0 0 4px;color:#650D2B;font-size:1.08rem}.v3811-form-card>p{margin:0 0 18px;color:#83767A;font-size:.92rem}
         .v3811-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.v3811-form-grid.one{grid-template-columns:1fr}
-        .v3811-field{display:flex;flex-direction:column;gap:7px}.v3811-field>span{font-weight:750;color:#344054}.v3811-field b{font-size:.72rem;color:#b42318;margin-left:5px}.v3811-field em{font-size:.75rem;color:#667085;font-style:normal;margin-left:5px}
+        .v3811-field{display:flex;flex-direction:column;gap:7px}.v3811-field>span{font-weight:750;color:#344054}.v3811-field b{font-size:.72rem;color:#b42318;margin-left:5px}.v3811-field em{font-size:.75rem;color:#756A6D;font-style:normal;margin-left:5px}
         .v3811-field input,.v3811-field select,.v3811-field textarea{width:100%;box-sizing:border-box;border:1px solid #DCCFD2;border-radius:12px;background:#fff;padding:12px 13px;font:inherit;color:#1f2937;outline:none;transition:border-color .15s,box-shadow .15s}
         .v3811-field textarea{min-height:300px;resize:vertical;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
         .v3811-field input:focus,.v3811-field select:focus,.v3811-field textarea:focus{border-color:#650D2B;box-shadow:0 0 0 3px rgba(101,13,43,.13)}
-        .v3811-field small{color:#667085}.v3811-field small.admin-canto-error{color:#b42318;min-height:1em}
-        .v3811-code-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:#FFF9FA;border:1px solid #E7DCDD}.v3811-code-card span{color:#667085}.v3811-code-card strong{color:#650D2B;font-size:1.05rem}
+        .v3811-field small{color:#756A6D}.v3811-field small.admin-canto-error{color:#b42318;min-height:1em}
+        .v3811-code-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:#FFF9FA;border:1px solid #E7DCDD}.v3811-code-card span{color:#756A6D}.v3811-code-card strong{color:#650D2B;font-size:1.05rem}
         .v3811-form-actions{position:sticky;bottom:74px;z-index:8;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:13px 0 0;margin-top:18px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 24%)}
         .v3811-success{padding:14px 16px;border-radius:14px;background:#ecfdf3;border:1px solid #abefc6;color:#067647;margin:14px 0}.v3811-success strong{display:block;margin-bottom:3px}
         .cantoral-acciones-canto .v3811-btn{min-height:38px;padding:8px 12px}
@@ -23116,7 +23116,7 @@ function appCorusCantoralV3814InyectarEstilos() {
             padding:6px
         }
         .v3814-identidad-cantoral h3{margin:0 0 4px;font-size:20px;color:#4A0720}
-        .v3814-identidad-cantoral p{margin:0;color:#6b7b89;font-size:14px}
+        .v3814-identidad-cantoral p{margin:0;color:#796D71;font-size:14px}
         .v3814-canto-row{
             display:grid;
             grid-template-columns:minmax(0,1fr) auto;
@@ -23125,7 +23125,7 @@ function appCorusCantoralV3814InyectarEstilos() {
             width:100%;
             margin:0 0 9px;
             padding:0;
-            border:1px solid #dce5ed;
+            border:1px solid #E7DCDD;
             border-radius:16px;
             background:#fff;
             overflow:hidden
@@ -23168,13 +23168,13 @@ function appCorusCantoralV3814InyectarEstilos() {
             gap:18px
         }
         .v3814-identidad-card{
-            border:1px solid #dce5ed;
+            border:1px solid #E7DCDD;
             border-radius:20px;
             padding:20px;
             background:#fff
         }
         .v3814-identidad-card h3{margin:0 0 6px;color:#4A0720}
-        .v3814-identidad-card p{margin:0 0 16px;color:#6c7d8d;line-height:1.45}
+        .v3814-identidad-card p{margin:0 0 16px;color:#7A6E72;line-height:1.45}
         .v3814-identidad-grid{
             display:grid;
             grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);
@@ -23831,7 +23831,7 @@ async function appCorusCantoralV3814AbrirIdentidad() {
                             <img id="v3814LogoPreview" src="${escaparHtml(logo)}" alt="Vista previa">
                             <h2>CANTORAL</h2>
                             <strong>${escaparHtml(identidad.nombreCoro || "AppCorus")}</strong>
-                            <span style="margin-top:6px;color:#758493">Organiza tus cantos y celebraciones</span>
+                            <span style="margin-top:6px;color:#83767A">Organiza tus cantos y celebraciones</span>
                         </div>
                     </div>
                 </div>
@@ -25118,7 +25118,7 @@ appCorusCantoralImprimirCompleto = async function() {
         <head>
             <meta charset="utf-8">
             <title>Generando Cantoral...</title>
-            <style>body{font-family:Arial,sans-serif;padding:40px;text-align:center;color:#650D2B;background:#f6f9fc}strong{display:block;font-size:22px;margin-bottom:10px}p{color:#6d7c89}</style>
+            <style>body{font-family:Arial,sans-serif;padding:40px;text-align:center;color:#650D2B;background:#f6f9fc}strong{display:block;font-size:22px;margin-bottom:10px}p{color:#7A6E72}</style>
         </head>
         <body><strong>Generando Cantoral completo…</strong><p>Integrando históricos y cantos de este coro.</p></body>
         </html>
@@ -25655,7 +25655,7 @@ function appCorusV3816InyectarEstilos() {
         }
         .v3816-admin-intro p{
             margin:0;
-            color:#6d7d8b;
+            color:#7A6E72;
             line-height:1.45
         }
         .v3816-admin-sections{
@@ -25682,7 +25682,7 @@ function appCorusV3816InyectarEstilos() {
             place-items:center;
             flex:0 0 auto;
             border-radius:12px;
-            background:#edf6ff;
+            background:#FFF9F2;
             font-size:20px
         }
         .v3816-admin-section-head h3{
@@ -25710,11 +25710,11 @@ function appCorusV3816InyectarEstilos() {
             background:#fff
         }
         .v3816-admin-cards .admin-card:hover{
-            border-color:#a9c9e4;
+            border-color:#D8BFC7;
             box-shadow:0 7px 18px rgba(101,13,43,.08)
         }
         .v3816-config-card{
-            border-color:#bad9ef!important;
+            border-color:#D8BFC7!important;
             background:linear-gradient(135deg,#f5fbff,#fff)!important
         }
         .v3816-config-grid{
@@ -25732,7 +25732,7 @@ function appCorusV3816InyectarEstilos() {
         }
         .v3816-config-field > span{
             font-weight:800;
-            color:#253c50
+            color:#493A40
         }
         .v3816-config-field small{
             color:#71808d;
@@ -25746,7 +25746,7 @@ function appCorusV3816InyectarEstilos() {
             border:1px solid #ccd9e3;
             border-radius:12px;
             background:#fff;
-            color:#1f3548;
+            color:#44353B;
             font:inherit
         }
         .v3816-config-input:focus{
@@ -25775,7 +25775,7 @@ function appCorusV3816InyectarEstilos() {
         }
         .v3816-logo-box strong{
             display:block;
-            color:#203b55;
+            color:#48383F;
             margin-bottom:4px
         }
         .v3816-logo-box p{
@@ -25797,7 +25797,7 @@ function appCorusV3816InyectarEstilos() {
         .v3816-preview-label{
             margin-top:10px;
             font-size:12px;
-            color:#7b8996
+            color:#887B7F
         }
         @media(max-width:760px){
             .v3816-admin-cards{grid-template-columns:1fr}
@@ -27111,7 +27111,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.3.3";
+  const VERSION="3.8.3.4";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27281,7 +27281,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = "3.8.3.3";
+  const VERSION = "3.8.3.4";
   window.APPCORUS_REVISION = VERSION;
 
   const normalizar = texto => String(texto || "")
@@ -27667,7 +27667,7 @@ console.log(
       const padre = input.parentElement;
       if (!padre) return;
 
-      // V3.8.3.3: si el input original fue reemplazado por un SELECT,
+      // V3.8.3.4: si el input original fue reemplazado por un SELECT,
       // el botón viejo conservaba una referencia al nodo eliminado.
       // Reemplazar el botón elimina ese listener obsoleto y lo enlaza al
       // control que realmente está visible y que será guardado.
