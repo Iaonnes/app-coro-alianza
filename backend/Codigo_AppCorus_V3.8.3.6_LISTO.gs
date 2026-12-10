@@ -11831,10 +11831,10 @@ function firebaseEnviarNotificacionToken_(
           notification: {
 
             icon:
-              "https://iaonnes.github.io/app-coro-alianza/assets/IconAppCorus.png",
+              "https://iaonnes.github.io/app-coro-alianza/assets/logoAppCorusSimbolo.png",
 
             badge:
-              "https://iaonnes.github.io/app-coro-alianza/assets/IconAppCorus.png"
+              "https://iaonnes.github.io/app-coro-alianza/assets/logoAppCorusSimbolo.png"
 
           },
 

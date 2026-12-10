@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.3.9",
-  "revision": "3.8.3.9",
-  "fecha": "2026-12-09",
-  "descripcion": "Corrige diagramas de acordes y círculos armónicos con cuerdas 6ª arriba/1ª abajo, cejillas en barra, añade ejemplos visuales de teoría y reemplaza tonos sintéticos por audios WAV de piano y palmas en Entrenamiento."
+  "version": "V3.8.3.11",
+  "revision": "3.8.3.11",
+  "fecha": "2026-12-10",
+  "descripcion": "Añade audio de voz guiada a los ejercicios de dicción, incluyendo rutinas y práctica individual, manteniendo piano y palmas para el resto del entrenamiento."
 }
