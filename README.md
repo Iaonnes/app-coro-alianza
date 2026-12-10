@@ -1,52 +1,33 @@
-# AppCorus V3.8.4.7
+# AppCorus V3.8.4.9 — Esquemas para consulta rápida
 
-## Visor rápido de letras: texto primero, PDF como respaldo
+Versión enfocada en el uso real durante misa y ensayo.
 
-Esta versión rehace el visor rápido de Esquemas sobre la base V3.8.4.6 y conserva todas las funciones previas de AppCorus.
+## Cambios principales
 
-### Regla del visor
-1. Si el canto ya tiene **letra capturada en AppCorus**, se muestra directamente como texto adaptable a móvil.
-2. Si el archivo vinculado es un **Google Doc**, Apps Script extrae su texto y AppCorus lo muestra como letra, sin abrir Google Drive ni un visor de documentos.
-3. Si la fuente es un **PDF**, AppCorus renderiza las páginas dentro del visor rápido con PDF.js.
-4. Otros archivos compatibles se convierten a PDF únicamente como respaldo.
-5. `Abrir archivo original` permanece como alternativa si la lectura interna falla.
-
-### Esquemas y Biblioteca
-- Abrir una letra desde Esquemas no navega a Biblioteca.
-- El visor se cierra y vuelve al mismo esquema.
-- Biblioteca conserva su estado independiente.
-- Se mantienen los campos de canto sin listas desplegables: `Elegir canto` + `Quitar`.
-
-### PWA / actualización
-- Versión: **V3.8.4.7**.
-- Caché: `appcorus-shell-v3.8.4.7`.
-- `boot.js` es la fuente de revisión del frontend.
+- **Esquemas permanece como contexto de trabajo:** abrir una letra no navega a Biblioteca.
+- **Letra rápida:** usa texto cuando existe. Las 169 páginas del Cantoral interno tienen un índice de texto ligero para abrir casi al instante; el PDF queda como respaldo.
+- **Anterior / Esquema / Siguiente:** permite recorrer todos los cantos de la misa sin cerrar el visor.
+- **Gestos en móvil:** deslizar a la izquierda/derecha cambia de canto.
+- **Precarga inteligente:** al mostrar el esquema se prepara el índice de letras del Cantoral (mucho más ligero que el PDF) y se adelanta un archivo externo cuando la conexión lo permite.
+- **Caché en memoria:** los archivos externos abiertos recientemente no se vuelven a solicitar al backend durante la misma sesión.
+- **Lista de cantos más táctil:** filas grandes y claras para uso rápido desde teléfono o tablet.
+- Se conserva la prioridad de apertura: **letra AppCorus → página del Cantoral → Drive/Google Docs → archivo original como respaldo**.
 
 ## Backend
 
-**Sí requiere actualizar Apps Script** porque la acción `obtenerHojaCanto` ahora distingue entre contenido de texto y PDF:
+El contrato del backend **no cambia respecto a V3.8.4.8**. Si ya publicaste el backend de la 3.8.4.8, no necesitas volver a desplegarlo. El archivo incluido se entrega únicamente para conservar un paquete completo.
 
-- Google Docs → `formato: "texto"`.
-- Archivos de texto → `formato: "texto"`.
-- PDF y otros formatos exportables → `formato: "pdf"`.
+## PWA
 
-Archivo incluido:
+- Versión: **V3.8.4.9**
+- Caché: `appcorus-shell-v3.8.4.9`
+- La aplicación conserva el flujo de actualización manual mediante **Actualizar ahora**.
 
-`backend/Codigo_AppCorus_V3.8.4.7_LISTO.gs`
+## Prueba recomendada
 
-No se modifican los documentos originales de Drive ni se agregan columnas a las hojas de datos.
-
-## Instalación
-1. Publica todos los archivos del ZIP en el repositorio de AppCorus.
-2. Sustituye el código del proyecto de Google Apps Script por `Codigo_AppCorus_V3.8.4.7_LISTO.gs`.
-3. Actualiza la implementación existente del Web App para conservar la misma URL.
-4. En AppCorus pulsa `Buscar actualización` / `Actualizar ahora`.
-
-## Funciones anteriores conservadas
-- Inicio inteligente, Calendario y Biblioteca formativa.
-- Entrenamiento didáctico y rutinas guiadas.
-- Audio de piano, palmas y dicción.
-- Diagramas de guitarra/mandolina y círculos armónicos.
-- Visor rápido dentro de Esquemas.
-- Selección de cantos sin desplegables.
-- Corrección del actualizador PWA.
+1. Abrir **Esquemas** en Android/iPhone/PC.
+2. Confirmar que inicia en el esquema más próximo.
+3. Tocar un canto y comprobar que abre **Letra rápida**.
+4. Usar **Siguiente** varias veces sin volver a la lista.
+5. Usar **Anterior** y verificar que conserva el orden de la misa.
+6. Cerrar con **Esquema** y comprobar que se conserva el mismo esquema y posición de la página.

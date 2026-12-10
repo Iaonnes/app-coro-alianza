@@ -1,7 +1,7 @@
 // ======================================================
 // APPCORUS - SERVICE WORKER
 // Firebase Cloud Messaging + caché PWA actualizable
-// AppCorus 3.8.4.7 - UI/UX + iconografía PWA
+// AppCorus 3.8.4.9 - UI/UX + iconografía PWA
 // ======================================================
 
 let messaging = null;
@@ -74,7 +74,7 @@ try {
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.8.4.7";
+    "appcorus-shell-v3.8.4.9";
 
 
 const APPCORUS_SHELL = [
@@ -88,12 +88,12 @@ const APPCORUS_SHELL = [
     "./css/uiux-3828.css",
     "./css/ux-3830.css",
     "./css/theme-reina.css",
-    "./css/experience-3847.css",
+    "./css/experience-3849.css",
     "./js/boot.js",
     "./js/app.js",
     "./js/tesoreria.js",
     "./js/ux-3830.js",
-    "./js/experience-3847.js",
+    "./js/experience-3849.js",
     "./js/afinador.js",
     "./assets/logoAppCorusSimbolo.png",
     "./assets/favicon-64.png",
@@ -101,6 +101,8 @@ const APPCORUS_SHELL = [
     "./assets/app-icon-192.png",
     "./assets/app-icon-512.png",
     "./assets/app-icon-maskable-512.png",
+    "./assets/cantoral/Cantoral_Nueva_Alianza.pdf",
+    "./assets/cantoral/cantoral_texto.json",
     "./assets/audio/training/clap_1.wav",
     "./assets/audio/training/clap_2.wav",
     "./assets/audio/training/clap_3.wav",

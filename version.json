@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.4.7",
-  "revision": "3.8.4.7",
+  "version": "V3.8.4.9",
+  "revision": "3.8.4.9",
   "fecha": "2026-12-10",
-  "descripcion": "Simplifica el visor rápido de Esquemas: muestra texto cuando AppCorus o Google Docs tienen letra y renderiza PDF solo cuando no existe texto. Mantiene los módulos separados, el visor móvil y la selección de cantos sin desplegables."
+  "descripcion": "Esquemas optimizados para consulta rápida en misa: letras del Cantoral precargadas como texto, navegación Anterior/Siguiente sin salir del visor, gesto lateral en móvil, precarga inteligente y PDF solo como respaldo."
 }
