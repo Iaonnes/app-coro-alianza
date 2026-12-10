@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.3.11",
-  "revision": "3.8.3.11",
+  "version": "V3.8.4.2",
+  "revision": "3.8.4.2",
   "fecha": "2026-12-10",
-  "descripcion": "Añade audio de voz guiada a los ejercicios de dicción, incluyendo rutinas y práctica individual, manteniendo piano y palmas para el resto del entrenamiento."
+  "descripcion": "Separa Esquemas y Biblioteca: los cantos del esquema abren un visor rápido de letra u hoja sin navegar al Cantoral, conservando el estado y la posición del esquema. Mantiene entrenamiento didáctico, audio de dicción, piano/palmas, diagramas y círculos armónicos."
 }
