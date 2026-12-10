@@ -1,7 +1,7 @@
 // ======================================================
 // APPCORUS - SERVICE WORKER
 // Firebase Cloud Messaging + caché PWA actualizable
-// AppCorus 3.8.3.8 - UI/UX + iconografía PWA
+// AppCorus 3.8.3.9 - UI/UX + iconografía PWA
 // ======================================================
 
 let messaging = null;
@@ -74,7 +74,7 @@ try {
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.8.3.8";
+    "appcorus-shell-v3.8.3.9";
 
 
 const APPCORUS_SHELL = [
@@ -88,12 +88,12 @@ const APPCORUS_SHELL = [
     "./css/uiux-3828.css",
     "./css/ux-3830.css",
     "./css/theme-reina.css",
-    "./css/experience-3838.css",
+    "./css/experience-3839.css",
     "./js/boot.js",
     "./js/app.js",
     "./js/tesoreria.js",
     "./js/ux-3830.js",
-    "./js/experience-3838.js",
+    "./js/experience-3839.js",
     "./js/afinador.js",
     "./assets/logoAppCorus.png",
     "./assets/logoAppCorusSimbolo.png",
@@ -102,7 +102,25 @@ const APPCORUS_SHELL = [
     "./assets/apple-touch-icon.png",
     "./assets/app-icon-192.png",
     "./assets/app-icon-512.png",
-    "./assets/app-icon-maskable-512.png"
+    "./assets/app-icon-maskable-512.png",
+    "./assets/audio/training/clap_1.wav",
+    "./assets/audio/training/clap_2.wav",
+    "./assets/audio/training/clap_3.wav",
+    "./assets/audio/training/piano_A3.wav",
+    "./assets/audio/training/piano_A4.wav",
+    "./assets/audio/training/piano_As4.wav",
+    "./assets/audio/training/piano_B3.wav",
+    "./assets/audio/training/piano_B4.wav",
+    "./assets/audio/training/piano_C4.wav",
+    "./assets/audio/training/piano_C5.wav",
+    "./assets/audio/training/piano_Cs4.wav",
+    "./assets/audio/training/piano_D4.wav",
+    "./assets/audio/training/piano_Ds4.wav",
+    "./assets/audio/training/piano_E4.wav",
+    "./assets/audio/training/piano_F4.wav",
+    "./assets/audio/training/piano_Fs4.wav",
+    "./assets/audio/training/piano_G4.wav",
+    "./assets/audio/training/piano_Gs4.wav"
 ];
 
 

@@ -18807,51 +18807,191 @@ function appCorusBibliotecaNombreAcorde(nota, calidad) {
     return calidad === "menor" ? `${nota} menor` : `${nota} mayor`;
 }
 
-function appCorusBibliotecaDiagramaAcorde(instrumento, nota, calidad) {
-    const datos = APPCORUS_BIBLIOTECA_ACORDES[instrumento];
-    const posiciones = datos && datos[calidad] && datos[calidad][nota];
-    if (!posiciones) return `<div class="biblioteca-sin-diagrama">Este acorde se agregará al diccionario ampliado.</div>`;
 
-    const cuerdas = posiciones.length;
-    const etiquetas = instrumento === "guitarra" ? ["E", "A", "D", "G", "B", "E"] : ["G", "D", "A", "E"];
-    const maxFret = Math.max(5, ...posiciones.filter(v => typeof v === "number"));
-    const ancho = 360;
-    const alto = 260;
-    const margenX = 42;
-    const margenArriba = 42;
-    const margenAbajo = 38;
-    const anchoUtil = ancho - margenX * 2;
-    const altoUtil = alto - margenArriba - margenAbajo;
-    const pasoX = cuerdas > 1 ? anchoUtil / (cuerdas - 1) : anchoUtil;
-    const pasoY = altoUtil / maxFret;
+const APPCORUS_DIAGRAMAS_GUITARRA = {
+    "C":   {p:[null,3,2,0,1,0]},
+    "Cm":  {p:[null,3,5,5,4,3], b:{f:3,desde:5,hasta:1}},
+    "D":   {p:[null,null,0,2,3,2]},
+    "Dm":  {p:[null,null,0,2,3,1]},
+    "E":   {p:[0,2,2,1,0,0]},
+    "Em":  {p:[0,2,2,0,0,0]},
+    "F":   {p:[1,3,3,2,1,1], b:{f:1,desde:6,hasta:1}},
+    "Fm":  {p:[1,3,3,1,1,1], b:{f:1,desde:6,hasta:1}},
+    "G":   {p:[3,2,0,0,0,3]},
+    "Gm":  {p:[3,5,5,3,3,3], b:{f:3,desde:6,hasta:1}},
+    "A":   {p:[null,0,2,2,2,0]},
+    "Am":  {p:[null,0,2,2,1,0]},
+    "B":   {p:[null,2,4,4,4,2], b:{f:2,desde:5,hasta:1}},
+    "Bm":  {p:[null,2,4,4,3,2], b:{f:2,desde:5,hasta:1}},
+    "Bb":  {p:[null,1,3,3,3,1], b:{f:1,desde:5,hasta:1}},
+    "Bbm": {p:[null,1,3,3,2,1], b:{f:1,desde:5,hasta:1}},
+    "F#":  {p:[2,4,4,3,2,2], b:{f:2,desde:6,hasta:1}},
+    "F#m": {p:[2,4,4,2,2,2], b:{f:2,desde:6,hasta:1}},
+    "C#":  {p:[null,4,6,6,6,4], b:{f:4,desde:5,hasta:1}},
+    "C#m": {p:[null,4,6,6,5,4], b:{f:4,desde:5,hasta:1}},
+    "G#":  {p:[4,6,6,5,4,4], b:{f:4,desde:6,hasta:1}},
+    "G#m": {p:[4,6,6,4,4,4], b:{f:4,desde:6,hasta:1}},
+    "Ab":  {p:[4,6,6,5,4,4], b:{f:4,desde:6,hasta:1}},
+    "Abm": {p:[4,6,6,4,4,4], b:{f:4,desde:6,hasta:1}},
+    "Eb":  {p:[null,6,8,8,8,6], b:{f:6,desde:5,hasta:1}},
+    "Ebm": {p:[null,6,8,8,7,6], b:{f:6,desde:5,hasta:1}},
+    "Db":  {p:[null,4,6,6,6,4], b:{f:4,desde:5,hasta:1}},
+    "Dbm": {p:[null,4,6,6,5,4], b:{f:4,desde:5,hasta:1}},
+    "C7":  {p:[null,3,2,3,1,0]},
+    "D7":  {p:[null,null,0,2,1,2]},
+    "E7":  {p:[0,2,0,1,0,0]},
+    "F7":  {p:[1,3,1,2,1,1], b:{f:1,desde:6,hasta:1}},
+    "G7":  {p:[3,2,0,0,0,1]},
+    "A7":  {p:[null,0,2,0,2,0]},
+    "B7":  {p:[null,2,1,2,0,2]},
+    "F#7": {p:[2,4,2,3,2,2], b:{f:2,desde:6,hasta:1}},
+    "C#7": {p:[null,4,6,4,6,4], b:{f:4,desde:5,hasta:1}},
+    "G#7": {p:[4,6,4,5,4,4], b:{f:4,desde:6,hasta:1}},
+    "Bb7": {p:[null,1,3,1,3,1], b:{f:1,desde:5,hasta:1}},
+    "Eb7": {p:[null,6,8,6,8,6], b:{f:6,desde:5,hasta:1}},
+    "Ab7": {p:[4,6,4,5,4,4], b:{f:4,desde:6,hasta:1}}
+};
 
-    let svg = `<svg class="biblioteca-acorde-svg" viewBox="0 0 ${ancho} ${alto}" role="img" aria-label="Diagrama de ${escaparHtml(appCorusBibliotecaNombreAcorde(nota, calidad))}">`;
+function appCorusNormalizarAcorde(acorde) {
+    return String(acorde || "")
+        .replaceAll("♯", "#")
+        .replaceAll("♭", "b")
+        .trim();
+}
 
-    for (let f = 0; f <= maxFret; f++) {
-        const y = margenArriba + (f * pasoY);
-        svg += `<line x1="${margenX}" y1="${y}" x2="${ancho - margenX}" y2="${y}" class="biblioteca-fret ${f === 0 ? "cejuela" : ""}"/>`;
-        if (f < maxFret) {
-            svg += `<text x="18" y="${y + pasoY * .62}" class="biblioteca-fret-num">${f + 1}</text>`;
+function appCorusAcordeDesdeSeleccion(nota, calidad) {
+    const mapa = {Do:"C",Re:"D",Mi:"E",Fa:"F",Sol:"G",La:"A",Si:"B"};
+    const base = mapa[nota] || appCorusNormalizarAcorde(nota);
+    return calidad === "menor" ? base + "m" : base;
+}
+
+function appCorusNombreAcordeEspanol(acorde) {
+    const a=appCorusNormalizarAcorde(acorde);
+    const m=a.match(/^([A-G](?:#|b)?)(m?)(7?)$/);
+    if(!m) return a;
+    const notas={C:"Do","C#":"Do#",Db:"Reb",D:"Re","D#":"Re#",Eb:"Mib",E:"Mi",F:"Fa","F#":"Fa#",Gb:"Solb",G:"Sol","G#":"Sol#",Ab:"Lab",A:"La","A#":"La#",Bb:"Sib",B:"Si"};
+    return (notas[m[1]]||m[1])+(m[2]?"m":"")+(m[3]||"");
+}
+
+function appCorusPitchClass(nombre) {
+    const n = appCorusNormalizarAcorde(nombre).replace(/m?7$/,"").replace(/m$/,"");
+    const pcs = {C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11};
+    return pcs[n];
+}
+
+function appCorusVoicingMandolina(acorde) {
+    const chord = appCorusNormalizarAcorde(acorde);
+    const minor = /m(?:7)?$/.test(chord);
+    const seventh = /7$/.test(chord);
+    const root = appCorusPitchClass(chord);
+    if (root == null) return null;
+    const chordTones=[root,(root+(minor?3:4))%12,(root+7)%12];
+    if(seventh) chordTones.push((root+10)%12);
+    const tones = new Set(chordTones);
+    // Afinación G-D-A-E, de 4.ª (arriba) a 1.ª (abajo).
+    const open = [7,2,9,4];
+    const opts = open.map(pc => Array.from({length:8},(_,f)=>f).filter(f=>tones.has((pc+f)%12)));
+    let best=null, bestScore=1e9;
+    for (const a of opts[0]) for (const b of opts[1]) for (const c of opts[2]) for (const d of opts[3]) {
+        const p=[a,b,c,d];
+        const sounded=new Set(p.map((f,i)=>(open[i]+f)%12));
+        if (!sounded.has(root) || ![...tones].every(t=>sounded.has(t))) continue;
+        const fretted=p.filter(f=>f>0);
+        const span=fretted.length?Math.max(...fretted)-Math.min(...fretted):0;
+        const score=span*8+Math.max(...p)*1.4+p.reduce((s,f)=>s+f,0)*.25;
+        if(score<bestScore){best=p;bestScore=score}
+    }
+    if(!best) return null;
+    let barre=null;
+    for(let f=1;f<=7;f++){
+        const inds=best.map((v,i)=>v===f?i:-1).filter(i=>i>=0);
+        if(inds.length>=3 && Math.max(...inds)-Math.min(...inds)+1===inds.length){
+            barre={f,desde:4-Math.min(...inds),hasta:4-Math.max(...inds)};
+            break;
         }
     }
+    return {p:best,b:barre};
+}
 
-    posiciones.forEach((pos, i) => {
-        const x = margenX + (i * pasoX);
-        svg += `<line x1="${x}" y1="${margenArriba}" x2="${x}" y2="${margenArriba + altoUtil}" class="biblioteca-string"/>`;
-        svg += `<text x="${x}" y="${alto - 8}" text-anchor="middle" class="biblioteca-string-label">${etiquetas[i]}</text>`;
+function appCorusDiagramaAcordeNombre(instrumento, acorde, compacto=false) {
+    const nombre = appCorusNormalizarAcorde(acorde);
+    const datos = instrumento === "mandolina"
+        ? appCorusVoicingMandolina(nombre)
+        : APPCORUS_DIAGRAMAS_GUITARRA[nombre];
 
-        if (pos === null) {
-            svg += `<text x="${x}" y="24" text-anchor="middle" class="biblioteca-openmute">×</text>`;
-        } else if (pos === 0) {
-            svg += `<text x="${x}" y="24" text-anchor="middle" class="biblioteca-openmute">○</text>`;
-        } else {
-            const y = margenArriba + ((pos - .5) * pasoY);
-            svg += `<circle cx="${x}" cy="${y}" r="10" class="biblioteca-finger"/>`;
+    if (!datos) {
+        return `<div class="biblioteca-sin-diagrama">Acorde ${escaparHtml(nombre)} pendiente en el diccionario.</div>`;
+    }
+
+    const posiciones = datos.p;
+    const cuerdas = posiciones.length;
+    const guitarra = instrumento !== "mandolina";
+    const etiquetas = guitarra
+        ? [{n:"6ª",nota:"E"},{n:"5ª",nota:"A"},{n:"4ª",nota:"D"},{n:"3ª",nota:"G"},{n:"2ª",nota:"B"},{n:"1ª",nota:"E"}]
+        : [{n:"4ª",nota:"G"},{n:"3ª",nota:"D"},{n:"2ª",nota:"A"},{n:"1ª",nota:"E"}];
+
+    // Lectura solicitada: arriba la cuerda más grave y abajo la 1.ª.
+    const width = compacto ? 300 : 430;
+    const height = compacto ? (cuerdas===6?205:170) : (cuerdas===6?285:235);
+    const left = compacto ? 68 : 86;
+    const right = compacto ? 16 : 24;
+    const top = compacto ? 36 : 48;
+    const bottom = compacto ? 28 : 36;
+    const usefulW = width-left-right;
+    const usefulH = height-top-bottom;
+    const stringGap = cuerdas>1 ? usefulH/(cuerdas-1) : usefulH;
+    const fretted = posiciones.filter(v => typeof v === "number" && v > 0);
+    const minFret = fretted.length ? Math.min(...fretted) : 1;
+    const maxFret = fretted.length ? Math.max(...fretted) : 1;
+    const baseFret = maxFret <= 5 ? 1 : Math.max(1, minFret);
+    const fretsVisible = Math.max(5, Math.min(6, maxFret - baseFret + 2));
+    const fretGap = usefulW/fretsVisible;
+
+    let svg=`<svg class="biblioteca-acorde-svg biblioteca-acorde-horizontal ${compacto?"compacto":""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Diagrama del acorde ${escaparHtml(nombre)}. Primera cuerda abajo y ${guitarra?"sexta":"cuarta"} arriba.">`;
+
+    // Trastes verticales. Para acordes altos se muestra el número real de traste.
+    for(let f=0; f<=fretsVisible; f++){
+        const x=left+f*fretGap;
+        const esCejuela = baseFret===1 && f===0;
+        svg+=`<line x1="${x}" y1="${top}" x2="${x}" y2="${top+usefulH}" class="biblioteca-fret ${esCejuela?"cejuela":""}"/>`;
+        if(f<fretsVisible) svg+=`<text x="${x+fretGap/2}" y="${top-14}" text-anchor="middle" class="biblioteca-fret-num">${baseFret+f}</text>`;
+    }
+
+    posiciones.forEach((pos,i)=>{
+        const y=top+i*stringGap;
+        const info=etiquetas[i];
+        svg+=`<line x1="${left}" y1="${y}" x2="${left+usefulW}" y2="${y}" class="biblioteca-string"/>`;
+        svg+=`<text x="${left-12}" y="${y+4}" text-anchor="end" class="biblioteca-string-label">${info.n} ${info.nota}</text>`;
+        if(pos===null){
+            svg+=`<text x="${left-2}" y="${y+5}" text-anchor="end" class="biblioteca-openmute">×</text>`;
+        }else if(pos===0){
+            svg+=`<text x="${left-2}" y="${y+5}" text-anchor="end" class="biblioteca-openmute open">○</text>`;
+        }else if(!(datos.b && pos===datos.b.f && (cuerdas-i)<=datos.b.desde && (cuerdas-i)>=datos.b.hasta)){
+            const x=left+((pos-baseFret)+.5)*fretGap;
+            svg+=`<circle cx="${x}" cy="${y}" r="${compacto?8:10}" class="biblioteca-finger"/>`;
         }
     });
 
-    svg += `</svg>`;
-    return `<div class="biblioteca-diagrama">${svg}</div>`;
+    // Cejilla: barra vertical que cruza físicamente las cuerdas cubiertas.
+    if(datos.b){
+        const x=left+((datos.b.f-baseFret)+.5)*fretGap;
+        const indexFrom=cuerdas-datos.b.desde;
+        const indexTo=cuerdas-datos.b.hasta;
+        const y1=top+Math.min(indexFrom,indexTo)*stringGap;
+        const y2=top+Math.max(indexFrom,indexTo)*stringGap;
+        svg+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" class="biblioteca-barre"/>`;
+        svg+=`<text x="${x+10}" y="${Math.min(y1,y2)-7}" class="biblioteca-barre-label">cejilla ${datos.b.f}</text>`;
+    }
+
+    svg+=`</svg>`;
+    return `<div class="biblioteca-diagrama ${compacto?"compacto":""}">
+        <div class="biblioteca-diagrama-titulo"><strong>${escaparHtml(appCorusNombreAcordeEspanol(nombre))}</strong><small>${guitarra?"6.ª arriba · 1.ª abajo":"4.ª arriba · 1.ª abajo"}</small></div>
+        ${svg}
+    </div>`;
+}
+
+function appCorusBibliotecaDiagramaAcorde(instrumento, nota, calidad) {
+    return appCorusDiagramaAcordeNombre(instrumento, appCorusAcordeDesdeSeleccion(nota, calidad), false);
 }
 
 function appCorusBibliotecaNotasEscala(tonica, calidad) {
@@ -21131,7 +21271,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.3.8-" + Date.now()
+        "3.8.3.9-" + Date.now()
     );
 
     try {
@@ -22008,7 +22148,7 @@ function v3810MezclarCantoralEnArchivos(datosArchivos, datosApp) {
         ? datosArchivos.archivos.map(item => ({ ...item }))
         : [];
 
-    // V3.8.3.8: el selector de esquemas ya no depende de una sola carpeta
+    // V3.8.3.9: el selector de esquemas ya no depende de una sola carpeta
     // ni de un solo momento. Integramos el Cantoral ya enriquecido para que
     // un canto con varios momentos aparezca en cada uno de ellos.
     try {
@@ -27111,7 +27251,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.3.8";
+  const VERSION="3.8.3.9";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27281,7 +27421,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = "3.8.3.8";
+  const VERSION = "3.8.3.9";
   window.APPCORUS_REVISION = VERSION;
 
   const normalizar = texto => String(texto || "")
@@ -27667,7 +27807,7 @@ console.log(
       const padre = input.parentElement;
       if (!padre) return;
 
-      // V3.8.3.8: si el input original fue reemplazado por un SELECT,
+      // V3.8.3.9: si el input original fue reemplazado por un SELECT,
       // el botón viejo conservaba una referencia al nodo eliminado.
       // Reemplazar el botón elimina ese listener obsoleto y lo enlaza al
       // control que realmente está visible y que será guardado.

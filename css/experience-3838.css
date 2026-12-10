@@ -73,3 +73,187 @@
 .appcorus-routine-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:4px 0 12px}.appcorus-routine-actions button{min-height:44px;border-radius:12px;padding:10px 15px;font-weight:900;cursor:pointer}.appcorus-routine-actions .listen{border:0;background:#8a102d;color:#fff;box-shadow:0 6px 15px rgba(138,16,45,.22)}.appcorus-routine-actions .listen.playing{background:#6e0b22}.appcorus-routine-actions .practice{border:1px solid #e4c978;background:#fff8e4;color:#6e0b22}.appcorus-routine-timer{display:grid;place-items:center;gap:3px;margin:8px auto 14px;padding:12px;border-radius:14px;background:#fbf5f2;max-width:420px}.appcorus-routine-timer[hidden]{display:none}.appcorus-routine-timer strong{font-size:1.65rem;color:#8a102d;font-variant-numeric:tabular-nums}.appcorus-routine-timer span{font-size:.75rem;color:#756469;text-align:center}.appcorus-routine-nav{display:flex;justify-content:space-between;gap:9px;border-top:1px solid #eee1dd;padding-top:14px}.appcorus-routine-nav button{border:1px solid #e0cfcc;background:#fff;color:#6e0b22;border-radius:11px;padding:10px 13px;font-weight:900;cursor:pointer}.appcorus-routine-nav button.primary{margin-left:auto;border-color:#8a102d;background:#8a102d;color:#fff}.appcorus-routine-nav button:disabled{opacity:.4;cursor:not-allowed}
 .appcorus-routine-finished{text-align:center;margin-top:15px;padding:28px 18px;border:1px solid #e4c978;border-radius:20px;background:linear-gradient(145deg,#fffaf0,#fff)}.appcorus-routine-finished-icon{width:68px;height:68px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;background:#8a102d;color:#fff;font-size:2rem;font-weight:950}.appcorus-routine-finished h4{margin:6px 0;color:#6e0b22;font-size:1.35rem}.appcorus-routine-finished p{max-width:520px;margin:0 auto 16px;color:#6f6064}.appcorus-routine-finished>div:last-child{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.appcorus-routine-finished button{border:1px solid #e4c978;background:#fff;color:#8a102d;border-radius:11px;padding:10px 13px;font-weight:900;cursor:pointer}.appcorus-routine-finished button.primary{background:#8a102d;border-color:#8a102d;color:#fff}
 @media(max-width:760px){.appcorus-routine-grid{grid-template-columns:1fr}.appcorus-routine-card{grid-template-columns:52px 1fr}.appcorus-routine-card button{grid-column:2;justify-self:start}.appcorus-routine-time{width:52px;height:52px;font-size:1.22rem}.appcorus-routine-zone-head{align-items:flex-start;flex-direction:column}.appcorus-routine-zone-head>small{text-align:left}.appcorus-routine-player{padding:14px}.appcorus-routine-step{padding-left:0;padding-right:0}.appcorus-routine-nav{flex-wrap:wrap}.appcorus-routine-nav button.primary{margin-left:0;flex:1}.appcorus-routine-continue{align-items:flex-start;flex-direction:column}.appcorus-routine-continue button{width:100%}}
+
+
+/* =========================================================
+   APPCORUS V3.8.3.9 · DIAGRAMAS + AUDIO + TEORIA
+   ========================================================= */
+
+.appcorus-progression-diagrams{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-top:12px;
+}
+.biblioteca-diagrama{
+  background:#fff;
+  border:1px solid #ead9dd;
+  border-radius:16px;
+  padding:12px;
+  overflow:hidden;
+}
+.biblioteca-diagrama.compacto{padding:10px}
+.biblioteca-diagrama-titulo{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:6px;
+}
+.biblioteca-diagrama-titulo strong{
+  color:var(--x-red-dark,#6E0B22);
+  font-size:1rem;
+}
+.biblioteca-diagrama-titulo small{
+  color:var(--x-muted,#7a6f72);
+  font-size:.72rem;
+  text-align:right;
+}
+.biblioteca-acorde-horizontal{
+  width:100%;
+  max-width:520px;
+  display:block;
+  margin:auto;
+}
+.biblioteca-acorde-horizontal .biblioteca-string{
+  stroke:#6f6467;
+  stroke-width:1.5;
+}
+.biblioteca-acorde-horizontal .biblioteca-fret{
+  stroke:#b7aaad;
+  stroke-width:2;
+}
+.biblioteca-acorde-horizontal .biblioteca-fret.cejuela{
+  stroke:#5f5356;
+  stroke-width:5;
+}
+.biblioteca-acorde-horizontal .biblioteca-fret-num{
+  fill:#8a7a7e;
+  font-size:12px;
+  font-weight:700;
+}
+.biblioteca-acorde-horizontal .biblioteca-string-label{
+  fill:#5f5356;
+  font-size:12px;
+  font-weight:800;
+}
+.biblioteca-acorde-horizontal .biblioteca-openmute{
+  fill:#7c6e72;
+  font-size:18px;
+  font-weight:900;
+}
+.biblioteca-acorde-horizontal .biblioteca-openmute.open{fill:#2f7b50}
+.biblioteca-acorde-horizontal .biblioteca-finger{
+  fill:#8A102D;
+  stroke:#fff;
+  stroke-width:2;
+}
+.biblioteca-acorde-horizontal .biblioteca-barre{
+  stroke:#8A102D;
+  stroke-width:17;
+  stroke-linecap:round;
+  opacity:.93;
+}
+.biblioteca-acorde-horizontal .biblioteca-barre-label{
+  fill:#8A102D;
+  font-size:11px;
+  font-weight:900;
+}
+.appcorus-circle-grid{
+  grid-template-columns:1fr;
+}
+.appcorus-progression{
+  padding:16px;
+}
+.appcorus-theory-example,
+.appcorus-key-example,
+.appcorus-chord-example,
+.appcorus-string-order,
+.appcorus-meter-examples{
+  margin-top:12px;
+  border:1px solid #ead9dd;
+  background:#fffaf7;
+  border-radius:14px;
+  padding:12px;
+}
+.appcorus-theory-example{
+  display:grid;
+  gap:6px;
+}
+.appcorus-theory-example span{
+  font-size:1.45rem;
+  color:#6E0B22;
+}
+.appcorus-meter-examples{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.appcorus-meter-examples span{
+  display:grid;
+  gap:3px;
+  padding:10px;
+  background:#fff;
+  border-radius:10px;
+}
+.appcorus-meter-examples b{color:#8A102D}
+.appcorus-meter-examples i{
+  font-style:normal;
+  color:#6f6467;
+}
+.appcorus-key-example,
+.appcorus-chord-example{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.appcorus-key-example span,
+.appcorus-chord-example span{
+  display:inline-grid;
+  place-items:center;
+  min-width:46px;
+  min-height:42px;
+  border-radius:10px;
+  background:#f6e9ec;
+  color:#8A102D;
+  font-weight:900;
+}
+.appcorus-key-example em{
+  color:#aa8a2b;
+  font-style:normal;
+  font-weight:900;
+}
+.appcorus-chord-example strong{margin-right:6px}
+.appcorus-string-order{
+  display:grid;
+  gap:5px;
+}
+.appcorus-string-order span{
+  padding:5px 8px;
+  border-radius:8px;
+  background:#fff;
+  color:#5f5356;
+  font-weight:700;
+}
+.appcorus-audio-main,
+.appcorus-routine-actions .listen{
+  min-height:52px !important;
+  font-size:1rem !important;
+  font-weight:900 !important;
+  box-shadow:0 7px 18px rgba(138,16,45,.18);
+}
+.appcorus-exercise-actions .primary,
+.appcorus-routine-actions .listen{
+  background:linear-gradient(135deg,#8A102D,#A61A3A) !important;
+  color:#fff !important;
+}
+.appcorus-training-list{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+@media(max-width:760px){
+  .appcorus-progression-diagrams{grid-template-columns:1fr}
+  .appcorus-training-list{grid-template-columns:1fr}
+  .biblioteca-diagrama-titulo{align-items:flex-start;flex-direction:column}
+  .biblioteca-diagrama-titulo small{text-align:left}
+}

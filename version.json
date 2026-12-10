@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.3.8",
-  "revision": "3.8.3.8",
+  "version": "V3.8.3.9",
+  "revision": "3.8.3.9",
   "fecha": "2026-12-09",
-  "descripcion": "Entrenamiento con rutinas guiadas de 5, 8, 10 y 15 minutos, progreso paso a paso, temporizador, continuar rutina y ejercicios individuales; conserva Inicio inteligente, Calendario renovado, Biblioteca formativa y corrección de la aguja del afinador."
+  "descripcion": "Corrige diagramas de acordes y círculos armónicos con cuerdas 6ª arriba/1ª abajo, cejillas en barra, añade ejemplos visuales de teoría y reemplaza tonos sintéticos por audios WAV de piano y palmas en Entrenamiento."
 }

@@ -1,9 +1,9 @@
 // ======================================================
-// APPCORUS V3.8.3.8 · EXPERIENCIA INICIO / CALENDARIO / BIBLIOTECA
+// APPCORUS V3.8.3.9 · AUDIO REAL + DIAGRAMAS CORREGIDOS + ENTRENAMIENTO
 // ======================================================
 (function(){
   "use strict";
-  const VERSION="3.8.3.8";
+  const VERSION="3.8.3.9";
   const LAST_KEY="appcorus_ultima_actividad_v3837";
   const PREF_KEY="appcorus_biblioteca_preferencias_v3837";
   const ROUTINE_KEY="appcorus_rutina_entrenamiento_v3838";
@@ -196,14 +196,26 @@
     }else if(LIB.section==="scales"){
       const notes=appCorusBibliotecaNotasEscala?.(LIB.root,LIB.quality)||[];w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Escalas</h3><p>Visualiza las notas sobre el diapasón de guitarra o mandolina.</p></div></div>${controls()}${rootControls()}<div class="biblioteca-notas-escala">${notes.map((n,i)=>`<span class="${i===0?'tonica':''}">${esc(n)}</span>`).join("")}</div><div class="appcorus-scale-board">${scaleSvg()}</div>`;
     }else if(LIB.section==="circles"){
-      const prog=circles[LIB.quality][LIB.root];w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Círculos armónicos</h3><p>Progresiones básicas útiles para acompañar y practicar cambios de acordes.</p></div></div>${controls()}${rootControls()}<div class="appcorus-circle-grid"><div class="appcorus-progression"><strong>${LIB.root} ${LIB.quality}</strong><small>${LIB.quality==='mayor'?'I – V – vi – IV':'i – VI – III – VII'}</small><div class="appcorus-chord-row">${prog.map(c=>`<span class="appcorus-chord">${esc(c)}</span>`).join("")}</div></div><div class="appcorus-progression"><strong>Cadencia básica</strong><small>${LIB.quality==='mayor'?'I – IV – V – I':'i – iv – V – i'}</small><div class="appcorus-chord-row">${(LIB.quality==='mayor'?cadenceMajor(LIB.root):cadenceMinor(LIB.root)).map(c=>`<span class="appcorus-chord">${esc(c)}</span>`).join("")}</div></div></div>`;
+      const prog=circles[LIB.quality][LIB.root];
+      const cad=(LIB.quality==="mayor"?cadenceMajor(LIB.root):cadenceMinor(LIB.root));
+      const diagram=(ch)=>typeof appCorusDiagramaAcordeNombre==="function"
+        ? appCorusDiagramaAcordeNombre(LIB.instrument,ch,true)
+        : `<span class="appcorus-chord">${esc(ch)}</span>`;
+      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Círculos armónicos</h3><p>Ahora cada acorde incluye su diagrama. En guitarra: 6.ª arriba y 1.ª abajo; las cejillas se muestran como una barra real.</p></div></div>${controls()}${rootControls()}<div class="appcorus-circle-grid"><div class="appcorus-progression"><strong>${LIB.root} ${LIB.quality}</strong><small>${LIB.quality==='mayor'?'I – V – vi – IV':'i – VI – III – VII'}</small><div class="appcorus-progression-diagrams">${prog.map(diagram).join("")}</div></div><div class="appcorus-progression"><strong>Cadencia básica</strong><small>${LIB.quality==='mayor'?'I – IV – V – I':'i – iv – V – i'}</small><div class="appcorus-progression-diagrams">${cad.map(diagram).join("")}</div></div></div>`;
     }else if(LIB.section==="theory"){
-      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Teoría musical básica</h3><p>Conceptos cortos para entender lo que usamos en ensayo.</p></div></div><div class="appcorus-theory-grid"><article class="appcorus-theory-card"><h4>Figuras musicales</h4><div class="appcorus-music-figures"><span class="appcorus-figure"><b>𝅝</b><small>Redonda · 4</small></span><span class="appcorus-figure"><b>𝅗𝅥</b><small>Blanca · 2</small></span><span class="appcorus-figure"><b>♩</b><small>Negra · 1</small></span><span class="appcorus-figure"><b>♪</b><small>Corchea · ½</small></span></div></article><article class="appcorus-theory-card"><h4>Silencios</h4><p>Los silencios también tienen duración. Practica contar el pulso sin producir sonido y vuelve a entrar exactamente a tiempo.</p></article><article class="appcorus-theory-card"><h4>Compases</h4><p><b>2/4</b> marcha · <b>3/4</b> vals · <b>4/4</b> pulso regular · <b>6/8</b> dos pulsos grandes subdivididos en tres.</p></article><article class="appcorus-theory-card"><h4>Tono, semitono y acorde</h4><p>Un semitono es la distancia mínima del sistema cromático. Una escala ordena notas; un acorde combina varias notas que suenan juntas.</p></article></div>`;
+      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Teoría musical básica</h3><p>Conceptos breves acompañados de ejemplos visuales para quien va empezando.</p></div></div><div class="appcorus-theory-grid">
+      <article class="appcorus-theory-card"><h4>Figuras musicales</h4><div class="appcorus-music-figures"><span class="appcorus-figure"><b>𝅝</b><small>Redonda · 4 pulsos</small></span><span class="appcorus-figure"><b>𝅗𝅥</b><small>Blanca · 2 pulsos</small></span><span class="appcorus-figure"><b>♩</b><small>Negra · 1 pulso</small></span><span class="appcorus-figure"><b>♪</b><small>Corchea · ½ pulso</small></span></div><div class="appcorus-theory-example"><b>Ejemplo 4/4</b><span>♩ &nbsp; ♩ &nbsp; 𝅗𝅥</span><small>1 &nbsp; 2 &nbsp; 3–4</small></div></article>
+      <article class="appcorus-theory-card"><h4>Silencios</h4><p>El silencio también ocupa tiempo. No es “dejar de contar”.</p><div class="appcorus-theory-example"><b>Práctica</b><span>♩ &nbsp; 𝄽 &nbsp; ♩ &nbsp; ♩</span><small>Canta · silencio · canta · canta</small></div></article>
+      <article class="appcorus-theory-card"><h4>Compases</h4><div class="appcorus-meter-examples"><span><b>2/4</b><i>1 · 2</i></span><span><b>3/4</b><i>1 · 2 · 3</i></span><span><b>4/4</b><i>1 · 2 · 3 · 4</i></span><span><b>6/8</b><i>1-2-3 · 4-5-6</i></span></div></article>
+      <article class="appcorus-theory-card"><h4>Tono y semitono</h4><div class="appcorus-key-example"><span>Do</span><em>½</em><span>Do♯</span><em>½</em><span>Re</span></div><p>Do→Do♯ es un semitono. Do→Re suma dos semitonos: un tono.</p></article>
+      <article class="appcorus-theory-card"><h4>¿Cómo se forma un acorde?</h4><div class="appcorus-chord-example"><strong>Do mayor</strong><span>Do</span><span>Mi</span><span>Sol</span></div><p>Una triada básica combina tónica, tercera y quinta. En menor, la tercera baja un semitono.</p></article>
+      <article class="appcorus-theory-card"><h4>Cómo leer el diagrama</h4><div class="appcorus-string-order"><span>6.ª Mi — arriba</span><span>5.ª La</span><span>4.ª Re</span><span>3.ª Sol</span><span>2.ª Si</span><span>1.ª Mi — abajo</span></div><p>○ = cuerda al aire · × = no tocar · barra borgoña = cejilla.</p></article>
+      </div>`;
     }else{
       const saved=getRoutineState();
       const continueHtml=saved&&saved.routine&&ROUTINES[saved.routine]&&!saved.done?`<article class="appcorus-routine-continue"><div><span>Continuar rutina</span><strong>${esc(ROUTINES[saved.routine].name)}</strong><small>Paso ${Math.min((saved.step||0)+1,ROUTINES[saved.routine].steps.length)} de ${ROUTINES[saved.routine].steps.length}</small></div><button data-resume-routine>Continuar</button></article>`:"";
       w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Entrenamiento</h3><p>Rutinas guiadas y ejercicios individuales para practicar paso a paso.</p></div></div>${continueHtml}<section class="appcorus-routine-zone"><div class="appcorus-routine-zone-head"><div><span class="appcorus-routine-kicker">Rutinas guiadas</span><h4>Elige cuánto tiempo tienes hoy</h4></div><small>Tu progreso se guarda en este dispositivo</small></div><div class="appcorus-routine-grid">${Object.entries(ROUTINES).map(([id,r],i)=>`<article class="appcorus-routine-card ${id==='daily'?'recommended':''}">${id==='daily'?'<span class="appcorus-routine-badge">Recomendada</span>':''}<div class="appcorus-routine-time">${r.minutes}<small>min</small></div><div class="appcorus-routine-info"><strong>${esc(r.name)}</strong><p>${esc(r.subtitle)}</p><span>${r.steps.length} pasos</span></div><button data-routine="${id}">▶ Iniciar</button></article>`).join("")}</div></section><section class="appcorus-individual-zone"><div class="appcorus-individual-head"><div><span class="appcorus-routine-kicker">Práctica libre</span><h4>Ejercicios individuales</h4></div></div><div class="appcorus-training-list">${[
-        ["vocal","🎤","Vocalización · 5 notas","Do–Re–Mi–Fa–Sol–Fa–Mi–Re–Do · 2 min"],["rhythm","🥁","Ritmo · 4/4 básico","♩ ♩ ♪♪ ♩ · palmas con pulso estable"],["ear","👂","Afinación y oído","Escucha 3 notas y repite el patrón"],["pulse","⏱️","Pulso y coordinación","Palmas a 80 BPM alternando silencios"],["diction","🗣️","Dicción","Ma–Me–Mi–Mo–Mu y consonantes claras"],["warmup","✨","Calentamiento · 5 min","Respiración + sirena + escala corta"]
+        ["vocal","🎤","Vocalización · 5 notas","Escala ascendente y descendente · piano"],["vocalArp","🎹","Vocalización · arpegio","Do–Mi–Sol–Mi–Do · piano"],["vowels","🗣️","Vocales","Ma–Me–Mi–Mo–Mu sobre 5 notas"],["rhythm","👏","Ritmo · 4/4 básico","Patrón de palmas con negras y corcheas"],["rhythm68","👏","Ritmo · 6/8","Dos pulsos grandes subdivididos en tres"],["ear","👂","Afinación y oído","Escucha Do–Mi–Sol y repite"],["earStep","👂","Oído · sube o baja","Compara dos notas y reconoce la dirección"],["pulse","⏱️","Pulso · 80 BPM","Palmas regulares manteniendo el tiempo"],["pulseRest","⏱️","Pulso con silencios","Sigue contando aunque no haya palma"],["diction","🗣️","Dicción","Ma–Me–Mi–Mo–Mu con claridad"],["warmup","✨","Calentamiento · 5 min","Respiración + piano + vocalización"],["breath","🫁","Respiración","4 tiempos inhalar · 2 sostener · 6 soltar"]
       ].map(([id,ic,t,s])=>`<article class="appcorus-training-card"><div class="appcorus-training-icon">${ic}</div><div><strong>${t}</strong><small>${s}</small></div><button data-exercise="${id}">Practicar</button></article>`).join("")}</div></section><div id="appCorusExercisePanel"></div>`;
       w.querySelectorAll("[data-routine]").forEach(b=>b.addEventListener("click",()=>startRoutine(b.dataset.routine)));
       w.querySelector("[data-resume-routine]")?.addEventListener("click",()=>resumeRoutine());
@@ -266,32 +278,56 @@
     p.querySelector("[data-repeat-routine]")?.addEventListener("click",()=>startRoutine(state.routine));
     p.querySelector("[data-finish-routine]")?.addEventListener("click",()=>{clearRoutineState();renderLibraryWorkspace()});
   }
+  const TRAINING_AUDIO="./assets/audio/training/";
+  const PIANO={A3:"piano_A3.wav",B3:"piano_B3.wav",C4:"piano_C4.wav",Cs4:"piano_Cs4.wav",D4:"piano_D4.wav",Ds4:"piano_Ds4.wav",E4:"piano_E4.wav",F4:"piano_F4.wav",Fs4:"piano_Fs4.wav",G4:"piano_G4.wav",Gs4:"piano_Gs4.wav",A4:"piano_A4.wav",As4:"piano_As4.wav",B4:"piano_B4.wav",C5:"piano_C5.wav"};
+  function sample(file,volume=.82){const a=new Audio(TRAINING_AUDIO+file);a.preload="auto";a.volume=volume;return a}
+  function playSequence(items,onDone){let max=0;items.forEach((it,i)=>{const delay=it.delay??i*.48;max=Math.max(max,delay+(it.hold||1.0));setTimeout(()=>{try{const a=sample(it.file,it.volume??.82);a.play().catch(()=>{})}catch(e){}},Math.round(delay*1000))});setTimeout(()=>onDone?.(),Math.round((max+.15)*1000))}
+  function pianoSeq(names,gap=.48){return names.map((n,i)=>({file:PIANO[n],delay:i*gap,volume:.78}))}
+  function clapSeq(delays){return delays.map((delay,i)=>({file:`clap_${(i%3)+1}.wav`,delay,volume:.92,hold:.35}))}
   function playRoutineReference(id,button){
-    const ctx=audioCtx();if(!ctx){button.textContent="Audio no disponible";return}ctx.resume?.();
-    const done=(ms)=>setTimeout(()=>{if(button){button.classList.remove("playing");button.textContent="▶ Escuchar de nuevo"}},ms);
-    if(id==="rhythm"||id==="pulse"){const patt=[0,.55,1.1,1.38,1.66,2.2];patt.forEach((t,i)=>softTone(i===0?196:147,.10,t,.11,"percussion"));done(2700);return}
-    if(id==="warmup"){[220,246.94,277.18,293.66,329.63].forEach((f,i)=>softTone(f,.55,i*.48,.06,"voice"));done(3000);return}
-    const seq=id==="ear"?[261.63,329.63,392]:[261.63,293.66,329.63,349.23,392,349.23,329.63,293.66,261.63];seq.forEach((f,i)=>softTone(f,.36,i*.40,.075,"piano"));done(Math.ceil((seq.length*.4+.4)*1000));
-  }
-  function softTone(freq,dur,start=0,gain=.07,kind="piano"){
-    const ctx=audioCtx();if(!ctx)return;const t=ctx.currentTime+start;const master=ctx.createGain();master.connect(ctx.destination);master.gain.setValueAtTime(.0001,t);master.gain.exponentialRampToValueAtTime(gain,t+.025);master.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    const ratios=kind==="piano"?[[1,"triangle",1],[2,"sine",.22],[3,"sine",.08]]:kind==="voice"?[[1,"sine",1],[2,"triangle",.16]]:[[1,"square",.35],[2,"sine",.12]];
-    ratios.forEach(([r,type,m])=>{const o=ctx.createOscillator();const g=ctx.createGain();o.type=type;o.frequency.value=freq*r;g.gain.value=m;o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03)})
+    if(button){button.classList.add("playing");button.textContent="🔊 Reproduciendo…"}
+    const done=()=>{if(button){button.classList.remove("playing");button.textContent="▶ Escuchar de nuevo"}};
+    if(id==="rhythm"){playSequence(clapSeq([0,.55,1.1,1.38,1.66,2.2]),done);return}
+    if(id==="pulse"){playSequence(clapSeq([0,.75,1.5,2.25,3,3.75]),done);return}
+    if(id==="warmup"){playSequence(pianoSeq(["A3","B3","Cs4","D4","E4"],.55),done);return}
+    if(id==="ear"){playSequence(pianoSeq(["C4","E4","G4"],.62),done);return}
+    playSequence(pianoSeq(["C4","D4","E4","F4","G4","F4","E4","D4","C4"],.43),done)
   }
   function cadenceMajor(root){const m={Do:["C","F","G","C"],Re:["D","G","A","D"],Mi:["E","A","B","E"],Fa:["F","B♭","C","F"],Sol:["G","C","D","G"],La:["A","D","E","A"],Si:["B","E","F♯","B"]};return m[root]}
   function cadenceMinor(root){const m={Do:["Cm","Fm","G","Cm"],Re:["Dm","Gm","A","Dm"],Mi:["Em","Am","B","Em"],Fa:["Fm","B♭m","C","Fm"],Sol:["Gm","Cm","D","Gm"],La:["Am","Dm","E","Am"],Si:["Bm","Em","F♯","Bm"]};return m[root]}
-  function audioCtx(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;return window.__appcorusAudio||(window.__appcorusAudio=new C())}
-  function beep(freq,dur,start=0,gain=.09){const ctx=audioCtx();if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type="sine";g.gain.value=gain;o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime+start;o.start(t);o.stop(t+dur)}
-  function startExercise(id){
-    const p=document.getElementById("appCorusExercisePanel");if(!p)return;const data={vocal:["Vocalización de 5 notas","Canta con una vocal cómoda. Sube y baja sin empujar la voz."],rhythm:["Ritmo 4/4","Escucha el patrón y repítelo con palmas."],ear:["Afinación y oído","Escucha el patrón de tres notas e imítalo."],pulse:["Pulso y coordinación","Mantén palmas estables y deja silencios sin perder el pulso."],diction:["Dicción","Repite Ma–Me–Mi–Mo–Mu con articulación clara y mandíbula relajada."],warmup:["Calentamiento de 5 minutos","Respira, haz una sirena cómoda y termina con la escala de 5 notas."]}[id];
-    p.innerHTML=`<div class="appcorus-exercise-panel"><h4>${data[0]}</h4><p>${data[1]}</p><div class="appcorus-exercise-actions"><button class="primary" data-play-exercise="${id}">▶ Reproducir</button>${id==='ear'||id==='vocal'?'<button data-open-tuner>🎵 Abrir afinador</button>':''}</div><div class="appcorus-exercise-status">Listo para comenzar</div></div>`;
-    saveActivity("entrenamiento",data[0],data[1],"training");
-    p.querySelector("[data-play-exercise]")?.addEventListener("click",()=>playExercise(id,p.querySelector(".appcorus-exercise-status")));
-    p.querySelector("[data-open-tuner]")?.addEventListener("click",()=>{saveActivity("afinador","Afinador","Abriste el afinador desde un ejercicio de oído.","tuner");mostrarSeccion?.("afinador")});
+
+  const EXERCISES={
+    vocal:{title:"Vocalización de 5 notas",detail:"Escucha el piano y canta Do–Re–Mi–Fa–Sol–Fa–Mi–Re–Do.",audio:"vocal",after:"Ahora cántalo tú 🎤",tuner:true},
+    vocalArp:{title:"Vocalización de arpegio",detail:"Escucha Do–Mi–Sol–Mi–Do y repítelo con una vocal cómoda.",audio:"arp",after:"Repite el arpegio sin empujar la voz 🎤",tuner:true},
+    vowels:{title:"Vocales · Ma–Me–Mi–Mo–Mu",detail:"Mantén la misma colocación y cambia únicamente la vocal.",audio:"vocal",after:"Ahora repite con Ma–Me–Mi–Mo–Mu 🎤"},
+    rhythm:{title:"Ritmo 4/4",detail:"Escucha el patrón de palmas y repítelo sin acelerar.",audio:"rhythm",after:"Ahora repítelo tú 👏"},
+    rhythm68:{title:"Ritmo 6/8",detail:"Siente dos pulsos grandes: 1-2-3 · 4-5-6.",audio:"rhythm68",after:"Repite el patrón manteniendo los dos pulsos 👏"},
+    ear:{title:"Afinación y oído",detail:"Escucha tres notas de piano y repítelas de memoria.",audio:"ear",after:"Ahora repite Do–Mi–Sol 🎶",tuner:true},
+    earStep:{title:"Oído · sube o baja",detail:"Escucha dos notas. Identifica si la segunda sube o baja.",audio:"earStep",after:"¿La segunda nota subió? Vuelve a escucharlo y comprueba."},
+    pulse:{title:"Pulso a 80 BPM",detail:"Mantén palmas regulares sin correr ni frenar.",audio:"pulse",after:"Continúa 20 segundos sin el audio 👏"},
+    pulseRest:{title:"Pulso con silencios",detail:"Escucha palmas con huecos y conserva internamente el pulso.",audio:"pulseRest",after:"Repite contando los silencios por dentro."},
+    diction:{title:"Dicción",detail:"Repite Ma–Me–Mi–Mo–Mu con mandíbula relajada y consonante clara.",audio:null,after:"Hazlo primero hablado y luego cantado."},
+    warmup:{title:"Calentamiento de 5 minutos",detail:"Respira, escucha el piano y acompaña suavemente la secuencia.",audio:"warmup",after:"Continúa en un registro cómodo.",tuner:true},
+    breath:{title:"Respiración 4–2–6",detail:"Inhala 4 tiempos, sostén 2 y suelta el aire en 6 sin levantar hombros.",audio:null,after:"Repite 4 veces sin tensión."}
+  };
+  function playExerciseAudio(kind,done){
+    if(kind==="rhythm"){playSequence(clapSeq([0,.55,1.1,1.38,1.66,2.2]),done);return}
+    if(kind==="rhythm68"){playSequence(clapSeq([0,.34,.68,1.15,1.49,1.83,2.3,2.64,2.98]),done);return}
+    if(kind==="pulse"){playSequence(clapSeq([0,.75,1.5,2.25,3,3.75,4.5,5.25]),done);return}
+    if(kind==="pulseRest"){playSequence(clapSeq([0,.75,2.25,3,4.5,5.25]),done);return}
+    if(kind==="ear"){playSequence(pianoSeq(["C4","E4","G4"],.66),done);return}
+    if(kind==="earStep"){playSequence(pianoSeq(["C4","E4"],.85),done);return}
+    if(kind==="arp"){playSequence(pianoSeq(["C4","E4","G4","E4","C4"],.5),done);return}
+    if(kind==="warmup"){playSequence(pianoSeq(["A3","B3","Cs4","D4","E4","D4","Cs4","B3","A3"],.48),done);return}
+    playSequence(pianoSeq(["C4","D4","E4","F4","G4","F4","E4","D4","C4"],.43),done)
   }
-  function playExercise(id,status){const ctx=audioCtx();if(!ctx){status.textContent="Tu navegador no permite audio en este momento.";return}ctx.resume?.();status.textContent="Reproduciendo…";
-    if(id==="rhythm"||id==="pulse"){const pattern=id==="rhythm"?[0,.6,1.2,1.5,1.8,2.4]:[0,.75,1.5,2.25,3,3.75];pattern.forEach((t,i)=>beep(i===0?880:620,.08,t,.08));setTimeout(()=>status.textContent="Ahora repítelo tú 👏",(Math.max(...pattern)+.4)*1000)}
-    else {const seq=id==="ear"?[261.63,329.63,392]:[261.63,293.66,329.63,349.23,392,349.23,329.63,293.66,261.63];seq.forEach((f,i)=>beep(f,.32,i*.38,.07));setTimeout(()=>status.textContent=id==="ear"?"Ahora repite las tres notas 🎶":"Ahora cántalo tú 🎤",(seq.length*.38+.3)*1000)}
+  function startExercise(id){
+    const p=document.getElementById("appCorusExercisePanel");if(!p)return;
+    const ex=EXERCISES[id]||EXERCISES.vocal;
+    p.innerHTML=`<div class="appcorus-exercise-panel"><h4>${esc(ex.title)}</h4><p>${esc(ex.detail)}</p><div class="appcorus-exercise-actions">${ex.audio?`<button class="primary appcorus-audio-main" data-play-exercise="${id}">▶ Escuchar ejemplo</button>`:""}${ex.tuner?'<button data-open-tuner>🎵 Abrir afinador</button>':''}</div><div class="appcorus-exercise-status">${esc(ex.audio?"Listo para escuchar y practicar":"Listo para practicar")}</div></div>`;
+    saveActivity("entrenamiento",ex.title,ex.detail,"training");
+    p.querySelector("[data-play-exercise]")?.addEventListener("click",e=>{const status=p.querySelector(".appcorus-exercise-status");e.currentTarget.textContent="🔊 Reproduciendo…";status.textContent="Escucha primero…";playExerciseAudio(ex.audio,()=>{status.textContent=ex.after;e.currentTarget.textContent="▶ Escuchar de nuevo"})});
+    p.querySelector("[data-open-tuner]")?.addEventListener("click",()=>{saveActivity("afinador","Afinador","Abriste el afinador desde un ejercicio de oído.","tuner");mostrarSeccion?.("afinador")});
   }
 
   const baseLib=window.appCorusBibliotecaRenderHerramientas;
