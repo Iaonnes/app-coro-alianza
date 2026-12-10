@@ -1,5 +1,5 @@
 /* =========================================================
-   APPCORUS V3.8.3.7 · PULIDO VISUAL GLOBAL
+   APPCORUS V3.8.3.8 · PULIDO VISUAL GLOBAL
    Reina de los Mártires · borgoña + perla/marfil + oro
    Elimina tonos fríos heredados sin alterar colores litúrgicos.
    ========================================================= */
@@ -157,7 +157,7 @@ input:focus,select:focus,textarea:focus,
 .tes-spinner{border-color:#E8DADD!important;border-top-color:var(--r-b)!important}
 .tes-topbar{background:linear-gradient(180deg,rgba(251,249,249,.98) 76%,rgba(251,249,249,.88))!important}
 
-/* -------- TUNER V3.8.3.7 -------- */
+/* -------- TUNER V3.8.3.8 -------- */
 #afinador{max-width:820px!important}
 .afinador{
   position:relative!important;
@@ -231,7 +231,7 @@ input:focus,select:focus,textarea:focus,
 }
 
 /* =========================================================
-   APPCORUS V3.8.3.7 · AFINADOR — AGUJA DE ALTO CONTRASTE
+   APPCORUS V3.8.3.8 · AFINADOR — AGUJA DE ALTO CONTRASTE
    La aguja debe leerse como un puntero real incluso en 0 cents.
    ========================================================= */
 .afinador-medidor{

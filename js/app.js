@@ -21131,7 +21131,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.3.7-" + Date.now()
+        "3.8.3.8-" + Date.now()
     );
 
     try {
@@ -22008,7 +22008,7 @@ function v3810MezclarCantoralEnArchivos(datosArchivos, datosApp) {
         ? datosArchivos.archivos.map(item => ({ ...item }))
         : [];
 
-    // V3.8.3.7: el selector de esquemas ya no depende de una sola carpeta
+    // V3.8.3.8: el selector de esquemas ya no depende de una sola carpeta
     // ni de un solo momento. Integramos el Cantoral ya enriquecido para que
     // un canto con varios momentos aparezca en cada uno de ellos.
     try {
@@ -27111,7 +27111,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.3.7";
+  const VERSION="3.8.3.8";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27281,7 +27281,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = "3.8.3.7";
+  const VERSION = "3.8.3.8";
   window.APPCORUS_REVISION = VERSION;
 
   const normalizar = texto => String(texto || "")
@@ -27667,7 +27667,7 @@ console.log(
       const padre = input.parentElement;
       if (!padre) return;
 
-      // V3.8.3.7: si el input original fue reemplazado por un SELECT,
+      // V3.8.3.8: si el input original fue reemplazado por un SELECT,
       // el botón viejo conservaba una referencia al nodo eliminado.
       // Reemplazar el botón elimina ese listener obsoleto y lo enlaza al
       // control que realmente está visible y que será guardado.
