@@ -2881,9 +2881,7 @@ function renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles 
     const camposMomentos = momentos.map(momento => `
         <div class="appcorus-actividad-momento" data-momento="${escaparHtml(momento)}">
             <div class="appcorus-actividad-momento-nombre">${escaparHtml(momento)}</div>
-            <select class="appcorus-actividad-canto-select" data-momento="${escaparHtml(momento)}">
-                ${v35OpcionesCanto(momento, archivos || {}, "", "")}
-            </select>
+            <input class="appcorus-actividad-canto-input" type="text" data-momento="${escaparHtml(momento)}" data-id-archivo-actual="" readonly aria-readonly="true" placeholder="Toca Elegir canto">
             <input class="appcorus-actividad-canto-obs" type="text" maxlength="200" placeholder="Nota opcional">
         </div>
     `).join("");
@@ -3206,17 +3204,14 @@ function appCorusActividadEnsayosUX() {
 function appCorusActividadDetallesEsquemaUX() {
     const detalles = [];
     document.querySelectorAll(".appcorus-actividad-momento").forEach(fila => {
-        const select = fila.querySelector(".appcorus-actividad-canto-select");
-        const idArchivo = String(select?.value || "").trim();
-        if (!idArchivo || idArchivo === "__legacy__") return;
-        const opcion = select.options[select.selectedIndex];
-        const canto = String(opcion?.dataset?.nombre || opcion?.textContent || "").trim();
+        const input = fila.querySelector(".appcorus-actividad-canto-input");
+        const canto = String(input?.value || input?.dataset?.cantoActual || "").trim();
         if (!canto) return;
         detalles.push({
             momento: fila.dataset.momento || "",
             canto,
             observaciones: fila.querySelector(".appcorus-actividad-canto-obs")?.value.trim() || "",
-            idArchivo
+            idArchivo: String(input?.dataset?.idArchivoActual || "").trim()
         });
     });
     return detalles;
@@ -12727,68 +12722,14 @@ function v35CrearSelectDesdeInput(
 
 ) {
 
-    const select =
-        document.createElement(
-            "select"
-        );
-
-
-    const momento =
-        input.dataset.momento ||
-        "";
-
-
-    if (
-        input.classList.contains(
-            "editar-esquema-canto-input"
-        )
-    ) {
-
-        select.className =
-            "editar-esquema-canto-select";
-
-    } else {
-
-        select.className =
-            "esquema-canto-select";
-
-    }
-
-
-    select.dataset.momento =
-        momento;
-
-    select.dataset.idArchivoActual =
-        String(
-            idArchivoActual ||
-            ""
-        );
-
-    select.dataset.cantoActual =
-        String(
-            cantoActual ||
-            input.value ||
-            ""
-        );
-
-
-    select.innerHTML =
-        v35OpcionesCanto(
-
-            momento,
-            datosArchivos,
-            idArchivoActual,
-            cantoActual ||
-            input.value ||
-            ""
-
-        );
-
-
-    input.replaceWith(
-        select
-    );
-
+    // V3.8.4.3: los cantos ya no se capturan con listas desplegables.
+    // Conservamos el input y el selector inteligente trabaja sobre él.
+    if (!input) return;
+    input.dataset.idArchivoActual = String(idArchivoActual || input.dataset.idArchivoActual || "");
+    input.dataset.cantoActual = String(cantoActual || input.value || input.dataset.cantoActual || "");
+    input.readOnly = true;
+    input.setAttribute("aria-readonly", "true");
+    input.placeholder = "Toca Elegir canto";
 }
 
 
@@ -13178,103 +13119,24 @@ guardarNuevoEsquema =
 
         document
             .querySelectorAll(
-                ".esquema-canto-select"
+                ".esquema-canto-input"
             )
-            .forEach(
+            .forEach(input => {
+                const canto = String(input.value || input.dataset.cantoActual || "").trim();
+                if (!canto) return;
 
-                select => {
+                const idArchivo = String(input.dataset.idArchivoActual || "").trim();
+                const momento = input.dataset.momento || "";
+                const contenedor = input.closest(".admin-esquema-momento");
+                const observacionesInput = contenedor?.querySelector(".esquema-canto-observaciones");
 
-                    const idArchivo =
-                        String(
-                            select.value ||
-                            ""
-                        ).trim();
-
-
-                    if (
-                        !idArchivo ||
-                        idArchivo ===
-                        "__legacy__"
-                    ) {
-
-                        return;
-
-                    }
-
-
-                    const opcion =
-                        select.options[
-                            select.selectedIndex
-                        ];
-
-
-                    const canto =
-                        String(
-
-                            opcion &&
-                            opcion.dataset &&
-                            opcion.dataset.nombre
-
-                            ||
-
-                            opcion &&
-                            opcion.textContent
-
-                            ||
-
-                            ""
-
-                        )
-                        .trim();
-
-
-                    if (!canto) {
-
-                        return;
-
-                    }
-
-
-                    const momento =
-                        select.dataset.momento ||
-                        "";
-
-
-                    const contenedor =
-                        select.closest(
-                            ".admin-esquema-momento"
-                        );
-
-
-                    const observacionesInput =
-                        contenedor &&
-                        contenedor.querySelector(
-                            ".esquema-canto-observaciones"
-                        );
-
-
-                    detalles.push({
-
-                        momento:
-                            momento,
-
-                        canto:
-                            canto,
-
-                        observaciones:
-                            observacionesInput
-                                ?.value
-                                .trim() ||
-                            "",
-
-                        idArchivo:
-                            idArchivo
-
-                    });
-
-                }
-            );
-
+                detalles.push({
+                    momento,
+                    canto,
+                    observaciones: observacionesInput?.value.trim() || "",
+                    idArchivo
+                });
+            });
 
         if (boton) {
 
@@ -13582,116 +13444,24 @@ guardarCambiosEsquema =
 
         document
             .querySelectorAll(
-                ".editar-esquema-canto-select"
+                ".editar-esquema-canto-input"
             )
-            .forEach(
+            .forEach(input => {
+                const canto = String(input.value || input.dataset.cantoActual || "").trim();
+                if (!canto) return;
 
-                select => {
+                const idArchivo = String(input.dataset.idArchivoActual || "").trim();
+                const momento = input.dataset.momento || "";
+                const contenedor = input.closest(".admin-esquema-momento");
+                const observacionesInput = contenedor?.querySelector(".editar-esquema-canto-observaciones");
 
-                    const valor =
-                        String(
-                            select.value ||
-                            ""
-                        ).trim();
-
-
-                    if (!valor) {
-
-                        return;
-
-                    }
-
-
-                    const opcion =
-                        select.options[
-                            select.selectedIndex
-                        ];
-
-
-                    const canto =
-                        String(
-
-                            opcion &&
-                            opcion.dataset &&
-                            opcion.dataset.nombre
-
-                            ||
-
-                            select.dataset.cantoActual
-
-                            ||
-
-                            opcion &&
-                            opcion.textContent
-
-                            ||
-
-                            ""
-
-                        )
-                        .trim();
-
-
-                    if (!canto) {
-
-                        return;
-
-                    }
-
-
-                    const idArchivo =
-                        valor ===
-                        "__legacy__"
-
-                            ? String(
-                                select.dataset.idArchivoActual ||
-                                ""
-                            )
-                            .trim()
-
-                            : valor;
-
-
-                    const momento =
-                        select.dataset.momento ||
-                        "";
-
-
-                    const contenedor =
-                        select.closest(
-                            ".admin-esquema-momento"
-                        );
-
-
-                    const observacionesInput =
-                        contenedor &&
-                        contenedor.querySelector(
-                            ".editar-esquema-canto-observaciones"
-                        );
-
-
-                    detalles.push({
-
-                        momento:
-                            momento,
-
-                        canto:
-                            canto,
-
-                        observaciones:
-                            observacionesInput
-                                ?.value
-                                .trim() ||
-                            "",
-
-                        idArchivo:
-                            idArchivo
-
-                    });
-
-                }
-            );
-
+                detalles.push({
+                    momento,
+                    canto,
+                    observaciones: observacionesInput?.value.trim() || "",
+                    idArchivo
+                });
+            });
 
         if (boton) {
 
@@ -21271,7 +21041,7 @@ async function appCorusActualizarAhora(automatico = false) {
 
     destino.searchParams.set(
         "actualizado",
-        "3.8.4.2-" + Date.now()
+        "3.8.4.3-" + Date.now()
     );
 
     try {
@@ -22148,7 +21918,7 @@ function v3810MezclarCantoralEnArchivos(datosArchivos, datosApp) {
         ? datosArchivos.archivos.map(item => ({ ...item }))
         : [];
 
-    // V3.8.4.2: el selector de esquemas ya no depende de una sola carpeta
+    // V3.8.4.3: el selector de esquemas ya no depende de una sola carpeta
     // ni de un solo momento. Integramos el Cantoral ya enriquecido para que
     // un canto con varios momentos aparezca en cada uno de ellos.
     try {
@@ -27251,7 +27021,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.4.2";
+  const VERSION="3.8.4.3";
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27421,7 +27191,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = "3.8.4.2";
+  const VERSION = "3.8.4.3";
   window.APPCORUS_REVISION = VERSION;
 
   const normalizar = texto => String(texto || "")
@@ -27784,11 +27554,13 @@ console.log(
           input.dispatchEvent(new Event("change", {bubbles:true}));
         } else {
           input.value = canto.titulo || "";
+          input.dataset.idArchivoActual = `cantoral:${String(canto.codigo || "").trim().toUpperCase()}`;
+          input.dataset.cantoActual = canto.titulo || "";
           input.dispatchEvent(new Event("input", {bubbles:true}));
           input.dispatchEvent(new Event("change", {bubbles:true}));
         }
 
-        modal.hidden = true;
+        modal.remove();
       }));
     }
 
@@ -27799,39 +27571,58 @@ console.log(
   }
 
   function mejorarCamposEsquema() {
+    // Si una capa antigua alcanzó a crear un SELECT de canto, lo sustituimos
+    // por un campo de sólo lectura antes de que el usuario lo vea.
     document.querySelectorAll(
-      ".esquema-canto-input, .editar-esquema-canto-input, " +
-      ".esquema-canto-select, .editar-esquema-canto-select, " +
-      ".appcorus-actividad-canto-select"
+      ".esquema-canto-select, .editar-esquema-canto-select, .appcorus-actividad-canto-select"
+    ).forEach(select => {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.readOnly = true;
+      input.setAttribute("aria-readonly", "true");
+      input.dataset.momento = select.dataset.momento || "";
+      input.dataset.idArchivoActual = String(select.value || select.dataset.idArchivoActual || "");
+      const opcion = select.options?.[select.selectedIndex];
+      input.value = String(opcion?.dataset?.nombre || select.dataset.cantoActual || (select.value ? opcion?.textContent : "") || "")
+        .replace(/\s+·\s+(archivo actual|sin enlace)\s*$/i, "").trim();
+      input.dataset.cantoActual = input.value;
+      if (select.classList.contains("editar-esquema-canto-select")) input.className = "editar-esquema-canto-input";
+      else if (select.classList.contains("appcorus-actividad-canto-select")) input.className = "appcorus-actividad-canto-input";
+      else input.className = "esquema-canto-input";
+      input.placeholder = "Toca Elegir canto";
+      select.replaceWith(input);
+    });
+
+    document.querySelectorAll(
+      ".esquema-canto-input, .editar-esquema-canto-input, .appcorus-actividad-canto-input"
     ).forEach(input => {
       const padre = input.parentElement;
       if (!padre) return;
+      input.readOnly = true;
+      input.setAttribute("aria-readonly", "true");
+      input.placeholder = "Toca Elegir canto";
 
-      // V3.8.4.2: si el input original fue reemplazado por un SELECT,
-      // el botón viejo conservaba una referencia al nodo eliminado.
-      // Reemplazar el botón elimina ese listener obsoleto y lo enlaza al
-      // control que realmente está visible y que será guardado.
-      if (input.dataset.v3831Picker === "1") return;
-
-      let btn = padre.querySelector(":scope > .v3829-pick-song");
-      if (btn) {
-        // Puede ser el botón que quedó del INPUT que v35 sustituyó por SELECT.
-        // Clonarlo es la forma segura de retirar todos sus listeners anteriores.
-        const limpio = btn.cloneNode(true);
-        btn.replaceWith(limpio);
-        btn = limpio;
-      } else {
-        btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "v3829-pick-song";
-        btn.innerHTML = "＋ Elegir canto";
-        input.insertAdjacentElement("afterend", btn);
+      let acciones = padre.querySelector(":scope > .v3843-song-actions");
+      if (!acciones) {
+        padre.querySelectorAll(":scope > .v3829-pick-song").forEach(b => b.remove());
+        acciones = document.createElement("div");
+        acciones.className = "v3843-song-actions";
+        input.insertAdjacentElement("afterend", acciones);
       }
+      acciones.innerHTML = `
+        <button type="button" class="v3829-pick-song">＋ Elegir canto</button>
+        <button type="button" class="v3843-clear-song" ${input.value ? "" : "hidden"}>Quitar</button>`;
 
-      btn.dataset.controlActual = "1";
-      input.dataset.v3829Picker = "1";
-      input.dataset.v3831Picker = "1";
-      btn.addEventListener("click", () => abrirSelectorCantoEsquema(input));
+      acciones.querySelector(".v3829-pick-song")?.addEventListener("click", () => abrirSelectorCantoEsquema(input));
+      acciones.querySelector(".v3843-clear-song")?.addEventListener("click", () => {
+        input.value = "";
+        input.dataset.idArchivoActual = "";
+        input.dataset.cantoActual = "";
+        input.dispatchEvent(new Event("input", {bubbles:true}));
+        input.dispatchEvent(new Event("change", {bubbles:true}));
+        mejorarCamposEsquema();
+      });
+      input.dataset.v3843Picker = "1";
     });
   }
 

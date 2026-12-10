@@ -1,4 +1,4 @@
-AppCorus V3.8.4.2
+AppCorus V3.8.4.4
 ==================
 
 Base: V3.8.2.8 UI/UX + V3.8.2.9 Cantoral inteligente, sobre la base funcional V3.8.2.6.
@@ -9,6 +9,11 @@ Dejar una experiencia más simple y preparada para crecer sin rehacer la navegac
 
 Cambios principales
 -------------------
+- V3.8.4.4 corrige el visor rápido de letras desde Esquemas en iPhone/iOS y otros móviles.
+- Las hojas del cantoral PDF ya no se incrustan con iframe: se renderizan directamente dentro de AppCorus con el mismo motor PDF.js del Cantoral.
+- En móvil se muestra la letra/hoja dentro del visor rápido, sin tarjeta de archivo ni botón “Abrir” obligatorio.
+- Se conserva “Abrir hoja completa” únicamente como alternativa.
+- Conserva la selección de cantos sin listas desplegables de V3.8.4.3.
 - Conserva la corrección V3.8.3.1: “Elegir canto” modifica el control visible al editar un esquema ya guardado.
 - Los cantos con varios momentos aparecen en cada momento correspondiente; ya no se toma solamente el primer momento.
 - Un canto del Cantoral puede guardarse en el esquema aunque no dependa de un archivo/carpeta de Google Drive.
@@ -26,19 +31,19 @@ Cambios principales
 
 Backend
 -------
-Esta versión conserva `backend/Codigo_AppCorus_V3.8.3.6_LISTO.gs` como referencia. V3.8.4.2 añade experiencia de frontend y no modifica la lógica del backend.
+Esta versión conserva `backend/Codigo_AppCorus_V3.8.3.6_LISTO.gs` como referencia. V3.8.4.4 añade experiencia de frontend y no modifica la lógica del backend.
 
 Actualización
 -------------
 1. Conserva una copia de tu versión publicada actual.
 2. Publica el contenido de este ZIP en el mismo repositorio/sitio de AppCorus.
-3. El backend no cambia en V3.8.4.2. Si ya tienes el backend de V3.8.3.6 publicado y funcionando, NO necesitas volver a desplegar Apps Script.
-4. Al publicar V3.8.4.2, version.json hará que los usuarios de una versión anterior reciban el aviso de nueva versión. El usuario decide cuándo pulsar “Actualizar ahora”. actualizar.html queda únicamente como recuperación manual si algún dispositivo conserva una caché anómala.
+3. El backend no cambia en V3.8.4.4. Si ya tienes el backend de V3.8.3.6 publicado y funcionando, NO necesitas volver a desplegar Apps Script.
+4. Al publicar V3.8.4.4, version.json hará que los usuarios de una versión anterior reciban el aviso de nueva versión. El usuario decide cuándo pulsar “Actualizar ahora”. actualizar.html queda únicamente como recuperación manual si algún dispositivo conserva una caché anómala.
 5. Prueba principal de esta corrección: abre un esquema ya guardado, pulsa “Elegir canto”, selecciona otro canto y confirma que el desplegable cambia antes de guardar. Después guarda, vuelve a abrir el esquema y verifica que conserva el canto nuevo. También valida un canto con varios momentos (por ejemplo Entrada y Salida) en ambos momentos.
 
 No se agregan columnas nuevas al Cantoral_App para las selecciones múltiples: se mantienen las columnas actuales y los valores se serializan de forma compatible con los registros anteriores.
 
-## Identidad visual V3.8.4.2
+## Identidad visual V3.8.4.4
 
 - Icono oficial circular sin texto, optimizado para PWA, iPhone y Android.
 - Borgoña principal: `#8A102D`.
@@ -49,24 +54,24 @@ No se agregan columnas nuevas al Cantoral_App para las selecciones múltiples: s
 - El dorado se usa como acento; las superficies se mantienen mayormente blancas/perla para no saturar.
 - Los colores litúrgicos semánticos (Adviento/Cuaresma, rojo, rosa, etc.) se conservan donde tienen significado funcional.
 
-## Homologación visual V3.8.4.2
+## Homologación visual V3.8.4.4
 - Se retiraron los azules residuales de botones, links, formularios, actualización, Afinador, administración y Cantoral.
 - El evento destacado de Inicio adopta borgoña con detalle dorado.
 - El oro refinado #D8BC6A ahora aparece como acento visible en bordes, estados activos, versión, actualización, chips y separadores.
 - Se mantienen sin cambios los colores litúrgicos con significado funcional.
 - El backend no cambia respecto de V3.8.3.6.
 
-### V3.8.4.2 · Evento destacado
+### V3.8.4.4 · Evento destacado
 El evento principal de Inicio usa una tarjeta marfil/dorada con acentos borgoña para contrastar con el encabezado, sin alterar los colores litúrgicos semánticos.
 
-## V3.8.4.2 · Pulido visual global
+## V3.8.4.4 · Pulido visual global
 - Elimina superficies azul-gris heredadas que seguían apareciendo en Esquemas, Biblioteca, administración, login, usuarios y Tesorería.
 - Rediseña el Afinador con superficie perla/marfil, acentos dorados, nota circular borgoña y medidor más limpio.
 - Conserva el rojo/amarillo/verde del medidor porque indican desafinación/afinación y no forman parte de la identidad cromática.
 - Conserva intactos los colores litúrgicos.
 - No requiere cambios funcionales de backend respecto de la versión anterior; el `.gs` incluido se conserva como referencia de la V3.8.3.6.
 
-## V3.8.4.2 · Inicio, Calendario y Biblioteca
+## V3.8.4.4 · Inicio, Calendario y Biblioteca
 
 ### Inicio inteligente
 - Conserva **Próximo evento** como tarjeta principal.
@@ -92,7 +97,7 @@ El evento principal de Inicio usa una tarjeta marfil/dorada con acentos borgoña
 Esta versión es de frontend/experiencia. **No requiere actualizar Apps Script** si el backend de la V3.8.3.6 ya está funcionando.
 
 
-## V3.8.4.2 · Entrenamiento con rutinas guiadas
+## V3.8.4.4 · Entrenamiento con rutinas guiadas
 
 - Rutina rápida de 5 minutos.
 - Rutina de hoy de 10 minutos (recomendada).
@@ -108,7 +113,7 @@ Esta versión es de frontend/experiencia. **No requiere actualizar Apps Script**
 
 Esta mejora es de frontend y no requiere cambios en Apps Script/backend.
 
-## Ajustes finales V3.8.4.2 · Audio, diagramas y círculos armónicos
+## Ajustes finales V3.8.4.4 · Audio, diagramas y círculos armónicos
 - Entrenamiento sin tonos MIDI/osciladores: usa muestras WAV locales de piano y palmas.
 - Más ejercicios de vocalización, ritmo, pulso, oído, respiración y dicción.
 - Botón de reproducción reforzado visualmente.
@@ -123,7 +128,7 @@ Esta mejora es de frontend y no requiere cambios en Apps Script/backend.
 - La PWA cachea los archivos de audio de entrenamiento para práctica sin conexión.
 
 
-## V3.8.4.2 · Entrenamiento didáctico
+## V3.8.4.4 · Entrenamiento didáctico
 - Cada ejercicio explica objetivo, notas o patrón, pasos, qué escuchar y cómo practicar.
 - Las rutinas guiadas muestran instrucciones musicales antes del temporizador.
 - Oído indica las notas concretas del ejemplo (p. ej. Do → Mi).
@@ -132,7 +137,7 @@ Esta mejora es de frontend y no requiere cambios en Apps Script/backend.
 - El audio acompaña la explicación; no sustituye las instrucciones.
 
 
-## V3.8.4.2 · Visor rápido de letras y separación de módulos
+## V3.8.4.4 · Visor rápido de letras y separación de módulos
 
 - Desde Esquemas, tocar un canto ya no navega a Biblioteca.
 - La letra se abre en un visor rápido superpuesto al esquema actual.
@@ -141,3 +146,12 @@ Esta mejora es de frontend y no requiere cambios en Apps Script/backend.
 - Los archivos de Drive vinculados se previsualizan sin cambiar de módulo.
 - Biblioteca conserva su estado de manera independiente y ya no queda mezclada con la lectura iniciada desde Esquemas.
 - Sin cambios de backend.
+
+
+## V3.8.4.4 · Captura de esquemas sin desplegables
+- Se retiraron las listas desplegables de cantos en Nuevo esquema y Editar esquema.
+- También se retiraron en Nueva actividad → Esquema.
+- Cada momento muestra un campo de solo lectura y el botón `＋ Elegir canto`.
+- `Elegir canto` abre el buscador inteligente del Cantoral con sugerencias por tiempo/momento y búsqueda global.
+- Se añadió `Quitar` para dejar un momento sin canto.
+- Se conserva la referencia del canto al guardar y los cantos existentes al editar.

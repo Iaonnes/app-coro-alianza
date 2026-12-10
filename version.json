@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.4.2",
-  "revision": "3.8.4.2",
+  "version": "V3.8.4.4",
+  "revision": "3.8.4.4",
   "fecha": "2026-12-10",
-  "descripcion": "Separa Esquemas y Biblioteca: los cantos del esquema abren un visor rápido de letra u hoja sin navegar al Cantoral, conservando el estado y la posición del esquema. Mantiene entrenamiento didáctico, audio de dicción, piano/palmas, diagramas y círculos armónicos."
+  "descripcion": "Corrige el visor rápido de letras desde Esquemas en móviles: las páginas del cantoral PDF se renderizan dentro de AppCorus con PDF.js en lugar de depender del visor PDF del navegador. Conserva selección de cantos sin desplegables, separación Esquemas/Biblioteca y entrenamiento didáctico."
 }
