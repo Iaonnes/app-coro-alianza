@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.4.9
+// APPCORUS BOOT · V3.8.5.0
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.4.9";
+    const revision = "3.8.5.0";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -25,7 +25,7 @@
     asegurarCss("appCorusStyleUIUX", "./css/uiux-3828.css");
     asegurarCss("appCorusStyleUX3830", "./css/ux-3830.css");
     asegurarCss("appCorusStyleReina", "./css/theme-reina.css");
-    asegurarCss("appCorusStyleExperience3849", "./css/experience-3849.css");
+    asegurarCss("appCorusStyleExperience3850", "./css/experience-3850.css");
 
     const script = document.createElement("script");
     script.src = "./js/app.js?v=" + encodeURIComponent(revision);
@@ -38,12 +38,12 @@
             ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
             ux.onload = () => {
                 const experience = document.createElement("script");
-                experience.src = "./js/experience-3849.js?v=" + encodeURIComponent(revision);
+                experience.src = "./js/experience-3850.js?v=" + encodeURIComponent(revision);
                 experience.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.4.9.");
+                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.5.0.");
                 document.body.appendChild(experience);
             };
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.4.9.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.5.0.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {
@@ -52,7 +52,7 @@
             ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
             ux.onload = () => {
                 const experience = document.createElement("script");
-                experience.src = "./js/experience-3849.js?v=" + encodeURIComponent(revision);
+                experience.src = "./js/experience-3850.js?v=" + encodeURIComponent(revision);
                 document.body.appendChild(experience);
             };
             document.body.appendChild(ux);
@@ -63,8 +63,8 @@
     script.onerror = () => {
         console.error("❌ No se pudo cargar app.js");
         const aviso = document.createElement("div");
-        aviso.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:#FBF9F9;font-family:system-ui";
-        aviso.innerHTML = '<div style="max-width:430px;background:white;padding:24px;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.12);text-align:center"><h2>No fue posible iniciar AppCorus</h2><p>Revisa tu conexión y vuelve a intentarlo.</p><button style="border:0;border-radius:12px;background:#8A102D;color:white;padding:12px 18px;font-weight:800" onclick="location.reload()">Reintentar</button></div>';
+        aviso.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:#FFFDF8;font-family:system-ui";
+        aviso.innerHTML = '<div style="max-width:430px;background:white;padding:24px;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.12);text-align:center"><h2>No fue posible iniciar AppCorus</h2><p>Revisa tu conexión y vuelve a intentarlo.</p><button style="border:0;border-radius:12px;background:#D70000;color:white;padding:12px 18px;font-weight:800" onclick="location.reload()">Reintentar</button></div>';
         document.body.appendChild(aviso);
     };
 

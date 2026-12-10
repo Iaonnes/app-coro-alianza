@@ -1191,7 +1191,7 @@ async function manejarIdentidadGoogleNuevoCoro(
             "Validando cuenta de Google...";
 
         estado.style.color =
-            "#74686C";
+            "#756969";
 
     }
 
@@ -14454,7 +14454,7 @@ function v35InyectarEstilosActualizacionCantos() {
             flex-wrap:wrap;
             margin:10px 0 14px;
             padding:10px 12px;
-            border:1px solid #E7DCDD;
+            border:1px solid #EADADA;
             border-radius:12px;
             background:#FFFDF5;
         }
@@ -14462,7 +14462,7 @@ function v35InyectarEstilosActualizacionCantos() {
         .v35-cantos-estado {
             flex:1 1 180px;
             min-width:0;
-            color:#74686C;
+            color:#756969;
             font-size:.82rem;
             line-height:1.35;
         }
@@ -14476,22 +14476,22 @@ function v35InyectarEstilosActualizacionCantos() {
         }
 
         .v35-cantos-estado.cargando {
-            color:#6E0B22;
+            color:#A90000;
         }
 
         .v35-btn-actualizar-cantos {
             appearance:none;
-            border:1px solid #D8BC6A;
+            border:1px solid #D8B44A;
             border-radius:999px;
             background:#ffffff;
-            color:#6E0B22;
+            color:#A90000;
             min-height:38px;
             padding:8px 14px;
             font:inherit;
             font-size:.84rem;
             font-weight:700;
             cursor:pointer;
-            box-shadow:0 3px 10px rgba(101,13,43,.08);
+            box-shadow:0 3px 10px rgba(169,0,0,.08);
             transition:
                 background-color .18s ease,
                 border-color .18s ease,
@@ -14500,8 +14500,8 @@ function v35InyectarEstilosActualizacionCantos() {
         }
 
         .v35-btn-actualizar-cantos:hover:not(:disabled) {
-            background:#FDF1F3;
-            border-color:#E4C978;
+            background:#FFF4F4;
+            border-color:#F0D77C;
             transform:translateY(-1px);
         }
 
@@ -17120,7 +17120,7 @@ function mostrarControlNotificacionesAppCorus() {
 
             <strong style="
                 display:block;
-                color:#6E0B22;
+                color:#A90000;
                 margin-bottom:4px;
             ">
                 🔔 Notificaciones AppCorus
@@ -17146,7 +17146,7 @@ function mostrarControlNotificacionesAppCorus() {
             style="
                 border:none;
                 border-radius:999px;
-                background:#8A102D;
+                background:#D70000;
                 color:#ffffff;
                 padding:10px 16px;
                 font-weight:700;
@@ -17213,7 +17213,7 @@ function actualizarEstadoNotificacionesAppCorus() {
         false;
 
     boton.style.background =
-        "#8A102D";
+        "#D70000";
 
 
     if (
@@ -22026,20 +22026,20 @@ function appCorusCantoralV3811InyectarEstilos() {
     style.textContent = `
         .appcorus-cantoral-admin-v3811{max-width:980px;margin:0 auto;padding:4px 0 28px}
         .appcorus-cantoral-admin-v3811 .v3811-admin-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-        .appcorus-cantoral-admin-v3811 .v3811-admin-top h2{margin:6px 0 4px;font-size:clamp(1.55rem,3vw,2rem);color:#8A102D}
+        .appcorus-cantoral-admin-v3811 .v3811-admin-top h2{margin:6px 0 4px;font-size:clamp(1.55rem,3vw,2rem);color:#D70000}
         .appcorus-cantoral-admin-v3811 .v3811-admin-top p{margin:0;color:#756A6D;line-height:1.45}
         .v3811-admin-nav{display:flex;gap:8px;flex-wrap:wrap}
-        .v3811-btn{min-height:44px;border-radius:12px;border:1px solid #DCCFD2;background:#fff;color:#8A102D;padding:10px 14px;font-weight:700;cursor:pointer}
-        .v3811-btn:hover{background:#FFF9FA}.v3811-btn.primary{background:#8A102D;color:#fff;border-color:#8A102D}.v3811-btn.danger{background:#fff3f3;color:#b42318;border-color:#f6b7b2}
-        .v3811-form-card{background:#fff;border:1px solid #E7DCDD;border-radius:20px;padding:22px;box-shadow:0 12px 30px rgba(38,71,110,.08);margin-bottom:16px}
-        .v3811-form-card h3{margin:0 0 4px;color:#8A102D;font-size:1.08rem}.v3811-form-card>p{margin:0 0 18px;color:#83767A;font-size:.92rem}
+        .v3811-btn{min-height:44px;border-radius:12px;border:1px solid #E4CFCF;background:#fff;color:#D70000;padding:10px 14px;font-weight:700;cursor:pointer}
+        .v3811-btn:hover{background:#FFFAFA}.v3811-btn.primary{background:#D70000;color:#fff;border-color:#D70000}.v3811-btn.danger{background:#fff3f3;color:#b42318;border-color:#f6b7b2}
+        .v3811-form-card{background:#fff;border:1px solid #EADADA;border-radius:20px;padding:22px;box-shadow:0 12px 30px rgba(38,71,110,.08);margin-bottom:16px}
+        .v3811-form-card h3{margin:0 0 4px;color:#D70000;font-size:1.08rem}.v3811-form-card>p{margin:0 0 18px;color:#83767A;font-size:.92rem}
         .v3811-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.v3811-form-grid.one{grid-template-columns:1fr}
         .v3811-field{display:flex;flex-direction:column;gap:7px}.v3811-field>span{font-weight:750;color:#344054}.v3811-field b{font-size:.72rem;color:#b42318;margin-left:5px}.v3811-field em{font-size:.75rem;color:#756A6D;font-style:normal;margin-left:5px}
-        .v3811-field input,.v3811-field select,.v3811-field textarea{width:100%;box-sizing:border-box;border:1px solid #DCCFD2;border-radius:12px;background:#fff;padding:12px 13px;font:inherit;color:#1f2937;outline:none;transition:border-color .15s,box-shadow .15s}
+        .v3811-field input,.v3811-field select,.v3811-field textarea{width:100%;box-sizing:border-box;border:1px solid #E4CFCF;border-radius:12px;background:#fff;padding:12px 13px;font:inherit;color:#1f2937;outline:none;transition:border-color .15s,box-shadow .15s}
         .v3811-field textarea{min-height:300px;resize:vertical;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-        .v3811-field input:focus,.v3811-field select:focus,.v3811-field textarea:focus{border-color:#8A102D;box-shadow:0 0 0 3px rgba(101,13,43,.13)}
+        .v3811-field input:focus,.v3811-field select:focus,.v3811-field textarea:focus{border-color:#D70000;box-shadow:0 0 0 3px rgba(169,0,0,.13)}
         .v3811-field small{color:#756A6D}.v3811-field small.admin-canto-error{color:#b42318;min-height:1em}
-        .v3811-code-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:#FFF9FA;border:1px solid #E7DCDD}.v3811-code-card span{color:#756A6D}.v3811-code-card strong{color:#8A102D;font-size:1.05rem}
+        .v3811-code-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:#FFFAFA;border:1px solid #EADADA}.v3811-code-card span{color:#756A6D}.v3811-code-card strong{color:#D70000;font-size:1.05rem}
         .v3811-form-actions{position:sticky;bottom:74px;z-index:8;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:13px 0 0;margin-top:18px;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 24%)}
         .v3811-success{padding:14px 16px;border-radius:14px;background:#ecfdf3;border:1px solid #abefc6;color:#067647;margin:14px 0}.v3811-success strong{display:block;margin-bottom:3px}
         .cantoral-acciones-canto .v3811-btn{min-height:38px;padding:8px 12px}
@@ -22979,7 +22979,7 @@ console.log("✅ AppCorus V3.8.1.3 - históricos editables, impresión de una ho
 //   históricos, correcciones históricas y cantos visibles del coro.
 // ======================================================
 
-const APPCORUS_CANTORAL_COLOR_DEFAULT_V3814 = "#8A102D";
+const APPCORUS_CANTORAL_COLOR_DEFAULT_V3814 = "#D70000";
 const APPCORUS_CANTORAL_LOGO_DEFAULT_V3814 = "assets/logoAppCorusSimbolo.png";
 
 let appCorusCantoralIdentidadCacheV3814 = new Map();
@@ -23017,11 +23017,11 @@ function appCorusCantoralV3814InyectarEstilos() {
             gap:16px;
             margin:0 0 16px;
             padding:16px 18px;
-            border:1px solid #E7DCDD;
+            border:1px solid #EADADA;
             border-left:6px solid var(--v3814-accent);
             border-radius:18px;
             background:#fff;
-            box-shadow:0 8px 24px rgba(101,13,43,.06)
+            box-shadow:0 8px 24px rgba(169,0,0,.06)
         }
         .v3814-identidad-cantoral img{
             width:74px;
@@ -23032,8 +23032,8 @@ function appCorusCantoralV3814InyectarEstilos() {
             border:1px solid #e3e9ef;
             padding:6px
         }
-        .v3814-identidad-cantoral h3{margin:0 0 4px;font-size:20px;color:#6E0B22}
-        .v3814-identidad-cantoral p{margin:0;color:#796D71;font-size:14px}
+        .v3814-identidad-cantoral h3{margin:0 0 4px;font-size:20px;color:#A90000}
+        .v3814-identidad-cantoral p{margin:0;color:#766B6B;font-size:14px}
         .v3814-canto-row{
             display:grid;
             grid-template-columns:minmax(0,1fr) auto;
@@ -23042,7 +23042,7 @@ function appCorusCantoralV3814InyectarEstilos() {
             width:100%;
             margin:0 0 9px;
             padding:0;
-            border:1px solid #E7DCDD;
+            border:1px solid #EADADA;
             border-radius:16px;
             background:#fff;
             overflow:hidden
@@ -23072,7 +23072,7 @@ function appCorusCantoralV3814InyectarEstilos() {
             border:1px solid #cfdbe5;
             border-radius:10px;
             background:#fff;
-            color:#8A102D;
+            color:#D70000;
             font-weight:700;
             cursor:pointer;
             white-space:nowrap
@@ -23085,13 +23085,13 @@ function appCorusCantoralV3814InyectarEstilos() {
             gap:18px
         }
         .v3814-identidad-card{
-            border:1px solid #E7DCDD;
+            border:1px solid #EADADA;
             border-radius:20px;
             padding:20px;
             background:#fff
         }
-        .v3814-identidad-card h3{margin:0 0 6px;color:#6E0B22}
-        .v3814-identidad-card p{margin:0 0 16px;color:#7A6E72;line-height:1.45}
+        .v3814-identidad-card h3{margin:0 0 6px;color:#A90000}
+        .v3814-identidad-card p{margin:0 0 16px;color:#766B6B;line-height:1.45}
         .v3814-identidad-grid{
             display:grid;
             grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);
@@ -23120,11 +23120,11 @@ function appCorusCantoralV3814InyectarEstilos() {
             border-top:12px solid var(--v3814-preview);
             border-radius:10px;
             background:#fff;
-            box-shadow:0 10px 25px rgba(101,13,43,.08)
+            box-shadow:0 10px 25px rgba(169,0,0,.08)
         }
         .v3814-portada-preview img{width:145px;height:145px;object-fit:contain;margin-bottom:20px}
-        .v3814-portada-preview h2{margin:0 0 8px;color:#6E0B22;font-size:30px}
-        .v3814-portada-preview strong{color:#6E0B22}
+        .v3814-portada-preview h2{margin:0 0 8px;color:#A90000;font-size:30px}
+        .v3814-portada-preview strong{color:#A90000}
         .v3814-identidad-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
         .v3814-identidad-file{
             display:block;
@@ -23136,7 +23136,7 @@ function appCorusCantoralV3814InyectarEstilos() {
         }
         .v3814-color-row{display:flex;align-items:center;gap:12px}
         .v3814-color-row input[type=color]{width:64px;height:48px;padding:3px;border:1px solid #ccd8e2;border-radius:12px;background:#fff}
-        .v3814-generando{font-weight:700;color:#8A102D}
+        .v3814-generando{font-weight:700;color:#D70000}
         @media(max-width:720px){
             .v3814-identidad-cantoral{align-items:flex-start}
             .v3814-identidad-cantoral img{width:60px;height:60px}
@@ -25035,7 +25035,7 @@ appCorusCantoralImprimirCompleto = async function() {
         <head>
             <meta charset="utf-8">
             <title>Generando Cantoral...</title>
-            <style>body{font-family:Arial,sans-serif;padding:40px;text-align:center;color:#8A102D;background:#f6f9fc}strong{display:block;font-size:22px;margin-bottom:10px}p{color:#7A6E72}</style>
+            <style>body{font-family:Arial,sans-serif;padding:40px;text-align:center;color:#D70000;background:#f6f9fc}strong{display:block;font-size:22px;margin-bottom:10px}p{color:#766B6B}</style>
         </head>
         <body><strong>Generando Cantoral completo…</strong><p>Integrando históricos y cantos de este coro.</p></body>
         </html>
@@ -25567,12 +25567,12 @@ function appCorusV3816InyectarEstilos() {
         }
         .v3816-admin-intro h3{
             margin:0 0 5px;
-            color:#6E0B22;
+            color:#A90000;
             font-size:20px
         }
         .v3816-admin-intro p{
             margin:0;
-            color:#7A6E72;
+            color:#766B6B;
             line-height:1.45
         }
         .v3816-admin-sections{
@@ -25604,7 +25604,7 @@ function appCorusV3816InyectarEstilos() {
         }
         .v3816-admin-section-head h3{
             margin:0 0 3px;
-            color:#6E0B22;
+            color:#A90000;
             font-size:17px
         }
         .v3816-admin-section-head p{
@@ -25628,7 +25628,7 @@ function appCorusV3816InyectarEstilos() {
         }
         .v3816-admin-cards .admin-card:hover{
             border-color:#D8BFC7;
-            box-shadow:0 7px 18px rgba(101,13,43,.08)
+            box-shadow:0 7px 18px rgba(169,0,0,.08)
         }
         .v3816-config-card{
             border-color:#D8BFC7!important;
@@ -25667,8 +25667,8 @@ function appCorusV3816InyectarEstilos() {
             font:inherit
         }
         .v3816-config-input:focus{
-            outline:3px solid rgba(101,13,43,.12);
-            border-color:#8A102D
+            outline:3px solid rgba(169,0,0,.12);
+            border-color:#D70000
         }
         .v3816-logo-box{
             display:grid;
@@ -27028,7 +27028,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION=String(window.APPCORUS_REVISION || "3.8.4.9");
+  const VERSION=String(window.APPCORUS_REVISION || "3.8.5.0");
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27198,7 +27198,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = String(window.APPCORUS_REVISION || "3.8.4.9");
+  const VERSION = String(window.APPCORUS_REVISION || "3.8.5.0");
 
   const normalizar = texto => String(texto || "")
     .normalize("NFD")

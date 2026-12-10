@@ -1,71 +1,75 @@
 /* =========================================================
-   APPCORUS V3.8.4.3 · IDENTIDAD REINA DE LOS MÁRTIRES
-   Paleta oficial: borgoña, perla/marfil y oro refinado.
+   APPCORUS V3.8.5.0 · IDENTIDAD REINA DE LOS MÁRTIRES
+   Paleta oficial: rojo vivo, perla/marfil y oro refinado.
    Capa visual; conserva la lógica funcional existente.
    ========================================================= */
 
 :root{
-  --reina-borgona:#8A102D;
-  --reina-borgona-oscuro:#6E0B22;
-  --reina-borgona-suave:#8A2345;
+  --reina-rojo:#D70000;
+  --reina-rojo-oscuro:#A90000;
+  --reina-rojo-secundario:#BF0000;
+  /* Alias conservados para no romper capas anteriores */
+  --reina-borgona:var(--reina-rojo);
+  --reina-borgona-oscuro:var(--reina-rojo-oscuro);
+  --reina-borgona-suave:#E12B2B;
   --reina-perla:#FFFFFF;
-  --reina-marfil:#F9F8F9;
+  --reina-marfil:#FFFDF8;
   --reina-marfil-calido:#F5F0EC;
-  --reina-oro:#D8BC6A;
-  --reina-oro-claro:#E4C978;
-  --reina-texto:#3A2A2C;
-  --reina-texto-sec:#74686C;
-  --reina-borde:#E7DCDD;
-  --reina-sombra:0 12px 34px rgba(74,7,32,.10);
-  --reina-sombra-suave:0 5px 16px rgba(74,7,32,.07);
+  --reina-oro:#D8B44A;
+  --reina-oro-claro:#F0D77C;
+  --reina-texto:#33292A;
+  --reina-texto-sec:#756969;
+  --reina-borde:#EADADA;
+  --reina-sombra:0 12px 34px rgba(169,0,0,.10);
+  --reina-sombra-suave:0 5px 16px rgba(169,0,0,.07);
 
   --ac-primary:var(--reina-borgona);
   --ac-primary-700:var(--reina-borgona-oscuro);
   --ac-primary-900:var(--reina-borgona-oscuro);
   --ac-accent:var(--reina-oro);
-  --ac-bg:#FBF9F9;
+  --ac-bg:#FFFDF8;
   --ac-bg-soft:var(--reina-marfil);
   --ac-surface:var(--reina-perla);
-  --ac-surface-soft:#FCFAFA;
+  --ac-surface-soft:#FFFBF8;
   --ac-border:var(--reina-borde);
-  --ac-border-strong:#D9C7CB;
+  --ac-border-strong:#E0C4C4;
   --ac-text:var(--reina-texto);
   --ac-muted:var(--reina-texto-sec);
   --ac-muted-2:#92868A;
   --ac-shadow-sm:var(--reina-sombra-suave);
   --ac-shadow-md:var(--reina-sombra);
-  --ac-shadow-lg:0 24px 64px rgba(74,7,32,.15);
+  --ac-shadow-lg:0 24px 64px rgba(169,0,0,.15);
 
   --app-primary:var(--reina-borgona);
-  --app-primary-2:#A61A3A;
-  --app-bg:#FBF9F9;
+  --app-primary-2:#BF0000;
+  --app-bg:#FFFDF8;
   --app-surface:#FFFFFF;
   --app-text:var(--reina-texto);
   --app-muted:var(--reina-texto-sec);
   --app-border:var(--reina-borde);
-  --app-shadow:0 10px 24px rgba(74,7,32,.08);
+  --app-shadow:0 10px 24px rgba(169,0,0,.08);
 }
 
-html{background:#FBF9F9!important}
+html{background:#FFFDF8!important}
 body{
   background:
     radial-gradient(circle at 12% -7%,rgba(212,182,107,.12),transparent 27rem),
-    radial-gradient(circle at 92% 0%,rgba(101,13,43,.055),transparent 24rem),
-    linear-gradient(180deg,#FFFFFF 0%,#FBF9F9 44%,#F9F8F9 100%)!important;
+    radial-gradient(circle at 92% 0%,rgba(169,0,0,.055),transparent 24rem),
+    linear-gradient(180deg,#FFFFFF 0%,#FFFDF8 44%,#FFFDF8 100%)!important;
   color:var(--reina-texto)!important;
 }
 
-::selection{background:rgba(101,13,43,.16)!important}
+::selection{background:rgba(169,0,0,.16)!important}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
-  outline-color:rgba(101,13,43,.25)!important;
+  outline-color:rgba(169,0,0,.25)!important;
 }
 
 /* Brand header */
 .app-header,header.app-header{
   background:
     radial-gradient(circle at 16% 5%,rgba(255,255,255,.12),transparent 23rem),
-    linear-gradient(118deg,var(--reina-borgona-oscuro) 0%,var(--reina-borgona) 58%,#A61A3A 100%)!important;
-  box-shadow:0 10px 34px rgba(74,7,32,.22)!important;
+    linear-gradient(118deg,var(--reina-borgona-oscuro) 0%,var(--reina-borgona) 58%,#BF0000 100%)!important;
+  box-shadow:0 10px 34px rgba(169,0,0,.22)!important;
   border-bottom:1px solid rgba(212,182,107,.42)!important;
 }
 .header-logo-box{
@@ -100,10 +104,10 @@ h1,h2,h3,.admin-card strong,.tes-topbar-title h2,.inicio-sin-eventos h2{
 .admin-btn-guardar,.admin-nuevo-evento,.appcorus-v38-primary,.cantoral-btn-agregar,
 .tes-primary,.appcorus-v3819-main-action,.v3829-primary,.btn-ver-calendario,
 button.btn-primario,.btn-primary{
-  background:linear-gradient(135deg,var(--reina-borgona),#A61A3A)!important;
+  background:linear-gradient(135deg,var(--reina-borgona),#BF0000)!important;
   border-color:var(--reina-borgona)!important;
   color:#fff!important;
-  box-shadow:0 7px 17px rgba(101,13,43,.18)!important;
+  box-shadow:0 7px 17px rgba(169,0,0,.18)!important;
 }
 .admin-btn-guardar:hover,.admin-nuevo-evento:hover,.appcorus-v38-primary:hover,.cantoral-btn-agregar:hover,
 .tes-primary:hover,.appcorus-v3819-main-action:hover,.v3829-primary:hover,.btn-ver-calendario:hover{
@@ -120,20 +124,20 @@ button.btn-primario,.btn-primary{
 }
 .v3829-add:hover,.v3829-pick-song:hover,.v3830-inline-add:hover,.v3830-filter-toggle.activo{
   background:#FCF3D8!important;
-  border-color:#E4C978!important;
+  border-color:#F0D77C!important;
   color:var(--reina-borgona-oscuro)!important;
 }
 
 /* Bottom navigation */
 .bottom-nav{
-  border-color:#E9DDE0!important;
+  border-color:#ECDDDF!important;
   background:rgba(255,255,255,.96)!important;
-  box-shadow:0 -10px 30px rgba(74,7,32,.08)!important;
+  box-shadow:0 -10px 30px rgba(169,0,0,.08)!important;
 }
-.bottom-nav .nav-item{color:#725E65!important}
-.bottom-nav .nav-item:hover{background:#FBF5F7!important;color:var(--reina-borgona)!important}
+.bottom-nav .nav-item{color:#705F5F!important}
+.bottom-nav .nav-item:hover{background:#FFF8F8!important;color:var(--reina-borgona)!important}
 .bottom-nav .nav-item.activo{
-  background:#FBECEF!important;
+  background:#FFF0F0!important;
   color:var(--reina-borgona)!important;
 }
 .bottom-nav .nav-item.activo .nav-icon{stroke:var(--reina-borgona)!important}
@@ -142,87 +146,87 @@ button.btn-primario,.btn-primary{
 .appcorus-v38-login-overlay{
   background:
     radial-gradient(circle at 18% 10%,rgba(212,182,107,.12),transparent 22rem),
-    linear-gradient(160deg,#FFFEFD,#F8F4F4)!important;
+    linear-gradient(160deg,#FFFEFD,#FFF7F7)!important;
 }
 .appcorus-v38-login-card,.appcorus-v3819-login-card{
   border:1px solid var(--reina-borde)!important;
-  box-shadow:0 24px 70px rgba(74,7,32,.15)!important;
+  box-shadow:0 24px 70px rgba(169,0,0,.15)!important;
 }
 .appcorus-v38-login-brand img{border-radius:50%!important}
 .appcorus-v38-login-brand h1{color:var(--reina-borgona)!important}
-.appcorus-v38-tabs,.appcorus-v3819-tabs{background:#F5EFF1!important}
+.appcorus-v38-tabs,.appcorus-v3819-tabs{background:#FFF6F6!important}
 .appcorus-v38-tabs button.activo,.appcorus-v3819-tabs button.activo,
 .appcorus-v38-tabs button[aria-selected="true"],.appcorus-v3819-tabs button[aria-selected="true"]{
-  background:#fff!important;color:var(--reina-borgona)!important;box-shadow:0 4px 13px rgba(74,7,32,.09)!important;
+  background:#fff!important;color:var(--reina-borgona)!important;box-shadow:0 4px 13px rgba(169,0,0,.09)!important;
 }
 .appcorus-v38-recordar input{accent-color:var(--reina-borgona)!important}
 
 /* Cards / icons */
 .admin-card-icono,.tes-action-icon,.cantoral-selector-icono,.appcorus-v38-session-user>span,.v3818-user-avatar{
-  background:#FBECEF!important;
+  background:#FFF0F0!important;
   color:var(--reina-borgona)!important;
 }
-.admin-avatar{background:linear-gradient(135deg,#FBECEF,#FFF8EB)!important;color:var(--reina-borgona)!important}
+.admin-avatar{background:linear-gradient(135deg,#FFF0F0,#FFF8EB)!important;color:var(--reina-borgona)!important}
 
 /* Forms */
 input,select,textarea{
-  border-color:#DCCFD2!important;
+  border-color:#E4CFCF!important;
 }
 input:focus,select:focus,textarea:focus{
   border-color:var(--reina-borgona)!important;
-  box-shadow:0 0 0 3px rgba(101,13,43,.09)!important;
+  box-shadow:0 0 0 3px rgba(169,0,0,.09)!important;
 }
 
 /* Calendar */
 .calendar-day.hoy,.calendar-day.today{box-shadow:inset 0 0 0 2px var(--reina-borgona)!important}
-.calendar-day:hover{border-color:#D6BFC6!important;background:#FFF9FA!important}
+.calendar-day:hover{border-color:#E3BDBD!important;background:#FFFAFA!important}
 
 /* Cantoral / Biblioteca */
 .biblioteca-tab.activo{
   color:var(--reina-borgona)!important;
   border-color:var(--reina-borgona)!important;
-  background:#FBECEF!important;
+  background:#FFF0F0!important;
 }
 .cantoral-selector-icono{background:#FFF7E8!important}
-.cantoral-btn-agregar{background:linear-gradient(135deg,var(--reina-borgona),#A61A3A)!important}
-.admin-canto-codigo{background:#FEF8F6!important;border-color:#E7DADD!important}
+.cantoral-btn-agregar{background:linear-gradient(135deg,var(--reina-borgona),#BF0000)!important}
+.admin-canto-codigo{background:#FFF8F6!important;border-color:#EBD8D8!important}
 .admin-canto-codigo strong{color:var(--reina-borgona)!important}
-.admin-canto-campo b{background:#FBECEF!important;color:var(--reina-borgona)!important}
+.admin-canto-campo b{background:#FFF0F0!important;color:var(--reina-borgona)!important}
 
 /* Smart song picker V3.8.2.9+ */
 .v3829-chip{
-  border-color:#DFC9CF!important;background:#FDF1F3!important;color:var(--reina-borgona-oscuro)!important;
+  border-color:#E9C8C8!important;background:#FFF4F4!important;color:var(--reina-borgona-oscuro)!important;
 }
-.v3829-chip button{background:#F0DDE3!important;color:var(--reina-borgona)!important}
-.v3829-modal-backdrop{background:rgba(39,12,22,.58)!important}
-.v3829-modal{border:1px solid #E6D9DC!important;box-shadow:0 24px 70px rgba(35,7,17,.28)!important}
-.v3829-modal-head{border-color:#EADFE2!important}
+.v3829-chip button{background:#FFE3E3!important;color:var(--reina-borgona)!important}
+.v3829-modal-backdrop{background:rgba(120,0,0,.58)!important}
+.v3829-modal{border:1px solid #ECDADA!important;box-shadow:0 24px 70px rgba(120,0,0,.28)!important}
+.v3829-modal-head{border-color:#F0DEDE!important}
 .v3829-modal-head h3{color:var(--reina-borgona-oscuro)!important}
 .v3829-eyebrow{color:var(--reina-borgona)!important}
-.v3829-modal-close{background:#F7EFF1!important;color:var(--reina-borgona)!important}
-.v3829-option{border-color:#E3D5D8!important;color:var(--reina-texto)!important}
-.v3829-option.selected{border-color:var(--reina-borgona)!important;background:#F9EDF0!important;color:var(--reina-borgona)!important}
+.v3829-modal-close{background:#FFF4F4!important;color:var(--reina-borgona)!important}
+.v3829-option{border-color:#EAD3D3!important;color:var(--reina-texto)!important}
+.v3829-option.selected{border-color:var(--reina-borgona)!important;background:#FFF2F2!important;color:var(--reina-borgona)!important}
 .v3829-option.selected b{background:var(--reina-borgona)!important}
-.v3829-secondary{background:#F4EEF0!important;color:var(--reina-borgona-oscuro)!important}
-.v3829-song-search{border-color:#DCCFD2!important;box-shadow:0 4px 14px rgba(74,7,32,.05)!important}
-.v3829-song-context>div{background:#FBF7F8!important;border-color:#E8DDE0!important}
+.v3829-secondary{background:#FFF6F6!important;color:var(--reina-borgona-oscuro)!important}
+.v3829-song-search{border-color:#E4CFCF!important;box-shadow:0 4px 14px rgba(169,0,0,.05)!important}
+.v3829-song-context>div{background:#FFF8F8!important;border-color:#EEDDDD!important}
 .v3829-song-context strong{color:var(--reina-borgona-oscuro)!important}
 .v3829-song-context button{border-color:var(--reina-oro)!important;color:var(--reina-borgona)!important;background:#FFFDF5!important}
-.v3829-song-row{border-color:#E8DDE0!important}
-.v3829-song-row:hover{border-color:#D2ABB7!important;background:#FFF9FA!important}
+.v3829-song-row{border-color:#EEDDDD!important}
+.v3829-song-row:hover{border-color:#E1AAAA!important;background:#FFFAFA!important}
 .v3829-song-row strong{color:var(--reina-borgona-oscuro)!important}
-.v3829-song-row b{color:var(--reina-borgona)!important;background:#FBECEF!important}
+.v3829-song-row b{color:var(--reina-borgona)!important;background:#FFF0F0!important}
 
 /* UX 3.8.3 */
 .v3830-filter-toggle span{background:var(--reina-borgona)!important}
-.v3830-admin-intro{border-color:#E8DDE0!important;background:linear-gradient(135deg,#FFFDFD,#FAF5F6)!important}
+.v3830-admin-intro{border-color:#EEDDDD!important;background:linear-gradient(135deg,#FFFDFD,#FFF7F7)!important}
 .v3830-admin-intro span{color:var(--reina-borgona)!important}
 .v3830-admin-intro strong{color:var(--reina-borgona-oscuro)!important}
 
 /* Tesorería */
 .tes-topbar-title h2{color:var(--reina-borgona-oscuro)!important}
-.tes-kpi-principal{background:linear-gradient(135deg,#FDF1F3,#FFFDF5)!important}
-.tes-action-icon{background:#FBECEF!important}
+.tes-kpi-principal{background:linear-gradient(135deg,#FFF4F4,#FFFDF5)!important}
+.tes-action-icon{background:#FFF0F0!important}
 .tes-spinner{border-color:#EADDE1!important;border-top-color:var(--reina-borgona)!important}
 .tes-toast{background:var(--reina-borgona-oscuro)!important}
 
@@ -239,9 +243,9 @@ input:focus,select:focus,textarea:focus{
    ========================================================= */
 
 :root{
-  --reina-oro-fuerte:#E4C978;
+  --reina-oro-fuerte:#F0D77C;
   --reina-oro-suave:#FCF3D8;
-  --reina-borgona-glow:rgba(101,13,43,.12);
+  --reina-borgona-glow:rgba(169,0,0,.12);
   --reina-oro-glow:rgba(212,182,107,.24);
 }
 
@@ -265,16 +269,16 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 /* Inicio: evento destacado ya no usa azul */
 .evento-destacado{
   border-left:0!important;
-  border:1px solid #E7DCDD!important;
+  border:1px solid #EADADA!important;
   background:#fff!important;
 }
 .evento-destacado-superior{
   position:relative!important;
   background:
     radial-gradient(circle at 88% 18%,rgba(212,182,107,.18),transparent 18rem),
-    linear-gradient(135deg,var(--reina-borgona-oscuro),var(--reina-borgona) 58%,#A61A3A)!important;
+    linear-gradient(135deg,var(--reina-borgona-oscuro),var(--reina-borgona) 58%,#BF0000)!important;
   border:1px solid rgba(212,182,107,.62)!important;
-  box-shadow:0 15px 38px rgba(74,7,32,.20)!important;
+  box-shadow:0 15px 38px rgba(169,0,0,.20)!important;
 }
 .evento-destacado-superior::after{
   content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;border-radius:999px;
@@ -286,12 +290,12 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
   color:#fff!important;
 }
 .evento-faltante{background:#fff!important;color:var(--reina-borgona)!important;border:1px solid var(--reina-oro)!important}
-.evento-fecha-grande{background:#FFFDF5!important;border:1px solid #E7DCDD!important}
+.evento-fecha-grande{background:#FFFDF5!important;border:1px solid #EADADA!important}
 .evento-proximo{
   border-left:4px solid var(--reina-oro)!important;
   background:#fff!important;
 }
-.evento-proximo-fecha{background:#FDF1F3!important;border:1px solid #E7DCDD!important;border-radius:13px!important;padding:7px 4px!important}
+.evento-proximo-fecha{background:#FFF4F4!important;border:1px solid #EADADA!important;border-radius:13px!important;padding:7px 4px!important}
 .evento-proximo-info strong{color:var(--reina-borgona-oscuro)!important}
 
 /* Oro visible en encabezado, versión y actualización */
@@ -304,7 +308,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
   border:1px solid var(--reina-oro)!important;
   background:linear-gradient(180deg,#FFFFFF,#FFFDF5)!important;
   color:var(--reina-borgona)!important;
-  box-shadow:0 6px 16px rgba(74,7,32,.10),inset 0 -2px 0 rgba(212,182,107,.16)!important;
+  box-shadow:0 6px 16px rgba(169,0,0,.10),inset 0 -2px 0 rgba(212,182,107,.16)!important;
 }
 .appcorus-btn-buscar-actualizacion:hover{
   border-color:var(--reina-oro-fuerte)!important;
@@ -319,10 +323,10 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 .afinador-boton,
 .appcorus-v38-key-form button,
 #btnActivarNotificacionesAppCorus{
-  background:linear-gradient(135deg,var(--reina-borgona),#A61A3A)!important;
+  background:linear-gradient(135deg,var(--reina-borgona),#BF0000)!important;
   border-color:var(--reina-borgona)!important;
   color:#fff!important;
-  box-shadow:0 7px 18px rgba(101,13,43,.18)!important;
+  box-shadow:0 7px 18px rgba(169,0,0,.18)!important;
 }
 .v3811-btn:not(.primary):not(.danger),
 .v35-btn-actualizar-cantos,
@@ -348,16 +352,16 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
   color:var(--reina-borgona-oscuro)!important;
 }
 .v3811-code-card,.appcorus-v38-access-card,.v3818-permission-toggle,.v3818-coro-icon{
-  background:#FEF8F6!important;border-color:#E7DCDD!important;
+  background:#FFF8F6!important;border-color:#EADADA!important;
 }
 .v3811-field input:focus,.v3811-field select:focus,.v3811-field textarea:focus,
 .appcorus-v38-tabpanel .appcorus-v3819-field input:focus,
 .admin-nuevo-lugar-fila input:focus,.v3816-config-input:focus{
   border-color:var(--reina-borgona)!important;
-  box-shadow:0 0 0 3px rgba(101,13,43,.10)!important;
+  box-shadow:0 0 0 3px rgba(169,0,0,.10)!important;
 }
 .v3818-user-avatar,.appcorus-v38-user-avatar{
-  background:#FBECEF!important;color:var(--reina-borgona)!important;
+  background:#FFF0F0!important;color:var(--reina-borgona)!important;
 }
 
 /* Esquemas y cantos */
@@ -369,7 +373,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 .admin-canto-accion{
   color:var(--reina-borgona)!important;
 }
-.momento{background:linear-gradient(90deg,#FDF1F3,#FFFDF5)!important;border-radius:999px!important;padding:.25rem .55rem!important}
+.momento{background:linear-gradient(90deg,#FFF4F4,#FFFDF5)!important;border-radius:999px!important;padding:.25rem .55rem!important}
 .linea-canto{border-bottom-color:#EFE4E6!important}
 
 /* Biblioteca / tabs / chips */
@@ -384,14 +388,14 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 .afinador-titulo{color:var(--reina-borgona)!important}
 .afinador-aguja{
   background:linear-gradient(90deg,var(--reina-borgona-oscuro),var(--reina-oro),var(--reina-borgona))!important;
-  filter:drop-shadow(0 2px 2px rgba(74,7,32,.18))!important;
+  filter:drop-shadow(0 2px 2px rgba(169,0,0,.18))!important;
 }
 .afinador-aguja::after{background:var(--reina-oro)!important}
 
 /* Progreso, selección y controles */
 .appcorus-proceso-paso.activo{
   border-color:var(--reina-oro)!important;background:#FFFDF5!important;color:var(--reina-borgona)!important;
-  box-shadow:0 5px 15px rgba(74,7,32,.08)!important;
+  box-shadow:0 5px 15px rgba(169,0,0,.08)!important;
 }
 .appcorus-proceso-paso.activo>span{background:var(--reina-borgona)!important;color:#fff!important}
 input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!important}
@@ -413,7 +417,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!imp
 /* Neutraliza azules de fondos de UI heredados sin tocar colores litúrgicos */
 .v35-cantos-toolbar,.appcorus-v38-google-info,.appcorus-v38-session-coro-fijo,
 .appcorus-v38-user-scope,.admin-nuevo-lugar-box{
-  background:#FBF9F9!important;border-color:#E7DCDD!important;
+  background:#FFFDF8!important;border-color:#EADADA!important;
 }
 .v35-cantos-estado.cargando{color:var(--reina-borgona)!important}
 
@@ -423,7 +427,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!imp
 /* Firma dorada en navegación activa */
 .bottom-nav .nav-item.activo{
   border:1px solid rgba(212,182,107,.62)!important;
-  box-shadow:inset 0 -2px 0 var(--reina-oro),0 4px 12px rgba(74,7,32,.05)!important;
+  box-shadow:inset 0 -2px 0 var(--reina-oro),0 4px 12px rgba(169,0,0,.05)!important;
 }
 .bottom-nav .nav-item.activo .nav-icon{color:var(--reina-borgona)!important}
 .header-nota{color:var(--reina-oro-claro)!important}
@@ -443,7 +447,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!imp
   box-shadow:0 18px 42px rgba(116,83,22,.15)!important;
 }
 .evento-destacado::after{
-  color:rgba(101,13,43,.055)!important;
+  color:rgba(169,0,0,.055)!important;
 }
 .evento-destacado-superior{
   border:0!important;
@@ -456,14 +460,14 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!imp
 }
 .evento-destacado .evento-tipo-badge{
   background:rgba(255,255,255,.68)!important;
-  border:1px solid rgba(101,13,43,.16)!important;
+  border:1px solid rgba(169,0,0,.16)!important;
   color:var(--reina-borgona)!important;
-  box-shadow:0 4px 12px rgba(74,7,32,.05)!important;
+  box-shadow:0 4px 12px rgba(169,0,0,.05)!important;
 }
 .evento-destacado .evento-faltante{
   background:var(--reina-borgona)!important;
   color:#fff!important;
-  border:1px solid rgba(74,7,32,.12)!important;
+  border:1px solid rgba(169,0,0,.12)!important;
 }
 .evento-destacado .evento-fecha-grande{
   background:rgba(255,255,255,.86)!important;

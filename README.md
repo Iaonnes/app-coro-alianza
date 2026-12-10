@@ -1,33 +1,49 @@
-# AppCorus V3.8.4.9 — Esquemas para consulta rápida
+# AppCorus V3.8.5.0 — Rojo vivo + oro
 
-Versión enfocada en el uso real durante misa y ensayo.
+Nueva versión estable con identidad visual rojo vivo + oro, conservando toda la funcionalidad de **Esquemas modo misa**.
 
-## Cambios principales
+## Nueva identidad visual
 
-- **Esquemas permanece como contexto de trabajo:** abrir una letra no navega a Biblioteca.
-- **Letra rápida:** usa texto cuando existe. Las 169 páginas del Cantoral interno tienen un índice de texto ligero para abrir casi al instante; el PDF queda como respaldo.
-- **Anterior / Esquema / Siguiente:** permite recorrer todos los cantos de la misa sin cerrar el visor.
-- **Gestos en móvil:** deslizar a la izquierda/derecha cambia de canto.
-- **Precarga inteligente:** al mostrar el esquema se prepara el índice de letras del Cantoral (mucho más ligero que el PDF) y se adelanta un archivo externo cuando la conexión lo permite.
-- **Caché en memoria:** los archivos externos abiertos recientemente no se vuelven a solicitar al backend durante la misma sesión.
-- **Lista de cantos más táctil:** filas grandes y claras para uso rápido desde teléfono o tablet.
-- Se conserva la prioridad de apertura: **letra AppCorus → página del Cantoral → Drive/Google Docs → archivo original como respaldo**.
+- **Rojo principal:** `#D70000`
+- **Rojo oscuro / profundidad:** `#A90000`
+- **Rojo secundario / activo:** `#BF0000`
+- **Dorado principal:** `#D8B44A`
+- **Dorado claro:** `#F0D77C`
+- **Fondo marfil:** `#FFFDF8`
+- **Texto oscuro:** `#33292A`
 
-## Backend
+El rojo se concentra en encabezados, botones principales, navegación activa y acciones importantes. El resto de la interfaz usa blanco/marfil para evitar saturación.
 
-El contrato del backend **no cambia respecto a V3.8.4.8**. Si ya publicaste el backend de la 3.8.4.8, no necesitas volver a desplegarlo. El archivo incluido se entrega únicamente para conservar un paquete completo.
+### Colores litúrgicos
+
+Los colores litúrgicos permanecen independientes y **no fueron modificados**: verde, morado, blanco/oro, rojo litúrgico y rosa conservan su significado visual.
+
+## Funcionalidad conservada
+
+- Esquemas permanece como contexto de trabajo.
+- Letra rápida sin navegar a Biblioteca.
+- Texto del Cantoral precargado para consulta rápida.
+- Navegación **Anterior / Esquema / Siguiente**.
+- Gestos laterales en móvil.
+- Precarga inteligente y PDF como respaldo.
+- Entrenamiento didáctico, audios de piano/palmas y dicción.
+- Diagramas y círculos armónicos.
 
 ## PWA
 
-- Versión: **V3.8.4.9**
-- Caché: `appcorus-shell-v3.8.4.9`
-- La aplicación conserva el flujo de actualización manual mediante **Actualizar ahora**.
+- Versión: **V3.8.5.0**
+- Caché: `appcorus-shell-v3.8.5.0`
+- `theme-color`: `#D70000`
+- La actualización continúa siendo manual mediante **Actualizar ahora**.
 
-## Prueba recomendada
+## Backend
 
-1. Abrir **Esquemas** en Android/iPhone/PC.
-2. Confirmar que inicia en el esquema más próximo.
-3. Tocar un canto y comprobar que abre **Letra rápida**.
-4. Usar **Siguiente** varias veces sin volver a la lista.
-5. Usar **Anterior** y verificar que conserva el orden de la misa.
-6. Cerrar con **Esquema** y comprobar que se conserva el mismo esquema y posición de la página.
+**No requiere cambios de backend.** Conserva el backend que ya tienes publicado. Esta entrega es frontend/PWA.
+
+## Prueba visual recomendada
+
+1. Revisar Inicio, Esquemas, Calendario, Biblioteca, Afinador y Entrenamiento.
+2. Confirmar que header, botones y navegación activa usan rojo vivo.
+3. Confirmar que los fondos se mantienen claros/marfil y el dorado sigue visible.
+4. Revisar el Calendario y confirmar que los colores litúrgicos no cambiaron.
+5. Instalar/actualizar la PWA y comprobar que la barra del navegador usa `#D70000`.

@@ -122,7 +122,7 @@ async function iniciarAfinador() {
 
 
         elementoEstado.style.color =
-            "#7A6C70";
+            "#766B6B";
 
 
         afinadorStream =
@@ -398,7 +398,7 @@ function reiniciarPantallaAfinador() {
             "Afinador detenido";
 
         elementoEstado.style.color =
-            "#7A6C70";
+            "#766B6B";
 
     }
 
@@ -508,7 +508,7 @@ function mostrarEsperandoNota() {
 
 
     elementoEstado.style.color =
-        "#7A6C70";
+        "#766B6B";
 
 
     elementoEstado.textContent =

@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.4.9",
-  "revision": "3.8.4.9",
+  "version": "V3.8.5.0",
+  "revision": "3.8.5.0",
   "fecha": "2026-12-10",
-  "descripcion": "Esquemas optimizados para consulta rápida en misa: letras del Cantoral precargadas como texto, navegación Anterior/Siguiente sin salir del visor, gesto lateral en móvil, precarga inteligente y PDF solo como respaldo."
+  "descripcion": "Nueva identidad visual rojo vivo + dorado: rojo principal #D70000, rojo oscuro #A90000, acento #BF0000 y fondos marfil. Conserva los colores litúrgicos y todas las mejoras de Esquemas modo misa."
 }

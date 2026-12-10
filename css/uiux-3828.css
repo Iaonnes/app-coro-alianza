@@ -4,25 +4,25 @@
    ========================================================= */
 
 :root{
-    --ac-primary:#8A102D;
-    --ac-primary-700:#6E0B22;
-    --ac-primary-900:#6E0B22;
-    --ac-accent:#D8BC6A;
+    --ac-primary:#D70000;
+    --ac-primary-700:#A90000;
+    --ac-primary-900:#A90000;
+    --ac-accent:#D8B44A;
     --ac-success:#1d8a5a;
     --ac-warning:#b8750b;
     --ac-danger:#bc3f39;
-    --ac-bg:#FBF9F9;
-    --ac-bg-soft:#F9F8F9;
+    --ac-bg:#FFFDF8;
+    --ac-bg-soft:#FFFDF8;
     --ac-surface:#ffffff;
     --ac-surface-soft:#f8fbfe;
     --ac-border:#dce6ef;
     --ac-border-strong:#c8d6e3;
-    --ac-text:#3A2A2C;
-    --ac-muted:#74686C;
+    --ac-text:#33292A;
+    --ac-muted:#756969;
     --ac-muted-2:#93878B;
     --ac-shadow-sm:0 4px 14px rgba(31,62,92,.07);
-    --ac-shadow-md:0 12px 34px rgba(101,13,43,.10);
-    --ac-shadow-lg:0 24px 64px rgba(101,13,43,.16);
+    --ac-shadow-md:0 12px 34px rgba(169,0,0,.10);
+    --ac-shadow-lg:0 24px 64px rgba(169,0,0,.16);
     --ac-radius-sm:12px;
     --ac-radius:16px;
     --ac-radius-lg:22px;
@@ -44,7 +44,7 @@ body{
     min-height:100dvh;
     margin:0;
     background:
-        radial-gradient(circle at 15% -5%, rgba(101,13,43,.08), transparent 28rem),
+        radial-gradient(circle at 15% -5%, rgba(169,0,0,.08), transparent 28rem),
         linear-gradient(180deg,#FFFDF5 0,#f3f7fb 38%,#f6f8fb 100%);
     color:var(--ac-text);
     font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
@@ -68,11 +68,11 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible{
-    outline:3px solid rgba(101,13,43,.22) !important;
+    outline:3px solid rgba(169,0,0,.22) !important;
     outline-offset:2px;
 }
 
-::selection{background:rgba(101,13,43,.18)}
+::selection{background:rgba(169,0,0,.18)}
 
 main{
     width:min(var(--ac-content),100%) !important;
@@ -94,8 +94,8 @@ header.app-header{
     border-radius:0 0 26px 26px !important;
     background:
         radial-gradient(circle at 12% 0%,rgba(255,255,255,.11),transparent 22rem),
-        linear-gradient(118deg,#6E0B22 0%,#8A102D 58%,#A61A3A 100%) !important;
-    box-shadow:0 10px 34px rgba(74,7,32,.22) !important;
+        linear-gradient(118deg,#A90000 0%,#D70000 58%,#BF0000 100%) !important;
+    box-shadow:0 10px 34px rgba(169,0,0,.22) !important;
     overflow:hidden !important;
 }
 
@@ -128,7 +128,7 @@ header.app-header{
     padding:6px !important;
     background:rgba(255,255,255,.97) !important;
     border:1px solid rgba(255,255,255,.76) !important;
-    box-shadow:0 10px 28px rgba(101,13,43,.18) !important;
+    box-shadow:0 10px 28px rgba(169,0,0,.18) !important;
 }
 
 .app-header .logo,
@@ -316,7 +316,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 select:focus,
 textarea:focus{
     border-color:var(--ac-primary) !important;
-    box-shadow:0 0 0 3px rgba(101,13,43,.10) !important;
+    box-shadow:0 0 0 3px rgba(169,0,0,.10) !important;
     outline:none !important;
 }
 
@@ -334,10 +334,10 @@ button{
 .tes-primary{
     min-height:46px !important;
     border-radius:13px !important;
-    background:linear-gradient(135deg,#8A102D,#A61A3A) !important;
+    background:linear-gradient(135deg,#D70000,#BF0000) !important;
     color:#fff !important;
     border:0 !important;
-    box-shadow:0 6px 16px rgba(101,13,43,.18) !important;
+    box-shadow:0 6px 16px rgba(169,0,0,.18) !important;
     font-weight:800 !important;
 }
 
@@ -361,7 +361,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
 .appcorus-v38-login-overlay{
     padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)) !important;
     background:
-        radial-gradient(circle at 50% -10%,rgba(101,13,43,.16),transparent 34rem),
+        radial-gradient(circle at 50% -10%,rgba(169,0,0,.16),transparent 34rem),
         linear-gradient(160deg,#FFFDF5,#F7F1F2 55%,#f8fbfe) !important;
     font-family:inherit !important;
 }
@@ -400,12 +400,12 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
     padding:5px !important;
     border-radius:15px !important;
     background:#F6EFF1 !important;
-    border:1px solid #E9DDE0 !important;
+    border:1px solid #ECDDDF !important;
 }
 .appcorus-v38-tabs button{
     min-height:46px !important;
     border-radius:11px !important;
-    color:#74686C !important;
+    color:#756969 !important;
     font-weight:800 !important;
 }
 .appcorus-v38-tabs button.activo{
@@ -418,7 +418,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
 .appcorus-v3819-step-head{grid-template-columns:36px minmax(0,1fr) !important;gap:12px !important}
 .appcorus-v3819-step-head>span{
     width:34px !important;height:34px !important;
-    background:#FBECEF !important;color:var(--ac-primary-700) !important;
+    background:#FFF0F0 !important;color:var(--ac-primary-700) !important;
     font-weight:900 !important;
 }
 .appcorus-v3819-step-head strong{font-size:1rem !important;font-weight:850 !important;color:var(--ac-text) !important}
@@ -448,7 +448,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
 .appcorus-v3819-simple-note{
     border-radius:14px !important;
     background:#f6f9fc !important;
-    border-color:#E9DDE0 !important;
+    border-color:#ECDDDF !important;
 }
 .appcorus-v38-login-error{
     border:1px solid #f2c9c6 !important;
@@ -464,7 +464,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
 
 .evento-destacado{
     padding:22px !important;
-    border:1px solid #E9DDE0 !important;
+    border:1px solid #ECDDDF !important;
     border-left:5px solid #25a36d !important;
     box-shadow:var(--ac-shadow-md) !important;
 }
@@ -526,12 +526,12 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
 
 .admin-usuario{
     padding:16px !important;
-    border:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
     border-radius:18px !important;
-    background:linear-gradient(135deg,#FFFDF5,#FBF9F9) !important;
+    background:linear-gradient(135deg,#FFFDF5,#FFFDF8) !important;
 }
 .admin-avatar{
-    background:#FBECEF !important;
+    background:#FFF0F0 !important;
     color:var(--ac-primary-700) !important;
 }
 
@@ -557,7 +557,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
 .admin-card-icono{
     width:48px !important;height:48px !important;
     border-radius:14px !important;
-    background:#FDF1F3 !important;
+    background:#FFF4F4 !important;
 }
 .admin-card strong{font-size:.96rem !important;color:var(--ac-text) !important}
 .admin-card small{font-size:.76rem !important;line-height:1.35 !important;color:var(--ac-muted) !important}
@@ -578,7 +578,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
     padding:12px 14px !important;
     line-height:1.4 !important;
 }
-.admin-validando{background:#FBF9F9 !important;color:#6C5B62 !important;border:1px solid #E7DCDD !important}
+.admin-validando{background:#FFFDF8 !important;color:#6C5B62 !important;border:1px solid #EADADA !important}
 .admin-exito{background:#eff9f3 !important;color:#237149 !important;border:1px solid #cce8d8 !important}
 .admin-error{background:#fff3f2 !important;color:#9a3932 !important;border:1px solid #f0cbc8 !important}
 
@@ -607,7 +607,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
     border-radius:16px !important;
     box-shadow:none !important;
 }
-.v3818-user-avatar{background:#FBECEF !important;color:var(--ac-primary-700) !important}
+.v3818-user-avatar{background:#FFF0F0 !important;color:var(--ac-primary-700) !important}
 .v3818-badge{border-radius:999px !important}
 .v3818-editor{
     border-radius:20px !important;
@@ -635,7 +635,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
     border-radius:13px !important;
 }
 .appcorus-proceso{
-    border:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
     border-radius:17px !important;
     background:rgba(255,255,255,.96) !important;
     box-shadow:var(--ac-shadow-sm) !important;
@@ -650,7 +650,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
     border-radius:12px !important;
     background:#fff !important;
 }
-.calendar-day:hover{transform:none !important;border-color:#D8BC6A !important;background:#FFFCFD !important}
+.calendar-day:hover{transform:none !important;border-color:#D8B44A !important;background:#FFFCFD !important}
 .calendar-day.hoy,.calendar-day.today{box-shadow:inset 0 0 0 2px var(--ac-primary) !important}
 
 /* ---------- Cantoral / biblioteca ---------- */
@@ -675,11 +675,11 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
     backdrop-filter:blur(4px);
 }
 .appcorus-v38-session-card{
-    border:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
     border-radius:24px !important;
     box-shadow:var(--ac-shadow-lg) !important;
 }
-.appcorus-v38-session-user>span{background:#FBECEF !important}
+.appcorus-v38-session-user>span{background:#FFF0F0 !important}
 
 /* ---------- Tesorería integration ---------- */
 .tes-app{max-width:1080px !important;color:var(--ac-text) !important}
@@ -839,7 +839,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
 }
 
 @media(prefers-contrast:more){
-    :root{--ac-border:#D9C7CB;--ac-border-strong:#D8BC6A;--ac-muted:#536879}
+    :root{--ac-border:#E0C4C4;--ac-border-strong:#D8B44A;--ac-muted:#536879}
     .card,.admin-card,.tes-kpi,.tes-action{border-width:2px !important}
 }
 
@@ -878,7 +878,7 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
     display:grid !important;
     place-items:center !important;
     border-radius:13px !important;
-    background:#FDF1F3 !important;
+    background:#FFF4F4 !important;
     font-size:1.2rem !important;
     line-height:1 !important;
 }
@@ -912,19 +912,19 @@ button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:n
    Deliberately more visible visual change; still CSS-only.
    ========================================================= */
 :root{
-    --ac-brand-deep:#8A102D;
-    --ac-brand:#8A102D;
-    --ac-brand-bright:#8A102D;
-    --ac-brand-cyan:#8A102D;
+    --ac-brand-deep:#D70000;
+    --ac-brand:#D70000;
+    --ac-brand-bright:#D70000;
+    --ac-brand-cyan:#D70000;
     --ac-brand-gold:#ffbf2f;
-    --ac-ink:#6E0B22;
+    --ac-ink:#A90000;
     --ac-header-h:168px;
 }
 
 body{
     background:
-        radial-gradient(circle at 100% 0%,rgba(101,13,43,.08),transparent 28rem),
-        radial-gradient(circle at 0% 18%,rgba(101,13,43,.07),transparent 30rem),
+        radial-gradient(circle at 100% 0%,rgba(169,0,0,.08),transparent 28rem),
+        radial-gradient(circle at 0% 18%,rgba(169,0,0,.07),transparent 30rem),
         #FFFCFD !important;
 }
 
@@ -935,9 +935,9 @@ body{
     border-radius:0 0 34px 34px !important;
     background:
         radial-gradient(circle at 86% 6%,rgba(255,191,47,.16),transparent 13rem),
-        radial-gradient(circle at 12% 115%,rgba(101,13,43,.28),transparent 17rem),
-        linear-gradient(120deg,var(--ac-brand-deep) 0%,var(--ac-brand) 54%,#A61A3A 100%) !important;
-    box-shadow:0 18px 48px rgba(101,13,43,.22) !important;
+        radial-gradient(circle at 12% 115%,rgba(169,0,0,.28),transparent 17rem),
+        linear-gradient(120deg,var(--ac-brand-deep) 0%,var(--ac-brand) 54%,#BF0000 100%) !important;
+    box-shadow:0 18px 48px rgba(169,0,0,.22) !important;
 }
 
 .header-contenido{
@@ -962,8 +962,8 @@ body{
     background:linear-gradient(145deg,#fff 0%,#FFFDF5 100%) !important;
     border:1px solid rgba(255,255,255,.9) !important;
     box-shadow:
-        0 18px 40px rgba(101,13,43,.22),
-        inset 0 0 0 1px rgba(101,13,43,.05) !important;
+        0 18px 40px rgba(169,0,0,.22),
+        inset 0 0 0 1px rgba(169,0,0,.05) !important;
     transform:translateY(7px) !important;
 }
 
@@ -986,7 +986,7 @@ header.app-header .logo{
     position:absolute;
     top:-8px;
     left:0;
-    color:#E4C978;
+    color:#F0D77C;
     font-size:.72rem;
     line-height:1;
     font-weight:900;
@@ -1032,16 +1032,16 @@ header.app-header .logo{
     padding:8px 13px !important;
     border-radius:12px !important;
     background:rgba(255,255,255,.92) !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
     border-color:rgba(255,255,255,.72) !important;
-    box-shadow:0 8px 22px rgba(101,13,43,.14) !important;
+    box-shadow:0 8px 22px rgba(169,0,0,.14) !important;
 }
 
 #btnCambiarCoroAppCorus,
 .btn-administracion{
     top:14px !important;
     border-radius:14px !important;
-    background:rgba(101,13,43,.18) !important;
+    background:rgba(169,0,0,.18) !important;
     border-color:rgba(255,255,255,.18) !important;
 }
 #btnCambiarCoroAppCorus{right:72px !important}
@@ -1085,9 +1085,9 @@ header.app-header .logo{
     padding:22px !important;
     background:
         radial-gradient(circle at 95% 8%,rgba(255,191,47,.22),transparent 15rem),
-        radial-gradient(circle at 2% 110%,rgba(101,13,43,.32),transparent 18rem),
-        linear-gradient(128deg,#8A102D 0%,#8A102D 55%,#8A102D 100%) !important;
-    box-shadow:0 20px 44px rgba(101,13,43,.2) !important;
+        radial-gradient(circle at 2% 110%,rgba(169,0,0,.32),transparent 18rem),
+        linear-gradient(128deg,#D70000 0%,#D70000 55%,#D70000 100%) !important;
+    box-shadow:0 20px 44px rgba(169,0,0,.2) !important;
 }
 .evento-destacado::after{
     content:"♪";
@@ -1117,7 +1117,7 @@ header.app-header .logo{
     padding:7px 11px !important;
     border-radius:999px !important;
     background:#fff !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
     font-weight:850 !important;
 }
 .evento-destacado-contenido{
@@ -1136,8 +1136,8 @@ header.app-header .logo{
     gap:2px !important;
     border-radius:22px !important;
     background:rgba(255,255,255,.95) !important;
-    color:#8A102D !important;
-    box-shadow:0 12px 28px rgba(101,13,43,.16) !important;
+    color:#D70000 !important;
+    box-shadow:0 12px 28px rgba(169,0,0,.16) !important;
 }
 .evento-fecha-grande strong{font-size:3rem !important;line-height:.95 !important}
 .evento-dia-semana,.evento-mes{color:#706168 !important;font-weight:850 !important}
@@ -1174,8 +1174,8 @@ header.app-header .logo{
     align-items:start !important;
     gap:13px !important;
     padding:16px !important;
-    border:1px solid #E7DCDD !important;
-    border-left:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
+    border-left:1px solid #EADADA !important;
     border-radius:20px !important;
     background:#fff !important;
     box-shadow:0 8px 24px rgba(28,65,101,.06) !important;
@@ -1184,7 +1184,7 @@ header.app-header .logo{
     min-height:66px !important;
     border-radius:16px !important;
     background:#FFF9F2 !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
     display:grid !important;
     place-items:center !important;
     align-content:center !important;
@@ -1200,10 +1200,10 @@ header.app-header .logo{
 .btn-ver-calendario{
     min-height:46px !important;
     padding:0 17px !important;
-    border:1px solid #DFC9CF !important;
+    border:1px solid #E9C8C8 !important;
     border-radius:14px !important;
     background:#fff !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
     font-weight:850 !important;
     box-shadow:none !important;
 }
@@ -1216,7 +1216,7 @@ header.app-header .logo{
     border:1px solid rgba(194,211,226,.9) !important;
     border-radius:24px !important;
     background:rgba(255,255,255,.95) !important;
-    box-shadow:0 20px 46px rgba(101,13,43,.16) !important;
+    box-shadow:0 20px 46px rgba(169,0,0,.16) !important;
     backdrop-filter:blur(18px) saturate(140%) !important;
 }
 .bottom-nav .nav-item{
@@ -1226,8 +1226,8 @@ header.app-header .logo{
     color:#807377 !important;
 }
 .bottom-nav .nav-item.activo{
-    background:linear-gradient(145deg,#FBECEF,#FFFDF5) !important;
-    color:#8A102D !important;
+    background:linear-gradient(145deg,#FFF0F0,#FFFDF5) !important;
+    color:#D70000 !important;
     box-shadow:inset 0 0 0 1px #d5e7f7 !important;
 }
 .bottom-nav .nav-item.activo .nav-icon{transform:translateY(-1px) scale(1.06) !important}
@@ -1235,9 +1235,9 @@ header.app-header .logo{
 /* Login: clearly new composition */
 .appcorus-v38-login-overlay{
     background:
-        radial-gradient(circle at 20% 10%,rgba(101,13,43,.25),transparent 24rem),
+        radial-gradient(circle at 20% 10%,rgba(169,0,0,.25),transparent 24rem),
         radial-gradient(circle at 85% 90%,rgba(255,191,47,.18),transparent 20rem),
-        linear-gradient(145deg,#8A102D 0%,#8A102D 55%,#8A102D 100%) !important;
+        linear-gradient(145deg,#D70000 0%,#D70000 55%,#D70000 100%) !important;
 }
 .appcorus-v38-login-card,.appcorus-v3819-login-card{
     width:min(510px,calc(100vw - 28px)) !important;
@@ -1245,7 +1245,7 @@ header.app-header .logo{
     border:1px solid rgba(255,255,255,.72) !important;
     border-radius:30px !important;
     background:rgba(255,255,255,.97) !important;
-    box-shadow:0 28px 76px rgba(101,13,43,.28) !important;
+    box-shadow:0 28px 76px rgba(169,0,0,.28) !important;
 }
 .appcorus-v38-login-brand{
     margin-bottom:24px !important;
@@ -1259,7 +1259,7 @@ header.app-header .logo{
 }
 .appcorus-v38-login-brand h1{
     margin-top:0 !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
     font-size:2.05rem !important;
     letter-spacing:-.045em !important;
 }
@@ -1277,27 +1277,27 @@ header.app-header .logo{
 .appcorus-v3819-tabs button[aria-selected="true"],
 .appcorus-v3819-tabs button.activo{
     background:#fff !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
     box-shadow:0 6px 18px rgba(33,73,108,.10) !important;
 }
 .appcorus-v3819-step-head>span{
-    background:linear-gradient(145deg,#8A102D,#8A102D) !important;
+    background:linear-gradient(145deg,#D70000,#D70000) !important;
     color:#fff !important;
-    box-shadow:0 8px 18px rgba(101,13,43,.18) !important;
+    box-shadow:0 8px 18px rgba(169,0,0,.18) !important;
 }
 .appcorus-v3819-field input,
 .appcorus-v3819-field select{
     min-height:54px !important;
     border-radius:15px !important;
     background:#FFFCFD !important;
-    border:1px solid #DFC9CF !important;
+    border:1px solid #E9C8C8 !important;
 }
 .appcorus-v3819-main-action,
 .appcorus-v38-primary{
     min-height:56px !important;
     border-radius:16px !important;
-    background:linear-gradient(135deg,#8A102D,#A61A3A) !important;
-    box-shadow:0 12px 24px rgba(101,13,43,.2) !important;
+    background:linear-gradient(135deg,#D70000,#BF0000) !important;
+    box-shadow:0 12px 24px rgba(169,0,0,.2) !important;
 }
 
 /* Administration: dashboard feel */
@@ -1310,7 +1310,7 @@ header.app-header .logo{
     padding:16px !important;
     border-radius:18px !important;
     background:linear-gradient(135deg,#FFF9F2,#f8fcff) !important;
-    border:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
 }
 .admin-opciones,
 .v3816-admin-cards{
@@ -1319,15 +1319,15 @@ header.app-header .logo{
 .admin-card{
     min-height:106px !important;
     padding:17px !important;
-    border:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
     border-radius:20px !important;
     background:linear-gradient(180deg,#fff,#FFFCFD) !important;
-    box-shadow:0 6px 18px rgba(101,13,43,.05) !important;
+    box-shadow:0 6px 18px rgba(169,0,0,.05) !important;
 }
 .admin-card:hover{
-    border-color:#D9C7CB !important;
+    border-color:#E0C4C4 !important;
     transform:translateY(-2px) !important;
-    box-shadow:0 12px 28px rgba(101,13,43,.09) !important;
+    box-shadow:0 12px 28px rgba(169,0,0,.09) !important;
 }
 .admin-card-icono{
     width:50px !important;
@@ -1352,7 +1352,7 @@ header.app-header .logo{
     position:absolute;
     inset:0 auto 0 0;
     width:4px;
-    background:linear-gradient(#8A102D,#8A102D);
+    background:linear-gradient(#D70000,#D70000);
 }
 .tes-kpi-principal{
     background:linear-gradient(145deg,#eafaf2,#f8fffb) !important;
@@ -1367,7 +1367,7 @@ header.app-header .logo{
     width:52px !important;
     height:52px !important;
     border-radius:16px !important;
-    background:linear-gradient(145deg,#FCF3D8,#FFF9FA) !important;
+    background:linear-gradient(145deg,#FCF3D8,#FFFAFA) !important;
 }
 
 /* Responsive redesign */
@@ -1529,7 +1529,7 @@ header.app-header .logo{
 .appcorus-v3819-tabs button[aria-selected="true"],
 .appcorus-v38-tabs button[aria-selected="true"]{
     background:#fff !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
     box-shadow:0 6px 18px rgba(33,73,108,.10) !important;
 }
 .appcorus-v38-recordar{
@@ -1547,7 +1547,7 @@ header.app-header .logo{
     height:19px !important;
     flex:0 0 19px !important;
     margin:0 !important;
-    accent-color:#8A102D !important;
+    accent-color:#D70000 !important;
 }
 .appcorus-v3819-tabs,.appcorus-v38-tabs{
     display:grid !important;
@@ -1566,10 +1566,10 @@ header.app-header .logo{
     max-width:720px !important;
     margin:10px auto 0 !important;
     padding:28px !important;
-    border:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
     border-radius:28px !important;
     background:
-        radial-gradient(circle at 90% 0%,rgba(101,13,43,.09),transparent 16rem),
+        radial-gradient(circle at 90% 0%,rgba(169,0,0,.09),transparent 16rem),
         linear-gradient(180deg,#fff,#f8fbfe) !important;
     box-shadow:0 18px 44px rgba(25,60,94,.09) !important;
 }
@@ -1587,11 +1587,11 @@ header.app-header .logo{
     display:grid !important;
     place-items:center !important;
     border-radius:38px !important;
-    background:linear-gradient(145deg,#6E0B22,#A61A3A) !important;
+    background:linear-gradient(145deg,#A90000,#BF0000) !important;
     color:#fff !important;
     font-size:4.2rem !important;
     font-weight:900 !important;
-    box-shadow:0 18px 36px rgba(101,13,43,.2) !important;
+    box-shadow:0 18px 36px rgba(169,0,0,.2) !important;
 }
 .afinador-frecuencia{color:#7D7074 !important;font-weight:750 !important}
 .afinador-medidor{
@@ -1603,14 +1603,14 @@ header.app-header .logo{
 .afinador-boton{
     min-height:54px !important;
     border-radius:16px !important;
-    background:linear-gradient(135deg,#8A102D,#A61A3A) !important;
-    box-shadow:0 10px 24px rgba(101,13,43,.18) !important;
+    background:linear-gradient(135deg,#D70000,#BF0000) !important;
+    box-shadow:0 10px 24px rgba(169,0,0,.18) !important;
 }
 .afinador-ayuda{
     margin-top:18px !important;
     padding:13px 15px !important;
     border-radius:14px !important;
-    background:#FBF9F9 !important;
+    background:#FFFDF8 !important;
     color:#796B70 !important;
 }
 
@@ -1633,19 +1633,19 @@ header.app-header .logo{
     min-height:48px !important;
     border:0 !important;
     background:transparent !important;
-    color:#74686C !important;
+    color:#756969 !important;
     font-weight:850 !important;
 }
 .biblioteca-tab.activo{
     background:#fff !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
     box-shadow:0 6px 18px rgba(31,69,102,.09) !important;
 }
 .cantoral-buscador,
 .buscador.cantos-buscador{
     border-radius:16px !important;
     background:#fff !important;
-    border:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
     box-shadow:0 5px 16px rgba(29,66,99,.04) !important;
 }
 .cantoral-selector{
@@ -1664,13 +1664,13 @@ header.app-header .logo{
 #listaEsquemas .card{
     padding:20px !important;
     margin:0 0 14px !important;
-    border:1px solid #E7DCDD !important;
+    border:1px solid #EADADA !important;
     border-radius:22px !important;
     background:linear-gradient(180deg,#fff,#FFFCFD) !important;
     box-shadow:0 8px 24px rgba(26,63,98,.055) !important;
 }
 #listaEsquemas .titulo-esquema{
-    color:#6E0B22 !important;
+    color:#A90000 !important;
     font-size:1.15rem !important;
     font-weight:900 !important;
 }
@@ -1678,7 +1678,7 @@ header.app-header .logo{
 #listaEsquemas .momento{
     border-radius:12px !important;
     background:#FFF9F2 !important;
-    color:#8A102D !important;
+    color:#D70000 !important;
 }
 
 @media(max-width:720px){
@@ -1694,28 +1694,28 @@ header.app-header .logo{
 .v3829-native-hidden{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
 .v3829-multi-host{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-top:8px}
 .v3829-chips{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:180px}
-.v3829-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #DFC9CF;border-radius:999px;background:#FFFCFD;color:#6E0B22;font-size:.9rem;font-weight:750}
-.v3829-chip button{border:0;background:#F0DDE3;color:#665158;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
-.v3829-empty-chip{display:inline-flex;align-items:center;min-height:38px;color:#7A6E72;font-size:.9rem}
-.v3829-add,.v3829-pick-song{border:1px dashed #E4C978;background:#FFFDF5;color:#8A102D;border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.v3829-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #E9C8C8;border-radius:999px;background:#FFFCFD;color:#A90000;font-size:.9rem;font-weight:750}
+.v3829-chip button{border:0;background:#FFE3E3;color:#665158;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
+.v3829-empty-chip{display:inline-flex;align-items:center;min-height:38px;color:#766B6B;font-size:.9rem}
+.v3829-add,.v3829-pick-song{border:1px dashed #F0D77C;background:#FFFDF5;color:#D70000;border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer;white-space:nowrap}
 .v3829-add:hover,.v3829-pick-song:hover{background:#FCF3D8;border-style:solid}
 .v3829-pick-song{margin-top:8px;width:max-content}
-.v3829-modal-backdrop{position:fixed;inset:0;z-index:100000;background:rgba(101,13,43,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:18px}
+.v3829-modal-backdrop{position:fixed;inset:0;z-index:100000;background:rgba(169,0,0,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:18px}
 .v3829-modal-backdrop[hidden]{display:none!important}
 .v3829-modal{width:min(760px,100%);max-height:min(86vh,820px);overflow:hidden;background:#fff;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.24);display:flex;flex-direction:column}
 .v3829-modal-head{display:flex;justify-content:space-between;gap:18px;padding:22px 22px 16px;border-bottom:1px solid #EFE4E6}
-.v3829-modal-head h3{margin:3px 0 4px;color:#6E0B22;font-size:1.25rem}.v3829-modal-head p{margin:0;color:#75686D;line-height:1.45}
-.v3829-eyebrow{font-size:.72rem;font-weight:900;letter-spacing:.12em;color:#8A102D}
+.v3829-modal-head h3{margin:3px 0 4px;color:#A90000;font-size:1.25rem}.v3829-modal-head p{margin:0;color:#75686D;line-height:1.45}
+.v3829-eyebrow{font-size:.72rem;font-weight:900;letter-spacing:.12em;color:#D70000}
 .v3829-modal-close{border:0;background:#F6EFF1;color:#5D4B52;border-radius:12px;width:38px;height:38px;font-size:24px;cursor:pointer}
 .v3829-modal-body{padding:18px 22px 22px;overflow:auto}
 .v3829-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.v3829-option{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid #E7DCDD;background:#fff;border-radius:14px;padding:13px 14px;color:#57444B;font-weight:750;cursor:pointer}
-.v3829-option b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#F5EFF1;color:transparent}.v3829-option.selected{border-color:#8A102D;background:#FDF1F3;color:#8A102D}.v3829-option.selected b{background:#8A102D;color:#fff}
-.v3829-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.v3829-primary,.v3829-secondary{border:0;border-radius:12px;padding:11px 15px;font-weight:850;cursor:pointer}.v3829-primary{background:#8A102D;color:#fff}.v3829-secondary{background:#F6EFF1;color:#5C4951}
-.v3829-song-search{display:flex;align-items:center;gap:10px;border:1px solid #cbd9e8;background:#fff;border-radius:14px;padding:0 13px;box-shadow:0 4px 14px rgba(101,13,43,.06)}
+.v3829-option{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:1px solid #EADADA;background:#fff;border-radius:14px;padding:13px 14px;color:#57444B;font-weight:750;cursor:pointer}
+.v3829-option b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#FFF6F6;color:transparent}.v3829-option.selected{border-color:#D70000;background:#FFF4F4;color:#D70000}.v3829-option.selected b{background:#D70000;color:#fff}
+.v3829-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.v3829-primary,.v3829-secondary{border:0;border-radius:12px;padding:11px 15px;font-weight:850;cursor:pointer}.v3829-primary{background:#D70000;color:#fff}.v3829-secondary{background:#F6EFF1;color:#5C4951}
+.v3829-song-search{display:flex;align-items:center;gap:10px;border:1px solid #cbd9e8;background:#fff;border-radius:14px;padding:0 13px;box-shadow:0 4px 14px rgba(169,0,0,.06)}
 .v3829-song-search input{border:0!important;outline:0!important;box-shadow:none!important;flex:1;padding:13px 0!important;min-width:0;font-size:1rem}
-.v3829-song-context{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:stretch;margin:14px 0}.v3829-song-context>div{background:#FFFCFD;border:1px solid #EFE4E6;border-radius:12px;padding:10px 12px}.v3829-song-context span{display:block;color:#7F7276;font-size:.75rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em}.v3829-song-context strong{display:block;color:#55424A;margin-top:2px}.v3829-song-context button{border:1px solid #E7DCDD;background:#fff;color:#8A102D;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer}
+.v3829-song-context{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:stretch;margin:14px 0}.v3829-song-context>div{background:#FFFCFD;border:1px solid #EFE4E6;border-radius:12px;padding:10px 12px}.v3829-song-context span{display:block;color:#7F7276;font-size:.75rem;font-weight:750;text-transform:uppercase;letter-spacing:.05em}.v3829-song-context strong{display:block;color:#55424A;margin-top:2px}.v3829-song-context button{border:1px solid #EADADA;background:#fff;color:#D70000;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer}
 .v3829-song-resumen{font-size:.88rem;font-weight:800;color:#69555D;margin:4px 0 10px}.v3829-song-list{display:grid;gap:8px}
-.v3829-song-row{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid #EFE4E6;background:#fff;border-radius:14px;padding:12px 13px;cursor:pointer}.v3829-song-row:hover{border-color:#E4C978;background:#FFFDF5}.v3829-song-row div{min-width:0}.v3829-song-row strong{display:block;color:#6E0B22}.v3829-song-row span,.v3829-song-row small{display:block;color:#7A6E72;margin-top:2px}.v3829-song-row b{color:#8A102D;background:#FCF3D8;border-radius:999px;padding:8px 10px;font-size:.82rem;white-space:nowrap}
+.v3829-song-row{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid #EFE4E6;background:#fff;border-radius:14px;padding:12px 13px;cursor:pointer}.v3829-song-row:hover{border-color:#F0D77C;background:#FFFDF5}.v3829-song-row div{min-width:0}.v3829-song-row strong{display:block;color:#A90000}.v3829-song-row span,.v3829-song-row small{display:block;color:#766B6B;margin-top:2px}.v3829-song-row b{color:#D70000;background:#FCF3D8;border-radius:999px;padding:8px 10px;font-size:.82rem;white-space:nowrap}
 .v3829-song-empty{text-align:center;padding:30px 18px;color:#75696D}.v3829-song-empty span{display:block;font-size:2rem}.v3829-song-empty strong,.v3829-song-empty small{display:block;margin-top:7px}
 @media(max-width:640px){.v3829-modal-backdrop{padding:0;place-items:end center}.v3829-modal{width:100%;max-height:92vh;border-radius:22px 22px 0 0}.v3829-option-grid{grid-template-columns:1fr}.v3829-song-context{grid-template-columns:1fr 1fr}.v3829-song-context button{grid-column:1/-1}.v3829-modal-head,.v3829-modal-body{padding-left:16px;padding-right:16px}.v3829-pick-song{width:100%}}
