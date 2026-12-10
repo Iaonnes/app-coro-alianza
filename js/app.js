@@ -748,8 +748,8 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
-    patch: 2,
-    build: 8
+    patch: 4,
+    build: 5
 });
 
 function obtenerVersionAppCorus() {
@@ -21039,9 +21039,16 @@ async function appCorusActualizarAhora(automatico = false) {
         if (valor) destino.searchParams.set(parametro, valor);
     });
 
+    const revisionDestino = String(
+        appCorusVersionRemota?.revision ||
+        appCorusVersionRemota?.version ||
+        window.APPCORUS_REVISION ||
+        "actualizacion"
+    ).replace(/^V/i, "");
+
     destino.searchParams.set(
         "actualizado",
-        "3.8.4.3-" + Date.now()
+        revisionDestino + "-" + Date.now()
     );
 
     try {
@@ -27021,7 +27028,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION="3.8.4.3";
+  const VERSION=String(window.APPCORUS_REVISION || "3.8.4.5");
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27191,8 +27198,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = "3.8.4.3";
-  window.APPCORUS_REVISION = VERSION;
+  const VERSION = String(window.APPCORUS_REVISION || "3.8.4.5");
 
   const normalizar = texto => String(texto || "")
     .normalize("NFD")

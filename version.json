@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.4.4",
-  "revision": "3.8.4.4",
+  "version": "V3.8.4.5",
+  "revision": "3.8.4.5",
   "fecha": "2026-12-10",
-  "descripcion": "Corrige el visor rápido de letras desde Esquemas en móviles: las páginas del cantoral PDF se renderizan dentro de AppCorus con PDF.js en lugar de depender del visor PDF del navegador. Conserva selección de cantos sin desplegables, separación Esquemas/Biblioteca y entrenamiento didáctico."
+  "descripcion": "Corrige el actualizador PWA: boot.js queda como única fuente de versión, se eliminan sobrescrituras internas que regresaban la interfaz a V3.8.4.3 y Actualizar ahora usa la revisión remota para forzar una recarga limpia. Conserva el visor PDF móvil integrado y todas las mejoras anteriores."
 }
