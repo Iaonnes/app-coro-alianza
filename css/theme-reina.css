@@ -1,5 +1,5 @@
 /* =========================================================
-   APPCORUS V3.8.3.6 · IDENTIDAD REINA DE LOS MÁRTIRES
+   APPCORUS V3.8.3.7 · IDENTIDAD REINA DE LOS MÁRTIRES
    Paleta oficial: borgoña, perla/marfil y oro refinado.
    Capa visual; conserva la lógica funcional existente.
    ========================================================= */
@@ -233,7 +233,7 @@ input:focus,select:focus,textarea:focus{
 }
 
 /* =========================================================
-   APPCORUS V3.8.3.6 · HOMOLOGACIÓN TOTAL DE IDENTIDAD
+   APPCORUS V3.8.3.7 · HOMOLOGACIÓN TOTAL DE IDENTIDAD
    Elimina el azul heredado de la UI general y da presencia
    al oro refinado sin alterar los colores litúrgicos.
    ========================================================= */
@@ -429,7 +429,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!imp
 .header-nota{color:var(--reina-oro-claro)!important}
 
 /* =========================================================
-   V3.8.3.6 · EVENTO DESTACADO DORADO
+   V3.8.3.7 · EVENTO DESTACADO DORADO
    El evento principal contrasta con el header borgoña sin
    convertirse en una tarjeta completamente amarilla.
    ========================================================= */

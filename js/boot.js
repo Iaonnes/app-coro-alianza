@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.3.6
+// APPCORUS BOOT · V3.8.3.7
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.3.6";
+    const revision = "3.8.3.7";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -25,6 +25,7 @@
     asegurarCss("appCorusStyleUIUX", "./css/uiux-3828.css");
     asegurarCss("appCorusStyleUX3830", "./css/ux-3830.css");
     asegurarCss("appCorusStyleReina", "./css/theme-reina.css");
+    asegurarCss("appCorusStyleExperience3837", "./css/experience-3837.css");
 
     const script = document.createElement("script");
     script.src = "./js/app.js?v=" + encodeURIComponent(revision);
@@ -35,14 +36,25 @@
         tesoreria.onload = () => {
             const ux = document.createElement("script");
             ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
-            ux.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.3.6.");
+            ux.onload = () => {
+                const experience = document.createElement("script");
+                experience.src = "./js/experience-3837.js?v=" + encodeURIComponent(revision);
+                experience.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
+                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.3.7.");
+                document.body.appendChild(experience);
+            };
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.3.7.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {
             console.error("❌ No se pudo cargar Tesorería.");
             const ux = document.createElement("script");
             ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
+            ux.onload = () => {
+                const experience = document.createElement("script");
+                experience.src = "./js/experience-3837.js?v=" + encodeURIComponent(revision);
+                document.body.appendChild(experience);
+            };
             document.body.appendChild(ux);
         };
         document.body.appendChild(tesoreria);

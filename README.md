@@ -1,4 +1,4 @@
-AppCorus V3.8.3.6
+AppCorus V3.8.3.7
 ==================
 
 Base: V3.8.2.8 UI/UX + V3.8.2.9 Cantoral inteligente, sobre la base funcional V3.8.2.6.
@@ -26,20 +26,19 @@ Cambios principales
 
 Backend
 -------
-Esta versión conserva backend/Codigo_AppCorus_V3.8.3.2_LISTO.gs como referencia; V3.8.3.6 es una actualización visual del frontend.
-La lógica de persistencia múltiple corresponde a la introducida en V3.8.2.9; el backend se renombra/versiona para mantener el paquete alineado.
+Esta versión conserva `backend/Codigo_AppCorus_V3.8.3.6_LISTO.gs` como referencia. V3.8.3.7 añade experiencia de frontend y no modifica la lógica del backend.
 
 Actualización
 -------------
 1. Conserva una copia de tu versión publicada actual.
 2. Publica el contenido de este ZIP en el mismo repositorio/sitio de AppCorus.
-3. El backend no cambia en V3.8.3.6. Si ya tienes Codigo_AppCorus_V3.8.3.2_LISTO.gs publicado y funcionando, NO necesitas volver a desplegar Apps Script.
-4. Al publicar V3.8.3.6, version.json hará que los usuarios de una versión anterior reciban el aviso de nueva versión. El usuario decide cuándo pulsar “Actualizar ahora”. actualizar.html queda únicamente como recuperación manual si algún dispositivo conserva una caché anómala.
+3. El backend no cambia en V3.8.3.7. Si ya tienes el backend de V3.8.3.6 publicado y funcionando, NO necesitas volver a desplegar Apps Script.
+4. Al publicar V3.8.3.7, version.json hará que los usuarios de una versión anterior reciban el aviso de nueva versión. El usuario decide cuándo pulsar “Actualizar ahora”. actualizar.html queda únicamente como recuperación manual si algún dispositivo conserva una caché anómala.
 5. Prueba principal de esta corrección: abre un esquema ya guardado, pulsa “Elegir canto”, selecciona otro canto y confirma que el desplegable cambia antes de guardar. Después guarda, vuelve a abrir el esquema y verifica que conserva el canto nuevo. También valida un canto con varios momentos (por ejemplo Entrada y Salida) en ambos momentos.
 
 No se agregan columnas nuevas al Cantoral_App para las selecciones múltiples: se mantienen las columnas actuales y los valores se serializan de forma compatible con los registros anteriores.
 
-## Identidad visual V3.8.3.6
+## Identidad visual V3.8.3.7
 
 - Icono oficial circular sin texto, optimizado para PWA, iPhone y Android.
 - Borgoña principal: `#8A102D`.
@@ -50,19 +49,44 @@ No se agregan columnas nuevas al Cantoral_App para las selecciones múltiples: s
 - El dorado se usa como acento; las superficies se mantienen mayormente blancas/perla para no saturar.
 - Los colores litúrgicos semánticos (Adviento/Cuaresma, rojo, rosa, etc.) se conservan donde tienen significado funcional.
 
-## Homologación visual V3.8.3.6
+## Homologación visual V3.8.3.7
 - Se retiraron los azules residuales de botones, links, formularios, actualización, Afinador, administración y Cantoral.
 - El evento destacado de Inicio adopta borgoña con detalle dorado.
 - El oro refinado #D8BC6A ahora aparece como acento visible en bordes, estados activos, versión, actualización, chips y separadores.
 - Se mantienen sin cambios los colores litúrgicos con significado funcional.
-- El backend no cambia respecto de V3.8.3.2.
+- El backend no cambia respecto de V3.8.3.6.
 
-### V3.8.3.6 · Evento destacado
+### V3.8.3.7 · Evento destacado
 El evento principal de Inicio usa una tarjeta marfil/dorada con acentos borgoña para contrastar con el encabezado, sin alterar los colores litúrgicos semánticos.
 
-## V3.8.3.6 · Pulido visual global
+## V3.8.3.7 · Pulido visual global
 - Elimina superficies azul-gris heredadas que seguían apareciendo en Esquemas, Biblioteca, administración, login, usuarios y Tesorería.
 - Rediseña el Afinador con superficie perla/marfil, acentos dorados, nota circular borgoña y medidor más limpio.
 - Conserva el rojo/amarillo/verde del medidor porque indican desafinación/afinación y no forman parte de la identidad cromática.
 - Conserva intactos los colores litúrgicos.
-- No requiere cambios funcionales de backend respecto de la versión anterior; el `.gs` incluido solo se alinea al número de versión.
+- No requiere cambios funcionales de backend respecto de la versión anterior; el `.gs` incluido se conserva como referencia de la V3.8.3.6.
+
+## V3.8.3.7 · Inicio, Calendario y Biblioteca
+
+### Inicio inteligente
+- Conserva **Próximo evento** como tarjeta principal.
+- Añade **Hoy en el coro** solamente cuando existan actividades en la fecha actual.
+- Añade **Para ti** con dos tarjetas: **Continuar** (última actividad real) y **Sugerencia para hoy**.
+- La última actividad se conserva localmente por usuario/dispositivo para retomar Cantoral, Biblioteca, Entrenamiento, Calendario o Afinador.
+
+### Calendario renovado
+- Vistas **Mes / Semana / Agenda**.
+- Filtros rápidos: Todos, Misas, Ensayos y Presentaciones.
+- Mantiene los colores litúrgicos existentes y sus significados.
+- Agenda y Semana permiten abrir rápidamente el día/evento correspondiente.
+
+### Biblioteca formativa
+- Acordes visuales para guitarra y mandolina.
+- Escalas mayores y menores sobre un diapasón visual.
+- Círculos armónicos mayores y menores con progresiones básicas.
+- Teoría musical básica: figuras, silencios, compases, tonos/semitonos y acordes.
+- Entrenamiento: vocalización, ritmo, afinación/oído, pulso, dicción y calentamiento.
+- Algunos ejercicios incluyen reproducción simple con Web Audio y acceso directo al Afinador.
+
+### Backend
+Esta versión es de frontend/experiencia. **No requiere actualizar Apps Script** si el backend de la V3.8.3.6 ya está funcionando.
