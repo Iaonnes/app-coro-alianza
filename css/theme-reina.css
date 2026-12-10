@@ -1,18 +1,18 @@
 /* =========================================================
-   APPCORUS V3.8.3.4 · IDENTIDAD REINA DE LOS MÁRTIRES
+   APPCORUS V3.8.3.5 · IDENTIDAD REINA DE LOS MÁRTIRES
    Paleta oficial: borgoña, perla/marfil y oro refinado.
    Capa visual; conserva la lógica funcional existente.
    ========================================================= */
 
 :root{
-  --reina-borgona:#650D2B;
-  --reina-borgona-oscuro:#4A0720;
+  --reina-borgona:#8A102D;
+  --reina-borgona-oscuro:#6E0B22;
   --reina-borgona-suave:#8A2345;
   --reina-perla:#FFFFFF;
   --reina-marfil:#F9F8F9;
   --reina-marfil-calido:#F5F0EC;
-  --reina-oro:#D4B66B;
-  --reina-oro-claro:#E7CF93;
+  --reina-oro:#D8BC6A;
+  --reina-oro-claro:#E4C978;
   --reina-texto:#3A2A2C;
   --reina-texto-sec:#74686C;
   --reina-borde:#E7DCDD;
@@ -37,7 +37,7 @@
   --ac-shadow-lg:0 24px 64px rgba(74,7,32,.15);
 
   --app-primary:var(--reina-borgona);
-  --app-primary-2:#86143B;
+  --app-primary-2:#A61A3A;
   --app-bg:#FBF9F9;
   --app-surface:#FFFFFF;
   --app-text:var(--reina-texto);
@@ -64,7 +64,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .app-header,header.app-header{
   background:
     radial-gradient(circle at 16% 5%,rgba(255,255,255,.12),transparent 23rem),
-    linear-gradient(118deg,var(--reina-borgona-oscuro) 0%,var(--reina-borgona) 58%,#86143B 100%)!important;
+    linear-gradient(118deg,var(--reina-borgona-oscuro) 0%,var(--reina-borgona) 58%,#A61A3A 100%)!important;
   box-shadow:0 10px 34px rgba(74,7,32,.22)!important;
   border-bottom:1px solid rgba(212,182,107,.42)!important;
 }
@@ -100,7 +100,7 @@ h1,h2,h3,.admin-card strong,.tes-topbar-title h2,.inicio-sin-eventos h2{
 .admin-btn-guardar,.admin-nuevo-evento,.appcorus-v38-primary,.cantoral-btn-agregar,
 .tes-primary,.appcorus-v3819-main-action,.v3829-primary,.btn-ver-calendario,
 button.btn-primario,.btn-primary{
-  background:linear-gradient(135deg,var(--reina-borgona),#86143B)!important;
+  background:linear-gradient(135deg,var(--reina-borgona),#A61A3A)!important;
   border-color:var(--reina-borgona)!important;
   color:#fff!important;
   box-shadow:0 7px 17px rgba(101,13,43,.18)!important;
@@ -115,12 +115,12 @@ button.btn-primario,.btn-primary{
 .v3829-add,.v3829-pick-song,.v3830-inline-add,.v3830-filter-toggle,
 .cantoral-btn-secundario{
   border-color:var(--reina-oro)!important;
-  background:#FFFCF7!important;
+  background:#FFFDF5!important;
   color:var(--reina-borgona)!important;
 }
 .v3829-add:hover,.v3829-pick-song:hover,.v3830-inline-add:hover,.v3830-filter-toggle.activo{
-  background:#F9F2E4!important;
-  border-color:#C59D3F!important;
+  background:#FCF3D8!important;
+  border-color:#E4C978!important;
   color:var(--reina-borgona-oscuro)!important;
 }
 
@@ -133,7 +133,7 @@ button.btn-primario,.btn-primary{
 .bottom-nav .nav-item{color:#725E65!important}
 .bottom-nav .nav-item:hover{background:#FBF5F7!important;color:var(--reina-borgona)!important}
 .bottom-nav .nav-item.activo{
-  background:#F8ECEF!important;
+  background:#FBECEF!important;
   color:var(--reina-borgona)!important;
 }
 .bottom-nav .nav-item.activo .nav-icon{stroke:var(--reina-borgona)!important}
@@ -159,10 +159,10 @@ button.btn-primario,.btn-primary{
 
 /* Cards / icons */
 .admin-card-icono,.tes-action-icon,.cantoral-selector-icono,.appcorus-v38-session-user>span,.v3818-user-avatar{
-  background:#F8ECEF!important;
+  background:#FBECEF!important;
   color:var(--reina-borgona)!important;
 }
-.admin-avatar{background:linear-gradient(135deg,#F8ECEF,#FFF8EB)!important;color:var(--reina-borgona)!important}
+.admin-avatar{background:linear-gradient(135deg,#FBECEF,#FFF8EB)!important;color:var(--reina-borgona)!important}
 
 /* Forms */
 input,select,textarea{
@@ -181,17 +181,17 @@ input:focus,select:focus,textarea:focus{
 .biblioteca-tab.activo{
   color:var(--reina-borgona)!important;
   border-color:var(--reina-borgona)!important;
-  background:#F8ECEF!important;
+  background:#FBECEF!important;
 }
-.cantoral-selector-icono{background:#FFF5E4!important}
-.cantoral-btn-agregar{background:linear-gradient(135deg,var(--reina-borgona),#86143B)!important}
-.admin-canto-codigo{background:#FCF7F8!important;border-color:#E7DADD!important}
+.cantoral-selector-icono{background:#FFF7E8!important}
+.cantoral-btn-agregar{background:linear-gradient(135deg,var(--reina-borgona),#A61A3A)!important}
+.admin-canto-codigo{background:#FEF8F6!important;border-color:#E7DADD!important}
 .admin-canto-codigo strong{color:var(--reina-borgona)!important}
-.admin-canto-campo b{background:#F8ECEF!important;color:var(--reina-borgona)!important}
+.admin-canto-campo b{background:#FBECEF!important;color:var(--reina-borgona)!important}
 
 /* Smart song picker V3.8.2.9+ */
 .v3829-chip{
-  border-color:#DFC9CF!important;background:#FBF4F6!important;color:var(--reina-borgona-oscuro)!important;
+  border-color:#DFC9CF!important;background:#FDF1F3!important;color:var(--reina-borgona-oscuro)!important;
 }
 .v3829-chip button{background:#F0DDE3!important;color:var(--reina-borgona)!important}
 .v3829-modal-backdrop{background:rgba(39,12,22,.58)!important}
@@ -207,11 +207,11 @@ input:focus,select:focus,textarea:focus{
 .v3829-song-search{border-color:#DCCFD2!important;box-shadow:0 4px 14px rgba(74,7,32,.05)!important}
 .v3829-song-context>div{background:#FBF7F8!important;border-color:#E8DDE0!important}
 .v3829-song-context strong{color:var(--reina-borgona-oscuro)!important}
-.v3829-song-context button{border-color:var(--reina-oro)!important;color:var(--reina-borgona)!important;background:#FFFCF7!important}
+.v3829-song-context button{border-color:var(--reina-oro)!important;color:var(--reina-borgona)!important;background:#FFFDF5!important}
 .v3829-song-row{border-color:#E8DDE0!important}
 .v3829-song-row:hover{border-color:#D2ABB7!important;background:#FFF9FA!important}
 .v3829-song-row strong{color:var(--reina-borgona-oscuro)!important}
-.v3829-song-row b{color:var(--reina-borgona)!important;background:#F8ECEF!important}
+.v3829-song-row b{color:var(--reina-borgona)!important;background:#FBECEF!important}
 
 /* UX 3.8.3 */
 .v3830-filter-toggle span{background:var(--reina-borgona)!important}
@@ -221,8 +221,8 @@ input:focus,select:focus,textarea:focus{
 
 /* Tesorería */
 .tes-topbar-title h2{color:var(--reina-borgona-oscuro)!important}
-.tes-kpi-principal{background:linear-gradient(135deg,#FBF4F6,#FFFCF7)!important}
-.tes-action-icon{background:#F8ECEF!important}
+.tes-kpi-principal{background:linear-gradient(135deg,#FDF1F3,#FFFDF5)!important}
+.tes-action-icon{background:#FBECEF!important}
 .tes-spinner{border-color:#EADDE1!important;border-top-color:var(--reina-borgona)!important}
 .tes-toast{background:var(--reina-borgona-oscuro)!important}
 
@@ -233,14 +233,14 @@ input:focus,select:focus,textarea:focus{
 }
 
 /* =========================================================
-   APPCORUS V3.8.3.4 · HOMOLOGACIÓN TOTAL DE IDENTIDAD
+   APPCORUS V3.8.3.5 · HOMOLOGACIÓN TOTAL DE IDENTIDAD
    Elimina el azul heredado de la UI general y da presencia
    al oro refinado sin alterar los colores litúrgicos.
    ========================================================= */
 
 :root{
-  --reina-oro-fuerte:#C59D3F;
-  --reina-oro-suave:#F9F2E4;
+  --reina-oro-fuerte:#E4C978;
+  --reina-oro-suave:#FCF3D8;
   --reina-borgona-glow:rgba(101,13,43,.12);
   --reina-oro-glow:rgba(212,182,107,.24);
 }
@@ -272,7 +272,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
   position:relative!important;
   background:
     radial-gradient(circle at 88% 18%,rgba(212,182,107,.18),transparent 18rem),
-    linear-gradient(135deg,var(--reina-borgona-oscuro),var(--reina-borgona) 58%,#86143B)!important;
+    linear-gradient(135deg,var(--reina-borgona-oscuro),var(--reina-borgona) 58%,#A61A3A)!important;
   border:1px solid rgba(212,182,107,.62)!important;
   box-shadow:0 15px 38px rgba(74,7,32,.20)!important;
 }
@@ -286,12 +286,12 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
   color:#fff!important;
 }
 .evento-faltante{background:#fff!important;color:var(--reina-borgona)!important;border:1px solid var(--reina-oro)!important}
-.evento-fecha-grande{background:#FFFCF7!important;border:1px solid #E7DCDD!important}
+.evento-fecha-grande{background:#FFFDF5!important;border:1px solid #E7DCDD!important}
 .evento-proximo{
   border-left:4px solid var(--reina-oro)!important;
   background:#fff!important;
 }
-.evento-proximo-fecha{background:#FBF4F6!important;border:1px solid #E7DCDD!important;border-radius:13px!important;padding:7px 4px!important}
+.evento-proximo-fecha{background:#FDF1F3!important;border:1px solid #E7DCDD!important;border-radius:13px!important;padding:7px 4px!important}
 .evento-proximo-info strong{color:var(--reina-borgona-oscuro)!important}
 
 /* Oro visible en encabezado, versión y actualización */
@@ -302,7 +302,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 }
 .appcorus-btn-buscar-actualizacion{
   border:1px solid var(--reina-oro)!important;
-  background:linear-gradient(180deg,#FFFFFF,#FFFCF7)!important;
+  background:linear-gradient(180deg,#FFFFFF,#FFFDF5)!important;
   color:var(--reina-borgona)!important;
   box-shadow:0 6px 16px rgba(74,7,32,.10),inset 0 -2px 0 rgba(212,182,107,.16)!important;
 }
@@ -319,7 +319,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 .afinador-boton,
 .appcorus-v38-key-form button,
 #btnActivarNotificacionesAppCorus{
-  background:linear-gradient(135deg,var(--reina-borgona),#86143B)!important;
+  background:linear-gradient(135deg,var(--reina-borgona),#A61A3A)!important;
   border-color:var(--reina-borgona)!important;
   color:#fff!important;
   box-shadow:0 7px 18px rgba(101,13,43,.18)!important;
@@ -328,7 +328,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 .v35-btn-actualizar-cantos,
 .admin-btn-secundario,.admin-btn-cancelar,.admin-volver,
 .cantoral-btn-secundario,.tes-secondary{
-  background:#FFFCF7!important;
+  background:#FFFDF5!important;
   border-color:var(--reina-oro)!important;
   color:var(--reina-borgona)!important;
 }
@@ -348,7 +348,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
   color:var(--reina-borgona-oscuro)!important;
 }
 .v3811-code-card,.appcorus-v38-access-card,.v3818-permission-toggle,.v3818-coro-icon{
-  background:#FCF7F8!important;border-color:#E7DCDD!important;
+  background:#FEF8F6!important;border-color:#E7DCDD!important;
 }
 .v3811-field input:focus,.v3811-field select:focus,.v3811-field textarea:focus,
 .appcorus-v38-tabpanel .appcorus-v3819-field input:focus,
@@ -357,7 +357,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
   box-shadow:0 0 0 3px rgba(101,13,43,.10)!important;
 }
 .v3818-user-avatar,.appcorus-v38-user-avatar{
-  background:#F8ECEF!important;color:var(--reina-borgona)!important;
+  background:#FBECEF!important;color:var(--reina-borgona)!important;
 }
 
 /* Esquemas y cantos */
@@ -369,7 +369,7 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 .admin-canto-accion{
   color:var(--reina-borgona)!important;
 }
-.momento{background:linear-gradient(90deg,#FBF4F6,#FFFCF7)!important;border-radius:999px!important;padding:.25rem .55rem!important}
+.momento{background:linear-gradient(90deg,#FDF1F3,#FFFDF5)!important;border-radius:999px!important;padding:.25rem .55rem!important}
 .linea-canto{border-bottom-color:#EFE4E6!important}
 
 /* Biblioteca / tabs / chips */
@@ -390,15 +390,15 @@ a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
 
 /* Progreso, selección y controles */
 .appcorus-proceso-paso.activo{
-  border-color:var(--reina-oro)!important;background:#FFFCF7!important;color:var(--reina-borgona)!important;
+  border-color:var(--reina-oro)!important;background:#FFFDF5!important;color:var(--reina-borgona)!important;
   box-shadow:0 5px 15px rgba(74,7,32,.08)!important;
 }
 .appcorus-proceso-paso.activo>span{background:var(--reina-borgona)!important;color:#fff!important}
 input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!important}
 
 /* Toast informativo: no azul */
-.v3830-toast.info>span{background:#F9F2E4!important;color:var(--reina-borgona)!important}
-.v3830-help{border-color:var(--reina-oro)!important;background:#FFFCF7!important;color:var(--reina-borgona)!important}
+.v3830-toast.info>span{background:#FCF3D8!important;color:var(--reina-borgona)!important}
+.v3830-help{border-color:var(--reina-oro)!important;background:#FFFDF5!important;color:var(--reina-borgona)!important}
 .v3830-help:hover::after,.v3830-help:focus-visible::after{background:var(--reina-borgona-oscuro)!important}
 
 /* Línea dorada como firma visual en superficies importantes */
@@ -429,7 +429,7 @@ input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!imp
 .header-nota{color:var(--reina-oro-claro)!important}
 
 /* =========================================================
-   V3.8.3.4 · EVENTO DESTACADO DORADO
+   V3.8.3.5 · EVENTO DESTACADO DORADO
    El evento principal contrasta con el header borgoña sin
    convertirse en una tarjeta completamente amarilla.
    ========================================================= */

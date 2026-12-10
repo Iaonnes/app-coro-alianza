@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS V3.8.3.4 · TESORERÍA V1
+// APPCORUS V3.8.3.5 · TESORERÍA V1
 // Frontend aislado del núcleo de AppCorus.
 // ======================================================
 
 (function(){
 "use strict";
 
-const TES_VERSION="3.8.3.4";
+const TES_VERSION="3.8.3.5";
 let tesData=null;
 let tesIdCoro="";
 let tesTipoMovimiento="ENTRADA";

@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.3.4
+// APPCORUS BOOT · V3.8.3.5
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.3.4";
+    const revision = "3.8.3.5";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -36,7 +36,7 @@
             const ux = document.createElement("script");
             ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
             ux.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.3.4.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.3.5.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {
@@ -52,7 +52,7 @@
         console.error("❌ No se pudo cargar app.js");
         const aviso = document.createElement("div");
         aviso.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:#FBF9F9;font-family:system-ui";
-        aviso.innerHTML = '<div style="max-width:430px;background:white;padding:24px;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.12);text-align:center"><h2>No fue posible iniciar AppCorus</h2><p>Revisa tu conexión y vuelve a intentarlo.</p><button style="border:0;border-radius:12px;background:#650D2B;color:white;padding:12px 18px;font-weight:800" onclick="location.reload()">Reintentar</button></div>';
+        aviso.innerHTML = '<div style="max-width:430px;background:white;padding:24px;border-radius:18px;box-shadow:0 12px 35px rgba(0,0,0,.12);text-align:center"><h2>No fue posible iniciar AppCorus</h2><p>Revisa tu conexión y vuelve a intentarlo.</p><button style="border:0;border-radius:12px;background:#8A102D;color:white;padding:12px 18px;font-weight:800" onclick="location.reload()">Reintentar</button></div>';
         document.body.appendChild(aviso);
     };
 
