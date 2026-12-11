@@ -5,7 +5,7 @@
 (function appCorusV3830UX(){
   "use strict";
 
-  const VERSION = String(window.APPCORUS_REVISION || "3.8.5.0");
+  const VERSION = String(window.APPCORUS_REVISION || "3.8.5.1");
 
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));

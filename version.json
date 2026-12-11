@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.5.0",
-  "revision": "3.8.5.0",
-  "fecha": "2026-12-10",
-  "descripcion": "Nueva identidad visual rojo vivo + dorado: rojo principal #D70000, rojo oscuro #A90000, acento #BF0000 y fondos marfil. Conserva los colores litúrgicos y todas las mejoras de Esquemas modo misa."
+  "version": "V3.8.5.1",
+  "revision": "3.8.5.1",
+  "fecha": "2026-12-11",
+  "descripcion": "Homogeneiza Letra rápida: Google Docs y PDFs con capa de texto se muestran como letra HTML con saltos y acordes; el PDF visual queda solo como respaldo para archivos escaneados o sin texto."
 }

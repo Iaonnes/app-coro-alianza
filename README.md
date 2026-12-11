@@ -1,49 +1,29 @@
-# AppCorus V3.8.5.0 — Rojo vivo + oro
+# AppCorus V3.8.5.1 — Letra rápida homogénea
 
-Nueva versión estable con identidad visual rojo vivo + oro, conservando toda la funcionalidad de **Esquemas modo misa**.
+## Cambio principal
 
-## Nueva identidad visual
+El visor de **Esquemas → Letra rápida** ahora usa una sola presentación para todos los cantos siempre que exista texto legible:
 
-- **Rojo principal:** `#D70000`
-- **Rojo oscuro / profundidad:** `#A90000`
-- **Rojo secundario / activo:** `#BF0000`
-- **Dorado principal:** `#D8B44A`
-- **Dorado claro:** `#F0D77C`
-- **Fondo marfil:** `#FFFDF8`
-- **Texto oscuro:** `#33292A`
+1. Letra capturada en AppCorus → texto HTML.
+2. Texto extraído del Cantoral → texto HTML.
+3. Google Docs → texto HTML.
+4. PDF con capa de texto → se extrae y muestra como texto HTML, conservando renglones y separación de acordes.
+5. PDF escaneado/sin texto → render visual como respaldo.
 
-El rojo se concentra en encabezados, botones principales, navegación activa y acciones importantes. El resto de la interfaz usa blanco/marfil para evitar saturación.
+Esto elimina la diferencia entre cantos que antes aparecían como una hoja PDF pequeña y otros que aparecían como letra grande.
 
-### Colores litúrgicos
+## Se conserva
 
-Los colores litúrgicos permanecen independientes y **no fueron modificados**: verde, morado, blanco/oro, rojo litúrgico y rosa conservan su significado visual.
-
-## Funcionalidad conservada
-
-- Esquemas permanece como contexto de trabajo.
-- Letra rápida sin navegar a Biblioteca.
-- Texto del Cantoral precargado para consulta rápida.
-- Navegación **Anterior / Esquema / Siguiente**.
+- Navegación Anterior / Esquema / Siguiente.
 - Gestos laterales en móvil.
-- Precarga inteligente y PDF como respaldo.
-- Entrenamiento didáctico, audios de piano/palmas y dicción.
-- Diagramas y círculos armónicos.
-
-## PWA
-
-- Versión: **V3.8.5.0**
-- Caché: `appcorus-shell-v3.8.5.0`
-- `theme-color`: `#D70000`
-- La actualización continúa siendo manual mediante **Actualizar ahora**.
+- Precarga de letras del esquema.
+- Paleta rojo vivo + oro.
+- Colores litúrgicos independientes.
+- Entrenamiento, Biblioteca, Calendario y Afinador sin cambios.
 
 ## Backend
 
-**No requiere cambios de backend.** Conserva el backend que ya tienes publicado. Esta entrega es frontend/PWA.
+**No requiere cambio de backend** respecto al backend ya publicado para el visor de Drive. La extracción de texto de PDFs se realiza en el frontend con PDF.js.
 
-## Prueba visual recomendada
-
-1. Revisar Inicio, Esquemas, Calendario, Biblioteca, Afinador y Entrenamiento.
-2. Confirmar que header, botones y navegación activa usan rojo vivo.
-3. Confirmar que los fondos se mantienen claros/marfil y el dorado sigue visible.
-4. Revisar el Calendario y confirmar que los colores litúrgicos no cambiaron.
-5. Instalar/actualizar la PWA y comprobar que la barra del navegador usa `#D70000`.
+- Versión: **V3.8.5.1**
+- Caché: `appcorus-shell-v3.8.5.1`
