@@ -2676,31 +2676,8 @@ function appCorusTiempoLiturgicoEvento(evento) {
     return "";
 }
 
-function appCorusTextoCelebracionEvento(evento) {
-    return normalizarTextoEsquema(`${evento?.titulo || ""} ${evento?.tipo || ""} ${evento?.referencia || ""} ${evento?.celebracion || ""}`);
-}
-
-function appCorusEsPatronalReinaEvento(evento) {
-    const texto = appCorusTextoCelebracionEvento(evento);
-    return texto.includes("reina de los martires") || texto.includes("reina de martires");
-}
-
-function appCorusEsCelebracionMarianaEvento(evento) {
-    if (appCorusEsPatronalReinaEvento(evento)) return false;
-    const texto = appCorusTextoCelebracionEvento(evento);
-    return ["virgen", "maria", "mariano", "mariana", "nuestra senora", "guadalupe", "inmaculada", "concepcion", "asuncion", "fatima", "lourdes", "carmen", "rosario", "dolorosa", "auxiliadora"].some(item => texto.includes(item));
-}
-
-function appCorusEtiquetaLiturgicaEvento(evento) {
-    if (appCorusEsPatronalReinaEvento(evento)) return "Fiesta Patronal · Reina de los Mártires";
-    if (appCorusEsCelebracionMarianaEvento(evento)) return "Celebración mariana";
-    return appCorusTiempoLiturgicoEvento(evento);
-}
-
 function appCorusClaseLiturgicaEvento(evento) {
     if (appCorusCalendarioEsEnsayo(evento)) return "lit-ensayo";
-    if (appCorusEsPatronalReinaEvento(evento)) return "lit-rojo";
-    if (appCorusEsCelebracionMarianaEvento(evento)) return "lit-azul";
 
     const tiempo = normalizarTextoEsquema(appCorusTiempoLiturgicoEvento(evento));
 
@@ -18376,8 +18353,7 @@ renderizarCalendario = function(data) {
                 <span class="lit-verde"><i></i>Ordinario</span>
                 <span class="lit-morado"><i></i>Adviento / Cuaresma</span>
                 <span class="lit-blanco"><i></i>Navidad / Pascua</span>
-                <span class="lit-rojo"><i></i>Pentecostés / Mártires / Patronal</span>
-                <span class="lit-azul"><i></i>Mariana</span>
+                <span class="lit-rojo"><i></i>Pentecostés</span>
                 <span class="lit-ensayo"><i></i>Ensayo</span>
             </div>
 
@@ -18488,7 +18464,6 @@ mostrarEventosDia = function(dia, conservarSeleccion = false) {
         const alcance = String(evento.alcance || "").toUpperCase() === "GLOBAL" ? " · Global" : "";
         const claseLiturgica = appCorusClaseLiturgicaEvento(evento);
         const tiempoLiturgico = appCorusTiempoLiturgicoEvento(evento);
-        const etiquetaLiturgica = appCorusEtiquetaLiturgicaEvento(evento);
         const coroAsignado = appCorusNombreCoroAsignadoEvento(evento);
 
         const accionesAdmin = appCorusCalendarioEsAdmin() ? `
@@ -18510,7 +18485,7 @@ mostrarEventosDia = function(dia, conservarSeleccion = false) {
                 <div class="appcorus-calendario-evento-contenido">
                     <div class="appcorus-calendario-evento-tipo">${esEnsayo ? "🎤" : "📅"} ${tipo}${alcance}</div>
                     <h3>${titulo}</h3>
-                    ${!esEnsayo && etiquetaLiturgica ? `<div class="appcorus-liturgia-chip ${claseLiturgica}">● ${escaparHtml(etiquetaLiturgica)}</div>` : ""}
+                    ${!esEnsayo && tiempoLiturgico ? `<div class="appcorus-liturgia-chip ${claseLiturgica}">● ${escaparHtml(tiempoLiturgico)}</div>` : ""}
                     <p>📍 ${lugar}</p>
                     ${String(evento.alcance || "").toUpperCase() === "GLOBAL" && coroAsignado ? `<p class="appcorus-coro-asignado">🎶 Coro asignado: ${escaparHtml(coroAsignado)}</p>` : ""}
                     ${relacionado ? `<p class="appcorus-calendario-relacion">Preparación de: ${escaparHtml(relacionado.titulo || "Celebración")}</p>` : ""}
@@ -27053,7 +27028,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION=String(window.APPCORUS_REVISION || "3.8.5.7");
+  const VERSION=String(window.APPCORUS_REVISION || "3.8.5.2");
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27223,7 +27198,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = String(window.APPCORUS_REVISION || "3.8.5.7");
+  const VERSION = String(window.APPCORUS_REVISION || "3.8.5.2");
 
   const normalizar = texto => String(texto || "")
     .normalize("NFD")

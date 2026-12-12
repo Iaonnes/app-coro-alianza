@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.5.7",
-  "revision": "3.8.5.7",
+  "version": "V3.8.5.8",
+  "revision": "3.8.5.8",
   "fecha": "2026-12-12",
-  "descripcion": "Hotfix de estabilidad. Restaura la base funcional estable de Nueva actividad, Esquemas y Cantoral y mantiene el tema litúrgico como capa visual aislada. Gaudete y Laetare permanecen rosa; Navidad y Tiempo Pascual blanco+dorado; 25 de diciembre y Domingo de Resurrección dorado; Guadalupe verde+blanco+rojo+dorado; celebraciones marianas azul; patronal Reina de los Mártires rojo."
+  "descripcion": "Hotfix integral de estabilidad: funcionalidad restaurada sobre la base estable V3.8.5.2 y tema litúrgico aislado en archivos independientes. Nueva actividad, Esquemas, Cantoral y módulos operativos no son modificados por el motor visual."
 }

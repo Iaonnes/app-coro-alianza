@@ -8027,7 +8027,6 @@ header .logo{
 .appcorus-liturgia-leyenda .lit-morado i{background:#6a3d9a}
 .appcorus-liturgia-leyenda .lit-blanco i{background:#fff8dc;border:1px solid #c6a64b}
 .appcorus-liturgia-leyenda .lit-rojo i{background:#c62828}
-.appcorus-liturgia-leyenda .lit-azul i{background:#2F6FB0}
 .appcorus-liturgia-leyenda .lit-rosa i{background:#c85b7d}
 .appcorus-liturgia-leyenda .lit-ensayo i{background:#756969}
 
@@ -8055,12 +8054,6 @@ header .logo{
     border-left:3px solid #c62828;
 }
 
-.appcorus-calendario-mini.lit-azul{
-    background:#eef6fd;
-    color:#1c4f85;
-    border-left:3px solid #2F6FB0;
-}
-
 .appcorus-calendario-mini.lit-rosa{
     background:#fcebf1;
     color:#98405f;
@@ -8083,7 +8076,6 @@ header .logo{
 .appcorus-calendario-evento.lit-morado{border-left:5px solid #6a3d9a}
 .appcorus-calendario-evento.lit-blanco{border-left:5px solid #c6a64b}
 .appcorus-calendario-evento.lit-rojo{border-left:5px solid #c62828}
-.appcorus-calendario-evento.lit-azul{border-left:5px solid #2F6FB0}
 .appcorus-calendario-evento.lit-rosa{border-left:5px solid #c85b7d}
 .appcorus-calendario-evento.lit-ensayo{border-left:5px solid #756969}
 .appcorus-calendario-evento.lit-neutro{border-left:5px solid #D8B44A}

@@ -1,24 +1,23 @@
-# AppCorus V3.8.5.7 — Hotfix de estabilidad + tema aislado
+# AppCorus V3.8.5.8
 
-Esta versión corrige la regresión detectada al abrir **Nueva actividad**. La funcionalidad operativa vuelve a la base estable de V3.8.5.4; el tema litúrgico queda separado como una capa de apariencia que **no reemplaza ni envuelve funciones de negocio**.
+Hotfix integral de estabilidad.
 
-## Validación funcional
-- Nueva actividad conserva la implementación estable.
-- Esquemas conserva alta, edición, listado, visor rápido y selección de cantos.
-- Cantoral conserva índice primero en administración, filtros visibles, búsqueda, alta y edición.
-- No hay cambios de contrato de backend.
+## Regla principal
+- La funcionalidad se conserva desde la base estable V3.8.5.2.
+- `js/app.js`, `js/tesoreria.js`, `js/ux-3830.js` y `js/afinador.js` no contienen cambios funcionales por el tema.
+- El tema litúrgico vive separado en `js/theme-liturgico-3858.js` y `css/theme-liturgico-3858.css`.
 
-## Tema visual
-- Adviento y Cuaresma: morado.
-- Gaudete y Laetare: rosa + blanco + dorado.
-- Navidad y Tiempo Pascual: blanco predominante + dorado.
-- 25 de diciembre y Domingo de Resurrección: dorado protagonista.
+## Tema litúrgico
+- Adviento: morado.
+- Navidad: blanco + dorado; 25 de diciembre dorado protagonista.
 - Tiempo Ordinario: verde.
+- Cuaresma: morado.
+- Gaudete / Laetare: rosa + blanco + dorado.
 - Semana Santa: color por día.
+- Domingo de Resurrección: dorado protagonista.
+- Tiempo Pascual: blanco + dorado.
 - Celebraciones marianas: azul.
-- Virgen de Guadalupe: verde + blanco + rojo + dorado.
+- Virgen de Guadalupe: verde + blanco + rojo + detalles dorados.
 - Fiesta patronal Reina de los Mártires: rojo dominante.
 
-El tema se aplica a botones, cards, listas, pestañas, filtros, modales, navegación, Cantoral, Esquemas, Afinador, Tesorería y Administración, preservando colores semánticos de error, eliminar, éxito y advertencia.
-
-No requiere actualización de backend.
+El motor visual nunca usa nombres de cantos para decidir el tema.
