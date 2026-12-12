@@ -1,11 +1,16 @@
-# AppCorus V3.8.5.8
+# AppCorus V3.8.5.9
 
-Hotfix integral de estabilidad.
+Hotfix de estabilidad para Administración.
 
-## Regla principal
-- La funcionalidad se conserva desde la base estable V3.8.5.2.
-- `js/app.js`, `js/tesoreria.js`, `js/ux-3830.js` y `js/afinador.js` no contienen cambios funcionales por el tema.
-- El tema litúrgico vive separado en `js/theme-liturgico-3858.js` y `css/theme-liturgico-3858.css`.
+## Corrección principal
+- Corrige el ciclo infinito del `MutationObserver` del selector inteligente de cantos.
+- Ese ciclo reescribía los botones `Elegir canto / Quitar`, se autodisparaba y congelaba **Nueva actividad** y **Nuevo esquema**.
+- El selector ahora es idempotente: se instala una sola vez por campo.
+- El observer agrupa ráfagas de cambios y ya no puede entrar en recursión visual.
+
+## Seguridad de carga
+- `obtenerEsquemasAdmin` y `obtenerArchivosCantos` tienen timeout de 15 segundos para evitar pantallas eternas de `Preparando...` / `Cargando...`.
+- No cambia el formato de guardado, tablas, IDs ni contrato del backend.
 
 ## Tema litúrgico
 - Adviento: morado.
@@ -20,4 +25,7 @@ Hotfix integral de estabilidad.
 - Virgen de Guadalupe: verde + blanco + rojo + detalles dorados.
 - Fiesta patronal Reina de los Mártires: rojo dominante.
 
-El motor visual nunca usa nombres de cantos para decidir el tema.
+El motor visual sigue separado en `js/theme-liturgico-3859.js` y `css/theme-liturgico-3859.css`, y nunca usa nombres de cantos para decidir el tema.
+
+## Backend
+Compatible con la implementación Apps Script ya publicada (implementación 56 / backend 3.8.5.8). No requiere volver a desplegar el `.gs`.

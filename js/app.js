@@ -6392,11 +6392,13 @@ async function obtenerDatosAdminEsquemas(
 
 
     const consulta =
-        fetch(
+        appCorusFetchConTimeout(
             URL_API,
             {
                 method:
                     "POST",
+                cache:
+                    "no-store",
 
                 body:
                     JSON.stringify({
@@ -6408,7 +6410,8 @@ async function obtenerDatosAdminEsquemas(
                             adminCredential
 
                     })
-            }
+            },
+            15000
         )
         .then(
             async respuesta => {
@@ -12390,11 +12393,13 @@ async function v35ObtenerArchivosCantos(
 
 
     const consulta =
-        fetch(
+        appCorusFetchConTimeout(
             URL_API,
             {
                 method:
                     "POST",
+                cache:
+                    "no-store",
 
                 body:
                     JSON.stringify({
@@ -12409,7 +12414,8 @@ async function v35ObtenerArchivosCantos(
                             forzar
 
                     })
-            }
+            },
+            15000
         )
         .then(
             async respuesta => {
@@ -27609,6 +27615,17 @@ console.log(
       input.placeholder = "Toca Elegir canto";
 
       let acciones = padre.querySelector(":scope > .v3843-song-actions");
+
+      // V3.8.5.9 HOTFIX: este bloque debe ser idempotente.
+      // Antes se reescribía acciones.innerHTML en CADA mutación del DOM.
+      // Como el MutationObserver observa childList, esa reescritura volvía a
+      // disparar el observer y congelaba Nueva actividad / Nuevo esquema.
+      if (input.dataset.v3843Picker === "1" && acciones) {
+        const quitar = acciones.querySelector(".v3843-clear-song");
+        if (quitar) quitar.hidden = !String(input.value || "").trim();
+        return;
+      }
+
       if (!acciones) {
         padre.querySelectorAll(":scope > .v3829-pick-song").forEach(b => b.remove());
         acciones = document.createElement("div");
@@ -27632,9 +27649,16 @@ console.log(
     });
   }
 
+  let v3859ObserverPendiente = false;
   const observer = new MutationObserver(() => {
-    mejorarFormularioCanto();
-    mejorarCamposEsquema();
+    // Agrupa ráfagas de mutaciones en una sola pasada y evita recursión visual.
+    if (v3859ObserverPendiente) return;
+    v3859ObserverPendiente = true;
+    setTimeout(() => {
+      v3859ObserverPendiente = false;
+      mejorarFormularioCanto();
+      mejorarCamposEsquema();
+    }, 0);
   });
   observer.observe(document.documentElement, {childList:true, subtree:true});
 

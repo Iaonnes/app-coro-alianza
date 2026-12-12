@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.5.8
+// APPCORUS BOOT · V3.8.5.9
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.5.8";
+    const revision = "3.8.5.9";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -25,8 +25,8 @@
     asegurarCss("appCorusStyleUIUX", "./css/uiux-3828.css");
     asegurarCss("appCorusStyleUX3830", "./css/ux-3830.css");
     asegurarCss("appCorusStyleReina", "./css/theme-reina.css");
-    asegurarCss("appCorusStyleExperience3858", "./css/experience-3858.css");
-    asegurarCss("appCorusTemaLiturgico3858", "./css/theme-liturgico-3858.css");
+    asegurarCss("appCorusStyleExperience3859", "./css/experience-3859.css");
+    asegurarCss("appCorusTemaLiturgico3859", "./css/theme-liturgico-3859.css");
 
     const script = document.createElement("script");
     script.src = "./js/app.js?v=" + encodeURIComponent(revision);
@@ -39,18 +39,18 @@
             ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
             ux.onload = () => {
                 const experience = document.createElement("script");
-                experience.src = "./js/experience-3858.js?v=" + encodeURIComponent(revision);
+                experience.src = "./js/experience-3859.js?v=" + encodeURIComponent(revision);
                 experience.onload = () => {
                     const tema = document.createElement("script");
-                    tema.src = "./js/theme-liturgico-3858.js?v=" + encodeURIComponent(revision);
+                    tema.src = "./js/theme-liturgico-3859.js?v=" + encodeURIComponent(revision);
                     tema.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.5.8.");
+                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.5.9.");
                     document.body.appendChild(tema);
                 };
-                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.5.8.");
+                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.5.9.");
                 document.body.appendChild(experience);
             };
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.5.8.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.5.9.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {
@@ -59,10 +59,10 @@
             ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
             ux.onload = () => {
                 const experience = document.createElement("script");
-                experience.src = "./js/experience-3858.js?v=" + encodeURIComponent(revision);
+                experience.src = "./js/experience-3859.js?v=" + encodeURIComponent(revision);
                 experience.onload = () => {
                     const tema = document.createElement("script");
-                    tema.src = "./js/theme-liturgico-3858.js?v=" + encodeURIComponent(revision);
+                    tema.src = "./js/theme-liturgico-3859.js?v=" + encodeURIComponent(revision);
                     document.body.appendChild(tema);
                 };
                 document.body.appendChild(experience);
