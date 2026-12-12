@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.5.3",
-  "revision": "3.8.5.3",
+  "version": "V3.8.5.4",
+  "revision": "3.8.5.4",
   "fecha": "2026-12-11",
-  "descripcion": "Tema litúrgico dinámico: AppCorus cambia acentos visuales según el tiempo de la celebración o esquema activo (verde, morado, blanco/dorado, rojo o rosa), conservando marfil, dorado, colores semánticos del calendario y todas las mejoras acumuladas de Esquemas y Cantoral."
+  "descripcion": "Motor de tema litúrgico unificado: ventanas, botones, navegación, encabezados y acentos adoptan el tema activo. Celebraciones marianas usan azul visual AppCorus, con excepción de la Virgen de Guadalupe en verde + dorado; la fiesta patronal Reina de los Mártires tiene prioridad roja global; el tema general sigue el tiempo litúrgico y los eventos/esquemas aplican su celebración concreta."
 }
