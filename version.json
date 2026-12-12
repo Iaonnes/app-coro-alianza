@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.5.4",
-  "revision": "3.8.5.4",
-  "fecha": "2026-12-11",
-  "descripcion": "Motor de tema litúrgico unificado: ventanas, botones, navegación, encabezados y acentos adoptan el tema activo. Celebraciones marianas usan azul visual AppCorus, con excepción de la Virgen de Guadalupe en verde + dorado; la fiesta patronal Reina de los Mártires tiene prioridad roja global; el tema general sigue el tiempo litúrgico y los eventos/esquemas aplican su celebración concreta."
+  "version": "V3.8.5.5",
+  "revision": "3.8.5.5",
+  "fecha": "2026-12-12",
+  "descripcion": "Tema litúrgico global aplicado a botones, cards, listas, pestañas, filtros, modales, formularios y navegación. Tiempos principales: Adviento morado, Navidad blanco+dorado (25 de diciembre dorado protagonista), Ordinario verde, Cuaresma morado, Semana Santa por día, Domingo de Resurrección dorado protagonista y Tiempo Pascual blanco+dorado. Excepciones: celebraciones marianas azules, Virgen de Guadalupe verde+blanco+rojo con detalles dorados y fiesta patronal Reina de los Mártires roja."
 }

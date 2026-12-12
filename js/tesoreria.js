@@ -6,7 +6,7 @@
 (function(){
 "use strict";
 
-const TES_VERSION=String(window.APPCORUS_REVISION || "3.8.5.4");
+const TES_VERSION=String(window.APPCORUS_REVISION || "3.8.5.5");
 let tesData=null;
 let tesIdCoro="";
 let tesTipoMovimiento="ENTRADA";
