@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.5.5",
-  "revision": "3.8.5.5",
+  "version": "V3.8.5.7",
+  "revision": "3.8.5.7",
   "fecha": "2026-12-12",
-  "descripcion": "Tema litúrgico global aplicado a botones, cards, listas, pestañas, filtros, modales, formularios y navegación. Tiempos principales: Adviento morado, Navidad blanco+dorado (25 de diciembre dorado protagonista), Ordinario verde, Cuaresma morado, Semana Santa por día, Domingo de Resurrección dorado protagonista y Tiempo Pascual blanco+dorado. Excepciones: celebraciones marianas azules, Virgen de Guadalupe verde+blanco+rojo con detalles dorados y fiesta patronal Reina de los Mártires roja."
+  "descripcion": "Hotfix de estabilidad. Restaura la base funcional estable de Nueva actividad, Esquemas y Cantoral y mantiene el tema litúrgico como capa visual aislada. Gaudete y Laetare permanecen rosa; Navidad y Tiempo Pascual blanco+dorado; 25 de diciembre y Domingo de Resurrección dorado; Guadalupe verde+blanco+rojo+dorado; celebraciones marianas azul; patronal Reina de los Mártires rojo."
 }
