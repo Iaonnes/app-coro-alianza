@@ -27028,7 +27028,7 @@ console.log(
 // - Superadministrador conserva acceso completo.
 // ======================================================
 (function(){
-  const VERSION=String(window.APPCORUS_REVISION || "3.8.5.1");
+  const VERSION=String(window.APPCORUS_REVISION || "3.8.5.3");
   const baseUsuarios=window.abrirAdminUsuariosV3818;
   const baseEstructura=window.abrirAdminEstructuraV3801;
 
@@ -27198,7 +27198,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = String(window.APPCORUS_REVISION || "3.8.5.1");
+  const VERSION = String(window.APPCORUS_REVISION || "3.8.5.3");
 
   const normalizar = texto => String(texto || "")
     .normalize("NFD")

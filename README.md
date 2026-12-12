@@ -1,29 +1,23 @@
-# AppCorus V3.8.5.1 — Letra rápida homogénea
+# AppCorus V3.8.5.3 — Tema litúrgico dinámico
 
-## Cambio principal
+Versión acumulativa de la rama V3.8.5. Conserva Esquemas modo misa, letra rápida homogénea, entrenamiento didáctico, Cantoral administrativo con índice primero y filtros visibles, y la identidad rojo vivo + oro como tema por defecto.
 
-El visor de **Esquemas → Letra rápida** ahora usa una sola presentación para todos los cantos siempre que exista texto legible:
+## Novedad V3.8.5.3
 
-1. Letra capturada en AppCorus → texto HTML.
-2. Texto extraído del Cantoral → texto HTML.
-3. Google Docs → texto HTML.
-4. PDF con capa de texto → se extrae y muestra como texto HTML, conservando renglones y separación de acordes.
-5. PDF escaneado/sin texto → render visual como respaldo.
+- El color principal de AppCorus cambia de forma contextual según el tiempo litúrgico del evento/esquema consultado.
+- Tiempo Ordinario: verde.
+- Adviento y Cuaresma: morado.
+- Navidad, Pascua y Cristo Rey: blanco/marfil + dorado.
+- Pentecostés y celebraciones de mártires: rojo.
+- Gaudete / Laetare: rosa.
+- Si no hay un tiempo reconocible, vuelve al rojo AppCorus `#D70000`.
+- El evento/esquema activo tiene prioridad; fuera de Esquemas se usa el próximo evento litúrgico disponible.
+- Solo cambian header, navegación activa, botones principales y acentos. Los fondos claros, el dorado y los colores semánticos del calendario se conservan.
+- Android recibe también el color dinámico mediante `theme-color`.
 
-Esto elimina la diferencia entre cantos que antes aparecían como una hoja PDF pequeña y otros que aparecían como letra grande.
+## Despliegue
 
-## Se conserva
+No requiere cambios de backend. Sustituye los archivos actuales del frontend por los de este paquete.
 
-- Navegación Anterior / Esquema / Siguiente.
-- Gestos laterales en móvil.
-- Precarga de letras del esquema.
-- Paleta rojo vivo + oro.
-- Colores litúrgicos independientes.
-- Entrenamiento, Biblioteca, Calendario y Afinador sin cambios.
-
-## Backend
-
-**No requiere cambio de backend** respecto al backend ya publicado para el visor de Drive. La extracción de texto de PDFs se realiza en el frontend con PDF.js.
-
-- Versión: **V3.8.5.1**
-- Caché: `appcorus-shell-v3.8.5.1`
+- Versión: **V3.8.5.3**
+- Caché PWA: `appcorus-shell-v3.8.5.3`

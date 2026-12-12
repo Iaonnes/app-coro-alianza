@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.5.1",
-  "revision": "3.8.5.1",
+  "version": "V3.8.5.3",
+  "revision": "3.8.5.3",
   "fecha": "2026-12-11",
-  "descripcion": "Homogeneiza Letra rápida: Google Docs y PDFs con capa de texto se muestran como letra HTML con saltos y acordes; el PDF visual queda solo como respaldo para archivos escaneados o sin texto."
+  "descripcion": "Tema litúrgico dinámico: AppCorus cambia acentos visuales según el tiempo de la celebración o esquema activo (verde, morado, blanco/dorado, rojo o rosa), conservando marfil, dorado, colores semánticos del calendario y todas las mejoras acumuladas de Esquemas y Cantoral."
 }
