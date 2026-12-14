@@ -247,7 +247,7 @@ html[data-appcorus-area="admin"] .bottom-nav .nav-item .nav-icon{
 
 
 /* =====================================================
-   APPCORUS V3.8.6.6 · ACENTO LITÚRGICO MÁS RECONOCIBLE
+   APPCORUS V3.8.6.6 · ACENTO LITÚRGICO MÁS RECONOCIBLE (regla conservada)
    Ajuste visual incremental: conserva la composición de 3.8.6.5.
    Se corrigen los selectores reales de #listaEsquemas para que
    el color litúrgico alcance las etiquetas y acciones visibles.
@@ -417,4 +417,70 @@ html[data-appcorus-area="admin"] .bottom-nav .nav-item .nav-icon ellipse{
   color:#D70000!important;
   stroke:#D70000!important;
   filter:none!important;
+}
+
+
+/* =====================================================
+   APPCORUS V3.8.6.7 · ACENTO LITÚRGICO EN LETRA RÁPIDA
+   La lectura conserva fondo claro y tipografía oscura; los detalles
+   del visor siguen el tiempo litúrgico vigente. Marca/acciones rojas.
+   ===================================================== */
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-dialog{
+  border-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 34%,#E8D9D8)!important;
+  box-shadow:0 24px 70px color-mix(in srgb,var(--appcorus-liturgical-accent) 14%,rgba(36,12,19,.28))!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-header{
+  border-bottom-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 30%,#EADADA)!important;
+  background:linear-gradient(120deg,
+    color-mix(in srgb,var(--appcorus-liturgical-accent) 8%,#FFFEFC) 0%,
+    #FFFFFF 72%)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-contexto{
+  color:var(--appcorus-liturgical-accent)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-heading p{
+  border-left:3px solid var(--appcorus-liturgical-accent);
+  padding-left:9px;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-posicion{
+  width:max-content;
+  max-width:100%;
+  padding:4px 9px;
+  border:1px solid var(--appcorus-liturgical-border);
+  border-radius:999px;
+  background:var(--appcorus-liturgical-soft);
+  color:var(--appcorus-liturgical-accent)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-contenido{
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 4%,#F7F3EF)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-letra-hoja{
+  border-top:3px solid var(--appcorus-liturgical-accent);
+  box-shadow:0 8px 24px color-mix(in srgb,var(--appcorus-liturgical-accent) 9%,rgba(50,35,40,.06))!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-pdf-pagina{
+  border-top:3px solid var(--appcorus-liturgical-accent);
+  box-shadow:0 6px 20px color-mix(in srgb,var(--appcorus-liturgical-accent) 9%,rgba(50,35,40,.08))!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-footer{
+  border-top-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 30%,#EADADA)!important;
+  background:linear-gradient(180deg,#FFFFFF 0%,color-mix(in srgb,var(--appcorus-liturgical-accent) 4%,#FFFFFF) 100%)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-nav{
+  color:var(--appcorus-liturgical-accent)!important;
+  background:var(--appcorus-liturgical-soft)!important;
+  border-color:var(--appcorus-liturgical-border)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-nav:hover:not(:disabled){
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 15%,#FFFFFF)!important;
+  border-color:var(--appcorus-liturgical-accent)!important;
+}
+/* El título principal, cerrar y volver al esquema permanecen rojos de marca. */
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-heading h2{
+  color:var(--reina-borgona,#A90000);
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-cerrar,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-visor-volver{
+  background:#D70000!important;
+  color:#FFFFFF!important;
 }

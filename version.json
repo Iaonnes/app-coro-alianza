@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.6.6",
-  "revision": "3.8.6.6",
+  "version": "V3.8.6.7",
+  "revision": "3.8.6.7",
   "fecha": "2026-12-14",
-  "descripcion": "Refuerza la presencia del color litúrgico en navegación, etiquetas reales de Esquemas, botones secundarios y acentos del Inicio. Conserva la identidad roja y la composición visual; Navidad y Domingo de Resurrección mantienen blanco aperlado y dorado predominantes. Sin cambios de backend ni de datos."
+  "descripcion": "Ajusta el visor rápido de letras en Esquemas: aplica los acentos litúrgicos en la cabecera, el área de lectura y controles secundarios; evita que la cabecera del canto se comprima o quede recortada. Conserva identidad roja y botones principales. Sin cambios de backend ni datos."
 }

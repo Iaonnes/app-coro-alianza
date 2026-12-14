@@ -1,4 +1,4 @@
-# AppCorus V3.8.6.6
+# AppCorus V3.8.6.7
 
 ## Identidad roja + color litúrgico con mayor presencia
 
@@ -12,7 +12,7 @@ Esta versión parte de AppCorus V3.8.6.4 y conserva su distribución, componente
 - Navidad (25 de diciembre) y Domingo de Resurrección conservan un tratamiento especial con mayor presencia de blanco aperlado y dorado.
 
 
-### Ajuste visual V3.8.6.6
+### Ajuste visual V3.8.6.7
 - Se intensifican moderadamente los tonos litúrgicos manteniendo fondos claros y legibilidad.
 - Se corrigen los selectores CSS reales de `#listaEsquemas`; ahora las etiquetas de momento, descripciones, iconos musicales y acciones secundarias reflejan el tiempo litúrgico.
 - La navegación inferior hace más visible el color litúrgico también en la etiqueta de la sección activa.
@@ -29,7 +29,7 @@ Esta versión parte de AppCorus V3.8.6.4 y conserva su distribución, componente
 ### Publicación
 - Reemplaza los archivos del frontend por los incluidos en este ZIP.
 - No requiere volver a desplegar Google Apps Script.
-- La revisión y la caché PWA cambian a `3.8.6.6`.
+- La revisión y la caché PWA cambian a `3.8.6.7`.
 - Después de publicar, usa `actualizar.html` o el botón de actualización para evitar recursos antiguos en caché.
 
 ---
@@ -58,7 +58,7 @@ En el selector de cantos de Esquemas y en el buscador general del Cantoral, cuan
 La búsqueda por texto sigue siendo global, pero ordena primero los resultados que mejor corresponden al momento y tiempo seleccionados. No se modifican el backend, el guardado de esquemas ni las fichas del cantoral.
 
 
-## V3.8.6.6 · Acentos litúrgicos con mayor presencia
+## V3.8.6.7 · Acentos litúrgicos con mayor presencia
 
 - La identidad roja de AppCorus, fondos aperlados y detalles dorados permanece fija.
 - Los iconos de la navegación inferior adoptan el color del tiempo litúrgico; el texto y las acciones principales mantienen la jerarquía roja de marca.
@@ -66,3 +66,11 @@ La búsqueda por texto sigue siendo global, pero ordena primero los resultados q
 - Navidad (25 de diciembre) y Domingo de Resurrección reciben un tratamiento especial con mayor presencia de blanco aperlado y dorado, sin sustituir el encabezado rojo ni los botones principales.
 - El motor visual solo escribe variables `--appcorus-liturgical-*`; ya no reemplaza variables globales de marca ni aplica colores litúrgicos a todos los botones, formularios, tarjetas o paneles.
 - No se modificaron `js/app.js`, los datos del Cantoral, el backend ni los contratos API.
+
+
+## V3.8.6.7 · Color litúrgico dentro de la letra y cabecera completa
+
+- El visor rápido de Esquemas conserva los acentos litúrgicos también al consultar la letra: contexto, posición, fondo de lectura, borde de la ficha, páginas PDF y navegación anterior/siguiente.
+- La tipografía del canto permanece oscura y legible; el título, el botón cerrar y «Esquema» mantienen el rojo de AppCorus.
+- La cabecera del visor y el pie dejan de comprimirse; el desplazamiento queda limitado al área central de la letra/PDF. Los títulos y metadatos largos pueden envolver línea y se muestran completos.
+- Sin cambios en `js/app.js`, datos, Cantoral, esquemas, contratos API ni backend.

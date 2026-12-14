@@ -429,3 +429,61 @@ body.appcorus-visor-rapido-abierto{overflow:hidden}
   #cantoralPanelIndice .cantoral-accesos.v3852-admin-filtros-visibles{grid-template-columns:1fr!important}
   #cantoralPanelIndice .v3852-add-song{width:100%}
 }
+
+
+/* =====================================================
+   APPCORUS V3.8.6.7 · VISOR DE ESQUEMAS: CABECERA COMPLETA
+   La cabecera y el pie no se comprimen cuando la letra/PDF es largo.
+   Solo el área central del contenido realiza scroll.
+   ===================================================== */
+.appcorus-esquema-visor-dialog{
+  min-height:0;
+}
+.appcorus-esquema-visor-header{
+  flex:0 0 auto!important;
+  min-height:max-content!important;
+  box-sizing:border-box;
+  position:relative;
+  z-index:2;
+  overflow:visible;
+}
+.appcorus-esquema-visor-heading{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:visible;
+}
+.appcorus-esquema-visor-heading h2{
+  max-width:100%;
+  overflow-wrap:anywhere;
+  white-space:normal;
+}
+.appcorus-esquema-visor-heading p{
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
+.appcorus-esquema-visor-posicion{
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
+.appcorus-esquema-visor-contenido{
+  flex:1 1 0%!important;
+  min-height:0!important;
+  min-width:0;
+  overscroll-behavior:contain;
+}
+.appcorus-esquema-visor-footer{
+  flex:0 0 auto!important;
+}
+@media(max-width:640px){
+  .appcorus-esquema-visor-header{
+    flex-shrink:0!important;
+    padding-bottom:14px!important;
+  }
+  .appcorus-esquema-visor-heading p{
+    line-height:1.35;
+  }
+}
