@@ -1,4 +1,4 @@
-# AppCorus V3.8.6.3
+# AppCorus V3.8.6.4
 
 Corrección puntual de validación de ensayos opcionales.
 
@@ -59,3 +59,13 @@ En el selector de cantos de Esquemas y en el buscador general del Cantoral, cuan
 3. Al final aparecen alternativas del mismo tiempo litúrgico que corresponden a otros momentos.
 
 La búsqueda por texto sigue siendo global, pero ordena primero los resultados que mejor corresponden al momento y tiempo seleccionados. No se modifican el backend, el guardado de esquemas ni las fichas del cantoral.
+
+
+## V3.8.6.4 · Identidad de marca + acentos litúrgicos ligeros
+
+- La identidad roja de AppCorus, fondos aperlados y detalles dorados permanece fija.
+- Los iconos de la navegación inferior adoptan el color del tiempo litúrgico; el texto y las acciones principales mantienen la jerarquía roja de marca.
+- Los colores litúrgicos existentes del calendario se conservan.
+- Navidad (25 de diciembre) y Domingo de Resurrección reciben un tratamiento especial con mayor presencia de blanco aperlado y dorado, sin sustituir el encabezado rojo ni los botones principales.
+- El motor visual solo escribe variables `--appcorus-liturgical-*`; ya no reemplaza variables globales de marca ni aplica colores litúrgicos a todos los botones, formularios, tarjetas o paneles.
+- No se modificaron `js/app.js`, los datos del Cantoral, el backend ni los contratos API.

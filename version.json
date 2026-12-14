@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.6.3",
-  "revision": "3.8.6.3",
+  "version": "V3.8.6.4",
+  "revision": "3.8.6.4",
   "fecha": "2026-12-14",
-  "descripcion": "Corrección de prioridad en todas las búsquedas del Cantoral: primero tiempo litúrgico + momento exactos; después todos los cantos del mismo momento; finalmente alternativas del mismo tiempo litúrgico. La búsqueda escrita sigue siendo global y prioriza el contexto seleccionado. Sin cambios de backend."
+  "descripcion": "Identidad roja permanente de AppCorus con acentos litúrgicos ligeros: iconos de navegación e indicadores conservan los colores del tiempo; Navidad (25 de diciembre) y Domingo de Resurrección dan mayor presencia al blanco aperlado y dorado. Sin cambios de lógica funcional ni backend."
 }
