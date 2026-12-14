@@ -1,6 +1,6 @@
-# AppCorus V3.8.6.5
+# AppCorus V3.8.6.6
 
-## Identidad roja + integración litúrgica refinada
+## Identidad roja + color litúrgico con mayor presencia
 
 Esta versión parte de AppCorus V3.8.6.4 y conserva su distribución, componentes y experiencia visual general. El ajuste integra el color del tiempo litúrgico en los elementos secundarios sin sustituir la identidad de AppCorus.
 
@@ -10,6 +10,14 @@ Esta versión parte de AppCorus V3.8.6.4 y conserva su distribución, componente
 - En Esquemas, las etiquetas de momentos, los iconos musicales, los accesos «Ver letra» y el bloque de contexto usan el acento litúrgico.
 - La tarjeta del próximo evento y la tarjeta de sugerencias dejan de usar un dorado fijo: toman un matiz discreto del tiempo litúrgico.
 - Navidad (25 de diciembre) y Domingo de Resurrección conservan un tratamiento especial con mayor presencia de blanco aperlado y dorado.
+
+
+### Ajuste visual V3.8.6.6
+- Se intensifican moderadamente los tonos litúrgicos manteniendo fondos claros y legibilidad.
+- Se corrigen los selectores CSS reales de `#listaEsquemas`; ahora las etiquetas de momento, descripciones, iconos musicales y acciones secundarias reflejan el tiempo litúrgico.
+- La navegación inferior hace más visible el color litúrgico también en la etiqueta de la sección activa.
+- El evento destacado y la sugerencia de Inicio reciben un matiz litúrgico más reconocible, manteniendo rojos los CTAs principales.
+- No se modifica la lógica de selección del tiempo litúrgico, los datos, el Cantoral ni el backend.
 
 ### Qué permanece igual
 - Encabezado, logotipo, títulos de marca y botones de acción principales permanecen rojos.
@@ -21,7 +29,7 @@ Esta versión parte de AppCorus V3.8.6.4 y conserva su distribución, componente
 ### Publicación
 - Reemplaza los archivos del frontend por los incluidos en este ZIP.
 - No requiere volver a desplegar Google Apps Script.
-- La revisión y la caché PWA cambian a `3.8.6.5`.
+- La revisión y la caché PWA cambian a `3.8.6.6`.
 - Después de publicar, usa `actualizar.html` o el botón de actualización para evitar recursos antiguos en caché.
 
 ---
@@ -50,7 +58,7 @@ En el selector de cantos de Esquemas y en el buscador general del Cantoral, cuan
 La búsqueda por texto sigue siendo global, pero ordena primero los resultados que mejor corresponden al momento y tiempo seleccionados. No se modifican el backend, el guardado de esquemas ni las fichas del cantoral.
 
 
-## V3.8.6.5 · Identidad de marca + acentos litúrgicos ligeros
+## V3.8.6.6 · Acentos litúrgicos con mayor presencia
 
 - La identidad roja de AppCorus, fondos aperlados y detalles dorados permanece fija.
 - Los iconos de la navegación inferior adoptan el color del tiempo litúrgico; el texto y las acciones principales mantienen la jerarquía roja de marca.

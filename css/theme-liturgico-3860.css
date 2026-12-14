@@ -244,3 +244,177 @@ html[data-appcorus-area="admin"] .bottom-nav .nav-item .nav-icon{
   color:#D70000!important;
   stroke:#D70000!important;
 }
+
+
+/* =====================================================
+   APPCORUS V3.8.6.6 · ACENTO LITÚRGICO MÁS RECONOCIBLE
+   Ajuste visual incremental: conserva la composición de 3.8.6.5.
+   Se corrigen los selectores reales de #listaEsquemas para que
+   el color litúrgico alcance las etiquetas y acciones visibles.
+   ===================================================== */
+
+/* Navegación inferior: iconos claramente litúrgicos; el nombre de
+   la sección activa acompaña al icono. El fondo sigue aperlado. */
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .bottom-nav{
+  border-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 34%,#EADADA)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .bottom-nav .nav-item .nav-icon{
+  color:var(--appcorus-liturgical-accent)!important;
+  stroke:var(--appcorus-liturgical-accent)!important;
+  stroke-width:2.15!important;
+  filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--appcorus-liturgical-accent) 18%,transparent));
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .bottom-nav .nav-item.activo{
+  color:var(--appcorus-liturgical-accent)!important;
+  background:var(--appcorus-liturgical-soft)!important;
+  border:1px solid color-mix(in srgb,var(--appcorus-liturgical-accent) 32%,#FFFFFF)!important;
+  box-shadow:inset 0 -3px 0 var(--appcorus-liturgical-accent),0 4px 13px color-mix(in srgb,var(--appcorus-liturgical-accent) 12%,transparent)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .bottom-nav .nav-item.activo .nav-icon,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .bottom-nav .nav-item.activo span{
+  color:var(--appcorus-liturgical-accent)!important;
+  stroke:var(--appcorus-liturgical-accent)!important;
+}
+
+/* Inicio: el evento conserva sus textos y acciones de marca, pero el
+   marco, la insignia y el fondo ya identifican mejor el tiempo actual. */
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #inicio .evento-destacado{
+  border:1px solid color-mix(in srgb,var(--appcorus-liturgical-accent) 38%,#EADADA)!important;
+  border-left:7px solid var(--appcorus-liturgical-accent)!important;
+  background:
+    radial-gradient(circle at 94% 8%,color-mix(in srgb,var(--appcorus-liturgical-accent) 15%,#FFFFFF),transparent 17rem),
+    linear-gradient(125deg,#FFFEFC 0%,color-mix(in srgb,var(--appcorus-liturgical-accent) 7%,#FFFFFF) 58%,color-mix(in srgb,var(--appcorus-liturgical-accent) 13%,#FFFFFF) 100%)!important;
+  box-shadow:0 16px 36px color-mix(in srgb,var(--appcorus-liturgical-accent) 13%,transparent)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #inicio .evento-destacado .evento-tipo-badge{
+  color:var(--appcorus-liturgical-accent)!important;
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 13%,#FFFFFF)!important;
+  border:1px solid color-mix(in srgb,var(--appcorus-liturgical-accent) 35%,#FFFFFF)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #inicio .evento-destacado .evento-fecha-grande{
+  border:1px solid color-mix(in srgb,var(--appcorus-liturgical-accent) 34%,#FFFFFF)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #inicio .appcorus-smart-card.suggestion{
+  background:linear-gradient(145deg,#FFFEFC 0%,color-mix(in srgb,var(--appcorus-liturgical-accent) 10%,#FFFFFF) 100%)!important;
+  border-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 42%,#EADADA)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #inicio .appcorus-smart-card.suggestion .appcorus-smart-spark{
+  color:var(--appcorus-liturgical-accent)!important;
+}
+
+/* Esquemas: selectores ajustados al contenedor real #listaEsquemas.
+   Etiquetas más visibles; texto del canto permanece oscuro y legible. */
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .descripcion-esquema,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #cardEsquema .descripcion-esquema{
+  border-left:5px solid var(--appcorus-liturgical-accent)!important;
+  border-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 30%,#FFFFFF)!important;
+  border-left-color:var(--appcorus-liturgical-accent)!important;
+  background:linear-gradient(110deg,#FFFFFF 0%,color-mix(in srgb,var(--appcorus-liturgical-accent) 9%,#FFFFFF) 100%)!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--appcorus-liturgical-accent) 10%,transparent),0 4px 14px color-mix(in srgb,var(--appcorus-liturgical-accent) 8%,transparent)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .momento,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #cardEsquema .momento,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .linea-canto .momento{
+  color:var(--appcorus-liturgical-accent)!important;
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 14%,#FFFFFF)!important;
+  border:1px solid color-mix(in srgb,var(--appcorus-liturgical-accent) 36%,#FFFFFF)!important;
+  border-radius:999px!important;
+  font-weight:850!important;
+  padding:.34rem .66rem!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .linea-canto,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #cardEsquema .linea-canto{
+  border-bottom-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 22%,#EDE7E7)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .linea-canto:hover,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #cardEsquema .linea-canto:hover{
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 5%,#FFFFFF)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-canto-lit-icon{
+  color:var(--appcorus-liturgical-accent)!important;
+  font-size:1.2em!important;
+  font-weight:900!important;
+  filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--appcorus-liturgical-accent) 16%,transparent));
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .appcorus-esquema-canto-accion,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #cardEsquema .appcorus-esquema-canto-accion,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .linea-canto a{
+  color:var(--appcorus-liturgical-accent)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .appcorus-esquema-canto-accion,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #cardEsquema .appcorus-esquema-canto-accion{
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 12%,#FFFFFF)!important;
+  border:1px solid color-mix(in srgb,var(--appcorus-liturgical-accent) 34%,#FFFFFF)!important;
+  border-radius:10px!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .navegacion-esquema,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #cardEsquema .navegacion-esquema{
+  border-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 28%,#EADADA)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #listaEsquemas .navegacion-esquema button,
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] #cardEsquema .navegacion-esquema button{
+  color:var(--appcorus-liturgical-accent)!important;
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 11%,#FFFFFF)!important;
+  border-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 38%,#FFFFFF)!important;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--appcorus-liturgical-accent) 10%,transparent)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] .appcorus-esquema-ayuda-rapida{
+  border-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 30%,#FFFFFF)!important;
+  border-left:4px solid var(--appcorus-liturgical-accent)!important;
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 7%,#FFFFFF)!important;
+}
+
+/* Controles secundarios de consulta y filtros: acento perceptible sin
+   convertir las acciones principales ni los fondos en bloques saturados. */
+html[data-appcorus-area="public"][data-appcorus-liturgical-theme] :is(
+  .appcorus-esquema-visor-nav,
+  .appcorus-calendar-filter-btn,
+  .appcorus-mini-go,
+  .v3829-pick-song,
+  .v3829-add,
+  .v3830-inline-add,
+  .v3830-filter-toggle,
+  .v3845-clear-song,
+  .cantoral-btn-secundario,
+  .cantoral-btn-limpiar
+){
+  color:var(--appcorus-liturgical-accent)!important;
+  background:color-mix(in srgb,var(--appcorus-liturgical-accent) 11%,#FFFFFF)!important;
+  border-color:color-mix(in srgb,var(--appcorus-liturgical-accent) 36%,#FFFFFF)!important;
+}
+
+/* Celebraciones especiales: blanco aperlado y dorado con más presencia,
+   pero sin cambiar el rojo del encabezado y de los botones principales. */
+html[data-appcorus-area="public"][data-appcorus-festive="true"] #inicio .evento-destacado{
+  border-color:#D8B85F!important;
+  border-left-color:#B88925!important;
+  background:
+    radial-gradient(circle at 92% 8%,rgba(255,255,255,.98),transparent 18rem),
+    linear-gradient(125deg,#FFFEFC 0%,#FBF4DE 58%,#F1E2B8 100%)!important;
+  box-shadow:0 16px 38px rgba(150,115,35,.15)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-festive="true"] #inicio .appcorus-smart-card.suggestion{
+  background:linear-gradient(145deg,#FFFEFC 0%,#F6EDD0 100%)!important;
+  border-color:rgba(190,151,62,.58)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-festive="true"] .bottom-nav .nav-item.activo{
+  color:#A97717!important;
+  background:#FFF8E6!important;
+  border-color:#DDBB66!important;
+  box-shadow:inset 0 -3px 0 #B88925,0 4px 12px rgba(150,115,35,.10)!important;
+}
+html[data-appcorus-area="public"][data-appcorus-festive="true"] .bottom-nav .nav-item.activo .nav-icon,
+html[data-appcorus-area="public"][data-appcorus-festive="true"] .bottom-nav .nav-item.activo span{
+  color:#A97717!important;
+  stroke:#A97717!important;
+}
+
+/* Administración permanece íntegramente en la identidad roja. */
+html[data-appcorus-area="admin"] .bottom-nav .nav-item .nav-icon,
+html[data-appcorus-area="admin"] .bottom-nav .nav-item .nav-icon path,
+html[data-appcorus-area="admin"] .bottom-nav .nav-item .nav-icon rect,
+html[data-appcorus-area="admin"] .bottom-nav .nav-item .nav-icon ellipse{
+  color:#D70000!important;
+  stroke:#D70000!important;
+  filter:none!important;
+}
