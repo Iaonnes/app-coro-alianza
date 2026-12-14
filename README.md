@@ -1,4 +1,4 @@
-# AppCorus V3.8.5.9
+# AppCorus V3.8.6.0
 
 Hotfix de estabilidad para Administración.
 
@@ -25,7 +25,18 @@ Hotfix de estabilidad para Administración.
 - Virgen de Guadalupe: verde + blanco + rojo + detalles dorados.
 - Fiesta patronal Reina de los Mártires: rojo dominante.
 
-El motor visual sigue separado en `js/theme-liturgico-3859.js` y `css/theme-liturgico-3859.css`, y nunca usa nombres de cantos para decidir el tema.
+El motor visual sigue separado en `js/theme-liturgico-3860.js` y `css/theme-liturgico-3860.css`, y nunca usa nombres de cantos para decidir el tema.
 
 ## Backend
 Compatible con la implementación Apps Script ya publicada (implementación 56 / backend 3.8.5.8). No requiere volver a desplegar el `.gs`.
+
+
+## V3.8.6.0 · Sugerencias de cantos por esquema
+
+Al seleccionar un canto dentro de un esquema, el selector prioriza:
+
+1. Cantos que coinciden con el **tiempo litúrgico del esquema + momento de la misa**.
+2. Otros cantos del mismo **tiempo litúrgico**.
+3. Cantos del mismo **momento** pertenecientes a otros tiempos.
+
+La búsqueda por nombre/código continúa siendo global y **Ver todo el cantoral** sigue mostrando el catálogo completo. No cambia el guardado del esquema ni el backend.

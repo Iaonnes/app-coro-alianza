@@ -27204,7 +27204,7 @@ console.log(
 (function appCorusV3829CantoralEscalable(){
   "use strict";
 
-  const VERSION = String(window.APPCORUS_REVISION || "3.8.5.2");
+  const VERSION = String(window.APPCORUS_REVISION || "3.8.6.0");
 
   const normalizar = texto => String(texto || "")
     .normalize("NFD")
@@ -27518,16 +27518,53 @@ console.log(
         resultados = [...cantos];
         resumen.textContent = "Todo el Cantoral";
       } else {
-        resultados = cantos.filter(c => {
+        // V3.8.6.0 · SUGERENCIAS PRIORIZADAS PARA ESQUEMAS
+        // 1) Coincidencia exacta: tiempo litúrgico + momento de la misa.
+        // 2) Mismo tiempo litúrgico, aunque tenga otro momento.
+        // 3) Mismo momento de la misa, aunque pertenezca a otro tiempo.
+        // La búsqueda escrita sigue siendo GLOBAL y "Ver todo" muestra todo el Cantoral.
+        const exactos = [];
+        const mismoTiempo = [];
+        const mismoMomento = [];
+
+        cantos.forEach(c => {
           const meta = metadatosCanto(c);
-          return (!tiempo || coincide(meta.tiempos, tiempo)) && (!momento || coincide(meta.momentos, momento));
+          const coincideTiempo = !tiempo || coincide(meta.tiempos, tiempo);
+          const coincideMomento = !momento || coincide(meta.momentos, momento);
+
+          if (coincideTiempo && coincideMomento) {
+            exactos.push(c);
+          } else if (tiempo && coincideTiempo) {
+            mismoTiempo.push(c);
+          } else if (momento && coincideMomento) {
+            mismoMomento.push(c);
+          }
         });
-        resumen.textContent = tiempo
-          ? `Sugeridos para ${tiempo} · ${momento}`
-          : `Sugeridos para ${momento}`;
+
+        const ordenar = lista => lista.sort((a,b) =>
+          String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"})
+        );
+
+        resultados = [
+          ...ordenar(exactos),
+          ...ordenar(mismoTiempo),
+          ...ordenar(mismoMomento)
+        ];
+
+        if (tiempo && momento) {
+          resumen.textContent = exactos.length
+            ? `Primero: ${tiempo} · ${momento} (${exactos.length}) · después otros cantos relacionados`
+            : `No hay coincidencia exacta ${tiempo} · ${momento}; te muestro primero cantos de ${tiempo}`;
+        } else if (tiempo) {
+          resumen.textContent = `Sugeridos para ${tiempo}`;
+        } else {
+          resumen.textContent = `Sugeridos para ${momento || "este momento"}`;
+        }
       }
 
-      resultados.sort((a,b) => String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"}));
+      if (q || modoTodos) {
+        resultados.sort((a,b) => String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"}));
+      }
       if (!resultados.length) {
         lista.innerHTML = `<div class="v3829-song-empty"><span>🎵</span><strong>No encontré coincidencias aquí.</strong><small>Escribe el nombre arriba: la búsqueda revisa todo tu Cantoral.</small></div>`;
         return;
@@ -27616,7 +27653,7 @@ console.log(
 
       let acciones = padre.querySelector(":scope > .v3843-song-actions");
 
-      // V3.8.5.9 HOTFIX: este bloque debe ser idempotente.
+      // V3.8.6.0 HOTFIX: este bloque debe ser idempotente.
       // Antes se reescribía acciones.innerHTML en CADA mutación del DOM.
       // Como el MutationObserver observa childList, esa reescritura volvía a
       // disparar el observer y congelaba Nueva actividad / Nuevo esquema.
@@ -27649,13 +27686,13 @@ console.log(
     });
   }
 
-  let v3859ObserverPendiente = false;
+  let v3860ObserverPendiente = false;
   const observer = new MutationObserver(() => {
     // Agrupa ráfagas de mutaciones en una sola pasada y evita recursión visual.
-    if (v3859ObserverPendiente) return;
-    v3859ObserverPendiente = true;
+    if (v3860ObserverPendiente) return;
+    v3860ObserverPendiente = true;
     setTimeout(() => {
-      v3859ObserverPendiente = false;
+      v3860ObserverPendiente = false;
       mejorarFormularioCanto();
       mejorarCamposEsquema();
     }, 0);
