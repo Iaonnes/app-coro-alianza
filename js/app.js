@@ -17758,7 +17758,17 @@ function appCorusUXPrepararFormulario(formulario) {
         const forId = label.getAttribute("for");
         if (forId) control = document.getElementById(forId);
         if (!control) control = label.closest(".admin-form-campo")?.querySelector("input,select,textarea") || null;
-        if (control) control.required = true;
+        if (control) {
+            // Los campos de cada ensayo son obligatorios SOLO cuando
+            // el usuario eligió "Con ensayo(s)". No inferir required
+            // desde el asterisco del label porque esta función se ejecuta
+            // también al validar el formulario y reactivaría esos campos
+            // después de elegir "Sin ensayo".
+            const esCampoEnsayoCondicional = control.matches(
+                ".actividad-ensayo-fecha, .actividad-ensayo-hora, .actividad-ensayo-lugar"
+            );
+            if (!esCampoEnsayoCondicional) control.required = true;
+        }
     });
 
     const obligatorios = Array.from(formulario.querySelectorAll("input[required],select[required],textarea[required]"));
@@ -19850,25 +19860,41 @@ appCorusCantoralAplicarFiltros = function() {
         return;
     }
 
-    const lista = APPCORUS_CANTORAL.filter(canto => {
-        if (busqueda) {
-            const texto = appCorusCantoralNormalizar(
-                `${canto.codigo} ${canto.titulo} ${canto.uso} ${canto.tiempo}`
-            );
-
-            if (!texto.includes(busqueda)) return false;
-        }
-
-        if (momento && !canto.momentos.includes(momento)) {
-            return false;
-        }
-
-        if (tiempo && !canto.tiempos.includes(tiempo)) {
-            return false;
-        }
-
-        return true;
+    const candidatos = APPCORUS_CANTORAL.filter(canto => {
+        if (!busqueda) return true;
+        const texto = appCorusCantoralNormalizar(
+            `${canto.codigo} ${canto.titulo} ${canto.uso} ${canto.tiempo} ${(canto.momentos || []).join(" ")} ${(canto.tiempos || []).join(" ")}`
+        );
+        return texto.includes(busqueda);
     });
+
+    const normalizarLista = valores => (Array.isArray(valores) ? valores : [valores])
+        .map(appCorusCantoralNormalizar);
+    const coincideEtiqueta = (valores, etiqueta) =>
+        normalizarLista(valores).includes(appCorusCantoralNormalizar(etiqueta));
+
+    let lista;
+    if (momento && tiempo) {
+        // Orden de relevancia compartido con el selector de esquemas:
+        // 1) tiempo + momento, 2) mismo momento, 3) mismo tiempo.
+        const exactos = [];
+        const mismoMomento = [];
+        const mismoTiempo = [];
+        candidatos.forEach(canto => {
+            const cm = coincideEtiqueta(canto.momentos, momento);
+            const ct = coincideEtiqueta(canto.tiempos, tiempo);
+            if (cm && ct) exactos.push(canto);
+            else if (cm) mismoMomento.push(canto);
+            else if (ct) mismoTiempo.push(canto);
+        });
+        lista = [...exactos, ...mismoMomento, ...mismoTiempo];
+    } else if (momento) {
+        lista = candidatos.filter(canto => coincideEtiqueta(canto.momentos, momento));
+    } else if (tiempo) {
+        lista = candidatos.filter(canto => coincideEtiqueta(canto.tiempos, tiempo));
+    } else {
+        lista = candidatos;
+    }
 
     const partesContexto = [];
 
@@ -19878,7 +19904,7 @@ appCorusCantoralAplicarFiltros = function() {
 
     const contexto =
         partesContexto.length
-            ? partesContexto.join(" · ")
+            ? partesContexto.join(" · ") + (momento && tiempo ? " · primero coincidencias exactas, luego mismo momento y después mismo tiempo" : "")
             : "Índice A–Z";
 
     resumen.innerHTML = `
@@ -27215,7 +27241,7 @@ console.log(
   function listaMultiple(valor) {
     const base = Array.isArray(valor)
       ? valor
-      : String(valor || "").split(/\s*\|\s*|\s*;\s*/);
+      : String(valor || "").split(/\s*\|\s*|\s*;\s*|\s*,\s*/);
     const vistos = new Set();
     return base.map(v => String(v || "").trim()).filter(v => {
       if (!v) return false;
@@ -27226,10 +27252,25 @@ console.log(
     });
   }
 
+  // Compara etiquetas aunque el catálogo y el evento usen variantes de
+  // escritura (p. ej. "Tiempo de Adviento" / "Adviento" o etiquetas
+  // acompañadas de una aclaración). No mezcla tiempos con momentos.
+  function claveEtiqueta(valor) {
+    return normalizar(valor)
+      .replace(/^(tiempo liturgico|tiempo|momento de la misa|momento)\s*[:·-]?\s*/i, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
   function coincide(lista, valor) {
-    const objetivo = normalizar(valor);
+    const objetivo = claveEtiqueta(valor);
     if (!objetivo) return true;
-    return listaMultiple(lista).some(item => normalizar(item) === objetivo);
+    return listaMultiple(lista).some(item => {
+      const etiqueta = claveEtiqueta(item);
+      return etiqueta === objetivo ||
+        (objetivo.length >= 5 && etiqueta.startsWith(objetivo + " ")) ||
+        (etiqueta.length >= 5 && objetivo.startsWith(etiqueta + " "));
+    });
   }
 
   // ------------------------------------------------------
@@ -27506,38 +27547,102 @@ console.log(
     const resumen = modal.querySelector("#v3829SongResumen");
     const btnTodos = modal.querySelector("#v3829VerTodos");
 
+    // Clasificación semántica del ordinario: permite encontrar los cantos
+    // aunque el registro histórico no tenga etiquetas de momento/tiempo.
+    function tipoOrdinario(valor) {
+      const v = normalizar(valor || "");
+      if (/\b(senor|kyrie|acto penitencial|ten piedad)\b/.test(v)) return "senor";
+      if (/\b(aleluya|aclamacion al evangelio|aclamacion del evangelio)\b/.test(v)) return "aleluya";
+      if (/\b(santo|aclamacion eucaristica|prefacio)\b/.test(v)) return "santo";
+      if (/\b(cordero|fraccion del pan)\b/.test(v)) return "cordero";
+      return "";
+    }
+    function cantoDelOrdinario(canto, tipo) {
+      if (!tipo) return false;
+      const titulo = normalizar(`${canto?.titulo || ""} ${canto?.uso || ""}`);
+      if (tipo === "senor") return /\b(senor ten piedad|ten piedad|kyrie)\b/.test(titulo);
+      if (tipo === "aleluya") return /\b(aleluya)\b/.test(titulo);
+      if (tipo === "santo") return /\b(santo)\b/.test(titulo);
+      if (tipo === "cordero") return /\b(cordero)\b/.test(titulo);
+      return false;
+    }
+    function coincideBusqueda(canto, consulta) {
+      const base = normalizar(`${canto.codigo || ""} ${canto.titulo || ""} ${canto.uso || ""} ${(canto.tiempos || []).join(" ")} ${(canto.momentos || []).join(" ")}`);
+      if (base.includes(consulta)) return true;
+      const tipo = tipoOrdinario(consulta);
+      if (tipo && cantoDelOrdinario(canto, tipo)) return true;
+      // Sinónimos habituales usados al buscar el momento litúrgico.
+      const sinonimos = {
+        senor: ["senor ten piedad", "ten piedad", "kyrie", "acto penitencial"],
+        aleluya: ["aleluya", "aclamacion al evangelio", "aclamacion del evangelio"],
+        santo: ["santo", "aclamacion eucaristica"],
+        cordero: ["cordero", "fraccion del pan"]
+      };
+      return Object.entries(sinonimos).some(([clave, palabras]) =>
+        palabras.some(p => consulta === normalizar(p) || normalizar(p).includes(consulta)) && cantoDelOrdinario(canto, clave)
+      );
+    }
+
     function render() {
       const q = normalizar(buscar?.value || "");
       let resultados;
       if (q) {
-        // IMPORTANTE: la búsqueda escrita es GLOBAL, nunca queda limitada
-        // por tiempo litúrgico ni por momento.
-        resultados = cantos.filter(c => normalizar(`${c.codigo} ${c.titulo} ${c.uso || ""} ${(c.tiempos || []).join(" ")} ${(c.momentos || []).join(" ")}`).includes(q));
-        resumen.textContent = `Resultados en todo el Cantoral para “${buscar.value.trim()}”`;
+        // Búsqueda global con sinónimos del ordinario, independiente de las
+        // etiquetas históricas que falten en algunas fichas.
+        resultados = cantos.filter(c => coincideBusqueda(c, q));
+        // La búsqueda sigue siendo global, pero respeta el contexto elegido:
+        // primero tiempo + momento, después mismo momento, luego mismo tiempo.
+        const prioridad = c => {
+          const meta = metadatosCanto(c);
+          const ct = !tiempo || coincide(meta.tiempos, tiempo);
+          const cm = !momento || coincide(meta.momentos, momento);
+          const tm = tipoOrdinario(momento);
+          const co = Boolean(tm && cantoDelOrdinario(c, tm));
+          if (tiempo && momento && ct && (cm || co)) return 0;
+          if (momento && (cm || co)) return 1;
+          if (tiempo && ct) return 2;
+          return 3;
+        };
+        resultados.sort((a,b) => prioridad(a) - prioridad(b) || String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"}));
+        resumen.textContent = `Resultados en todo el Cantoral para “${buscar.value.trim()}”, priorizados por ${momento || "momento"}${tiempo ? ` · ${tiempo}` : ""}`;
       } else if (modoTodos) {
         resultados = [...cantos];
         resumen.textContent = "Todo el Cantoral";
       } else {
-        // V3.8.6.0 · SUGERENCIAS PRIORIZADAS PARA ESQUEMAS
-        // 1) Coincidencia exacta: tiempo litúrgico + momento de la misa.
-        // 2) Mismo tiempo litúrgico, aunque tenga otro momento.
-        // 3) Mismo momento de la misa, aunque pertenezca a otro tiempo.
+        // V3.8.6.1 · PRIORIDAD ESTRICTA TIEMPO + MOMENTO
+        // Primero aparecen exclusivamente las coincidencias de ambos
+        // criterios. Después, como alternativas, el mismo tiempo y luego
+        // el mismo momento. La búsqueda escrita continúa siendo global.
         // La búsqueda escrita sigue siendo GLOBAL y "Ver todo" muestra todo el Cantoral.
         const exactos = [];
-        const mismoTiempo = [];
         const mismoMomento = [];
+        const mismoTiempo = [];
+
+        // Señor/Kyrie, Aleluya, Santo y Cordero de Dios pertenecen
+        // al ordinario de la misa: no se restringen por tiempo litúrgico.
+        // La excepción solo se activa cuando el MOMENTO elegido corresponde
+        // a uno de esos cuatro ritos; no mezcla estos cantos en Entrada,
+        // Ofertorio, Comunión o Salida.
+        const momentoClave = claveEtiqueta(momento);
+        const tipoMomento = tipoOrdinario(momentoClave);
+        const momentoUniversal = Boolean(tipoMomento);
 
         cantos.forEach(c => {
           const meta = metadatosCanto(c);
           const coincideTiempo = !tiempo || coincide(meta.tiempos, tiempo);
           const coincideMomento = !momento || coincide(meta.momentos, momento);
+          const coincideOrdinario = momentoUniversal && cantoDelOrdinario(c, tipoMomento);
 
-          if (coincideTiempo && coincideMomento) {
+          if ((coincideTiempo && coincideMomento) || coincideOrdinario) {
             exactos.push(c);
-          } else if (tiempo && coincideTiempo) {
-            mismoTiempo.push(c);
-          } else if (momento && coincideMomento) {
+          } else if (momento && (coincideMomento || coincideOrdinario)) {
+            // Primero priorizamos SIEMPRE el momento elegido, aunque el canto
+            // pertenezca a otro tiempo litúrgico.
             mismoMomento.push(c);
+          } else if (tiempo && coincideTiempo) {
+            // Solo después mostramos alternativas del mismo tiempo, dejando
+            // claro que pueden corresponder a otro momento de la misa.
+            mismoTiempo.push(c);
           }
         });
 
@@ -27545,16 +27650,22 @@ console.log(
           String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"})
         );
 
+        const vistos = new Set();
         resultados = [
           ...ordenar(exactos),
-          ...ordenar(mismoTiempo),
-          ...ordenar(mismoMomento)
-        ];
+          ...ordenar(mismoMomento),
+          ...ordenar(mismoTiempo)
+        ].filter(c => {
+          const clave = String(c.codigo || c.titulo || "");
+          if (vistos.has(clave)) return false;
+          vistos.add(clave);
+          return true;
+        });
 
         if (tiempo && momento) {
           resumen.textContent = exactos.length
-            ? `Primero: ${tiempo} · ${momento} (${exactos.length}) · después otros cantos relacionados`
-            : `No hay coincidencia exacta ${tiempo} · ${momento}; te muestro primero cantos de ${tiempo}`;
+            ? `Coincidencia prioritaria: ${tiempo} · ${momento} (${exactos.length} cantos). También se incluyen los cantos del ordinario que corresponden a este momento, sin restringirlos por tiempo litúrgico.`
+            : `No hay cantos etiquetados con ${tiempo} · ${momento}. Primero te muestro los cantos propios de este momento (incluidos los del ordinario), después otras alternativas de ${tiempo}.`;
         } else if (tiempo) {
           resumen.textContent = `Sugeridos para ${tiempo}`;
         } else {
@@ -27562,7 +27673,7 @@ console.log(
         }
       }
 
-      if (q || modoTodos) {
+      if (modoTodos) {
         resultados.sort((a,b) => String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"}));
       }
       if (!resultados.length) {

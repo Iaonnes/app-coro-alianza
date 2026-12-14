@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.6.0",
-  "revision": "3.8.6.0",
-  "fecha": "2026-12-12",
-  "descripcion": "Hotfix de estabilidad: elimina el bucle infinito del selector inteligente de cantos que congelaba Nueva actividad y Nuevo esquema. Mantiene tema litúrgico aislado y agrega timeout de seguridad a cargas auxiliares sin cambiar guardados ni estructura de datos."
+  "version": "V3.8.6.3",
+  "revision": "3.8.6.3",
+  "fecha": "2026-12-14",
+  "descripcion": "Corrección de prioridad en todas las búsquedas del Cantoral: primero tiempo litúrgico + momento exactos; después todos los cantos del mismo momento; finalmente alternativas del mismo tiempo litúrgico. La búsqueda escrita sigue siendo global y prioriza el contexto seleccionado. Sin cambios de backend."
 }
