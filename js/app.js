@@ -10731,7 +10731,7 @@ function renderizarEsquemas(
                                 item.canto &&
                                 item.canto.trim() !== ""
 
-                                    ? `🎵 ${
+                                    ? `<span class="appcorus-canto-lit-icon" aria-hidden="true">♫</span> ${
                                         escaparHtml(
                                             item.canto
                                         )
@@ -14099,7 +14099,7 @@ renderizarEsquemas =
                             item.canto &&
                             item.canto.trim() !== ""
 
-                                ? `🎵 ${
+                                ? `<span class="appcorus-canto-lit-icon" aria-hidden="true">♫</span> ${
                                     escaparHtml(
                                         item.canto
                                     )

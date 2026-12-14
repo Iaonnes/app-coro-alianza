@@ -1,43 +1,32 @@
-# AppCorus V3.8.6.4
+# AppCorus V3.8.6.5
 
-Corrección puntual de validación de ensayos opcionales.
+## Identidad roja + integración litúrgica refinada
 
-- Al elegir **Sin ensayo**, fecha, hora y lugar de ensayo no se validan ni bloquean el guardado.
-- Al elegir **Con ensayo(s)**, cada ensayo agregado sigue requiriendo fecha, hora y lugar.
-- La fecha, hora y lugar de la **celebración principal** siguen siendo obligatorios.
-- No cambia el payload, las acciones API, el backend, Esquemas, Cantoral ni las sugerencias por tiempo litúrgico y momento de misa.
+Esta versión parte de AppCorus V3.8.6.4 y conserva su distribución, componentes y experiencia visual general. El ajuste integra el color del tiempo litúrgico en los elementos secundarios sin sustituir la identidad de AppCorus.
 
+### Qué cambia
+- Los iconos de navegación inferior adoptan el color litúrgico; los nombres y la marca mantienen la jerarquía roja.
+- Los botones secundarios, filtros y controles de navegación utilizan fondos suaves y bordes del color litúrgico.
+- En Esquemas, las etiquetas de momentos, los iconos musicales, los accesos «Ver letra» y el bloque de contexto usan el acento litúrgico.
+- La tarjeta del próximo evento y la tarjeta de sugerencias dejan de usar un dorado fijo: toman un matiz discreto del tiempo litúrgico.
+- Navidad (25 de diciembre) y Domingo de Resurrección conservan un tratamiento especial con mayor presencia de blanco aperlado y dorado.
 
-Hotfix de estabilidad para Administración.
+### Qué permanece igual
+- Encabezado, logotipo, títulos de marca y botones de acción principales permanecen rojos.
+- Fondos, tarjetas, tipografía, distribución y navegación mantienen la apariencia general de la versión anterior.
+- Administración conserva la identidad roja, sin tematización litúrgica.
+- No se modifican el backend, Google Sheets, los datos del Cantoral ni los contratos de API.
+- En `js/app.js` solo se ajustó el marcado del icono musical en las filas de Esquemas para que pueda tomar el color litúrgico; no se modificó la lógica de negocio.
 
-## Corrección principal
-- Corrige el ciclo infinito del `MutationObserver` del selector inteligente de cantos.
-- Ese ciclo reescribía los botones `Elegir canto / Quitar`, se autodisparaba y congelaba **Nueva actividad** y **Nuevo esquema**.
-- El selector ahora es idempotente: se instala una sola vez por campo.
-- El observer agrupa ráfagas de cambios y ya no puede entrar en recursión visual.
+### Publicación
+- Reemplaza los archivos del frontend por los incluidos en este ZIP.
+- No requiere volver a desplegar Google Apps Script.
+- La revisión y la caché PWA cambian a `3.8.6.5`.
+- Después de publicar, usa `actualizar.html` o el botón de actualización para evitar recursos antiguos en caché.
 
-## Seguridad de carga
-- `obtenerEsquemasAdmin` y `obtenerArchivosCantos` tienen timeout de 15 segundos para evitar pantallas eternas de `Preparando...` / `Cargando...`.
-- No cambia el formato de guardado, tablas, IDs ni contrato del backend.
+---
 
-## Tema litúrgico
-- Adviento: morado.
-- Navidad: blanco + dorado; 25 de diciembre dorado protagonista.
-- Tiempo Ordinario: verde.
-- Cuaresma: morado.
-- Gaudete / Laetare: rosa + blanco + dorado.
-- Semana Santa: color por día.
-- Domingo de Resurrección: dorado protagonista.
-- Tiempo Pascual: blanco + dorado.
-- Celebraciones marianas: azul.
-- Virgen de Guadalupe: verde + blanco + rojo + detalles dorados.
-- Fiesta patronal Reina de los Mártires: rojo dominante.
-
-El motor visual sigue separado en `js/theme-liturgico-3860.js` y `css/theme-liturgico-3860.css`, y nunca usa nombres de cantos para decidir el tema.
-
-## Backend
-Compatible con la implementación Apps Script ya publicada (implementación 56 / backend 3.8.5.8). No requiere volver a desplegar el `.gs`.
-
+## Historial de cambios anteriores
 
 ## V3.8.6.3 · Sugerencias de cantos por esquema
 
@@ -61,7 +50,7 @@ En el selector de cantos de Esquemas y en el buscador general del Cantoral, cuan
 La búsqueda por texto sigue siendo global, pero ordena primero los resultados que mejor corresponden al momento y tiempo seleccionados. No se modifican el backend, el guardado de esquemas ni las fichas del cantoral.
 
 
-## V3.8.6.4 · Identidad de marca + acentos litúrgicos ligeros
+## V3.8.6.5 · Identidad de marca + acentos litúrgicos ligeros
 
 - La identidad roja de AppCorus, fondos aperlados y detalles dorados permanece fija.
 - Los iconos de la navegación inferior adoptan el color del tiempo litúrgico; el texto y las acciones principales mantienen la jerarquía roja de marca.

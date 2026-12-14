@@ -1,10 +1,10 @@
 // ======================================================
-// APPCORUS V3.8.6.4 · ACENTOS LITÚRGICOS SOBRE IDENTIDAD DE MARCA
+// APPCORUS V3.8.6.5 · COLOR LITÚRGICO EN ACENTOS SECUNDARIOS
 // La identidad roja de AppCorus permanece fija.
 // Los colores litúrgicos se aplican solo a iconos/indicadores.
 // No reemplaza ni envuelve funciones de negocio.
 // ======================================================
-(function appCorusTemaLiturgico3864(){
+(function appCorusTemaLiturgico3865(){
   'use strict';
 
   const THEMES = Object.freeze({

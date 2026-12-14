@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.6.4",
-  "revision": "3.8.6.4",
+  "version": "V3.8.6.5",
+  "revision": "3.8.6.5",
   "fecha": "2026-12-14",
-  "descripcion": "Identidad roja permanente de AppCorus con acentos litúrgicos ligeros: iconos de navegación e indicadores conservan los colores del tiempo; Navidad (25 de diciembre) y Domingo de Resurrección dan mayor presencia al blanco aperlado y dorado. Sin cambios de lógica funcional ni backend."
+  "descripcion": "Conserva la apariencia de AppCorus V3.8.6.4; integra el color litúrgico en iconos, botones secundarios, eventos y elementos de Esquemas. Encabezado, logotipo y acciones principales siguen rojos. Navidad y Domingo de Resurrección tienen mayor presencia de blanco aperlado y dorado. Sin cambios de backend ni de datos."
 }
