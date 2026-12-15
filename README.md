@@ -1,4 +1,4 @@
-# AppCorus V3.8.7.2
+# AppCorus V3.8.7.3
 
 ## Documentación técnica y mantenimiento
 
@@ -19,12 +19,13 @@ Documentos esenciales:
 - [Alcance del rediseño de Inicio](docs/16_PLAN_REDISENO_INICIO.md)
 - [Plan y criterios de mejora de Esquemas](docs/18_PLAN_Y_CRITERIOS_ESQUEMAS.md)
 - [Implementación visual de Esquemas V3.8.7.2](docs/19_IMPLEMENTACION_ESQUEMAS_3872.md)
+- [Rediseño de Biblioteca musical V3.8.7.3](docs/20_REDISENO_BIBLIOTECA_3873.md)
 - [Catálogo de funciones](docs/10_CATALOGO_FUNCIONES_BACKEND.md)
 - [Revisión de seguridad](docs/11_REVISION_SEGURIDAD_Y_RIESGOS_BACKEND.md)
 
 El código fuente de Google Apps Script recibido se conserva en [`backend/Code.gs`](backend/Code.gs), sin modificaciones. Consulta [`backend/README.md`](backend/README.md) antes de cualquier operación de despliegue.
 
-**Versiones identificadas:** frontend V3.8.7.2; backend fuente recibido declara 3.8.5.8. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
+**Versiones identificadas:** frontend V3.8.7.3; backend fuente recibido declara 3.8.5.8. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
 
 **Importante:** el XLSX utilizado para el mapa de datos no se incluye en este ZIP para evitar distribuir filas de datos personales o tokens. La documentación registra únicamente nombres de hojas, encabezados, relaciones y conteos estructurales.
 
@@ -221,5 +222,27 @@ Esta entrega corrige el recorte de las acciones «Ver letra» y «Abrir archivo�
 
 ### Publicación
 - Reemplaza el frontend completo con el contenido de este ZIP.
+- No requiere volver a desplegar Google Apps Script.
+- Después de publicar, abre `actualizar.html` para renovar la caché PWA.
+
+
+## Tercera mejora visual · V3.8.7.3 · Biblioteca musical
+
+Esta entrega rediseña visualmente Biblioteca como un espacio para descubrir cantos, practicar y aprender. Se conserva el contenido existente y las funciones que ya conectan la interfaz con el buscador, los filtros, el visor y Formación musical.
+
+### Incluye
+- Hero de Biblioteca con identidad rojo/borgoña, perla, marfil y oro.
+- Accesos Cantoral y Formación musical con jerarquía de tarjeta.
+- Buscador y filtros del Cantoral reorganizados visualmente sin cambiar sus IDs ni manejadores.
+- Mejor presentación de resultados, categorías de aprendizaje, teoría, rutinas y ejercicios.
+- Nueva hoja `css/biblioteca-experience-3873.css`, aislada bajo `#cantos`.
+- Versionado de `index.html`, `boot.js`, `actualizar.html`, `version.json` y precaché PWA a `3.8.7.3`.
+
+### Sin cambios funcionales
+- No se modifican `js/app.js` ni `js/experience-3860.js`.
+- No se modifican backend `.gs`, Google Sheets, datos del Cantoral, PDFs, Drive, permisos, búsqueda, filtros, apertura de letras ni ejercicios.
+
+### Publicación
+- Reemplaza el frontend completo desde el ZIP, conservando la estructura de carpetas.
 - No requiere volver a desplegar Google Apps Script.
 - Después de publicar, abre `actualizar.html` para renovar la caché PWA.

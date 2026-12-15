@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.7.2",
-  "revision": "3.8.7.2",
+  "version": "V3.8.7.3",
+  "revision": "3.8.7.3",
   "fecha": "2026-12-15",
-  "descripcion": "Segunda mejora visual controlada: corrección responsiva de filas y acciones del lector de Esquemas. Sin cambios en selección de cantos, visor, backend ni datos."
+  "descripcion": "Rediseño visual de Biblioteca musical: Cantoral más exploratorio y Formación musical enfocada al aprendizaje. Sin cambios en lógica, Cantoral, datos ni backend."
 }

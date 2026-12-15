@@ -1,0 +1,908 @@
+/* =========================================================
+   APPCORUS V3.8.2.7 · UI/UX REFINEMENT LAYER
+   Visual-only layer. No business logic.
+   ========================================================= */
+
+:root{
+    --ac-primary:#0f67c9;
+    --ac-primary-700:#0a4f9e;
+    --ac-primary-900:#103b66;
+    --ac-accent:#16a6b6;
+    --ac-success:#1d8a5a;
+    --ac-warning:#b8750b;
+    --ac-danger:#bc3f39;
+    --ac-bg:#f4f7fb;
+    --ac-bg-soft:#edf4fb;
+    --ac-surface:#ffffff;
+    --ac-surface-soft:#f8fbfe;
+    --ac-border:#dce6ef;
+    --ac-border-strong:#c8d6e3;
+    --ac-text:#1c3146;
+    --ac-muted:#6d7f90;
+    --ac-muted-2:#8796a5;
+    --ac-shadow-sm:0 4px 14px rgba(31,62,92,.07);
+    --ac-shadow-md:0 12px 34px rgba(24,60,96,.10);
+    --ac-shadow-lg:0 24px 64px rgba(20,55,90,.16);
+    --ac-radius-sm:12px;
+    --ac-radius:16px;
+    --ac-radius-lg:22px;
+    --ac-radius-xl:28px;
+    --ac-header-h:132px;
+    --ac-nav-h:82px;
+    --ac-content:1120px;
+}
+
+html{
+    background:var(--ac-bg);
+    color-scheme:light;
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+}
+
+body{
+    min-height:100dvh;
+    margin:0;
+    background:
+        radial-gradient(circle at 15% -5%, rgba(15,103,201,.08), transparent 28rem),
+        linear-gradient(180deg,#f7faff 0,#f3f7fb 38%,#f6f8fb 100%);
+    color:var(--ac-text);
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+}
+
+button,input,select,textarea{
+    font:inherit;
+}
+
+button,a,select,input[type="checkbox"],input[type="radio"]{
+    -webkit-tap-highlight-color:transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible{
+    outline:3px solid rgba(15,103,201,.22) !important;
+    outline-offset:2px;
+}
+
+::selection{background:rgba(15,103,201,.18)}
+
+main{
+    width:min(var(--ac-content),100%) !important;
+    max-width:var(--ac-content) !important;
+    margin:0 auto !important;
+    padding:22px clamp(14px,2.5vw,28px) calc(var(--ac-nav-h) + 34px + env(safe-area-inset-bottom)) !important;
+}
+
+.seccion{
+    width:100%;
+    min-width:0;
+}
+
+/* ---------- Header / brand ---------- */
+.app-header,
+header.app-header{
+    min-height:var(--ac-header-h) !important;
+    padding:48px max(18px,env(safe-area-inset-right)) 16px max(18px,env(safe-area-inset-left)) !important;
+    border-radius:0 0 26px 26px !important;
+    background:
+        radial-gradient(circle at 12% 0%,rgba(255,255,255,.11),transparent 22rem),
+        linear-gradient(118deg,#0b56ad 0%,#1374d9 54%,#1493db 100%) !important;
+    box-shadow:0 10px 34px rgba(11,72,137,.22) !important;
+    overflow:hidden !important;
+}
+
+.header-orbe{opacity:.08 !important}
+.header-nota{display:none !important}
+
+.header-contenido{
+    width:min(980px,100%) !important;
+    max-width:980px !important;
+    margin:0 auto !important;
+    display:grid !important;
+    grid-template-columns:76px minmax(0,1fr) !important;
+    grid-template-areas:
+        "logo identity"
+        "version version" !important;
+    align-items:center !important;
+    column-gap:18px !important;
+    row-gap:8px !important;
+    text-align:left !important;
+}
+
+.header-logo-box{
+    grid-area:logo !important;
+    width:76px !important;
+    height:76px !important;
+    display:grid !important;
+    place-items:center !important;
+    align-self:center !important;
+    border-radius:21px !important;
+    padding:6px !important;
+    background:rgba(255,255,255,.97) !important;
+    border:1px solid rgba(255,255,255,.76) !important;
+    box-shadow:0 10px 28px rgba(6,55,105,.18) !important;
+}
+
+.app-header .logo,
+header.app-header .logo,
+.header-logo-box .logo{
+    width:100% !important;
+    height:100% !important;
+    margin:0 !important;
+    padding:0 !important;
+    border-radius:15px !important;
+    object-fit:contain !important;
+    background:#fff !important;
+    box-shadow:none !important;
+}
+
+.header-identidad{
+    grid-area:identity !important;
+    min-width:0 !important;
+    align-self:center !important;
+}
+
+.header-titulo-linea{
+    display:block !important;
+    min-width:0 !important;
+}
+
+.header-titulo-linea h1,
+.app-header h1{
+    margin:0 !important;
+    color:#fff !important;
+    font-size:clamp(1.18rem,2.2vw,1.6rem) !important;
+    line-height:1.16 !important;
+    font-weight:850 !important;
+    letter-spacing:-.025em !important;
+    text-shadow:0 1px 1px rgba(0,0,0,.06);
+    overflow-wrap:anywhere;
+}
+
+.header-lema{
+    margin:5px 0 0 !important;
+    max-width:620px !important;
+    color:rgba(255,255,255,.82) !important;
+    font-size:.82rem !important;
+    line-height:1.35 !important;
+    font-weight:500 !important;
+}
+
+.app-version{
+    grid-area:version !important;
+    justify-self:start !important;
+    margin:0 0 0 94px !important;
+    min-height:24px !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    gap:5px !important;
+    padding:4px 9px !important;
+    border-radius:999px !important;
+    background:rgba(255,255,255,.10) !important;
+    border:1px solid rgba(255,255,255,.14) !important;
+    color:rgba(255,255,255,.78) !important;
+    font-size:.64rem !important;
+    line-height:1 !important;
+    box-shadow:none !important;
+}
+
+.app-version strong,
+.app-version span{color:inherit !important;font-size:inherit !important}
+
+.appcorus-actualizacion-wrap{
+    position:absolute !important;
+    left:50% !important;
+    bottom:13px !important;
+    transform:translateX(-50%) !important;
+    width:auto !important;
+    margin:0 !important;
+    display:flex !important;
+    align-items:center !important;
+    gap:8px !important;
+    z-index:5 !important;
+}
+
+.appcorus-btn-buscar-actualizacion{
+    min-height:32px !important;
+    padding:6px 11px !important;
+    border:1px solid rgba(255,255,255,.16) !important;
+    background:rgba(255,255,255,.10) !important;
+    color:rgba(255,255,255,.9) !important;
+    font-size:.68rem !important;
+    font-weight:750 !important;
+}
+
+.appcorus-btn-buscar-actualizacion:hover:not(:disabled){background:rgba(255,255,255,.18) !important}
+
+.appcorus-aviso-actualizacion{
+    position:fixed !important;
+    left:50% !important;
+    top:calc(var(--ac-header-h) + 12px) !important;
+    transform:translateX(-50%) !important;
+    width:min(520px,calc(100% - 28px)) !important;
+    padding:11px 13px !important;
+    border:1px solid var(--ac-border) !important;
+    border-radius:14px !important;
+    background:#fff !important;
+    color:var(--ac-text) !important;
+    box-shadow:var(--ac-shadow-md) !important;
+    z-index:500 !important;
+}
+
+#btnCambiarCoroAppCorus,
+.btn-administracion{
+    min-height:40px !important;
+    border:1px solid rgba(255,255,255,.25) !important;
+    background:rgba(255,255,255,.12) !important;
+    color:#fff !important;
+    box-shadow:none !important;
+    backdrop-filter:blur(8px);
+}
+
+#btnCambiarCoroAppCorus{
+    top:10px !important;
+    right:62px !important;
+    padding:8px 12px !important;
+    border-radius:13px !important;
+    font-size:.72rem !important;
+}
+
+.btn-administracion{
+    top:10px !important;
+    right:12px !important;
+    width:40px !important;
+    height:40px !important;
+    border-radius:13px !important;
+    display:grid !important;
+    place-items:center !important;
+    font-size:1rem !important;
+}
+
+#btnCambiarCoroAppCorus:hover,.btn-administracion:hover{background:rgba(255,255,255,.20) !important}
+
+/* ---------- Common surfaces ---------- */
+.card,
+.card-resumen,
+.evento-destacado,
+.admin-panel,
+.admin-eventos,
+.admin-formulario-evento,
+.admin-esquema-seccion,
+.cantoral-selector,
+.cantoral-hoja-app,
+.appcorus-v38-user-form,
+.appcorus-v38-user-card,
+.v3811-form-card,
+.v3818-user-row,
+.v3818-editor{
+    border-color:var(--ac-border) !important;
+    background:var(--ac-surface) !important;
+    box-shadow:var(--ac-shadow-sm) !important;
+}
+
+.card,
+.card-resumen,
+.evento-destacado,
+.admin-panel,
+.admin-eventos{
+    border-radius:var(--ac-radius-lg) !important;
+}
+
+h1,h2,h3,h4,strong{color:var(--ac-text)}
+h2{color:var(--ac-primary-900) !important}
+p,small{color:var(--ac-muted)}
+
+/* ---------- Controls ---------- */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea{
+    border-color:var(--ac-border-strong) !important;
+    background:#fff !important;
+    color:var(--ac-text) !important;
+    border-radius:13px !important;
+    min-height:46px;
+    transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus{
+    border-color:var(--ac-primary) !important;
+    box-shadow:0 0 0 3px rgba(15,103,201,.10) !important;
+    outline:none !important;
+}
+
+input::placeholder,textarea::placeholder{color:#9aa8b5 !important;opacity:1}
+
+button{
+    touch-action:manipulation;
+}
+
+.admin-btn-guardar,
+.admin-nuevo-evento,
+.appcorus-v38-primary,
+.cantoral-btn-agregar,
+.v3811-btn.primary,
+.tes-primary{
+    min-height:46px !important;
+    border-radius:13px !important;
+    background:linear-gradient(180deg,#1375d6,#0f63bd) !important;
+    color:#fff !important;
+    border:0 !important;
+    box-shadow:0 6px 16px rgba(15,103,201,.18) !important;
+    font-weight:800 !important;
+}
+
+.admin-btn-secundario,
+.admin-btn-cancelar,
+.admin-volver,
+.v3811-btn:not(.primary),
+.tes-secondary{
+    min-height:44px !important;
+    border-radius:12px !important;
+    border:1px solid var(--ac-border-strong) !important;
+    background:#fff !important;
+    color:#36516a !important;
+    box-shadow:none !important;
+    font-weight:750 !important;
+}
+
+button:disabled{opacity:.5 !important;cursor:not-allowed !important;box-shadow:none !important}
+
+/* ---------- Login ---------- */
+.appcorus-v38-login-overlay{
+    padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)) !important;
+    background:
+        radial-gradient(circle at 50% -10%,rgba(15,103,201,.16),transparent 34rem),
+        linear-gradient(160deg,#f3f8fd,#eaf2f9 55%,#f8fbfe) !important;
+    font-family:inherit !important;
+}
+
+.appcorus-v38-login-card,
+.appcorus-v3819-login-card{
+    width:min(520px,100%) !important;
+    padding:30px !important;
+    border:1px solid rgba(204,219,232,.8) !important;
+    border-radius:28px !important;
+    background:rgba(255,255,255,.98) !important;
+    box-shadow:0 28px 80px rgba(29,70,110,.17) !important;
+}
+
+.appcorus-v38-login-brand{margin:0 0 22px !important}
+.appcorus-v38-login-brand img{
+    width:104px !important;
+    height:104px !important;
+    padding:5px !important;
+    object-fit:contain !important;
+    border-radius:24px !important;
+    background:#fff !important;
+}
+.appcorus-v38-login-brand h1{
+    margin:5px 0 2px !important;
+    color:var(--ac-primary-900) !important;
+    font-size:1.85rem !important;
+    font-weight:900 !important;
+    letter-spacing:-.035em !important;
+}
+.appcorus-v38-login-brand p{font-size:.9rem !important;color:var(--ac-muted) !important}
+
+.appcorus-v38-tabs,
+.appcorus-v3819-tabs{
+    margin:18px 0 22px !important;
+    padding:5px !important;
+    border-radius:15px !important;
+    background:#edf3f8 !important;
+    border:1px solid #e2eaf1 !important;
+}
+.appcorus-v38-tabs button{
+    min-height:46px !important;
+    border-radius:11px !important;
+    color:#607487 !important;
+    font-weight:800 !important;
+}
+.appcorus-v38-tabs button.activo{
+    color:var(--ac-primary-700) !important;
+    background:#fff !important;
+    box-shadow:0 4px 12px rgba(26,59,91,.08) !important;
+}
+
+.appcorus-v3819-login-panel{gap:15px !important}
+.appcorus-v3819-step-head{grid-template-columns:36px minmax(0,1fr) !important;gap:12px !important}
+.appcorus-v3819-step-head>span{
+    width:34px !important;height:34px !important;
+    background:#e7f2ff !important;color:var(--ac-primary-700) !important;
+    font-weight:900 !important;
+}
+.appcorus-v3819-step-head strong{font-size:1rem !important;font-weight:850 !important;color:var(--ac-text) !important}
+.appcorus-v3819-step-head small{font-size:.8rem !important;color:var(--ac-muted) !important}
+.appcorus-v38-tabpanel .appcorus-v3819-field{margin-left:48px !important}
+.appcorus-v38-tabpanel .appcorus-v3819-field>span{
+    color:#40576d !important;font-size:.76rem !important;font-weight:800 !important
+}
+.appcorus-v38-tabpanel .appcorus-v3819-field select,
+.appcorus-v38-tabpanel .appcorus-v3819-field input{
+    min-height:52px !important;border-radius:14px !important;padding:0 15px !important
+}
+.appcorus-v3823-estado{
+    margin:-5px 0 2px 48px !important;
+    min-height:20px;
+    font-size:.73rem !important;
+    line-height:1.35 !important;
+}
+.appcorus-v38-recordar{
+    min-height:44px;
+    padding:8px 0 !important;
+    color:#53687b !important;
+    font-size:.82rem !important;
+}
+.appcorus-v38-recordar input{width:19px !important;height:19px !important;accent-color:var(--ac-primary)}
+.appcorus-v3819-main-action{min-height:54px !important;font-size:.96rem !important}
+.appcorus-v3819-simple-note{
+    border-radius:14px !important;
+    background:#f6f9fc !important;
+    border-color:#dde8f1 !important;
+}
+.appcorus-v38-login-error{
+    border:1px solid #f2c9c6 !important;
+    background:#fff4f3 !important;
+    color:#9e352f !important;
+}
+
+/* ---------- Home ---------- */
+#inicio{max-width:980px !important}
+.inicio-encabezado{margin:4px 0 16px !important}
+.inicio-fecha-hoy{font-weight:650 !important;color:#657789 !important}
+.inicio-encabezado h2{font-size:1.45rem !important;font-weight:850 !important;letter-spacing:-.02em}
+
+.evento-destacado{
+    padding:22px !important;
+    border:1px solid #dfe8f0 !important;
+    border-left:5px solid #25a36d !important;
+    box-shadow:var(--ac-shadow-md) !important;
+}
+.evento-destacado h2,.evento-destacado h3{letter-spacing:-.018em}
+
+.inicio-sin-eventos{
+    min-height:190px !important;
+    display:grid !important;
+    place-items:center !important;
+    align-content:center !important;
+    gap:8px !important;
+    border:1px dashed #cbd9e5 !important;
+    border-radius:22px !important;
+    background:rgba(255,255,255,.72) !important;
+    color:var(--ac-muted) !important;
+}
+.inicio-sin-eventos-icono{font-size:2rem !important}
+.inicio-sin-eventos h2{font-size:1.15rem !important;margin:0 !important;color:var(--ac-primary-900) !important}
+
+/* ---------- Bottom navigation ---------- */
+.bottom-nav{
+    left:50% !important;
+    right:auto !important;
+    bottom:max(10px,env(safe-area-inset-bottom)) !important;
+    transform:translateX(-50%) !important;
+    width:min(720px,calc(100% - 26px)) !important;
+    min-height:72px !important;
+    padding:7px 8px !important;
+    border:1px solid rgba(207,220,232,.95) !important;
+    border-radius:22px !important;
+    background:rgba(255,255,255,.95) !important;
+    box-shadow:0 14px 36px rgba(28,56,84,.14) !important;
+    backdrop-filter:blur(16px) saturate(1.15) !important;
+}
+.bottom-nav .nav-item{
+    min-height:58px !important;
+    border-radius:15px !important;
+    gap:3px !important;
+    color:#718294 !important;
+}
+.bottom-nav .nav-item::before{display:none !important}
+.bottom-nav .nav-item .nav-icon{width:25px !important;height:25px !important;stroke-width:1.8 !important}
+.bottom-nav .nav-item span{font-size:.69rem !important;font-weight:700 !important}
+.bottom-nav .nav-item.activo{
+    color:var(--ac-primary-700) !important;
+    background:#edf5ff !important;
+}
+.bottom-nav .nav-item.activo .nav-icon{transform:none !important}
+.bottom-nav .nav-item:hover{background:#f4f8fc !important}
+
+/* ---------- Administration ---------- */
+.admin-panel,
+.admin-eventos{
+    width:min(1080px,100%) !important;
+    margin:0 auto !important;
+    padding:clamp(18px,2.4vw,28px) !important;
+    border:1px solid var(--ac-border) !important;
+}
+
+.admin-usuario{
+    padding:16px !important;
+    border:1px solid #dce7f0 !important;
+    border-radius:18px !important;
+    background:linear-gradient(135deg,#f7fbff,#f2f7fc) !important;
+}
+.admin-avatar{
+    background:#e8f3ff !important;
+    color:var(--ac-primary-700) !important;
+}
+
+.admin-opciones,
+.v3816-admin-cards{
+    gap:12px !important;
+}
+
+.admin-card{
+    min-height:92px !important;
+    padding:15px 16px !important;
+    border:1px solid var(--ac-border) !important;
+    border-radius:17px !important;
+    background:#fff !important;
+    box-shadow:none !important;
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease !important;
+}
+.admin-card:hover{
+    transform:translateY(-1px) !important;
+    border-color:#c2d6e7 !important;
+    box-shadow:var(--ac-shadow-sm) !important;
+}
+.admin-card-icono{
+    width:48px !important;height:48px !important;
+    border-radius:14px !important;
+    background:#eef6ff !important;
+}
+.admin-card strong{font-size:.96rem !important;color:var(--ac-text) !important}
+.admin-card small{font-size:.76rem !important;line-height:1.35 !important;color:var(--ac-muted) !important}
+
+.admin-eventos-cabecera{
+    gap:16px !important;
+    margin-bottom:20px !important;
+    padding-bottom:16px !important;
+    border-bottom:1px solid #e8eef4 !important;
+}
+.admin-eventos-cabecera h2{font-size:1.55rem !important;font-weight:900 !important;letter-spacing:-.025em}
+.admin-eventos-cabecera p{font-size:.86rem !important;color:var(--ac-muted) !important}
+
+.admin-validando,
+.admin-exito,
+.admin-error{
+    border-radius:13px !important;
+    padding:12px 14px !important;
+    line-height:1.4 !important;
+}
+.admin-validando{background:#f2f7fc !important;color:#536d83 !important;border:1px solid #dce8f1 !important}
+.admin-exito{background:#eff9f3 !important;color:#237149 !important;border:1px solid #cce8d8 !important}
+.admin-error{background:#fff3f2 !important;color:#9a3932 !important;border:1px solid #f0cbc8 !important}
+
+/* ---------- User & permissions ---------- */
+.v3818-users-screen{max-width:1100px !important}
+.v3818-summary{gap:12px !important}
+.v3818-summary>div{
+    border:1px solid var(--ac-border) !important;
+    border-radius:17px !important;
+    background:#fff !important;
+    box-shadow:none !important;
+}
+.v3818-toolbar{
+    gap:10px !important;
+    align-items:stretch !important;
+}
+.v3818-search-wrap,
+#v3818FiltroCoro,
+#v3818FiltroEstado{
+    min-height:48px !important;
+    border-radius:13px !important;
+}
+.v3818-user-list{gap:10px !important}
+.v3818-user-row{
+    padding:14px !important;
+    border-radius:16px !important;
+    box-shadow:none !important;
+}
+.v3818-user-avatar{background:#e8f3ff !important;color:var(--ac-primary-700) !important}
+.v3818-badge{border-radius:999px !important}
+.v3818-editor{
+    border-radius:20px !important;
+    border:1px solid var(--ac-border) !important;
+}
+
+/* ---------- Forms / workflows ---------- */
+.admin-formulario-evento,
+.v3811-form-card,
+.admin-canto-form,
+.appcorus-v38-user-form{
+    border-color:var(--ac-border) !important;
+    border-radius:18px !important;
+}
+.admin-form-campo label,
+.v3811-field label,
+.admin-canto-campo>span{color:#3d566c !important;font-weight:800 !important}
+.admin-form-campo input,
+.admin-form-campo select,
+.admin-form-campo textarea,
+.v3811-field input,
+.v3811-field select,
+.v3811-field textarea{
+    min-height:46px !important;
+    border-radius:13px !important;
+}
+.appcorus-proceso{
+    border:1px solid #dce7f0 !important;
+    border-radius:17px !important;
+    background:rgba(255,255,255,.96) !important;
+    box-shadow:var(--ac-shadow-sm) !important;
+}
+.appcorus-proceso-paso{border-radius:12px !important}
+
+/* ---------- Calendar ---------- */
+.calendar-grid{gap:8px !important}
+.calendar-day{
+    min-height:48px !important;
+    border:1px solid #e0e8ef !important;
+    border-radius:12px !important;
+    background:#fff !important;
+}
+.calendar-day:hover{transform:none !important;border-color:#bcd4e8 !important;background:#f6faff !important}
+.calendar-day.hoy,.calendar-day.today{box-shadow:inset 0 0 0 2px var(--ac-primary) !important}
+
+/* ---------- Cantoral / biblioteca ---------- */
+.biblioteca-tabs,
+.cantoral-accesos{gap:10px !important}
+.biblioteca-tab,
+.cantoral-selector{
+    border-color:var(--ac-border) !important;
+    border-radius:16px !important;
+}
+.cantoral-selector-icono{background:#edf5ff !important}
+.cantoral-canto,
+.biblioteca-item,
+.biblioteca-resultado{
+    border-color:var(--ac-border) !important;
+}
+.cantoral-pagina{box-shadow:var(--ac-shadow-sm) !important}
+
+/* ---------- Session modal ---------- */
+.appcorus-v38-session-overlay{
+    background:rgba(17,38,59,.46) !important;
+    backdrop-filter:blur(4px);
+}
+.appcorus-v38-session-card{
+    border:1px solid #dce7f0 !important;
+    border-radius:24px !important;
+    box-shadow:var(--ac-shadow-lg) !important;
+}
+.appcorus-v38-session-user>span{background:#e8f3ff !important}
+
+/* ---------- Tesorería integration ---------- */
+.tes-app{max-width:1080px !important;color:var(--ac-text) !important}
+.tes-topbar{
+    top:calc(var(--ac-header-h) + 8px) !important;
+    padding:10px 0 13px !important;
+    background:linear-gradient(180deg,rgba(244,247,251,.98) 76%,rgba(244,247,251,.86)) !important;
+}
+.tes-topbar-title h2{font-size:1.28rem !important;font-weight:900 !important;letter-spacing:-.02em;color:var(--ac-primary-900) !important}
+.tes-topbar-title p{color:var(--ac-muted) !important}
+.tes-back,.tes-icon-btn,.tes-select-coro{border-color:var(--ac-border-strong) !important;border-radius:13px !important}
+.tes-banner{border-radius:16px !important}
+.tes-kpis{gap:12px !important}
+.tes-kpi{
+    border-color:var(--ac-border) !important;
+    border-radius:18px !important;
+    box-shadow:none !important;
+    padding:16px !important;
+}
+.tes-kpi-principal{background:linear-gradient(135deg,#eaf8f1,#f8fffb) !important}
+.tes-actions{gap:12px !important}
+.tes-action{
+    min-height:96px !important;
+    border-color:var(--ac-border) !important;
+    border-radius:18px !important;
+    box-shadow:none !important;
+    transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease !important;
+}
+.tes-action:not(:disabled):hover{border-color:#bed3e4 !important;box-shadow:var(--ac-shadow-sm) !important;transform:translateY(-1px)}
+.tes-action-icon{background:#edf5ff !important;border-radius:14px !important}
+.tes-section{border-color:var(--ac-border) !important;border-radius:18px !important;box-shadow:none !important}
+.tes-member{border-color:var(--ac-border) !important}
+.tes-modal{backdrop-filter:blur(4px)}
+.tes-modal-card{border:1px solid var(--ac-border) !important;box-shadow:var(--ac-shadow-lg) !important}
+
+/* ---------- Loading / feedback ---------- */
+.tes-spinner{
+    border-color:#dceaf5 !important;
+    border-top-color:var(--ac-primary) !important;
+}
+.tes-toast{border-radius:14px !important;box-shadow:var(--ac-shadow-md) !important}
+
+/* ---------- Desktop installed-app polish ---------- */
+@media(min-width:900px){
+    body{padding-bottom:4px}
+    .app-header,header.app-header{border-radius:0 0 28px 28px !important}
+    .admin-panel,.admin-eventos{margin-top:4px !important}
+}
+
+/* ---------- Tablet ---------- */
+@media(max-width:900px){
+    :root{--ac-header-h:122px;--ac-nav-h:78px}
+    main{padding-top:18px !important}
+    .header-contenido{grid-template-columns:66px minmax(0,1fr) !important;column-gap:14px !important}
+    .header-logo-box{width:66px !important;height:66px !important;border-radius:18px !important;padding:5px !important}
+    .app-version{margin-left:80px !important}
+    .admin-panel,.admin-eventos{padding:18px !important}
+    .tes-topbar{top:calc(var(--ac-header-h) + 6px) !important}
+}
+
+/* ---------- Mobile ---------- */
+@media(max-width:720px){
+    :root{--ac-header-h:116px;--ac-nav-h:76px}
+    main{
+        padding:14px 12px calc(var(--ac-nav-h) + 28px + env(safe-area-inset-bottom)) !important;
+    }
+    .app-header,header.app-header{
+        min-height:var(--ac-header-h) !important;
+        padding:45px 12px 13px !important;
+        border-radius:0 0 20px 20px !important;
+    }
+    .header-contenido{
+        grid-template-columns:58px minmax(0,1fr) !important;
+        column-gap:11px !important;
+        row-gap:4px !important;
+    }
+    .header-logo-box{width:58px !important;height:58px !important;border-radius:16px !important;padding:4px !important}
+    .header-titulo-linea h1,.app-header h1{font-size:1.02rem !important;line-height:1.15 !important}
+    .header-lema{font-size:.67rem !important;line-height:1.22 !important;margin-top:3px !important}
+    .app-version{margin-left:69px !important;padding:3px 7px !important;font-size:.56rem !important}
+    .appcorus-actualizacion-wrap{bottom:9px !important}
+    .appcorus-btn-buscar-actualizacion{min-height:29px !important;padding:5px 9px !important;font-size:.62rem !important}
+    #btnCambiarCoroAppCorus{top:8px !important;right:52px !important;min-height:34px !important;padding:6px 8px !important;font-size:.64rem !important}
+    .btn-administracion{top:7px !important;right:9px !important;width:35px !important;height:35px !important}
+
+    .bottom-nav{
+        bottom:max(7px,env(safe-area-inset-bottom)) !important;
+        width:calc(100% - 14px) !important;
+        min-height:68px !important;
+        border-radius:18px !important;
+        padding:5px 5px !important;
+    }
+    .bottom-nav .nav-item{min-height:56px !important;border-radius:13px !important}
+    .bottom-nav .nav-item .nav-icon{width:23px !important;height:23px !important}
+    .bottom-nav .nav-item span{font-size:.64rem !important}
+
+    .appcorus-v38-login-card,.appcorus-v3819-login-card{
+        padding:24px 18px !important;
+        border-radius:24px !important;
+    }
+    .appcorus-v38-login-brand img{width:94px !important;height:94px !important}
+    .appcorus-v38-login-brand h1{font-size:1.65rem !important}
+    .appcorus-v38-tabpanel .appcorus-v3819-field{margin-left:42px !important}
+    .appcorus-v3823-estado{margin-left:42px !important}
+
+    .admin-eventos-cabecera{flex-direction:column !important;align-items:stretch !important}
+    .admin-eventos-cabecera .admin-acciones-cabecera{width:100% !important}
+    .admin-eventos-cabecera .admin-acciones-cabecera button{width:100% !important}
+    .admin-card{min-height:84px !important;padding:13px !important}
+
+    .v3818-toolbar{grid-template-columns:1fr !important}
+    .v3818-toolbar>*{width:100% !important;max-width:none !important}
+    .v3818-user-layout{grid-template-columns:1fr !important}
+
+    .tes-topbar{top:calc(var(--ac-header-h) + 4px) !important}
+    .tes-select-coro{max-width:160px !important}
+    .tes-kpis{grid-template-columns:1fr 1fr !important}
+    .tes-kpi-principal{grid-column:1/-1 !important}
+}
+
+@media(max-width:480px){
+    :root{--ac-header-h:112px}
+    .app-header,header.app-header{padding-top:43px !important}
+    .header-contenido{grid-template-columns:54px minmax(0,1fr) !important}
+    .header-logo-box{width:54px !important;height:54px !important;border-radius:15px !important}
+    .app-version{margin-left:65px !important}
+    .header-lema{max-width:260px !important}
+
+    .appcorus-v38-login-overlay{align-items:flex-start !important;padding-top:max(16px,env(safe-area-inset-top)) !important}
+    .appcorus-v38-login-card,.appcorus-v3819-login-card{padding:20px 15px !important;border-radius:22px !important}
+    .appcorus-v38-login-brand{margin-bottom:17px !important}
+    .appcorus-v38-login-brand img{width:88px !important;height:88px !important}
+    .appcorus-v38-login-brand h1{font-size:1.55rem !important}
+    .appcorus-v3819-step-head{grid-template-columns:32px minmax(0,1fr) !important;gap:9px !important}
+    .appcorus-v3819-step-head>span{width:30px !important;height:30px !important}
+    .appcorus-v38-tabpanel .appcorus-v3819-field{margin-left:39px !important}
+    .appcorus-v3823-estado{margin-left:39px !important}
+    .appcorus-v3819-google-help{margin-left:39px !important}
+
+    .bottom-nav .nav-item span{font-size:.61rem !important}
+    .tes-actions{grid-template-columns:1fr !important}
+    .tes-select-coro{max-width:130px !important;font-size:.76rem !important}
+}
+
+/* ---------- Accessibility ---------- */
+.appcorus-sr-only{
+    position:absolute !important;width:1px !important;height:1px !important;padding:0 !important;margin:-1px !important;overflow:hidden !important;clip:rect(0,0,0,0) !important;white-space:nowrap !important;border:0 !important;
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        scroll-behavior:auto !important;
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:.01ms !important;
+    }
+}
+
+@media(prefers-contrast:more){
+    :root{--ac-border:#b7c8d7;--ac-border-strong:#97aec1;--ac-muted:#536879}
+    .card,.admin-card,.tes-kpi,.tes-action{border-width:2px !important}
+}
+
+/* Header admin icon: keep a single crisp gear (the legacy CSS also draws ::before). */
+.btn-administracion{font-size:0 !important}
+.btn-administracion::before{
+    content:"⚙" !important;
+    display:block !important;
+    color:#fff !important;
+    font-family:Arial,"Segoe UI Symbol",sans-serif !important;
+    font-size:19px !important;
+    font-weight:400 !important;
+    line-height:1 !important;
+    text-shadow:none !important;
+}
+
+/* Administration section hierarchy */
+.v3816-admin-section{
+    margin-top:18px !important;
+    padding-top:18px !important;
+    border-top:1px solid #e8eef4 !important;
+}
+.v3816-admin-section:first-child{
+    margin-top:14px !important;
+}
+.v3816-admin-section-head{
+    display:grid !important;
+    grid-template-columns:42px minmax(0,1fr) !important;
+    gap:11px !important;
+    align-items:center !important;
+    margin-bottom:12px !important;
+}
+.v3816-admin-section-head>span{
+    width:42px !important;
+    height:42px !important;
+    display:grid !important;
+    place-items:center !important;
+    border-radius:13px !important;
+    background:#eef6ff !important;
+    font-size:1.2rem !important;
+    line-height:1 !important;
+}
+.v3816-admin-section-head h3{
+    margin:0 !important;
+    color:var(--ac-primary-900) !important;
+    font-size:1.02rem !important;
+    font-weight:900 !important;
+}
+.v3816-admin-section-head p{
+    margin:3px 0 0 !important;
+    color:var(--ac-muted) !important;
+    font-size:.8rem !important;
+}
+.v3816-admin-cards{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:12px !important;
+}
+.v3816-admin-cards>.admin-card:only-child,
+.v3816-admin-cards>.admin-card:nth-last-child(1):nth-child(odd){
+    grid-column:1/-1 !important;
+}
+@media(max-width:720px){
+    .v3816-admin-cards{grid-template-columns:1fr !important}
+    .v3816-admin-cards>.admin-card{grid-column:auto !important}
+}

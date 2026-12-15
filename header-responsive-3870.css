@@ -1,0 +1,119 @@
+/* =========================================================
+   APPCORUS V3.8.7.0 · HOTFIX CONTENEDOR DE ACCIONES HEADER
+   Corrige desbordamiento/solapamiento del control Cambiar coro.
+   Presentación únicamente; no modifica flujos ni permisos.
+   ========================================================= */
+
+/* El contenedor dinámico se reserva como una fila de acciones real.
+   Al no depender del alto intrínseco del botón, no puede crecer a 160px. */
+.app-header #appCorusHeaderSesionFila,
+header.app-header #appCorusHeaderSesionFila,
+#appCorusHeaderSesionFila.appcorus-header-sesion-fila{
+  position:absolute !important;
+  top:8px !important;
+  right:64px !important;
+  left:auto !important;
+  z-index:12 !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  width:max-content !important;
+  max-width:calc(100% - 126px) !important;
+  height:38px !important;
+  min-height:38px !important;
+  max-height:38px !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+  pointer-events:auto !important;
+}
+
+#appCorusHeaderSesionFila[hidden]{display:none !important}
+
+.app-header #btnCambiarCoroAppCorus,
+header.app-header #btnCambiarCoroAppCorus{
+  position:static !important;
+  inset:auto !important;
+  display:inline-flex !important;
+  flex:0 1 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  width:auto !important;
+  min-width:0 !important;
+  height:36px !important;
+  min-height:36px !important;
+  max-height:36px !important;
+  max-width:100% !important;
+  margin:0 !important;
+  padding:6px 10px !important;
+  overflow:hidden !important;
+  border-radius:11px !important;
+  white-space:nowrap !important;
+  text-overflow:ellipsis !important;
+  line-height:1 !important;
+  font-size:.70rem !important;
+  box-sizing:border-box !important;
+}
+
+/* Evita que el texto largo de la identidad se introduzca bajo las acciones. */
+@media (min-width:641px) and (max-width:980px){
+  .header-contenido{
+    grid-template-columns:78px minmax(0,1fr) auto !important;
+    column-gap:13px !important;
+  }
+  .header-identidad{min-width:0 !important;max-width:100% !important}
+  .header-titulo-linea h1,
+  .app-header .header-identidad h1,
+  header.app-header .header-identidad h1{
+    font-size:clamp(1.18rem,2.7vw,1.75rem) !important;
+    overflow-wrap:anywhere !important;
+  }
+  .app-version{justify-self:end !important}
+  .appcorus-actualizacion-wrap{justify-self:end !important}
+}
+
+/* Tablet estrecha y móvil: las acciones superiores quedan en una fila propia;
+   identidad, versión y actualización permanecen en el bloque inferior. */
+@media (max-width:640px){
+  .app-header #appCorusHeaderSesionFila,
+  header.app-header #appCorusHeaderSesionFila,
+  #appCorusHeaderSesionFila.appcorus-header-sesion-fila{
+    top:8px !important;
+    right:56px !important;
+    max-width:calc(100% - 108px) !important;
+    height:35px !important;
+    min-height:35px !important;
+    max-height:35px !important;
+  }
+  .app-header #btnCambiarCoroAppCorus,
+  header.app-header #btnCambiarCoroAppCorus{
+    height:33px !important;
+    min-height:33px !important;
+    max-height:33px !important;
+    max-width:100% !important;
+    padding:5px 8px !important;
+    font-size:.62rem !important;
+  }
+  .btn-administracion{
+    top:7px !important;
+    right:9px !important;
+    width:35px !important;
+    height:35px !important;
+  }
+}
+
+@media (max-width:380px){
+  .app-header #appCorusHeaderSesionFila,
+  header.app-header #appCorusHeaderSesionFila,
+  #appCorusHeaderSesionFila.appcorus-header-sesion-fila{
+    right:51px !important;
+    max-width:calc(100% - 98px) !important;
+  }
+  .app-header #btnCambiarCoroAppCorus,
+  header.app-header #btnCambiarCoroAppCorus{
+    padding:5px 6px !important;
+    font-size:.58rem !important;
+  }
+}

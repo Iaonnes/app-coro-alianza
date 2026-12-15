@@ -1,3 +1,27 @@
+## V3.8.7.3 · Rediseño de Biblioteca musical
+
+**Tipo:** versión visual de frontend (Biblioteca).
+
+### Cambios
+- Se añade `css/biblioteca-experience-3873.css` como capa visual aislada bajo `#cantos`.
+- Biblioteca recibe una bienvenida editorial y dos accesos tipo tarjeta: Cantoral y Formación musical.
+- El Cantoral presenta el buscador como acción principal y los filtros como una forma de explorar por ocasión.
+- Se mejora la jerarquía de los resultados y los espacios de aprendizaje: acordes, escalas, círculos armónicos, teoría y entrenamiento.
+- Se conservan los IDs y manejadores usados por la lógica existente.
+- Se actualiza la revisión de recursos y el precaché PWA a `3.8.7.3`.
+
+### Sin cambios funcionales
+- Sin cambios en `js/app.js`, `js/experience-3860.js`, backend `.gs`, Google Sheets, Cantoral, PDF, Drive, permisos ni contratos API.
+- No se modifican búsqueda, filtros, visor, diagramas, rutinas ni ejercicios.
+
+### Verificación
+- Sintaxis JS y CSS, referencias locales y render responsive estático: verificadas.
+- ZIP final: integridad verificada al empaquetar.
+- La interacción real de búsqueda/filtros/visor debe confirmarse en la app publicada.
+- La interacción real de los controles se debe validar en la aplicación publicada.
+
+---
+
 # Historial de cambios — AppCorus
 
 ## V3.8.7.2 · Corrección responsiva del lector de Esquemas

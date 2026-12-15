@@ -1,0 +1,8331 @@
+/* ==============================
+   RESET
+================================ */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+
+/* ==============================
+   GENERAL
+================================ */
+
+body{
+    font-family:'Poppins', sans-serif;
+    background:#FFFDF8;
+    color:#33292A;
+    overflow-x:hidden;
+}
+
+main{
+    width:min(900px, 100%);
+    margin:auto;
+    padding:20px;
+    padding-bottom:105px;
+}
+
+h1{
+    margin-top:10px;
+    font-size:2rem;
+    font-weight:600;
+}
+
+h2{
+    color:#D70000;
+    margin-bottom:10px;
+    font-weight:600;
+}
+
+h3{
+    margin-bottom:5px;
+    font-weight:600;
+}
+
+p{
+    line-height:1.5;
+}
+
+
+/* ==============================
+   HEADER
+================================ */
+
+header{
+    background:linear-gradient(
+        135deg,
+        #D70000,
+        #BF0000
+    );
+
+    color:white;
+    text-align:center;
+    padding:25px 15px;
+}
+
+.logo{
+    width:140px;
+    height:140px;
+
+    border-radius:50%;
+    object-fit:cover;
+
+    display:block;
+    margin:0 auto 10px;
+}
+
+
+/* ==============================
+   NAVEGACIÓN SUPERIOR
+================================ */
+
+nav{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    padding:15px;
+
+    background:white;
+
+    box-shadow:
+        0 2px 8px rgba(0,0,0,.08);
+}
+
+nav button{
+    border:none;
+
+    padding:12px 20px;
+
+    background:#D70000;
+    color:white;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:14px;
+
+    transition:
+        background-color .2s ease,
+        transform .2s ease;
+
+    touch-action:manipulation;
+}
+
+nav button:hover{
+    background:#A90000;
+    transform:translateY(-2px);
+}
+
+
+/* ==============================
+   SECCIONES
+================================ */
+
+.seccion{
+    display:none;
+}
+
+.seccion.activa{
+    display:block;
+}
+
+
+/* ==============================
+   CARDS
+================================ */
+
+.card{
+    background:white;
+
+    padding:20px;
+
+    margin:15px 0;
+
+    border-radius:18px;
+
+    box-shadow:
+        0 3px 10px rgba(0,0,0,.06);
+
+    transition:transform .2s ease;
+}
+
+.card:hover{
+    transform:translateY(-2px);
+}
+
+.card-resumen{
+    background:white;
+
+    border-radius:20px;
+
+    padding:20px;
+
+    margin:15px 0;
+
+    box-shadow:
+        0 4px 12px rgba(0,0,0,.10);
+
+    cursor:pointer;
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.card-resumen:hover{
+    transform:translateY(-3px);
+}
+
+.card-resumen h2{
+    margin-bottom:10px;
+    color:#D70000;
+}
+
+
+/* ==============================
+   BUSCADOR DE CANTOS
+================================ */
+
+.buscador{
+    margin-bottom:15px;
+}
+
+.buscador input{
+    width:100%;
+
+    padding:12px;
+
+    border:1px solid #ccc;
+    border-radius:12px;
+
+    font-family:'Poppins', sans-serif;
+
+    outline:none;
+}
+
+.buscador input:focus{
+    border-color:#D70000;
+}
+
+
+/* ==============================
+   LISTA DE CANTOS
+================================ */
+
+#listaCantos{
+    list-style:none;
+}
+
+#listaCantos li{
+    background:white;
+
+    margin-bottom:10px;
+
+    padding:15px;
+
+    border-radius:12px;
+
+    box-shadow:
+        0 2px 8px rgba(0,0,0,.08);
+}
+
+#listaCantos a{
+    text-decoration:none;
+
+    color:#D70000;
+
+    font-weight:600;
+}
+
+
+/* ==============================
+   ESQUEMAS
+================================ */
+
+#fechaEsquema{
+    font-size:18px;
+    font-weight:600;
+
+    color:#D70000;
+
+    margin-bottom:15px;
+}
+
+.navegacion-esquema{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    gap:15px;
+
+    margin-bottom:15px;
+}
+
+.navegacion-esquema button{
+    width:36px;
+    height:36px;
+
+    border:none;
+    border-radius:50%;
+
+    background:#D70000;
+    color:#fff;
+
+    font-size:16px;
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:
+        background-color .2s ease,
+        transform .2s ease;
+}
+
+.navegacion-esquema button:hover{
+    background:#A90000;
+
+    transform:scale(1.05);
+}
+
+.titulo-esquema{
+    flex:1;
+    text-align:center;
+}
+
+.titulo-esquema h2{
+    margin:0;
+
+    font-size:2rem;
+
+    color:#D70000;
+
+    font-weight:700;
+}
+
+.titulo-esquema p{
+    margin-top:5px;
+
+    font-size:1.2rem;
+
+    font-weight:700;
+
+    color:#555;
+}
+
+.descripcion-esquema{
+    text-align:center;
+
+    margin:20px auto;
+
+    padding:15px 20px;
+
+    background:#ffffff;
+
+    border-radius:16px;
+
+    border-left:5px solid #D70000;
+
+    box-shadow:
+        0 3px 10px rgba(0,0,0,.08);
+
+    font-size:1.1rem;
+    font-weight:700;
+
+    color:#D70000;
+
+    max-width:500px;
+}
+
+
+/* ==============================
+   CANTOS DEL ESQUEMA
+================================ */
+
+.linea-canto{
+    display:flex;
+    align-items:center;
+
+    padding:14px 0;
+
+    border-bottom:1px solid #e0e0e0;
+}
+
+.linea-canto:last-child{
+    border-bottom:none;
+}
+
+.momento{
+    width:140px;
+
+    font-weight:700;
+
+    color:#D70000;
+}
+
+.canto{
+    flex:1;
+}
+
+
+/* ==============================
+   CALENDARIO
+================================ */
+
+.titulo-calendario{
+    text-align:center;
+
+    color:#D70000;
+
+    margin-bottom:20px;
+
+    font-size:1.8rem;
+    font-weight:700;
+}
+
+.titulo-calendario-principal{
+    text-align:center;
+
+    margin-bottom:25px;
+}
+
+.cabecera-calendario{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    gap:15px;
+
+    margin-bottom:30px;
+}
+
+.cabecera-calendario button{
+    width:40px;
+    height:40px;
+
+    border:none;
+    border-radius:50%;
+
+    background:#D70000;
+    color:white;
+
+    cursor:pointer;
+
+    transition:
+        background-color .2s ease,
+        transform .2s ease;
+}
+
+.cabecera-calendario button:hover{
+    background:#A90000;
+
+    transform:scale(1.05);
+}
+
+
+/* ==============================
+   GRID DEL CALENDARIO
+================================ */
+
+.calendar-grid{
+    display:grid;
+
+    grid-template-columns:repeat(7, 1fr);
+
+    gap:7px;
+
+    margin-bottom:20px;
+
+    align-items:center;
+}
+
+.calendar-grid > div{
+    text-align:center;
+}
+
+
+/* Todos los espacios del calendario
+   tendrán exactamente la misma altura */
+
+.calendar-day,
+.calendar-empty{
+    height:42px;
+}
+
+
+/* Día normal */
+
+.calendar-day{
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    padding:0;
+
+    border-radius:12px;
+
+    background:#ffffff;
+
+    cursor:pointer;
+
+    font-weight:600;
+
+    transition:
+        transform .2s,
+        background-color .2s;
+}
+
+.calendar-day:hover{
+    transform:scale(1.05);
+}
+
+
+/* Espacios vacíos antes/después del mes */
+
+.calendar-empty{
+    visibility:hidden;
+}
+
+
+/* ==============================
+   TIPOS DE EVENTOS
+================================ */
+
+.calendar-misa{
+    background:#fff3cd;
+}
+
+.calendar-ensayo{
+    background:#FCF3D8;
+}
+
+.calendar-evento{
+    background:#c8e6c9;
+}
+
+.calendar-presentacion{
+    background:#e1bee7;
+}
+
+
+/* ==============================
+   NAVEGACIÓN INFERIOR
+   APPCORUS - ICONOS SVG GRANDES
+================================ */
+
+.bottom-nav{
+    position:fixed;
+
+    left:0;
+    right:0;
+    bottom:0;
+
+    z-index:999;
+
+    display:grid;
+    grid-template-columns:repeat(5, 1fr);
+    align-items:center;
+
+    width:100%;
+    min-height:80px;
+
+    padding:
+        8px
+        max(8px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+
+    background:rgba(255,255,255,.97);
+
+    border-top:1px solid #e4ebf4;
+
+    box-shadow:
+        0 -5px 20px rgba(15,23,42,.08);
+
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+}
+
+.bottom-nav .nav-item{
+    position:relative;
+
+    min-width:0;
+    min-height:58px;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+
+    gap:4px;
+
+    padding:5px 3px;
+
+    border:none;
+    background:transparent;
+
+    color:#8F8185;
+
+    font-family:inherit;
+
+    cursor:pointer;
+
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+
+    transition:
+        color .18s ease,
+        transform .18s ease;
+}
+
+.bottom-nav .nav-icon{
+    width:31px;
+    height:31px;
+
+    display:block;
+
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.8;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+
+    transition:
+        transform .18s ease;
+}
+
+.bottom-nav .nav-item span{
+    margin:0;
+
+    font-size:.74rem;
+    line-height:1.1;
+    font-weight:600;
+
+    white-space:nowrap;
+}
+
+.bottom-nav .nav-item.activo{
+    color:#D70000;
+}
+
+.bottom-nav .nav-item.activo::before{
+    content:"";
+
+    position:absolute;
+    top:-8px;
+    left:50%;
+
+    width:34px;
+    height:3px;
+
+    border-radius:999px;
+
+    background:#D70000;
+
+    transform:translateX(-50%);
+}
+
+.bottom-nav .nav-item.activo .nav-icon{
+    transform:translateY(-1px) scale(1.08);
+}
+
+.bottom-nav .nav-item:active{
+    transform:scale(.96);
+}
+
+@media (hover:hover){
+    .bottom-nav .nav-item:hover{
+        color:#D70000;
+    }
+}
+
+@media (max-width:420px){
+    .bottom-nav{
+        min-height:76px;
+    }
+
+    .bottom-nav .nav-item{
+        min-height:54px;
+    }
+
+    .bottom-nav .nav-icon{
+        width:29px;
+        height:29px;
+    }
+
+    .bottom-nav .nav-item span{
+        font-size:.69rem;
+    }
+}
+
+
+/* ==============================
+   RESPONSIVE
+================================ */
+/* ==============================
+   INICIO - DASHBOARD
+================================ */
+
+#inicio{
+    max-width:900px;
+    margin:auto;
+}
+
+
+/* ENCABEZADO */
+
+.inicio-encabezado{
+    margin-bottom:14px;
+}
+
+.inicio-encabezado h2{
+    margin:2px 0 0;
+    color:#D70000;
+    font-size:1.35rem;
+}
+
+.inicio-fecha-hoy{
+    color:#766B6B;
+    text-transform:capitalize;
+    font-size:.9rem;
+}
+
+
+/* ==============================
+   EVENTO DESTACADO
+================================ */
+
+.evento-destacado{
+    background:white;
+
+    border-radius:24px;
+
+    padding:22px;
+
+    box-shadow:
+        0 8px 22px rgba(0,0,0,.10);
+
+    border-left:
+        6px solid #D70000;
+
+    position:relative;
+
+    overflow:hidden;
+}
+
+
+.evento-destacado-superior{
+    display:flex;
+
+    justify-content:
+        space-between;
+
+    align-items:center;
+
+    gap:10px;
+
+    margin-bottom:20px;
+}
+
+
+.evento-tipo-badge{
+    font-weight:700;
+
+    font-size:.9rem;
+
+    padding:7px 12px;
+
+    border-radius:999px;
+
+    background:#FFF4F4;
+
+    color:#D70000;
+}
+
+
+.evento-faltante{
+    font-size:.85rem;
+
+    font-weight:600;
+
+    color:#6A5C60;
+
+    background:#FFFDF8;
+
+    padding:7px 11px;
+
+    border-radius:999px;
+}
+
+
+.evento-destacado-contenido{
+    display:flex;
+
+    align-items:center;
+
+    gap:24px;
+}
+
+
+/* FECHA GRANDE */
+
+.evento-fecha-grande{
+    min-width:115px;
+
+    text-align:center;
+
+    border-radius:18px;
+
+    padding:12px;
+
+    background:#FFFDF8;
+}
+
+
+.evento-dia-semana{
+    display:block;
+
+    font-size:.75rem;
+
+    font-weight:700;
+
+    color:#766B6B;
+}
+
+
+.evento-fecha-grande strong{
+    display:block;
+
+    font-size:3rem;
+
+    line-height:1;
+
+    color:#D70000;
+
+    margin:5px 0;
+}
+
+
+.evento-mes{
+    font-size:.72rem;
+
+    font-weight:700;
+
+    color:#6A5C60;
+}
+
+
+/* INFORMACIÓN PRINCIPAL */
+
+.evento-info-principal{
+    flex:1;
+}
+
+
+.evento-info-principal h3{
+    margin-bottom:10px;
+
+    color:#1f2d3d;
+
+    font-size:1.3rem;
+}
+
+
+.evento-info-principal p{
+    margin:5px 0;
+
+    color:#594A4F;
+}
+
+
+/* ==============================
+   PRÓXIMOS
+================================ */
+
+.inicio-proximamente{
+    margin-top:28px;
+}
+
+
+.inicio-proximamente h3{
+    margin-bottom:12px;
+
+    color:#4C3E42;
+}
+
+
+.lista-proximos-eventos{
+    background:white;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    box-shadow:
+        0 5px 16px rgba(0,0,0,.07);
+}
+
+
+.evento-proximo{
+    display:flex;
+
+    align-items:center;
+
+    gap:16px;
+
+    padding:16px 18px;
+
+    border-bottom:
+        1px solid #edf0f3;
+
+    border-left:
+        5px solid #D70000;
+}
+
+
+.evento-proximo:last-child{
+    border-bottom:none;
+}
+
+
+.evento-proximo-fecha{
+    width:60px;
+
+    flex-shrink:0;
+
+    text-align:center;
+}
+
+
+.evento-proximo-fecha strong{
+    display:block;
+
+    font-size:1.45rem;
+
+    color:#D70000;
+}
+
+
+.evento-proximo-fecha span{
+    font-size:.75rem;
+
+    font-weight:700;
+
+    color:#766B6B;
+}
+
+
+.evento-proximo-info{
+    display:flex;
+
+    flex-direction:column;
+
+    gap:3px;
+
+    min-width:0;
+}
+
+
+.evento-proximo-info strong{
+    color:#3E3236;
+}
+
+
+.evento-proximo-info span{
+    color:#594A4F;
+}
+
+
+.evento-proximo-info small{
+    color:#766B6B;
+}
+
+
+/* ==============================
+   COLORES DE EVENTOS
+================================ */
+
+.evento-ensayo{
+    border-left-color:#D70000;
+}
+
+.evento-misa{
+    border-left-color:#d5a400;
+}
+
+.evento-presentacion{
+    border-left-color:#8e44ad;
+}
+
+.evento-especial{
+    border-left-color:#2e9d62;
+}
+
+.evento-otro{
+    border-left-color:#756969;
+}
+
+
+/* ==============================
+   BOTÓN CALENDARIO
+================================ */
+
+.inicio-acciones{
+    text-align:center;
+
+    margin-top:22px;
+}
+
+
+.btn-ver-calendario{
+    border:none;
+
+    background:white;
+
+    color:#D70000;
+
+    font-family:'Poppins', sans-serif;
+
+    font-weight:600;
+
+    padding:12px 20px;
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 3px 10px rgba(0,0,0,.07);
+}
+
+
+.btn-ver-calendario:hover{
+    transform:
+        translateY(-2px);
+}
+
+
+/* ==============================
+   SIN EVENTOS
+================================ */
+
+.inicio-sin-eventos{
+    text-align:center;
+
+    background:white;
+
+    padding:35px;
+
+    border-radius:22px;
+
+    box-shadow:
+        0 5px 16px rgba(0,0,0,.08);
+}
+
+
+.inicio-sin-eventos-icono{
+    font-size:2.5rem;
+
+    margin-bottom:10px;
+}
+
+@media (max-width:768px){
+
+    main{
+        padding:15px;
+        padding-bottom:90px;
+    }
+
+    h1{
+        font-size:1.5rem;
+    }
+
+    .logo{
+        width:110px;
+        height:110px;
+    }
+
+    nav button{
+        width:100%;
+        max-width:220px;
+    }
+
+    .card,
+    .card-resumen{
+        padding:15px;
+    }
+
+    .titulo-esquema h2{
+        font-size:1.5rem;
+    }
+
+    .titulo-esquema p{
+        font-size:1rem;
+    }
+
+    .linea-canto{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .momento{
+        width:100%;
+        margin-bottom:5px;
+    }
+
+
+    /* CALENDARIO EN CELULAR */
+
+    .calendar-grid{
+        gap:5px;
+    }
+
+    .calendar-day,
+    .calendar-empty{
+        height:42px;
+    }
+
+    .calendar-day{
+        padding:0;
+        font-size:14px;
+    }
+
+}
+/* =========================================================
+   MEJORA VISUAL - ESQUEMAS + CALENDARIO
+========================================================= */
+
+:root{
+    --app-primary:#D70000;
+    --app-primary-2:#BF0000;
+    --app-bg:#FFFDF8;
+    --app-surface:#ffffff;
+    --app-text:#33292A;
+    --app-muted:#756969;
+    --app-border:#EADADA;
+    --app-shadow:0 10px 24px rgba(169,0,0,.08);
+    --app-shadow-soft:0 6px 18px rgba(0,0,0,.06);
+    --app-radius-xl:24px;
+    --app-radius-lg:18px;
+    --app-radius-md:14px;
+}
+
+/* ==============================
+   SECCIONES MÁS HOMOGÉNEAS
+================================ */
+
+#esquemas,
+#ensayos{
+    padding-top:6px;
+}
+
+/* ==============================
+   BOTONES LATERALES UNIFICADOS
+================================ */
+
+.navegacion-esquema,
+.cabecera-calendario{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:20px;
+}
+
+.navegacion-esquema button,
+.cabecera-calendario button{
+    width:48px;
+    height:48px;
+    flex:0 0 48px;
+    border:none;
+    border-radius:50%;
+    background:linear-gradient(135deg, var(--app-primary), var(--app-primary-2));
+    color:#fff;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 6px 14px rgba(169,0,0,.22);
+    transition:
+        background-color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.navegacion-esquema button:hover,
+.cabecera-calendario button:hover{
+    transform:translateY(-2px) scale(1.03);
+    background:linear-gradient(135deg, #A90000, #D70000);
+}
+
+.navegacion-esquema button:disabled,
+.cabecera-calendario button:disabled{
+    opacity:.35;
+    cursor:not-allowed;
+    transform:none;
+    box-shadow:none;
+}
+
+/* ==============================
+   TITULOS
+================================ */
+
+.titulo-esquema,
+.titulo-calendario-principal{
+    flex:1;
+    text-align:center;
+}
+
+.titulo-esquema h2,
+.titulo-calendario{
+    margin:0;
+    font-size:clamp(1.9rem, 3vw, 2.5rem);
+    line-height:1.15;
+    font-weight:700;
+    color:var(--app-primary);
+}
+
+.titulo-esquema p,
+.subtitulo-calendario{
+    margin-top:10px;
+    font-size:1.15rem;
+    font-weight:700;
+    color:#675A5E;
+}
+
+/* ==============================
+   ESQUEMAS
+================================ */
+
+.descripcion-esquema{
+    text-align:center;
+    margin:20px auto 24px;
+    padding:16px 24px;
+    max-width:560px;
+    background:var(--app-surface);
+    border-left:6px solid var(--app-primary);
+    border-radius:20px;
+    box-shadow:var(--app-shadow);
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--app-primary);
+}
+
+#cardEsquema{
+    background:var(--app-surface);
+    border-radius:24px;
+    padding:18px 22px;
+    box-shadow:var(--app-shadow);
+    border:1px solid rgba(169,0,0,.05);
+}
+
+.linea-canto{
+    display:flex;
+    align-items:flex-start;
+    gap:18px;
+    padding:18px 0;
+    border-bottom:1px solid #e6edf5;
+}
+
+.linea-canto:last-child{
+    border-bottom:none;
+}
+
+.momento{
+    min-width:150px;
+    font-weight:700;
+    font-size:1.05rem;
+    color:#574A4E;
+}
+
+.canto{
+    flex:1;
+    font-size:1.05rem;
+    color:#6A5D61;
+    line-height:1.5;
+}
+
+.canto-vacio{
+    color:#A89B9F;
+    font-style:italic;
+}
+
+/* ==============================
+   CALENDARIO
+================================ */
+
+.calendario-panel{
+    background:var(--app-surface);
+    border-radius:24px;
+    padding:22px 18px 18px;
+    box-shadow:var(--app-shadow);
+    margin-bottom:22px;
+}
+
+.titulo-calendario-principal{
+    margin-bottom:0;
+}
+
+.calendar-grid{
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    gap:10px;
+    margin-bottom:8px;
+}
+
+.calendar-weekday{
+    text-align:center;
+    font-size:.92rem;
+    font-weight:700;
+    color:#796C70;
+    padding:8px 0 4px;
+}
+
+.calendar-day,
+.calendar-empty{
+    min-height:56px;
+    border-radius:18px;
+}
+
+.calendar-empty{
+    visibility:hidden;
+}
+
+.calendar-day{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    background:#fff;
+    border:1px solid var(--app-border);
+    font-size:1.05rem;
+    font-weight:700;
+    color:#3E3034;
+    cursor:pointer;
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        background-color .2s ease;
+}
+
+.calendar-day:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--app-shadow-soft);
+}
+
+.calendar-day.has-event::after{
+    content:"";
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:var(--app-primary);
+    position:absolute;
+    bottom:8px;
+    left:50%;
+    transform:translateX(-50%);
+}
+
+.calendar-day.selected{
+    outline:3px solid rgba(169,0,0,.15);
+    box-shadow:0 8px 18px rgba(169,0,0,.15);
+}
+
+/* COLORES POR TIPO */
+
+.calendar-misa{
+    background:#fff3cd;
+}
+
+.calendar-ensayo{
+    background:#FCF3D8;
+}
+
+.calendar-evento{
+    background:#d9f2dd;
+}
+
+.calendar-presentacion{
+    background:#f0ddf7;
+}
+
+/* ==============================
+   DETALLE DE FECHA EN CALENDARIO
+================================ */
+
+.card-dia-seleccionado{
+    border-radius:22px;
+    margin-bottom:16px;
+    box-shadow:var(--app-shadow);
+}
+
+.card-dia-seleccionado h2{
+    margin:0 0 4px;
+    color:var(--app-primary);
+    font-size:2rem;
+}
+
+.card-dia-seleccionado p{
+    color:var(--app-muted);
+    font-weight:600;
+}
+
+.card-evento-calendario{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    border-radius:22px;
+    box-shadow:var(--app-shadow);
+    margin-bottom:14px;
+}
+
+.tipo-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    width:fit-content;
+    padding:7px 14px;
+    border-radius:999px;
+    font-size:.95rem;
+    font-weight:700;
+}
+
+.tipo-ensayo-chip{
+    background:#FCF3D8;
+    color:#D70000;
+}
+
+.tipo-misa-chip{
+    background:#fff3cd;
+    color:#9a7300;
+}
+
+.tipo-evento-chip{
+    background:#d9f2dd;
+    color:#2d7d32;
+}
+
+.tipo-presentacion-chip{
+    background:#f0ddf7;
+    color:#8e44ad;
+}
+
+.evento-contenido h3{
+    margin-bottom:8px;
+    font-size:1.2rem;
+    color:#3E3034;
+}
+
+.evento-contenido p{
+    margin:4px 0;
+    color:#6B5E62;
+}
+
+/* ==============================
+   RESPONSIVE
+================================ */
+
+@media (max-width:768px){
+
+    .navegacion-esquema button,
+    .cabecera-calendario button{
+        width:44px;
+        height:44px;
+        flex:0 0 44px;
+    }
+
+    .titulo-esquema h2,
+    .titulo-calendario{
+        font-size:1.7rem;
+    }
+
+    .descripcion-esquema{
+        font-size:1rem;
+        padding:14px 18px;
+    }
+
+    .linea-canto{
+        flex-direction:column;
+        gap:8px;
+        padding:16px 0;
+    }
+
+    .momento{
+        min-width:100%;
+        margin-bottom:2px;
+    }
+
+    .calendar-grid{
+        gap:8px;
+    }
+
+    .calendar-day,
+    .calendar-empty{
+        min-height:48px;
+        border-radius:14px;
+    }
+
+    .calendar-day{
+        font-size:.95rem;
+    }
+
+    .card-dia-seleccionado h2{
+        font-size:1.7rem;
+    }
+}
+/* =========================================================
+   BIBLIOTECA DE CANTOS
+========================================================= */
+
+#cantos{
+    max-width:900px;
+    margin:auto;
+}
+
+
+/* ENCABEZADO */
+
+.cantos-encabezado{
+    text-align:center;
+    margin-bottom:22px;
+}
+
+.cantos-encabezado h2{
+    margin-bottom:6px;
+    font-size:1.8rem;
+    color:#D70000;
+}
+
+.cantos-encabezado p{
+    color:#766B6B;
+    font-size:.95rem;
+}
+
+
+/* BUSCADOR */
+
+.cantos-buscador{
+    position:relative;
+    margin-bottom:20px;
+}
+
+.cantos-buscador input{
+    width:100%;
+
+    padding:
+        14px
+        16px
+        14px
+        46px;
+
+    background:white;
+
+    border:
+        1px solid #EADADA;
+
+    border-radius:16px;
+
+    font-size:1rem;
+
+    box-shadow:
+        0 5px 14px
+        rgba(0,0,0,.05);
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.cantos-buscador input:focus{
+    border-color:#D70000;
+
+    box-shadow:
+        0 6px 18px
+        rgba(169,0,0,.12);
+}
+
+.buscador-icono{
+    position:absolute;
+
+    left:16px;
+    top:50%;
+
+    transform:
+        translateY(-50%);
+
+    z-index:2;
+}
+
+
+/* LISTA */
+
+#listaCantos{
+    list-style:none;
+
+    background:white;
+
+    border-radius:22px;
+
+    overflow:hidden;
+
+    box-shadow:
+        0 8px 22px
+        rgba(169,0,0,.08);
+}
+
+
+.canto-categoria{
+    margin:0;
+
+    border-bottom:
+        1px solid #e8edf3;
+}
+
+
+.canto-categoria:last-child{
+    border-bottom:none;
+}
+
+
+.canto-categoria a{
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+    padding:17px 18px;
+
+    text-decoration:none;
+
+    color:#33292A;
+
+    transition:background-color .2s ease;
+}
+
+
+.canto-categoria a:hover{
+    background:#FFFDF5;
+}
+
+
+/* ICONO */
+
+.canto-categoria-icono{
+    width:44px;
+    height:44px;
+
+    flex-shrink:0;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    background:#FFF4F4;
+
+    border-radius:14px;
+
+    font-size:1.25rem;
+}
+
+
+/* INFORMACIÓN */
+
+.canto-categoria-info{
+    flex:1;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:3px;
+}
+
+
+.canto-categoria-info strong{
+    font-size:1rem;
+
+    color:#3E3034;
+}
+
+
+.canto-categoria-info span{
+    font-size:.82rem;
+
+    color:#7a899b;
+}
+
+
+/* FLECHA */
+
+.canto-categoria-flecha{
+    font-size:1.8rem;
+
+    color:#D70000;
+
+    line-height:1;
+}
+
+
+/* SIN RESULTADOS */
+
+.cantos-vacio{
+    text-align:center;
+
+    padding:30px;
+
+    color:#766B6B;
+}
+
+
+@media (max-width:768px){
+
+    .cantos-encabezado h2{
+        font-size:1.5rem;
+    }
+
+    .canto-categoria a{
+        padding:15px;
+    }
+
+    .canto-categoria-icono{
+        width:40px;
+        height:40px;
+    }
+
+}
+/* =========================================================
+   BOTÓN ADMINISTRACIÓN
+========================================================= */
+
+header{
+    position:relative;
+}
+
+.btn-administracion{
+    position:absolute;
+
+    top:18px;
+    right:18px;
+
+    width:46px;
+    height:46px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border:none;
+    border-radius:50%;
+
+    background:rgba(255,255,255,.18);
+
+    color:white;
+
+    font-size:1.25rem;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 5px 14px
+        rgba(0,0,0,.15);
+
+    backdrop-filter:blur(6px);
+
+    z-index:20;
+
+    transition:
+        background-color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.btn-administracion:hover{
+    background:
+        rgba(255,255,255,.20);
+
+    border-color:
+        rgba(255,255,255,.32);
+
+    transform:none;
+
+    opacity:1;
+}
+
+
+/* MÓVIL */
+
+@media (max-width:768px){
+
+    .btn-administracion{
+        top:12px;
+        right:12px;
+
+        width:42px;
+        height:42px;
+
+        font-size:1.1rem;
+    }
+
+}
+/* =========================================================
+   PANEL DE ADMINISTRACIÓN
+========================================================= */
+
+#administracion{
+    max-width:900px;
+    margin:auto;
+}
+
+.admin-panel{
+    padding:8px 0 30px;
+}
+
+
+/* PERFIL ADMIN */
+
+.admin-usuario{
+    display:flex;
+    align-items:center;
+    gap:16px;
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:22px;
+
+    box-shadow:
+        0 8px 22px
+        rgba(169,0,0,.08);
+
+    margin-bottom:26px;
+}
+
+
+.admin-avatar{
+    width:58px;
+    height:58px;
+
+    flex-shrink:0;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:18px;
+
+    background:#FFF4F4;
+
+    font-size:1.7rem;
+}
+
+
+.admin-usuario h2{
+    margin:0 0 3px;
+
+    color:#D70000;
+
+    font-size:1.45rem;
+}
+
+
+.admin-usuario p{
+    margin:0;
+
+    font-weight:600;
+
+    color:#594A4F;
+}
+
+
+.admin-usuario small{
+    display:block;
+
+    margin-top:3px;
+
+    color:#7a899b;
+}
+
+
+/* OPCIONES */
+
+.admin-opciones{
+    display:grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap:18px;
+}
+
+
+.admin-card{
+    width:100%;
+
+    display:flex;
+    align-items:center;
+
+    gap:16px;
+
+    padding:22px;
+
+    border:none;
+
+    background:white;
+
+    border-radius:22px;
+
+    cursor:pointer;
+
+    text-align:left;
+
+    box-shadow:
+        0 8px 22px
+        rgba(169,0,0,.08);
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+
+.admin-card:hover{
+    transform:
+        translateY(-3px);
+
+    box-shadow:
+        0 12px 26px
+        rgba(169,0,0,.14);
+}
+
+
+.admin-card-icono{
+    width:52px;
+    height:52px;
+
+    flex-shrink:0;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:16px;
+
+    background:#FFF4F4;
+
+    font-size:1.5rem;
+}
+
+
+.admin-card div{
+    flex:1;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:4px;
+}
+
+
+.admin-card strong{
+    font-size:1.1rem;
+
+    color:#3E3034;
+}
+
+
+.admin-card small{
+    color:#766B6B;
+
+    font-size:.85rem;
+}
+
+
+.admin-card > span:last-child{
+    font-size:2rem;
+
+    line-height:1;
+
+    color:#D70000;
+}
+
+
+/* PANTALLA LOGIN */
+
+.admin-acceso{
+    max-width:520px;
+
+    margin:40px auto;
+
+    text-align:center;
+
+    background:white;
+
+    padding:36px 28px;
+
+    border-radius:24px;
+
+    box-shadow:
+        0 10px 26px
+        rgba(169,0,0,.10);
+}
+
+
+.admin-icono{
+    width:70px;
+    height:70px;
+
+    margin:
+        0 auto 16px;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    border-radius:22px;
+
+    background:#FFF4F4;
+
+    font-size:2rem;
+}
+
+
+.admin-acceso h2{
+    margin-bottom:8px;
+
+    color:#D70000;
+}
+
+
+.admin-acceso p{
+    margin-bottom:22px;
+
+    color:#756969;
+
+    line-height:1.5;
+}
+
+
+#googleLoginButton{
+    display:flex;
+
+    justify-content:center;
+}
+
+
+.admin-validando{
+    margin-top:18px;
+
+    color:#D70000;
+
+    font-weight:600;
+}
+
+
+.admin-error{
+    margin-top:18px;
+
+    padding:12px;
+
+    border-radius:12px;
+
+    background:#ffe8e8;
+
+    color:#b42318;
+
+    font-weight:600;
+}
+
+
+/* MÓVIL */
+
+@media (max-width:768px){
+
+    .admin-opciones{
+        grid-template-columns:1fr;
+    }
+
+    .admin-card{
+        padding:18px;
+    }
+
+    .admin-usuario{
+        padding:17px;
+    }
+
+    .admin-acceso{
+        margin:20px auto;
+
+        padding:28px 20px;
+    }
+
+}
+/* =========================================================
+   ADMINISTRACIÓN - EVENTOS
+========================================================= */
+
+.admin-eventos{
+    max-width:900px;
+    margin:0 auto;
+    padding:10px 0 35px;
+}
+
+
+/* CABECERA */
+
+.admin-eventos-cabecera{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:20px;
+
+    margin-bottom:24px;
+}
+
+
+.admin-eventos-cabecera h2{
+    margin:8px 0 4px;
+    color:#D70000;
+    font-size:1.7rem;
+}
+
+
+.admin-eventos-cabecera p{
+    margin:0;
+    color:#756969;
+}
+
+
+.admin-volver{
+    border:none;
+    background:none;
+    padding:0;
+
+    color:#D70000;
+    font-weight:600;
+    cursor:pointer;
+}
+
+
+.admin-nuevo-evento{
+    border:none;
+    border-radius:14px;
+
+    padding:12px 18px;
+
+    background:#D70000;
+    color:white;
+
+    font-weight:600;
+    cursor:pointer;
+
+    box-shadow:
+        0 5px 14px
+        rgba(169,0,0,.20);
+}
+
+
+.admin-nuevo-evento:hover{
+    background:#D70000;
+}
+
+
+/* GRUPOS */
+
+.admin-eventos-subtitulo{
+    margin:0 0 12px;
+
+    color:#4B3D41;
+
+    font-size:1.05rem;
+}
+
+
+.admin-eventos-grupo{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+
+/* TARJETA */
+
+.admin-evento-card{
+    position:relative;
+
+    display:grid;
+    grid-template-columns:70px 1fr auto;
+
+    align-items:center;
+    gap:16px;
+
+    padding:16px 18px;
+
+    background:white;
+
+    border-radius:18px;
+
+    border-left:5px solid #D70000;
+
+    box-shadow:
+        0 6px 18px
+        rgba(15,23,42,.07);
+}
+
+
+.admin-evento-card.evento-misa{
+    border-left-color:#e3b341;
+}
+
+
+.admin-evento-card.evento-ensayo{
+    border-left-color:#D70000;
+}
+
+
+.admin-evento-card.evento-presentacion{
+    border-left-color:#8e44ad;
+}
+
+
+.admin-evento-card.evento-especial{
+    border-left-color:#43a047;
+}
+
+
+.admin-evento-card.evento-otro{
+    border-left-color:#807171;
+}
+
+
+/* FECHA */
+
+.admin-evento-fecha{
+    min-height:64px;
+
+    display:flex;
+    flex-direction:column;
+
+    align-items:center;
+    justify-content:center;
+
+    border-radius:14px;
+
+    background:#FFFDF8;
+}
+
+
+.admin-evento-fecha strong{
+    color:#D70000;
+
+    font-size:1.55rem;
+    line-height:1;
+}
+
+
+.admin-evento-fecha span{
+    margin-top:5px;
+
+    color:#756969;
+
+    font-size:.72rem;
+    font-weight:700;
+}
+
+
+/* INFORMACIÓN */
+
+.admin-evento-info{
+    min-width:0;
+}
+
+
+.admin-evento-tipo{
+    margin-bottom:4px;
+
+    color:#5E5054;
+
+    font-size:.8rem;
+    font-weight:700;
+}
+
+
+.admin-evento-info h3{
+    margin:0 0 7px;
+
+    color:#1e293b;
+
+    font-size:1.02rem;
+}
+
+
+.admin-evento-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+
+    color:#756969;
+
+    font-size:.84rem;
+}
+
+
+/* EDITAR */
+
+.admin-evento-editar{
+    border:none;
+    border-radius:11px;
+
+    padding:9px 13px;
+
+    background:#FFF4F4;
+
+    color:#D70000;
+
+    font-weight:600;
+
+    cursor:pointer;
+}
+
+
+.admin-evento-editar:hover{
+    background:#FFF0F0;
+}
+
+
+/* ANTERIORES */
+
+.admin-eventos-anteriores{
+    margin-top:24px;
+}
+
+
+.admin-eventos-anteriores summary{
+    cursor:pointer;
+
+    color:#756969;
+
+    font-weight:600;
+}
+
+
+.admin-eventos-grupo-anteriores{
+    margin-top:12px;
+}
+
+
+.admin-evento-anterior{
+    opacity:.72;
+}
+
+
+/* SIN EVENTOS */
+
+.admin-eventos-vacio{
+    padding:40px 20px;
+
+    text-align:center;
+
+    background:white;
+
+    border-radius:20px;
+
+    box-shadow:
+        0 6px 18px
+        rgba(15,23,42,.06);
+}
+
+
+.admin-eventos-vacio-icono{
+    font-size:2.3rem;
+}
+
+
+.admin-eventos-vacio h3{
+    margin:10px 0 5px;
+
+    color:#4B3D41;
+}
+
+
+.admin-eventos-vacio p{
+    margin:0;
+
+    color:#756969;
+}
+
+
+/* MÓVIL */
+
+@media(max-width:768px){
+
+    .admin-eventos-cabecera{
+        align-items:stretch;
+        flex-direction:column;
+    }
+
+
+    .admin-nuevo-evento{
+        width:100%;
+    }
+
+
+    .admin-evento-card{
+        grid-template-columns:58px 1fr;
+
+        gap:12px;
+
+        padding:14px;
+    }
+
+
+    .admin-evento-editar{
+        grid-column:1 / -1;
+
+        width:100%;
+    }
+
+
+    .admin-evento-fecha{
+        min-height:58px;
+    }
+
+}
+/* =========================================================
+   ADMINISTRACIÓN - FORMULARIO EVENTO
+========================================================= */
+
+.admin-formulario-evento{
+    max-width:760px;
+    margin:0 auto;
+    padding:8px 0 40px;
+}
+
+
+/* ENCABEZADO */
+
+.admin-formulario-encabezado{
+    display:flex;
+    align-items:center;
+    gap:14px;
+
+    margin:20px 0;
+}
+
+
+.admin-formulario-icono{
+    width:58px;
+    height:58px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:16px;
+
+    background:#FFF4F4;
+
+    font-size:1.7rem;
+}
+
+
+.admin-formulario-encabezado h2{
+    margin:0;
+
+    color:#A90000;
+
+    font-size:1.7rem;
+}
+
+
+.admin-formulario-encabezado p{
+    margin:4px 0 0;
+
+    color:#756969;
+}
+
+
+/* FORMULARIO */
+
+.admin-evento-form{
+    padding:24px;
+
+    background:white;
+
+    border-radius:22px;
+
+    box-shadow:
+        0 8px 24px
+        rgba(15,23,42,.07);
+}
+
+
+.admin-form-fila{
+    display:grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:16px;
+}
+
+
+.admin-form-campo{
+    display:flex;
+    flex-direction:column;
+
+    gap:7px;
+
+    margin-bottom:18px;
+}
+
+
+.admin-form-campo label{
+    color:#4B3D41;
+
+    font-size:.9rem;
+
+    font-weight:700;
+}
+
+
+.admin-form-campo input,
+.admin-form-campo select{
+    width:100%;
+
+    box-sizing:border-box;
+
+    padding:13px 14px;
+
+    border:
+        1px solid
+        #d7e0ea;
+
+    border-radius:12px;
+
+    background:white;
+
+    color:#1e293b;
+
+    font-size:1rem;
+
+    outline:none;
+}
+
+
+.admin-form-campo input:focus,
+.admin-form-campo select:focus{
+    border-color:#D70000;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(169,0,0,.10);
+}
+
+
+/* ACTIVO */
+
+.admin-form-activo{
+    display:flex;
+
+    align-items:center;
+    justify-content:space-between;
+
+    gap:20px;
+
+    margin:4px 0 20px;
+
+    padding:14px 16px;
+
+    border-radius:14px;
+
+    background:#f6f9fc;
+
+    cursor:pointer;
+}
+
+
+.admin-form-activo div{
+    display:flex;
+    flex-direction:column;
+}
+
+
+.admin-form-activo strong{
+    color:#4B3D41;
+}
+
+
+.admin-form-activo small{
+    margin-top:3px;
+
+    color:#756969;
+}
+
+
+.admin-form-activo input{
+    width:20px;
+    height:20px;
+
+    accent-color:#D70000;
+}
+
+
+/* ACCIONES */
+
+.admin-form-acciones{
+    display:grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:12px;
+
+    margin-top:20px;
+}
+
+
+.admin-btn-cancelar,
+.admin-btn-guardar{
+    min-height:48px;
+
+    border:none;
+
+    border-radius:13px;
+
+    font-size:.95rem;
+
+    font-weight:700;
+
+    cursor:pointer;
+}
+
+
+.admin-btn-cancelar{
+    background:#FFFDF8;
+
+    color:#5E5054;
+}
+
+
+.admin-btn-guardar{
+    background:#D70000;
+
+    color:white;
+
+    box-shadow:
+        0 5px 14px
+        rgba(169,0,0,.20);
+}
+
+
+.admin-btn-guardar:hover{
+    background:#A90000;
+}
+
+
+.admin-btn-guardar:disabled{
+    opacity:.6;
+
+    cursor:not-allowed;
+}
+
+
+/* MENSAJE ÉXITO */
+
+.admin-exito{
+    margin-bottom:18px;
+
+    padding:13px 16px;
+
+    border-radius:13px;
+
+    background:#e9f8ee;
+
+    color:#25733d;
+
+    font-weight:600;
+}
+
+
+.admin-exito small{
+    display:block;
+
+    margin-top:3px;
+
+    opacity:.75;
+}
+
+
+/* MÓVIL */
+
+@media(max-width:600px){
+
+    .admin-evento-form{
+        padding:18px;
+    }
+
+
+    .admin-form-fila{
+        grid-template-columns:1fr;
+        gap:0;
+    }
+
+
+    .admin-form-acciones{
+        grid-template-columns:1fr;
+    }
+
+
+    .admin-btn-guardar{
+        order:-1;
+    }
+
+}
+/* =========================================================
+   APPCORUS - ADMINISTRACIÓN
+   NUEVA UBICACIÓN
+   ========================================================= */
+
+
+/* Contenedor que aparece cuando seleccionamos
+   "Agregar nueva ubicación" */
+
+.admin-nuevo-lugar-box {
+    margin-top: 14px;
+    padding: 16px;
+
+    background: #FFFDF8;
+
+    border: 1px solid #EADADA;
+    border-radius: 16px;
+
+    box-sizing: border-box;
+}
+
+
+/* Título / label */
+
+.admin-nuevo-lugar-box > label {
+    display: block;
+
+    margin-bottom: 9px;
+
+    color: #1f2937;
+
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+
+/* Input + botón */
+
+.admin-nuevo-lugar-fila {
+    display: grid;
+
+    grid-template-columns: 1fr auto;
+
+    align-items: stretch;
+
+    gap: 10px;
+}
+
+
+/* Campo para escribir la ubicación */
+
+.admin-nuevo-lugar-fila input {
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px 14px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border: 1px solid #E4CFCF;
+    border-radius: 12px;
+
+    color: #34282B;
+
+    font-family: inherit;
+    font-size: 1rem;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Focus del campo */
+
+.admin-nuevo-lugar-fila input:focus {
+    border-color: #D70000;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(101, 13, 43, 0.12);
+}
+
+
+/* Placeholder */
+
+.admin-nuevo-lugar-fila input::placeholder {
+    color: #95898D;
+}
+
+
+/* Botón Agregar ubicación */
+
+.admin-btn-agregar-lugar {
+    min-height: 46px;
+
+    padding: 0 18px;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #D70000;
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition:
+        background 0.2s ease,
+        transform 0.15s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Hover */
+
+.admin-btn-agregar-lugar:hover {
+    background: #A90000;
+
+    box-shadow:
+        0 5px 12px
+        rgba(101, 13, 43, 0.18);
+}
+
+
+/* Click */
+
+.admin-btn-agregar-lugar:active {
+    transform: scale(0.98);
+}
+
+
+/* Cuando está guardando */
+
+.admin-btn-agregar-lugar:disabled {
+    background: #D9C07B;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+
+/* Texto explicativo */
+
+.admin-nuevo-lugar-box small {
+    display: block;
+
+    margin-top: 9px;
+
+    color: #756A6D;
+
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+
+/* Mensaje debajo del nuevo lugar */
+
+#mensajeNuevoLugar {
+    margin-top: 10px;
+}
+
+
+/* =========================================================
+   MENSAJES
+   ========================================================= */
+
+#mensajeNuevoLugar .admin-error,
+#adminFormMensaje .admin-error {
+    padding: 11px 13px;
+
+    background: #fff1f1;
+
+    border: 1px solid #ffcaca;
+    border-radius: 10px;
+
+    color: #b42318;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+
+#mensajeNuevoLugar .admin-validando,
+#adminFormMensaje .admin-validando {
+    padding: 11px 13px;
+
+    background: #FFF4F4;
+
+    border: 1px solid #F0D77C;
+    border-radius: 10px;
+
+    color: #D70000;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+
+#adminFormMensaje .admin-exito {
+    padding: 11px 13px;
+
+    background: #ecfdf3;
+
+    border: 1px solid #bbefce;
+    border-radius: 10px;
+
+    color: #137333;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   SELECT LUGAR
+   ========================================================= */
+
+#eventoLugar {
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   RESPONSIVE - CELULAR
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .admin-nuevo-lugar-box {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+
+    .admin-nuevo-lugar-fila {
+        grid-template-columns: 1fr;
+
+        gap: 9px;
+    }
+
+
+    .admin-btn-agregar-lugar {
+        width: 100%;
+        min-height: 48px;
+    }
+
+}
+
+/* =========================================================
+   APPCORUS V3.3
+   ACCIONES EDITAR / ELIMINAR EVENTO
+   ========================================================= */
+
+.admin-evento-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+
+/* EDITAR */
+
+.admin-evento-acciones .admin-evento-editar {
+    min-width: 76px;
+}
+
+
+/* ELIMINAR */
+
+.admin-evento-eliminar {
+    min-width: 90px;
+    padding: 9px 13px;
+
+    border: 1px solid #fecdd3;
+    border-radius: 11px;
+
+    background: #fff1f2;
+    color: #c62828;
+
+    font-family: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .15s ease;
+}
+
+
+.admin-evento-eliminar:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+}
+
+
+.admin-evento-eliminar:active {
+    transform: scale(.97);
+}
+
+
+/* =========================================================
+   TABLET / MÓVIL
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .admin-evento-card {
+        grid-template-columns: 58px minmax(0, 1fr);
+        gap: 12px;
+        padding: 14px;
+    }
+
+
+    /* Las acciones ocupan las dos columnas de la tarjeta */
+
+    .admin-evento-acciones {
+        grid-column: 1 / -1;
+        width: 100%;
+
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+
+        margin-top: 4px;
+    }
+
+
+    .admin-evento-acciones .admin-evento-editar,
+    .admin-evento-acciones .admin-evento-eliminar {
+        grid-column: auto;
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        margin: 0;
+    }
+
+
+    .admin-evento-info {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+
+    .admin-evento-info h3 {
+        overflow-wrap: anywhere;
+    }
+
+}
+
+
+/* =========================================================
+   CELULAR PEQUEÑO
+   ========================================================= */
+
+@media (max-width: 420px) {
+
+    .admin-evento-card {
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px;
+    }
+
+
+    .admin-evento-fecha {
+        min-height: 54px;
+    }
+
+
+    .admin-evento-fecha strong {
+        font-size: 1.35rem;
+    }
+
+
+    .admin-evento-info h3 {
+        font-size: .95rem;
+    }
+
+
+    .admin-evento-meta {
+        gap: 7px;
+        font-size: .78rem;
+    }
+
+
+    .admin-evento-acciones {
+        grid-template-columns: 1fr 1fr;
+    }
+
+
+    .admin-evento-acciones button {
+        min-height: 40px;
+        padding: 8px 10px;
+        font-size: .82rem;
+    }
+
+}
+/* =========================================================
+   APPCORUS V3.4
+   FORMULARIO DE ESQUEMAS
+   ========================================================= */
+
+.admin-esquema-seccion {
+    margin-bottom: 26px;
+}
+
+.admin-esquema-seccion h3 {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    color: #33292A;
+}
+
+.admin-esquema-ayuda {
+    margin: 0 0 12px;
+    color: #756969;
+    font-size: .9rem;
+}
+
+
+/* =========================================================
+   CAMPOS
+   ========================================================= */
+
+.admin-esquema-seccion textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #E4CFCF;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: .95rem;
+    resize: vertical;
+    background: #fff;
+}
+
+.admin-esquema-seccion textarea:focus {
+    outline: none;
+    border-color: #D70000;
+    box-shadow: 0 0 0 3px rgba(101, 13, 43, .10);
+}
+
+
+/* =========================================================
+   LISTA DE ENSAYOS
+   ========================================================= */
+
+.admin-esquema-lista-ensayos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-esquema-check-evento {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #EADADA;
+    border-radius: 12px;
+    background: #FFFEFD;
+    cursor: pointer;
+    transition:
+        border-color .2s ease,
+        background .2s ease;
+}
+
+.admin-esquema-check-evento:hover {
+    border-color: #D8B44A;
+    background: #FFF4F4;
+}
+
+.admin-esquema-check-evento input {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #D70000;
+}
+
+.admin-esquema-check-evento span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-esquema-check-evento strong {
+    color: #34282B;
+    font-size: .95rem;
+}
+
+.admin-esquema-check-evento small {
+    margin-top: 3px;
+    color: #756969;
+    line-height: 1.35;
+}
+
+
+/* =========================================================
+   MOMENTOS / CANTOS
+   ========================================================= */
+
+.admin-esquema-momentos {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.admin-esquema-momento {
+    padding: 16px;
+    background: #FFFEFD;
+    border: 1px solid #EADADA;
+    border-radius: 14px;
+}
+
+.admin-esquema-momento-titulo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.admin-esquema-momento-titulo strong {
+    font-size: 1rem;
+    color: #34282B;
+}
+
+.admin-esquema-numero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    border-radius: 50%;
+    background: #FFF0F0;
+    color: #D70000;
+
+    font-size: .8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.admin-esquema-momento .admin-form-campo {
+    margin-bottom: 10px;
+}
+
+.admin-esquema-momento .admin-form-campo:last-child {
+    margin-bottom: 0;
+}
+
+
+/* =========================================================
+   VACÍO
+   ========================================================= */
+
+.admin-esquema-vacio {
+    padding: 14px;
+    border-radius: 12px;
+    background: #FFFEFD;
+    color: #756969;
+    text-align: center;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .admin-esquema-seccion {
+        margin-bottom: 22px;
+    }
+
+    .admin-esquema-check-evento {
+        padding: 11px 12px;
+    }
+
+    .admin-esquema-momento {
+        padding: 13px;
+    }
+
+    .admin-esquema-momento-titulo {
+        margin-bottom: 10px;
+    }
+
+}
+/* =========================================================
+   APPCORUS - OPTIMIZACIÓN VISUAL Y DE RENDERIZADO
+   Conserva el diseño actual y mejora cabecera, interacción,
+   accesibilidad y comportamiento responsive.
+   ========================================================= */
+
+:root{
+    --app-primary:#D70000;
+    --app-primary-2:#BF0000;
+    --app-primary-dark:#D70000;
+    --app-accent:#D70000;
+    --app-bg:#FFFDF8;
+    --app-surface:#ffffff;
+    --app-text:#33292A;
+    --app-muted:#756969;
+    --app-border:#EADADA;
+    --app-shadow:0 10px 24px rgba(169,0,0,.08);
+    --app-shadow-soft:0 6px 18px rgba(0,0,0,.06);
+    --app-radius-xl:24px;
+    --app-radius-lg:18px;
+    --app-radius-md:14px;
+    --app-ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* Herencia y pequeños ajustes globales */
+html{
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+}
+
+body{
+    min-height:100vh;
+    min-height:100dvh;
+    background:var(--app-bg);
+    color:var(--app-text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea{
+    font:inherit;
+}
+
+button,
+a{
+    -webkit-tap-highlight-color:transparent;
+}
+
+img{
+    max-width:100%;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible{
+    outline:3px solid rgba(169,0,0,.22);
+    outline-offset:2px;
+}
+
+/* =========================================================
+   HEADER MODERNO
+   Funciona con el header actual y también con .app-header.
+   ========================================================= */
+
+header,
+.app-header{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+
+    color:#fff;
+    text-align:center;
+
+    padding:
+        22px
+        72px
+        26px;
+
+    background:
+        radial-gradient(
+            circle at 18% 15%,
+            rgba(255,255,255,.13) 0,
+            rgba(255,255,255,0) 28%
+        ),
+        radial-gradient(
+            circle at 82% 88%,
+            rgba(212,182,107,.10) 0,
+            rgba(212,182,107,0) 30%
+        ),
+        linear-gradient(
+            135deg,
+            var(--app-primary-dark) 0%,
+            var(--app-primary) 42%,
+            var(--app-primary-2) 72%,
+            #BF0000 100%
+        );
+
+    box-shadow:
+        0 8px 28px
+        rgba(169,0,0,.18);
+}
+
+header::before,
+.app-header::before{
+    content:"";
+    position:absolute;
+    z-index:-1;
+
+    width:300px;
+    height:300px;
+
+    top:-215px;
+    left:-70px;
+
+    border-radius:50%;
+    background:rgba(255,255,255,.07);
+
+    pointer-events:none;
+}
+
+header::after,
+.app-header::after{
+    content:"";
+    position:absolute;
+    z-index:-1;
+
+    width:260px;
+    height:260px;
+
+    right:-100px;
+    bottom:-190px;
+
+    border-radius:50%;
+    background:rgba(212,182,107,.08);
+
+    pointer-events:none;
+}
+
+header .logo,
+.app-header .logo{
+    width:112px;
+    height:112px;
+
+    display:block;
+
+    margin:
+        0
+        auto
+        8px;
+
+    padding:4px;
+
+    object-fit:cover;
+
+    border:
+        3px solid
+        rgba(255,255,255,.92);
+
+    border-radius:50%;
+
+    background:#fff;
+
+    box-shadow:
+        0 10px 24px
+        rgba(0,0,0,.18);
+}
+
+header h1,
+.app-header h1{
+    margin:
+        7px
+        0
+        0;
+
+    color:#fff;
+
+    font-size:
+        clamp(
+            1.55rem,
+            3vw,
+            2.15rem
+        );
+
+    line-height:1.15;
+    font-weight:800;
+    letter-spacing:-.35px;
+
+    text-shadow:
+        0 2px 8px
+        rgba(0,0,0,.12);
+}
+
+header > p,
+header .header-lema,
+.app-header .header-lema{
+    margin:
+        5px
+        auto
+        0;
+
+    max-width:720px;
+
+    color:
+        rgba(255,255,255,.90);
+
+    font-size:.96rem;
+    font-weight:500;
+}
+
+/* Versión dinámica */
+header .app-version,
+.app-header .app-version{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    gap:6px;
+
+    min-height:28px;
+
+    margin:
+        0
+        auto
+        8px;
+
+    padding:
+        4px
+        10px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.20);
+
+    border-radius:999px;
+
+    background:
+        rgba(255,255,255,.12);
+
+    color:
+        rgba(255,255,255,.96);
+
+    font-size:.78rem;
+
+    box-shadow:
+        inset 0 1px 0
+        rgba(255,255,255,.10);
+}
+
+header .app-version strong,
+.app-header .app-version strong{
+    font-weight:700;
+}
+
+header .app-version span,
+.app-header .app-version span{
+    padding:
+        2px
+        7px;
+
+    border-radius:999px;
+
+    background:
+        rgba(255,255,255,.14);
+
+    font-size:.72rem;
+    font-weight:700;
+}
+
+/* Clases opcionales del header mejorado */
+.header-contenido{
+    position:relative;
+    z-index:2;
+
+    width:100%;
+    max-width:900px;
+
+    margin:auto;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.header-titulo-linea{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+}
+
+.header-nota{
+    color:#F0D77C;
+    font-size:1.55rem;
+    line-height:1;
+    opacity:.92;
+}
+
+.header-app-info{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+
+    gap:9px;
+
+    margin-top:13px;
+    padding:7px 13px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.10);
+
+    border-radius:999px;
+
+    background:
+        rgba(0,0,0,.09);
+
+    color:
+        rgba(255,255,255,.92);
+
+    font-size:.78rem;
+    font-weight:600;
+}
+
+.header-app-info i{
+    width:4px;
+    height:4px;
+
+    flex:0 0 4px;
+
+    border-radius:50%;
+    background:rgba(255,255,255,.48);
+}
+
+/* Botón de administración: misma estética con costo controlado */
+.btn-administracion{
+    will-change:auto;
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+}
+
+/* La navegación inferior ya contempla safe-area en su bloque principal. */
+
+/* Controles más fluidos sin animar propiedades innecesarias */
+.admin-btn-guardar,
+.admin-btn-cancelar,
+.admin-nuevo-evento,
+.admin-evento-editar,
+.btn-ver-calendario{
+    transition:
+        background-color .2s var(--app-ease),
+        color .2s var(--app-ease),
+        border-color .2s var(--app-ease),
+        transform .2s var(--app-ease),
+        box-shadow .2s var(--app-ease);
+}
+
+/* Evita hover artificial en pantallas táctiles */
+@media (hover:none){
+    .card:hover,
+    .card-resumen:hover,
+    .admin-card:hover,
+    .calendar-day:hover,
+    .navegacion-esquema button:hover,
+    .cabecera-calendario button:hover,
+    .btn-administracion:hover,
+    .btn-ver-calendario:hover{
+        transform:none;
+    }
+}
+
+/* =========================================================
+   RESPONSIVE DEL HEADER
+   ========================================================= */
+
+@media (max-width:768px){
+
+    header,
+    .app-header{
+        padding:
+            20px
+            62px
+            22px;
+    }
+
+    header .logo,
+    .app-header .logo{
+        width:96px;
+        height:96px;
+    }
+
+    header h1,
+    .app-header h1{
+        font-size:
+            clamp(
+                1.35rem,
+                6vw,
+                1.65rem
+            );
+    }
+
+    header > p,
+    header .header-lema,
+    .app-header .header-lema{
+        font-size:.88rem;
+    }
+
+    .header-titulo-linea{
+        gap:7px;
+    }
+
+    .header-nota{
+        font-size:1.25rem;
+    }
+
+    .header-app-info{
+        margin-top:11px;
+        padding:6px 10px;
+        gap:7px;
+        font-size:.70rem;
+    }
+}
+
+@media (max-width:420px){
+
+    header,
+    .app-header{
+        padding:
+            18px
+            54px
+            20px;
+    }
+
+    header .logo,
+    .app-header .logo{
+        width:88px;
+        height:88px;
+    }
+
+    header .app-version,
+    .app-header .app-version{
+        min-height:26px;
+        padding:3px 8px;
+        font-size:.72rem;
+    }
+
+    .header-nota{
+        display:none;
+    }
+
+    .header-app-info{
+        border-radius:16px;
+    }
+}
+
+/* =========================================================
+   ACCESIBILIDAD / RENDIMIENTO DE MOVIMIENTO
+   Respeta usuarios que prefieren menos animaciones.
+   ========================================================= */
+
+@media (prefers-reduced-motion:reduce){
+
+    *,
+    *::before,
+    *::after{
+        scroll-behavior:auto !important;
+        transition-duration:.01ms !important;
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+    }
+}
+/* =========================================================
+   APPCORUS - AFINADOR
+   Ajuste visual del medidor.
+   Se conserva la estructura HTML y la lógica existente.
+========================================================= */
+
+#afinador{
+    max-width:900px;
+    margin:auto;
+}
+
+.afinador{
+    width:100%;
+    max-width:460px;
+
+    margin:
+        20px auto
+        30px;
+
+    background:white;
+
+    border-radius:28px;
+
+    padding:
+        26px
+        20px
+        30px;
+
+    box-shadow:
+        0 12px 35px
+        rgba(15,23,42,.12);
+
+    text-align:center;
+}
+
+.afinador-titulo{
+    margin:0;
+    color:#A90000;
+    font-size:1.6rem;
+}
+
+.afinador-subtitulo{
+    margin:
+        7px
+        0
+        22px;
+
+    color:#766B6B;
+    font-size:.9rem;
+}
+
+.afinador-nota{
+    min-height:98px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:4.95rem;
+    letter-spacing:-.05em;
+    font-family:"Segoe UI", Arial, Helvetica, sans-serif;
+    font-weight:800;
+    line-height:1;
+
+    color:#34282B;
+}
+
+.afinador-frecuencia{
+    margin-top:4px;
+    font-size:1.1rem;
+    color:#756969;
+}
+
+.afinador-medidor{
+    position:relative;
+
+    width:100%;
+    height:198px;
+
+    margin:
+        6px auto
+        4px;
+
+    overflow:visible;
+}
+
+.afinador-linea{
+    position:absolute;
+
+    left:50%;
+    bottom:40px;
+
+    width:min(100%, 370px);
+    height:158px;
+
+    transform:translateX(-50%);
+
+    /*
+       Escala más abierta y limpia.
+       Solo cambia la presentación; el JS conserva su rango actual.
+    */
+    background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20170%22%3E%3Cline%20x1%3D%2273.9%22%20y1%3D%2266.9%22%20x2%3D%2295.1%22%20y2%3D%2284.6%22%20stroke%3D%22%23ff3045%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2283.6%22%20y1%3D%2259.5%22%20x2%3D%22102.9%22%20y2%3D%2278.6%22%20stroke%3D%22%23ff3045%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2294.0%22%20y1%3D%2252.8%22%20x2%3D%22111.2%22%20y2%3D%2273.3%22%20stroke%3D%22%23ff3045%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22105.0%22%20y1%3D%2246.9%22%20x2%3D%22120.0%22%20y2%3D%2268.5%22%20stroke%3D%22%23ff8a00%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22116.6%22%20y1%3D%2241.8%22%20x2%3D%22129.3%22%20y2%3D%2264.5%22%20stroke%3D%22%23ff8a00%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22128.7%22%20y1%3D%2237.6%22%20x2%3D%22139.0%22%20y2%3D%2261.1%22%20stroke%3D%22%23ffd000%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22141.2%22%20y1%3D%2234.3%22%20x2%3D%22148.9%22%20y2%3D%2258.4%22%20stroke%3D%22%23ffd000%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22154.0%22%20y1%3D%2231.9%22%20x2%3D%22159.2%22%20y2%3D%2256.5%22%20stroke%3D%22%2335d520%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22166.9%22%20y1%3D%2230.5%22%20x2%3D%22169.5%22%20y2%3D%2255.4%22%20stroke%3D%22%2335d520%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22180.0%22%20y1%3D%2224.0%22%20x2%3D%22180.0%22%20y2%3D%2260.0%22%20stroke%3D%22%2335d520%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22193.1%22%20y1%3D%2230.5%22%20x2%3D%22190.5%22%20y2%3D%2255.4%22%20stroke%3D%22%2335d520%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22206.0%22%20y1%3D%2231.9%22%20x2%3D%22200.8%22%20y2%3D%2256.5%22%20stroke%3D%22%2335d520%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22218.8%22%20y1%3D%2234.3%22%20x2%3D%22211.1%22%20y2%3D%2258.4%22%20stroke%3D%22%23ffd000%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22231.3%22%20y1%3D%2237.6%22%20x2%3D%22221.0%22%20y2%3D%2261.1%22%20stroke%3D%22%23ffd000%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22243.4%22%20y1%3D%2241.8%22%20x2%3D%22230.7%22%20y2%3D%2264.5%22%20stroke%3D%22%23ff8a00%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22255.0%22%20y1%3D%2246.9%22%20x2%3D%22240.0%22%20y2%3D%2268.5%22%20stroke%3D%22%23ff8a00%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22266.0%22%20y1%3D%2252.8%22%20x2%3D%22248.8%22%20y2%3D%2273.3%22%20stroke%3D%22%23ff3045%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22276.4%22%20y1%3D%2259.5%22%20x2%3D%22257.1%22%20y2%3D%2278.6%22%20stroke%3D%22%23ff3045%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%22286.1%22%20y1%3D%2266.9%22%20x2%3D%22264.9%22%20y2%3D%2284.6%22%20stroke%3D%22%23ff3045%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:100% 100%;
+
+    pointer-events:none;
+    z-index:1;
+}
+
+.afinador-centro{
+    display:none;
+}
+
+.afinador-aguja{
+    position:absolute;
+
+    left:50%;
+    bottom:42px;
+
+    width:16px;
+    height:98px;
+
+    background:transparent;
+
+    transform-origin:
+        50% 100%;
+
+    transform:
+        translateX(-50%)
+        rotate(0deg);
+
+    transition:
+        transform .14s ease-out;
+
+    z-index:3;
+}
+
+/* cuerpo afilado de la aguja */
+.afinador-aguja::before{
+    content:"";
+
+    position:absolute;
+
+    left:50%;
+    bottom:0;
+
+    width:11px;
+    height:98px;
+
+    transform:
+        translateX(-50%);
+
+    background:
+        linear-gradient(
+            90deg,
+            #D70000 0%,
+            #D8B44A 48%,
+            #D70000 100%
+        );
+
+    clip-path:
+        polygon(
+            50% 0%,
+            92% 100%,
+            8% 100%
+        );
+
+    filter:
+        drop-shadow(
+            0 2px 2px
+            rgba(169,0,0,.24)
+        );
+}
+
+
+.afinador-aguja::after{
+    content:"";
+
+    position:absolute;
+
+    left:50%;
+    bottom:-7px;
+
+    width:12px;
+    height:12px;
+
+    border-radius:50%;
+
+    background:#A90000;
+
+    border:2px solid white;
+
+    box-shadow:
+        0 1px 4px
+        rgba(0,0,0,.18);
+
+    transform:
+        translateX(-50%);
+
+    z-index:4;
+}
+
+.afinador-extremos{
+    position:absolute;
+
+    left:0;
+    right:0;
+    bottom:23px;
+
+    display:flex;
+    justify-content:space-between;
+
+    color:#766B6B;
+
+    font-size:.88rem;
+    font-weight:700;
+}
+
+.afinador-cents{
+    margin-top:2px;
+
+    font-size:1.05rem;
+    font-weight:700;
+
+    color:#6A5C60;
+}
+
+.afinador-estado{
+    margin:
+        20px auto
+        20px;
+
+    min-height:26px;
+
+    font-weight:700;
+
+    color:#766B6B;
+}
+
+.afinador-boton{
+    width:100%;
+
+    min-height:56px;
+
+    border:0;
+    border-radius:16px;
+
+    background:#D70000;
+
+    color:white;
+
+    font-family:inherit;
+
+    font-size:1rem;
+    font-weight:700;
+
+    cursor:pointer;
+
+    box-shadow:
+        0 7px 18px
+        rgba(169,0,0,.25);
+}
+
+.afinador-boton:active{
+    transform:
+        scale(.98);
+}
+
+.afinador-ayuda{
+    margin-top:18px;
+
+    color:#8F8185;
+
+    font-size:.82rem;
+    line-height:1.5;
+}
+
+@media(max-width:600px){
+
+    .afinador{
+        margin-top:8px;
+
+        padding:
+            22px
+            16px
+            25px;
+
+        border-radius:22px;
+    }
+
+    .afinador-nota{
+        font-size:4.6rem;
+        min-height:90px;
+        letter-spacing:-.05em;
+    }
+
+    .afinador-medidor{
+        height:188px;
+    }
+
+    .afinador-linea{
+        width:min(98%, 350px);
+        height:152px;
+        bottom:40px;
+    }
+
+    .afinador-aguja{
+        bottom:42px;
+        height:91px;
+        width:16px;
+    }
+
+    .afinador-aguja::before{
+        height:91px;
+        width:10px;
+    }
+
+    .afinador-extremos{
+        bottom:23px;
+        font-size:.82rem;
+    }
+}
+
+/* =========================================================
+   APPCORUS V3.7.6 - HEADER COMPACTO
+   Ajuste visual solamente.
+   No cambia estructura, lógica, navegación ni afinador.
+   ========================================================= */
+
+header,
+.app-header{
+    padding:
+        12px
+        54px
+        14px;
+
+    box-shadow:
+        0 5px 18px
+        rgba(169,0,0,.12);
+}
+
+/* Decoración de fondo más discreta */
+header::before,
+.app-header::before{
+    width:220px;
+    height:220px;
+
+    top:-170px;
+    left:-65px;
+
+    background:
+        rgba(255,255,255,.055);
+}
+
+header::after,
+.app-header::after{
+    width:200px;
+    height:200px;
+
+    right:-80px;
+    bottom:-155px;
+
+    background:
+        rgba(212,182,107,.055);
+}
+
+/* Logo: sigue siendo protagonista, pero ocupa menos altura */
+header .logo,
+.app-header .logo{
+    width:76px;
+    height:76px;
+
+    margin:
+        0
+        auto
+        4px;
+
+    padding:3px;
+
+    border-width:2px;
+
+    box-shadow:
+        0 6px 16px
+        rgba(0,0,0,.14);
+}
+
+/* Versión: información secundaria, no una insignia protagonista */
+header .app-version,
+.app-header .app-version{
+    min-height:auto;
+
+    margin:
+        0
+        auto
+        4px;
+
+    padding:
+        2px
+        7px;
+
+    gap:5px;
+
+    border-color:
+        rgba(255,255,255,.10);
+
+    background:
+        rgba(255,255,255,.07);
+
+    color:
+        rgba(255,255,255,.72);
+
+    font-size:.64rem;
+
+    box-shadow:none;
+}
+
+header .app-version strong,
+.app-header .app-version strong{
+    font-weight:600;
+}
+
+header .app-version span,
+.app-header .app-version span{
+    padding:0;
+
+    background:transparent;
+
+    font-size:.62rem;
+    font-weight:600;
+
+    opacity:.86;
+}
+
+/* Nombre del coro: jerarquía principal */
+header h1,
+.app-header h1{
+    margin:
+        3px
+        0
+        0;
+
+    font-size:
+        clamp(
+            1.20rem,
+            3vw,
+            1.55rem
+        );
+
+    line-height:1.08;
+    font-weight:750;
+    letter-spacing:-.2px;
+
+    text-shadow:
+        0 1px 5px
+        rgba(0,0,0,.10);
+}
+
+/* Las notas eran decorativas y competían con el nombre */
+.header-nota{
+    display:none;
+}
+
+.header-titulo-linea{
+    gap:0;
+}
+
+/* Lema más discreto */
+header > p,
+header .header-lema,
+.app-header .header-lema{
+    margin:
+        4px
+        auto
+        0;
+
+    max-width:620px;
+
+    color:
+        rgba(255,255,255,.78);
+
+    font-size:.76rem;
+    font-weight:400;
+    line-height:1.25;
+}
+
+/* Cambiar coro: acción secundaria, estilo tipo enlace */
+#btnCambiarCoroAppCorus{
+    position:absolute !important;
+
+    top:10px !important;
+    left:10px !important;
+
+    z-index:5;
+
+    margin:0 !important;
+
+    padding:
+        4px
+        9px !important;
+
+    border:
+        1px solid
+        rgba(255,255,255,.26) !important;
+
+    border-radius:999px !important;
+
+    background:
+        rgba(255,255,255,.085) !important;
+
+    color:
+        rgba(255,255,255,.90) !important;
+
+    font-size:.66rem !important;
+    font-weight:600 !important;
+
+    box-shadow:
+        0 1px 0
+        rgba(255,255,255,.05)
+        inset !important;
+
+    cursor:pointer;
+
+    opacity:.96;
+}
+
+#btnCambiarCoroAppCorus:hover{
+    background:
+        rgba(255,255,255,.14) !important;
+
+    border-color:
+        rgba(255,255,255,.40) !important;
+
+    color:#fff !important;
+
+    opacity:1;
+}
+
+/* Administración: visible pero sin competir con el contenido */
+.btn-administracion{
+    top:10px;
+    right:10px;
+
+    width:34px;
+    height:34px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.22);
+
+    background:
+        rgba(255,255,255,.13);
+
+    box-shadow:
+        0 4px 12px
+        rgba(0,0,0,.08);
+
+    font-size:.90rem;
+
+    opacity:.92;
+}
+
+.btn-administracion:hover{
+    background:
+        rgba(255,255,255,.14);
+
+    transform:none;
+
+    opacity:.95;
+}
+
+/* Mantiene el contenido centrado y compacto */
+.header-contenido{
+    max-width:760px;
+}
+
+/* =========================================================
+   TABLET / MÓVIL
+   ========================================================= */
+
+@media (max-width:768px){
+
+    header,
+    .app-header{
+        padding:
+            11px
+            48px
+            13px;
+    }
+
+    header .logo,
+    .app-header .logo{
+        width:66px;
+        height:66px;
+    }
+
+    header h1,
+    .app-header h1{
+        font-size:
+            clamp(
+                1.12rem,
+                5vw,
+                1.36rem
+            );
+    }
+
+    header > p,
+    header .header-lema,
+    .app-header .header-lema{
+        font-size:.72rem;
+    }
+
+    .btn-administracion{
+        top:9px;
+        right:9px;
+
+        width:32px;
+        height:32px;
+    }
+}
+
+@media (max-width:420px){
+
+    header,
+    .app-header{
+        padding:
+            10px
+            44px
+            12px;
+    }
+
+    header .logo,
+    .app-header .logo{
+        width:60px;
+        height:60px;
+    }
+
+    header .app-version,
+    .app-header .app-version{
+        min-height:auto;
+
+        padding:
+            2px
+            6px;
+
+        font-size:.60rem;
+    }
+
+    header .app-version span,
+    .app-header .app-version span{
+        font-size:.59rem;
+    }
+
+    header h1,
+    .app-header h1{
+        font-size:
+            clamp(
+                1.06rem,
+                5.4vw,
+                1.26rem
+            );
+    }
+
+    header > p,
+    header .header-lema,
+    .app-header .header-lema{
+        max-width:290px;
+        font-size:.69rem;
+    }
+
+    #btnCambiarCoroAppCorus{
+        margin-top:5px !important;
+
+        padding:
+            3px
+            7px !important;
+
+        font-size:.63rem !important;
+    }
+
+    .btn-administracion{
+        width:30px;
+        height:30px;
+
+        top:8px;
+        right:8px;
+
+        font-size:.82rem;
+    }
+}
+
+@media (max-width:420px){
+
+    #btnCambiarCoroAppCorus{
+        top:8px !important;
+        left:8px !important;
+
+        padding:
+            3px
+            7px !important;
+
+        font-size:.61rem !important;
+    }
+}
+
+/* =========================================================
+   APPCORUS V3.7.6 - PANEL DE NOTIFICACIONES COMPACTO
+   Mantiene visible el estado sin competir con los eventos.
+   ========================================================= */
+
+#appCorusNotificaciones{
+    margin:
+        10px
+        16px !important;
+
+    padding:
+        9px
+        11px !important;
+
+    border:
+        1px solid
+        rgba(169,0,0,.10) !important;
+
+    border-radius:
+        12px !important;
+
+    background:
+        rgba(255,255,255,.88) !important;
+
+    box-shadow:
+        0 2px 8px
+        rgba(15,23,42,.035) !important;
+
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+
+    gap:8px !important;
+
+    flex-wrap:nowrap !important;
+}
+
+/* Bloque de texto */
+#appCorusNotificaciones > div{
+    flex:
+        1
+        1
+        auto !important;
+
+    min-width:0 !important;
+
+    display:flex !important;
+    flex-direction:column !important;
+
+    gap:1px !important;
+}
+
+/* Título */
+#appCorusNotificaciones strong{
+    margin:0 !important;
+
+    color:#514247 !important;
+
+    font-size:.78rem !important;
+    font-weight:650 !important;
+
+    line-height:1.15 !important;
+}
+
+/* Estado / explicación */
+#appCorusEstadoNotificaciones{
+    color:#877A7E !important;
+
+    font-size:.66rem !important;
+    line-height:1.18 !important;
+
+    white-space:normal;
+}
+
+/* Botón / badge de estado */
+#btnActivarNotificacionesAppCorus{
+    flex:
+        0
+        0
+        auto;
+
+    min-height:26px;
+
+    padding:
+        4px
+        9px !important;
+
+    border-radius:
+        999px !important;
+
+    font-size:
+        .66rem !important;
+
+    font-weight:
+        650 !important;
+
+    line-height:1 !important;
+
+    box-shadow:none !important;
+}
+
+/* Cuando ya está activado se siente como estado, no como CTA */
+#btnActivarNotificacionesAppCorus:disabled{
+    cursor:default !important;
+
+    opacity:.82 !important;
+
+    filter:saturate(.82);
+}
+
+/* En pantallas pequeñas mantenemos una sola fila */
+@media (max-width:420px){
+
+    #appCorusNotificaciones{
+        margin:
+            9px
+            13px !important;
+
+        padding:
+            8px
+            9px !important;
+
+        gap:
+            7px !important;
+    }
+
+    #appCorusNotificaciones strong{
+        font-size:
+            .74rem !important;
+    }
+
+    #appCorusEstadoNotificaciones{
+        font-size:
+            .62rem !important;
+    }
+
+    #btnActivarNotificacionesAppCorus{
+        min-height:
+            24px;
+
+        padding:
+            4px
+            8px !important;
+
+        font-size:
+            .62rem !important;
+    }
+}
+
+/* =========================================================
+   APPCORUS V3.7.6 - AJUSTE FINAL HEADER V5
+   - Cambiar coro más pegado al borde izquierdo
+   - Engrane de administración más visible y legible
+   ========================================================= */
+
+/* Cambiar coro:
+   el header tiene padding lateral, por eso usamos un offset
+   negativo para llevarlo visualmente hacia la orilla real. */
+#btnCambiarCoroAppCorus{
+    position:absolute !important;
+
+    top:9px !important;
+    left:-44px !important;
+
+    margin:0 !important;
+
+    padding:
+        4px
+        10px !important;
+
+    border:
+        1px solid
+        rgba(255,255,255,.32) !important;
+
+    background:
+        rgba(255,255,255,.10) !important;
+
+    color:
+        rgba(255,255,255,.94) !important;
+
+    font-size:.66rem !important;
+    font-weight:600 !important;
+
+    box-shadow:
+        0 2px 8px
+        rgba(0,0,0,.06) !important;
+
+    opacity:1 !important;
+}
+
+/* Administración:
+   un poco más grande y con contraste suficiente para localizarlo rápido. */
+.btn-administracion{
+    width:40px !important;
+    height:40px !important;
+
+    top:8px !important;
+    right:8px !important;
+
+    display:flex !important;
+    align-items:center !important;
+    justify-content:center !important;
+
+    border:
+        1px solid
+        rgba(255,255,255,.32) !important;
+
+    background:
+        rgba(255,255,255,.16) !important;
+
+    box-shadow:
+        0 4px 12px
+        rgba(0,0,0,.11) !important;
+
+    color:#fff !important;
+
+    opacity:1 !important;
+
+    /* Oculta el emoji original para dibujar un engrane más limpio. */
+    font-size:0 !important;
+}
+
+/* Engrane blanco, simple y nítido */
+.btn-administracion::before{
+    content:"⚙";
+
+    display:block;
+
+    color:#fff;
+
+    font-family:
+        Arial,
+        "Helvetica Neue",
+        sans-serif;
+
+    font-size:21px;
+    font-weight:400;
+    line-height:1;
+
+    text-shadow:
+        0 1px 3px
+        rgba(0,0,0,.16);
+}
+
+.btn-administracion:hover{
+    background:
+        rgba(255,255,255,.23) !important;
+
+    border-color:
+        rgba(255,255,255,.42) !important;
+}
+
+/* Tablet */
+@media (max-width:768px){
+
+    #btnCambiarCoroAppCorus{
+        left:-40px !important;
+        top:8px !important;
+    }
+
+    .btn-administracion{
+        width:38px !important;
+        height:38px !important;
+
+        top:7px !important;
+        right:7px !important;
+    }
+
+    .btn-administracion::before{
+        font-size:20px;
+    }
+}
+
+/* Móvil */
+@media (max-width:420px){
+
+    #btnCambiarCoroAppCorus{
+        left:-36px !important;
+        top:7px !important;
+
+        padding:
+            3px
+            8px !important;
+
+        font-size:.61rem !important;
+    }
+
+    .btn-administracion{
+        width:36px !important;
+        height:36px !important;
+
+        top:6px !important;
+        right:6px !important;
+    }
+
+    .btn-administracion::before{
+        font-size:19px;
+    }
+}
+
+/* =========================================================
+   APPCORUS V3.7.6 - LOGO HEADER V6
+   Logo un poco más grande sin aumentar demasiado el header.
+   ========================================================= */
+
+header .logo,
+.app-header .logo{
+    width:84px !important;
+    height:84px !important;
+
+    margin:
+        0
+        auto
+        4px !important;
+}
+
+@media (max-width:768px){
+
+    header .logo,
+    .app-header .logo{
+        width:76px !important;
+        height:76px !important;
+    }
+}
+
+@media (max-width:420px){
+
+    header .logo,
+    .app-header .logo{
+        width:70px !important;
+        height:70px !important;
+    }
+}
+
+
+/* =========================================================
+   APPCORUS UX - PATRÓN DE PROCESO REUTILIZABLE
+   Se usa únicamente en flujos de varias etapas.
+========================================================= */
+
+.appcorus-proceso{
+    position:sticky;
+    top:0;
+    z-index:60;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:8px;
+    margin:0 0 20px;
+    padding:10px 0;
+    background:rgba(244,247,251,.96);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid #EADADA;
+}
+
+.appcorus-proceso-paso{
+    min-width:0;
+    min-height:58px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:9px 10px;
+    border:1px solid #EADADA;
+    border-radius:14px;
+    background:#fff;
+    color:#756969;
+    text-align:left;
+    cursor:pointer;
+    transition:.16s ease;
+}
+
+.appcorus-proceso-paso:hover{
+    border-color:#D8BFC7;
+    transform:translateY(-1px);
+}
+
+.appcorus-proceso-paso > span{
+    width:28px;
+    height:28px;
+    flex:0 0 28px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:#eef2f6;
+    color:#756969;
+    font-size:.78rem;
+    font-weight:900;
+}
+
+.appcorus-proceso-paso strong{
+    display:block;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    color:inherit;
+    font-size:.82rem;
+    line-height:1.15;
+}
+
+.appcorus-proceso-paso small{
+    display:block;
+    margin-top:2px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    color:inherit;
+    opacity:.78;
+    font-size:.68rem;
+    line-height:1.15;
+}
+
+.appcorus-proceso-paso.activo{
+    border-color:#D8B44A;
+    background:#FFF4F4;
+    color:#D70000;
+    box-shadow:0 5px 15px rgba(169,0,0,.08);
+}
+
+.appcorus-proceso-paso.activo > span{
+    background:#A90000;
+    color:#fff;
+}
+
+.appcorus-proceso-paso.completo{
+    border-color:#b9dfc3;
+    background:#eef9f1;
+    color:#15803d;
+}
+
+.appcorus-proceso-paso.completo > span{
+    background:#15803d;
+    color:#fff;
+}
+
+.appcorus-proceso-seccion{
+    scroll-margin-top:100px;
+}
+
+.appcorus-revision-final{
+    padding-top:4px;
+}
+
+.appcorus-proceso-coro{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    margin-top:-6px;
+}
+
+.admin-acciones-cabecera{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    gap:8px;
+}
+
+.admin-nuevo-evento-secundario{
+    background:#eef4fb !important;
+    color:#D70000 !important;
+    box-shadow:none !important;
+}
+
+/* =========================================================
+   APPCORUS UX - NUEVA ACTIVIDAD INTEGRADA
+========================================================= */
+
+.appcorus-actividad-form{
+    overflow:visible;
+}
+
+.appcorus-actividad-bloque{
+    margin:0 0 16px;
+    padding:18px;
+    border:1px solid #EADADA;
+    border-radius:18px;
+    background:#fff;
+}
+
+.appcorus-actividad-titulo-bloque{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+}
+
+.appcorus-actividad-titulo-bloque > div{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+}
+
+.appcorus-actividad-titulo-bloque > div > span{
+    width:38px;
+    height:38px;
+    flex:0 0 38px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:#FFF4F4;
+    font-size:1.15rem;
+}
+
+.appcorus-actividad-titulo-bloque h3{
+    margin:0;
+    color:#D70000;
+    font-size:1rem;
+}
+
+.appcorus-actividad-titulo-bloque p{
+    margin:3px 0 0;
+    color:#756969;
+    font-size:.82rem;
+}
+
+.appcorus-actividad-etiqueta{
+    padding:5px 8px;
+    border-radius:999px;
+    background:#f2f4f7;
+    color:#756969;
+    font-size:.7rem;
+    font-weight:800;
+    white-space:nowrap;
+}
+
+.appcorus-actividad-opciones{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+    margin-bottom:14px;
+}
+
+.appcorus-actividad-opcion{
+    display:flex;
+    gap:9px;
+    align-items:flex-start;
+    padding:12px;
+    border:1px solid #EADADA;
+    border-radius:14px;
+    background:#fff;
+    cursor:pointer;
+}
+
+.appcorus-actividad-opcion:has(input:checked){
+    border-color:#D9C07B;
+    background:#FFF4F4;
+}
+
+.appcorus-actividad-opcion input{
+    width:18px;
+    height:18px;
+    margin:2px 0 0;
+    accent-color:#A90000;
+}
+
+.appcorus-actividad-opcion strong{
+    display:block;
+    color:#4B3D41;
+    font-size:.86rem;
+}
+
+.appcorus-actividad-opcion small{
+    display:block;
+    margin-top:2px;
+    color:#756969;
+    font-size:.72rem;
+}
+
+.appcorus-actividad-subzona{
+    padding-left:13px;
+    border-left:3px solid #D8B44A;
+}
+
+.appcorus-actividad-ensayo-card{
+    margin-bottom:10px;
+    padding:14px;
+    border:1px solid #EADADA;
+    border-radius:14px;
+    background:#fcfdff;
+}
+
+.appcorus-actividad-ensayo-cabecera{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+}
+
+.appcorus-actividad-ensayo-cabecera strong{
+    color:#4B3D41;
+}
+
+.appcorus-actividad-quitar{
+    border:0;
+    background:transparent;
+    color:#b42318;
+    font-size:.76rem;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.appcorus-actividad-btn-secundario{
+    min-height:42px;
+    padding:9px 13px;
+    border:1px solid #E0C4C4;
+    border-radius:12px;
+    background:#FFF4F4;
+    color:#D70000;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.appcorus-actividad-advertencia{
+    margin-top:10px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:#fff8e6;
+    color:#8a6108;
+    font-size:.8rem;
+}
+
+.appcorus-actividad-esquema-box{
+    padding:14px;
+    border:1px solid #E5D8DB;
+    border-radius:15px;
+    background:#FFFCFD;
+}
+
+.appcorus-actividad-cantos-cabecera{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin:14px 0 9px;
+    color:#4B3D41;
+}
+
+.appcorus-actividad-cantos-cabecera small{
+    color:#756969;
+}
+
+.appcorus-actividad-momentos{
+    display:grid;
+    gap:8px;
+}
+
+.appcorus-actividad-momento{
+    display:grid;
+    grid-template-columns:135px 1fr 1fr;
+    gap:8px;
+    align-items:center;
+    padding:9px;
+    border:1px solid #e4ebf3;
+    border-radius:12px;
+    background:#fff;
+}
+
+.appcorus-actividad-momento-nombre{
+    color:#5E5054;
+    font-size:.8rem;
+    font-weight:850;
+}
+
+.appcorus-actividad-momento select,
+.appcorus-actividad-momento input{
+    width:100%;
+    min-width:0;
+    padding:9px 10px;
+    border:1px solid #d7e0ea;
+    border-radius:10px;
+    background:#fff;
+    font-size:.82rem;
+}
+
+.appcorus-actividad-resumen{
+    overflow:hidden;
+    border:1px solid #E5D8DB;
+    border-radius:15px;
+    background:#FFFCFD;
+}
+
+.appcorus-actividad-resumen-principal,
+.appcorus-actividad-resumen-seccion{
+    display:grid;
+    gap:4px;
+    padding:13px 15px;
+    color:#695C60;
+    font-size:.84rem;
+}
+
+.appcorus-actividad-resumen-principal strong,
+.appcorus-actividad-resumen-seccion strong{
+    color:#D70000;
+    font-size:.9rem;
+}
+
+.appcorus-actividad-resumen-seccion{
+    border-top:1px solid #dde7f1;
+    background:#fff;
+}
+
+.appcorus-actividad-resumen-esquema{
+    background:#eef9f1;
+}
+
+.appcorus-actividad-acciones-finales{
+    position:sticky;
+    bottom:calc(70px + env(safe-area-inset-bottom));
+    z-index:35;
+    padding:10px 0 2px;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(8px);
+}
+
+@media(max-width:700px){
+    .appcorus-proceso{
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:5px;
+        margin-left:-8px;
+        margin-right:-8px;
+        padding:8px;
+    }
+
+    .appcorus-proceso-paso{
+        min-height:50px;
+        justify-content:center;
+        padding:7px 5px;
+        gap:5px;
+        text-align:center;
+    }
+
+    .appcorus-proceso-paso > span{
+        width:24px;
+        height:24px;
+        flex-basis:24px;
+        font-size:.7rem;
+    }
+
+    .appcorus-proceso-paso small{
+        display:none;
+    }
+
+    .appcorus-proceso-paso strong{
+        font-size:.7rem;
+        white-space:normal;
+    }
+
+    .appcorus-proceso-coro{
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+
+    .appcorus-actividad-opciones{
+        grid-template-columns:1fr;
+    }
+
+    .appcorus-actividad-momento{
+        grid-template-columns:1fr;
+    }
+
+    .admin-acciones-cabecera{
+        width:100%;
+        justify-content:stretch;
+    }
+
+    .admin-acciones-cabecera > button{
+        flex:1;
+    }
+}
+
+
+/* =========================================================
+   APPCORUS UX SYSTEM 2026 · REDISEÑO GLOBAL LOCAL
+   Capa visual transversal. No modifica la lógica funcional.
+========================================================= */
+
+:root{
+    --ux-brand:#D70000;
+    --ux-brand-strong:#D70000;
+    --ux-brand-deep:#D70000;
+    --ux-brand-soft:#FFF9F2;
+    --ux-accent:#f5a623;
+    --ux-bg:#f4f7fb;
+    --ux-surface:#ffffff;
+    --ux-surface-soft:#FFFEFD;
+    --ux-text:#34282B;
+    --ux-text-2:#5E5050;
+    --ux-muted:#786B70;
+    --ux-border:#dde6f0;
+    --ux-border-strong:#c7d5e5;
+    --ux-success:#18864b;
+    --ux-success-soft:#edf9f2;
+    --ux-warning:#a56a04;
+    --ux-warning-soft:#fff7df;
+    --ux-danger:#c0352b;
+    --ux-danger-soft:#fff1f0;
+    --ux-shadow-xs:0 1px 2px rgba(21,42,70,.05);
+    --ux-shadow-sm:0 4px 14px rgba(21,42,70,.07);
+    --ux-shadow-md:0 12px 34px rgba(21,42,70,.10);
+    --ux-radius-sm:12px;
+    --ux-radius-md:16px;
+    --ux-radius-lg:22px;
+    --ux-touch:46px;
+}
+
+html{
+    background:var(--ux-bg);
+    scroll-behavior:smooth;
+    -webkit-text-size-adjust:100%;
+}
+
+body{
+    font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif !important;
+    background:
+        radial-gradient(circle at 50% -160px,rgba(169,0,0,.10),transparent 420px),
+        var(--ux-bg) !important;
+    color:var(--ux-text) !important;
+    min-height:100vh;
+    letter-spacing:-.005em;
+}
+
+button,input,select,textarea{
+    font:inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea{
+    -webkit-tap-highlight-color:transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible{
+    outline:3px solid rgba(169,0,0,.22) !important;
+    outline-offset:2px !important;
+}
+
+.appcorus-sr-only{
+    position:absolute !important;
+    width:1px !important;
+    height:1px !important;
+    padding:0 !important;
+    margin:-1px !important;
+    overflow:hidden !important;
+    clip:rect(0,0,0,0) !important;
+    white-space:nowrap !important;
+    border:0 !important;
+}
+
+main{
+    width:min(980px,100%) !important;
+    padding:22px 18px calc(118px + env(safe-area-inset-bottom)) !important;
+}
+
+.seccion.activa{
+    animation:appcorusEntradaSeccion .22s ease-out;
+}
+
+@keyframes appcorusEntradaSeccion{
+    from{opacity:0;transform:translateY(5px)}
+    to{opacity:1;transform:none}
+}
+
+/* ---------- Header: identity, not billboard ---------- */
+.app-header,
+header.app-header{
+    position:relative;
+    min-height:auto !important;
+    padding:16px 60px 14px !important;
+    background:
+        linear-gradient(135deg,#D70000 0%,#D70000 58%,#D70000 100%) !important;
+    border-radius:0 0 26px 26px;
+    box-shadow:0 10px 30px rgba(169,0,0,.18);
+    overflow:visible !important;
+}
+
+.app-header::after{
+    content:"";
+    position:absolute;
+    inset:auto 0 0;
+    height:1px;
+    background:rgba(255,255,255,.18);
+}
+
+.header-contenido{
+    max-width:980px !important;
+    margin:0 auto !important;
+    display:grid !important;
+    grid-template-columns:auto 1fr !important;
+    grid-template-areas:
+        "logo identity"
+        "logo version" !important;
+    align-items:center !important;
+    justify-items:start !important;
+    gap:2px 14px !important;
+    min-height:auto !important;
+}
+
+.header-logo-box{
+    grid-area:logo;
+    margin:0 !important;
+}
+
+.app-header .logo,
+header .logo{
+    width:68px !important;
+    height:68px !important;
+    margin:0 !important;
+    border-radius:18px !important;
+    object-fit:cover !important;
+    box-shadow:0 5px 18px rgba(0,0,0,.16);
+}
+
+.header-identidad{
+    grid-area:identity;
+    text-align:left !important;
+    min-width:0;
+}
+
+.header-titulo-linea{
+    justify-content:flex-start !important;
+    gap:6px !important;
+}
+
+.header-titulo-linea h1,
+.app-header h1{
+    margin:0 !important;
+    color:#fff !important;
+    font-size:clamp(1.02rem,3.2vw,1.35rem) !important;
+    font-weight:800 !important;
+    line-height:1.15 !important;
+    text-wrap:balance;
+}
+
+.header-nota{
+    opacity:.7;
+    font-size:.85rem !important;
+}
+
+.header-lema{
+    margin:4px 0 0 !important;
+    color:rgba(255,255,255,.78) !important;
+    font-size:.76rem !important;
+    line-height:1.3 !important;
+}
+
+.app-version{
+    grid-area:version;
+    justify-self:start !important;
+    margin:4px 0 0 !important;
+    color:rgba(255,255,255,.62) !important;
+    font-size:.64rem !important;
+}
+
+.header-orbe{opacity:.13 !important;pointer-events:none}
+
+.btn-administracion{
+    top:14px !important;
+    right:max(14px,env(safe-area-inset-right)) !important;
+    width:42px !important;
+    height:42px !important;
+    border-radius:14px !important;
+    background:rgba(255,255,255,.14) !important;
+    border:1px solid rgba(255,255,255,.24) !important;
+    box-shadow:none !important;
+}
+
+#btnCambiarCoroAppCorus{
+    top:14px !important;
+    left:max(14px,env(safe-area-inset-left)) !important;
+    min-height:38px !important;
+    border-radius:12px !important;
+    padding:7px 10px !important;
+    background:rgba(255,255,255,.14) !important;
+    border:1px solid rgba(255,255,255,.24) !important;
+    font-size:.72rem !important;
+    font-weight:800 !important;
+}
+
+/* ---------- Bottom navigation ---------- */
+.bottom-nav{
+    left:50% !important;
+    transform:translateX(-50%);
+    bottom:max(8px,env(safe-area-inset-bottom)) !important;
+    width:min(720px,calc(100% - 18px)) !important;
+    min-height:68px !important;
+    padding:6px !important;
+    border:1px solid rgba(210,222,236,.95) !important;
+    border-radius:22px !important;
+    background:rgba(255,255,255,.94) !important;
+    backdrop-filter:blur(16px) saturate(1.3) !important;
+    box-shadow:0 15px 42px rgba(25,45,73,.16) !important;
+}
+
+.bottom-nav .nav-item{
+    position:relative;
+    min-width:0;
+    min-height:54px !important;
+    padding:6px 4px !important;
+    border-radius:16px !important;
+    color:#766B6B !important;
+    gap:3px !important;
+    transition:background .16s ease,color .16s ease,transform .16s ease !important;
+}
+
+.bottom-nav .nav-item::before{display:none !important}
+
+.bottom-nav .nav-item .nav-icon{
+    width:22px !important;
+    height:22px !important;
+    stroke-width:1.8 !important;
+    transition:transform .16s ease !important;
+}
+
+.bottom-nav .nav-item span{
+    font-size:.67rem !important;
+    font-weight:750 !important;
+}
+
+.bottom-nav .nav-item.activo{
+    background:var(--ux-brand-soft) !important;
+    color:var(--ux-brand-strong) !important;
+}
+
+.bottom-nav .nav-item.activo .nav-icon{
+    transform:translateY(-1px) scale(1.05);
+}
+
+.bottom-nav .nav-item:active{
+    transform:scale(.97) !important;
+}
+
+/* ---------- Universal surface language ---------- */
+.card,
+.card-resumen,
+.calendario-panel,
+.admin-panel,
+.admin-eventos,
+.admin-formulario-evento,
+.admin-acceso,
+.afinador,
+.cantos-encabezado{
+    border:1px solid var(--ux-border) !important;
+    border-radius:var(--ux-radius-lg) !important;
+    background:var(--ux-surface) !important;
+    box-shadow:var(--ux-shadow-sm) !important;
+}
+
+.card,
+.card-resumen{
+    padding:18px !important;
+    margin:12px 0 !important;
+}
+
+.card:hover,
+.card-resumen:hover{
+    transform:none !important;
+}
+
+h2{
+    color:var(--ux-brand-strong) !important;
+    font-size:1.15rem;
+    font-weight:800 !important;
+    letter-spacing:-.015em;
+}
+
+h3{color:#28374d;font-weight:800 !important}
+
+p{color:var(--ux-text-2)}
+
+/* ---------- Home ---------- */
+.inicio-encabezado{
+    display:flex !important;
+    align-items:flex-end !important;
+    justify-content:space-between !important;
+    gap:12px !important;
+    margin:2px 0 16px !important;
+}
+
+.inicio-encabezado h2{
+    font-size:1.35rem !important;
+    margin:0 !important;
+}
+
+.inicio-fecha-hoy{
+    color:var(--ux-muted) !important;
+    font-weight:650 !important;
+}
+
+.evento-destacado-superior{
+    border:0 !important;
+    border-radius:24px !important;
+    background:
+        linear-gradient(145deg,#A90000,#BF0000) !important;
+    box-shadow:0 16px 40px rgba(169,0,0,.22) !important;
+    overflow:hidden;
+}
+
+.evento-destacado-superior,
+.evento-destacado-superior *{
+    color:#fff !important;
+}
+
+.evento-destacado-superior .evento-tipo-badge{
+    background:rgba(255,255,255,.16) !important;
+    border:1px solid rgba(255,255,255,.22) !important;
+}
+
+.lista-proximos-eventos{
+    display:grid !important;
+    gap:10px !important;
+}
+
+.evento-proximo-info{
+    min-width:0;
+}
+
+.inicio-acciones button,
+.inicio-acciones a{
+    min-height:var(--ux-touch) !important;
+    border-radius:13px !important;
+}
+
+.inicio-sin-eventos{
+    border:1px dashed var(--ux-border-strong) !important;
+    box-shadow:none !important;
+    background:var(--ux-surface-soft) !important;
+}
+
+/* ---------- Calendar ---------- */
+.calendario-panel{
+    padding:18px !important;
+}
+
+.titulo-calendario-principal{
+    margin-bottom:4px !important;
+}
+
+.subtitulo-calendario{
+    color:var(--ux-muted) !important;
+    margin-bottom:16px !important;
+}
+
+.calendar-grid{
+    gap:6px !important;
+}
+
+.calendar-weekday{
+    color:#807171 !important;
+    font-size:.72rem !important;
+    font-weight:850 !important;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+}
+
+.calendar-day,
+.calendar-empty{
+    aspect-ratio:1/1 !important;
+    min-height:44px !important;
+    border-radius:12px !important;
+}
+
+.calendar-day{
+    border:1px solid transparent !important;
+    background:#FFFEFD !important;
+    color:#344054 !important;
+    font-weight:750 !important;
+}
+
+.calendar-day:hover{
+    transform:none !important;
+    border-color:#D8B44A !important;
+    background:#FFF9F2 !important;
+}
+
+.calendar-day.selected{
+    background:var(--ux-brand) !important;
+    border-color:var(--ux-brand) !important;
+    color:#fff !important;
+    box-shadow:0 6px 16px rgba(169,0,0,.18) !important;
+}
+
+.card-evento-calendario{
+    display:grid !important;
+    grid-template-columns:auto 1fr !important;
+    gap:12px !important;
+    border-left:0 !important;
+}
+
+/* ---------- Schemes ---------- */
+.navegacion-esquema{
+    position:sticky;
+    top:8px;
+    z-index:12;
+    padding:10px !important;
+    border:1px solid var(--ux-border) !important;
+    border-radius:18px !important;
+    background:rgba(255,255,255,.94) !important;
+    backdrop-filter:blur(12px);
+    box-shadow:var(--ux-shadow-sm);
+}
+
+.navegacion-esquema button{
+    width:44px !important;
+    height:44px !important;
+    min-height:44px !important;
+    border-radius:12px !important;
+    background:var(--ux-brand-soft) !important;
+    color:var(--ux-brand-strong) !important;
+}
+
+.titulo-esquema h2{
+    font-size:1rem !important;
+    margin-bottom:2px !important;
+}
+
+.descripcion-esquema{
+    margin:12px 0 !important;
+    padding:11px 13px;
+    border-radius:12px;
+    background:var(--ux-brand-soft);
+    color:var(--ux-brand-deep) !important;
+}
+
+#cardEsquema{
+    padding:8px 16px !important;
+}
+
+.linea-canto{
+    min-height:52px !important;
+    padding:12px 2px !important;
+    display:grid !important;
+    grid-template-columns:minmax(100px,150px) 1fr !important;
+    align-items:center !important;
+    gap:12px !important;
+    border-bottom:1px solid #edf1f5 !important;
+}
+
+.linea-canto .momento{
+    color:var(--ux-muted) !important;
+    font-size:.78rem !important;
+    font-weight:850 !important;
+}
+
+.linea-canto .canto{
+    color:#3B2F33 !important;
+    font-weight:750 !important;
+}
+
+.canto-vacio{color:#A3979A !important;font-weight:600 !important}
+
+/* ---------- Library ---------- */
+.cantos-encabezado{
+    padding:18px !important;
+    margin-bottom:12px !important;
+}
+
+.cantos-encabezado p{color:var(--ux-muted) !important}
+
+.cantos-buscador{
+    position:sticky;
+    top:8px;
+    z-index:14;
+    margin:0 0 12px !important;
+    padding:7px !important;
+    border:1px solid var(--ux-border) !important;
+    border-radius:16px !important;
+    background:rgba(255,255,255,.95) !important;
+    backdrop-filter:blur(12px);
+    box-shadow:var(--ux-shadow-xs);
+}
+
+.cantos-buscador input{
+    min-height:44px !important;
+    border:0 !important;
+    box-shadow:none !important;
+    background:transparent !important;
+}
+
+#listaCantos{
+    display:grid;
+    gap:9px;
+}
+
+#listaCantos li{
+    margin:0 !important;
+    padding:0 !important;
+    border:1px solid var(--ux-border) !important;
+    border-radius:16px !important;
+    box-shadow:var(--ux-shadow-xs) !important;
+    overflow:hidden;
+}
+
+.canto-categoria{
+    border-bottom:0 !important;
+}
+
+.canto-categoria a{
+    min-height:64px !important;
+    padding:12px 14px !important;
+}
+
+.canto-categoria-icono{
+    width:42px !important;
+    height:42px !important;
+    border-radius:12px !important;
+    background:var(--ux-brand-soft) !important;
+}
+
+.canto-categoria-info strong{
+    color:#28374d !important;
+    font-size:.9rem !important;
+}
+
+.canto-categoria-info span{color:var(--ux-muted) !important}
+
+/* ---------- Tuner ---------- */
+.afinador{
+    max-width:620px !important;
+    margin:0 auto !important;
+    padding:24px 20px !important;
+    text-align:center;
+}
+
+.afinador-titulo{
+    font-size:1.3rem !important;
+    margin-bottom:3px !important;
+}
+
+.afinador-subtitulo{color:var(--ux-muted) !important}
+
+.afinador-nota{
+    margin-top:22px !important;
+    color:var(--ux-brand-deep) !important;
+    font-size:clamp(4.2rem,17vw,7.2rem) !important;
+    font-weight:850 !important;
+    line-height:.95 !important;
+    letter-spacing:-.06em;
+}
+
+.afinador-frecuencia{
+    color:var(--ux-muted) !important;
+    font-weight:650 !important;
+}
+
+.afinador-boton{
+    min-height:50px !important;
+    border-radius:15px !important;
+    padding:12px 18px !important;
+    background:var(--ux-brand) !important;
+    box-shadow:0 8px 20px rgba(169,0,0,.18) !important;
+}
+
+.afinador-ayuda{
+    margin-top:14px !important;
+    padding:11px 13px !important;
+    border-radius:12px !important;
+    background:var(--ux-surface-soft) !important;
+    color:var(--ux-muted) !important;
+}
+
+/* ---------- Administration ---------- */
+.admin-acceso{
+    max-width:560px !important;
+    margin:20px auto !important;
+    padding:28px 22px !important;
+}
+
+.admin-icono{
+    width:56px !important;
+    height:56px !important;
+    margin-bottom:12px !important;
+    border-radius:16px !important;
+    background:var(--ux-brand-soft) !important;
+}
+
+.admin-usuario{
+    padding:16px !important;
+    margin-bottom:18px !important;
+    border:1px solid var(--ux-border) !important;
+    border-radius:18px !important;
+    background:linear-gradient(135deg,#FFFDF5,#FFF4F4) !important;
+}
+
+.admin-avatar{
+    width:48px !important;
+    height:48px !important;
+    border-radius:14px !important;
+    background:#fff !important;
+    box-shadow:var(--ux-shadow-xs);
+}
+
+.admin-opciones{
+    gap:10px !important;
+}
+
+.admin-card{
+    min-height:88px !important;
+    padding:16px !important;
+    border:1px solid var(--ux-border) !important;
+    border-radius:18px !important;
+    background:#fff !important;
+    box-shadow:var(--ux-shadow-xs) !important;
+}
+
+.admin-card:hover{
+    transform:none !important;
+    border-color:#D8BFC7 !important;
+    background:#FFFCFD !important;
+}
+
+.admin-card-icono{
+    width:46px !important;
+    height:46px !important;
+    border-radius:14px !important;
+    background:var(--ux-brand-soft) !important;
+}
+
+.admin-eventos,
+.admin-formulario-evento{
+    padding:20px !important;
+}
+
+.admin-eventos-cabecera{
+    gap:14px !important;
+    align-items:flex-start !important;
+}
+
+.admin-volver{
+    min-height:40px !important;
+    padding:8px 12px !important;
+    border-radius:12px !important;
+    color:var(--ux-brand-strong) !important;
+    background:var(--ux-brand-soft) !important;
+    border:1px solid #d4e4f5 !important;
+    font-weight:800 !important;
+}
+
+.admin-nuevo-evento,
+.admin-btn-guardar,
+.admin-btn-agregar-lugar{
+    min-height:var(--ux-touch) !important;
+    border-radius:13px !important;
+    background:var(--ux-brand) !important;
+    box-shadow:0 7px 18px rgba(169,0,0,.16) !important;
+}
+
+.admin-btn-cancelar{
+    min-height:var(--ux-touch) !important;
+    border-radius:13px !important;
+    border:1px solid var(--ux-border) !important;
+    background:#f7f9fc !important;
+    color:#5E5155 !important;
+}
+
+.admin-evento-card{
+    margin-bottom:10px !important;
+    padding:14px !important;
+    border:1px solid var(--ux-border) !important;
+    border-left:4px solid #D8B44A !important;
+    border-radius:16px !important;
+    background:#fff !important;
+    box-shadow:var(--ux-shadow-xs) !important;
+}
+
+.admin-evento-card.evento-misa{border-left-color:#D70000 !important}
+.admin-evento-card.evento-ensayo{border-left-color:#D8B44A !important}
+.admin-evento-card.evento-presentacion{border-left-color:#e28b22 !important}
+.admin-evento-card.evento-especial{border-left-color:#d55454 !important}
+
+.admin-evento-fecha{
+    border-radius:12px !important;
+    background:var(--ux-surface-soft) !important;
+    border:1px solid var(--ux-border) !important;
+}
+
+.admin-evento-tipo{
+    color:var(--ux-muted) !important;
+    font-size:.76rem !important;
+    font-weight:850 !important;
+}
+
+.admin-evento-meta{
+    gap:6px 12px !important;
+    color:var(--ux-muted) !important;
+}
+
+.admin-evento-acciones button{
+    min-height:38px !important;
+    border-radius:11px !important;
+    font-weight:800 !important;
+}
+
+/* ---------- Forms ---------- */
+.admin-formulario-encabezado{
+    margin-bottom:16px !important;
+    padding-bottom:14px !important;
+    border-bottom:1px solid var(--ux-border) !important;
+}
+
+.admin-formulario-icono{
+    width:46px !important;
+    height:46px !important;
+    border-radius:14px !important;
+    background:var(--ux-brand-soft) !important;
+}
+
+.admin-evento-form{
+    padding:0 !important;
+    border:0 !important;
+    box-shadow:none !important;
+    background:transparent !important;
+}
+
+.admin-form-campo{
+    margin-bottom:14px !important;
+}
+
+.admin-form-campo label{
+    display:block;
+    margin-bottom:6px !important;
+    color:#504348 !important;
+    font-size:.82rem !important;
+    font-weight:850 !important;
+}
+
+.admin-form-campo input,
+.admin-form-campo select,
+.admin-form-campo textarea,
+.admin-nuevo-lugar-fila input,
+.esquema-canto-select,
+.editar-esquema-canto-select,
+.esquema-canto-observaciones,
+.editar-esquema-canto-observaciones{
+    min-height:var(--ux-touch) !important;
+    width:100% !important;
+    padding:10px 12px !important;
+    border:1px solid var(--ux-border-strong) !important;
+    border-radius:12px !important;
+    background:#fff !important;
+    color:var(--ux-text) !important;
+    box-shadow:none !important;
+}
+
+.admin-form-campo input:focus,
+.admin-form-campo select:focus,
+.admin-form-campo textarea:focus,
+.esquema-canto-select:focus,
+.editar-esquema-canto-select:focus{
+    border-color:#C9A34D !important;
+    box-shadow:0 0 0 3px rgba(169,0,0,.10) !important;
+}
+
+.admin-form-fila{
+    gap:12px !important;
+}
+
+.admin-form-acciones{
+    position:sticky;
+    bottom:calc(80px + env(safe-area-inset-bottom));
+    z-index:30;
+    margin:16px -6px 0 !important;
+    padding:10px 6px 4px !important;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(12px);
+}
+
+.admin-esquema-seccion,
+.appcorus-actividad-bloque{
+    border:1px solid var(--ux-border) !important;
+    border-radius:18px !important;
+    background:#fff !important;
+    box-shadow:var(--ux-shadow-xs) !important;
+}
+
+.admin-esquema-momento{
+    border:1px solid #e4ebf2 !important;
+    border-radius:13px !important;
+    background:#fbfcfe !important;
+}
+
+.admin-esquema-momento-titulo{
+    color:#5A4D51 !important;
+    font-weight:850 !important;
+}
+
+.admin-exito,
+.admin-error,
+.admin-validando{
+    border-radius:13px !important;
+    padding:11px 13px !important;
+    box-shadow:none !important;
+}
+
+.admin-exito{
+    background:var(--ux-success-soft) !important;
+    color:#17673d !important;
+    border:1px solid #c8e8d4 !important;
+}
+
+.admin-error{
+    background:var(--ux-danger-soft) !important;
+    color:#9f2f28 !important;
+    border:1px solid #f0cbc8 !important;
+}
+
+.admin-validando{
+    background:var(--ux-brand-soft) !important;
+    color:var(--ux-brand-deep) !important;
+    border:1px solid #E5D8DB !important;
+}
+
+/* ---------- Reusable process tracker refinement ---------- */
+.appcorus-proceso{
+    top:8px !important;
+    margin-bottom:16px !important;
+    padding:7px !important;
+    border:1px solid rgba(214,225,237,.96) !important;
+    border-radius:18px !important;
+    background:rgba(248,251,255,.96) !important;
+    box-shadow:0 8px 22px rgba(25,45,73,.08) !important;
+}
+
+.appcorus-proceso-paso{
+    min-height:52px !important;
+    border-radius:12px !important;
+    border-color:transparent !important;
+    background:transparent !important;
+}
+
+.appcorus-proceso-paso.activo{
+    border-color:#D8B44A !important;
+    background:#fff !important;
+    box-shadow:var(--ux-shadow-xs) !important;
+}
+
+.appcorus-proceso-paso.completo{
+    background:var(--ux-success-soft) !important;
+}
+
+/* ---------- Responsive ---------- */
+@media(max-width:768px){
+    main{
+        padding:16px 12px calc(112px + env(safe-area-inset-bottom)) !important;
+    }
+
+    .app-header,
+    header.app-header{
+        padding:12px 54px 11px !important;
+        border-radius:0 0 20px 20px;
+    }
+
+    .header-contenido{
+        grid-template-columns:auto minmax(0,1fr) !important;
+        gap:2px 10px !important;
+    }
+
+    .app-header .logo,
+    header .logo{
+        width:56px !important;
+        height:56px !important;
+        border-radius:15px !important;
+    }
+
+    .header-lema{
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        max-width:100%;
+    }
+
+    .btn-administracion{
+        width:38px !important;
+        height:38px !important;
+        top:11px !important;
+        right:10px !important;
+    }
+
+    #btnCambiarCoroAppCorus{
+        top:11px !important;
+        left:10px !important;
+        min-height:36px !important;
+    }
+
+    .card,
+    .card-resumen,
+    .calendario-panel,
+    .admin-panel,
+    .admin-eventos,
+    .admin-formulario-evento,
+    .admin-acceso,
+    .afinador,
+    .cantos-encabezado{
+        border-radius:18px !important;
+    }
+
+    .admin-form-fila{
+        grid-template-columns:1fr !important;
+    }
+
+    .linea-canto{
+        grid-template-columns:1fr !important;
+        gap:3px !important;
+    }
+
+    .card-evento-calendario{
+        grid-template-columns:1fr !important;
+    }
+}
+
+@media(max-width:520px){
+    .header-nota{display:none !important}
+
+    .header-titulo-linea h1,
+    .app-header h1{
+        font-size:.96rem !important;
+    }
+
+    .header-lema{
+        font-size:.67rem !important;
+    }
+
+    .app-version{font-size:.58rem !important}
+
+    .bottom-nav{
+        width:calc(100% - 12px) !important;
+        bottom:max(6px,env(safe-area-inset-bottom)) !important;
+        border-radius:19px !important;
+    }
+
+    .bottom-nav .nav-item span{
+        font-size:.61rem !important;
+    }
+
+    .bottom-nav .nav-item .nav-icon{
+        width:20px !important;
+        height:20px !important;
+    }
+
+    .inicio-encabezado{
+        align-items:flex-start !important;
+        flex-direction:column !important;
+        gap:3px !important;
+    }
+
+    .admin-eventos-cabecera{
+        flex-direction:column !important;
+    }
+
+    .admin-acciones-cabecera{
+        display:grid !important;
+        grid-template-columns:1.25fr 1fr !important;
+        width:100%;
+    }
+
+    .admin-evento-card{
+        grid-template-columns:58px 1fr !important;
+        gap:10px !important;
+    }
+
+    .admin-evento-acciones{
+        grid-column:1/-1;
+        display:grid !important;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:6px !important;
+    }
+
+    .admin-evento-acciones button{
+        width:100% !important;
+    }
+
+    .admin-form-acciones{
+        display:grid !important;
+        grid-template-columns:1fr 1.35fr !important;
+    }
+
+    .appcorus-actividad-acciones-finales{
+        bottom:calc(76px + env(safe-area-inset-bottom)) !important;
+    }
+
+    .appcorus-proceso{
+        top:6px !important;
+        gap:4px !important;
+        padding:5px !important;
+    }
+
+    .appcorus-proceso-paso{
+        min-height:46px !important;
+        padding:5px 3px !important;
+    }
+
+    .appcorus-proceso-paso > span{
+        width:22px !important;
+        height:22px !important;
+        flex-basis:22px !important;
+        font-size:.66rem !important;
+    }
+
+    .appcorus-proceso-paso strong{
+        font-size:.64rem !important;
+    }
+}
+
+@media(hover:hover){
+    .admin-card:hover,
+    #listaCantos li:hover{
+        box-shadow:var(--ux-shadow-sm) !important;
+    }
+}
+
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:.01ms !important;
+        scroll-behavior:auto !important;
+    }
+}
+
+/* =========================================================
+   APPCORUS UX2.1 - HEADER FIJO + ACCIONES SIN SOLAPAMIENTO
+   ========================================================= */
+
+:root{
+    --appcorus-header-sticky-z:80;
+}
+
+html{
+    scroll-padding-top:150px;
+}
+
+.app-header,
+header.app-header{
+    position:sticky !important;
+    top:0 !important;
+    z-index:var(--appcorus-header-sticky-z) !important;
+
+    /* Primera fila reservada a las acciones de contexto. */
+    padding:54px 18px 13px !important;
+
+    border-radius:0 0 22px 22px !important;
+    box-shadow:0 8px 26px rgba(169,0,0,.20) !important;
+
+    /* Evita que el contenido desplazado se pinte encima. */
+    isolation:isolate;
+}
+
+.header-contenido{
+    width:min(980px,100%) !important;
+    max-width:980px !important;
+    margin:0 auto !important;
+    grid-template-columns:auto minmax(0,1fr) !important;
+    grid-template-areas:
+        "logo identity"
+        "logo version" !important;
+    gap:2px 12px !important;
+}
+
+/* Las acciones forman una fila visual propia en la zona superior derecha. */
+#btnCambiarCoroAppCorus{
+    position:absolute !important;
+    top:10px !important;
+    left:auto !important;
+    right:62px !important;
+    z-index:4 !important;
+
+    min-height:38px !important;
+    margin:0 !important;
+    padding:7px 11px !important;
+
+    white-space:nowrap !important;
+    border-radius:12px !important;
+    border:1px solid rgba(255,255,255,.28) !important;
+    background:rgba(255,255,255,.14) !important;
+    color:#fff !important;
+    font-size:.72rem !important;
+    font-weight:800 !important;
+    line-height:1 !important;
+    box-shadow:none !important;
+}
+
+#btnCambiarCoroAppCorus:hover,
+#btnCambiarCoroAppCorus:focus-visible{
+    background:rgba(255,255,255,.22) !important;
+    border-color:rgba(255,255,255,.44) !important;
+}
+
+.btn-administracion{
+    position:absolute !important;
+    top:10px !important;
+    right:12px !important;
+    z-index:4 !important;
+
+    width:40px !important;
+    height:40px !important;
+    border-radius:12px !important;
+}
+
+.app-header .logo,
+header .logo{
+    width:60px !important;
+    height:60px !important;
+    border-radius:16px !important;
+}
+
+.header-identidad{
+    min-width:0 !important;
+}
+
+.header-titulo-linea h1,
+.app-header h1{
+    max-width:100% !important;
+    overflow-wrap:anywhere;
+    text-wrap:balance;
+}
+
+.header-lema{
+    max-width:100% !important;
+}
+
+/* El contenido no queda oculto al navegar a una sección bajo el header sticky. */
+.seccion,
+.admin-formulario-evento,
+.admin-panel,
+.admin-acceso{
+    scroll-margin-top:150px;
+}
+
+@media(max-width:768px){
+    html{
+        scroll-padding-top:140px;
+    }
+
+    .app-header,
+    header.app-header{
+        padding:51px 12px 11px !important;
+        border-radius:0 0 18px 18px !important;
+    }
+
+    .header-contenido{
+        gap:2px 10px !important;
+    }
+
+    .app-header .logo,
+    header .logo{
+        width:54px !important;
+        height:54px !important;
+        border-radius:14px !important;
+    }
+
+    #btnCambiarCoroAppCorus{
+        top:9px !important;
+        right:57px !important;
+        left:auto !important;
+        min-height:35px !important;
+        padding:6px 9px !important;
+        font-size:.68rem !important;
+    }
+
+    .btn-administracion{
+        top:8px !important;
+        right:10px !important;
+        width:37px !important;
+        height:37px !important;
+    }
+
+    .header-titulo-linea h1,
+    .app-header h1{
+        font-size:1rem !important;
+        line-height:1.12 !important;
+    }
+
+    .header-lema{
+        margin-top:3px !important;
+        font-size:.67rem !important;
+        line-height:1.2 !important;
+        white-space:normal !important;
+        overflow:visible !important;
+        text-overflow:clip !important;
+        display:-webkit-box;
+        -webkit-line-clamp:2;
+        -webkit-box-orient:vertical;
+    }
+
+    .app-version{
+        margin-top:3px !important;
+        font-size:.57rem !important;
+    }
+
+    .seccion,
+    .admin-formulario-evento,
+    .admin-panel,
+    .admin-acceso{
+        scroll-margin-top:140px;
+    }
+}
+
+@media(max-width:420px){
+    .app-header,
+    header.app-header{
+        padding-top:49px !important;
+    }
+
+    #btnCambiarCoroAppCorus{
+        top:8px !important;
+        right:54px !important;
+        left:auto !important;
+        min-height:34px !important;
+        padding:6px 8px !important;
+        font-size:.65rem !important;
+    }
+
+    .btn-administracion{
+        top:7px !important;
+        right:9px !important;
+        width:35px !important;
+        height:35px !important;
+    }
+
+    .app-header .logo,
+    header .logo{
+        width:52px !important;
+        height:52px !important;
+    }
+
+    .header-titulo-linea h1,
+    .app-header h1{
+        font-size:.95rem !important;
+    }
+}
+
+.appcorus-oauth-local-ayuda{
+    margin:12px 0 0;
+    padding:10px 12px;
+    border:1px solid #f0d89d;
+    border-radius:12px;
+    background:#fff8e7;
+    color:#73510a;
+    font-size:.78rem;
+    line-height:1.4;
+}
+.appcorus-oauth-local-ayuda code{
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    background:rgba(255,255,255,.65);
+    padding:2px 5px;
+    border-radius:5px;
+}
+\n\n/* =========================================================\n   APPCORUS UX2.2 - CATÁLOGOS LOCALES + PROCESO FIJO\n   ========================================================= */\n\n:root{\n    --appcorus-header-sticky-offset:120px;\n}\n\n/* La barra del proceso permanece siempre visible, debajo del header global. */\n.appcorus-proceso{\n    position:sticky !important;\n    top:calc(var(--appcorus-header-sticky-offset) + 6px) !important;\n    z-index:76 !important;\n    margin-top:0 !important;\n    box-shadow:0 10px 26px rgba(25,45,73,.10) !important;\n}\n\n/* Al saltar entre pasos, el título de la sección queda visible debajo de ambos sticky. */\n.appcorus-proceso-seccion{\n    scroll-margin-top:calc(var(--appcorus-header-sticky-offset) + 92px) !important;\n}\n\n@media(max-width:768px){\n    .appcorus-proceso{\n        top:calc(var(--appcorus-header-sticky-offset) + 4px) !important;\n    }\n\n    .appcorus-proceso-seccion{\n        scroll-margin-top:calc(var(--appcorus-header-sticky-offset) + 78px) !important;\n    }\n}\n
+
+/* =========================================================
+   APPCORUS UX2.3 - VALIDACIÓN INTUITIVA GLOBAL
+   ========================================================= */
+
+.appcorus-ayuda-obligatorios{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    margin:14px 0 18px;
+    padding:12px 14px;
+    border:1px solid #E5D8DB;
+    border-radius:13px;
+    background:#FFFDF5;
+    color:#5E5155;
+}
+
+.appcorus-ayuda-obligatorios > span{
+    font-size:1.05rem;
+    line-height:1.2;
+}
+
+.appcorus-ayuda-obligatorios strong{
+    display:block;
+    color:#4F3F45;
+    font-size:.9rem;
+}
+
+.appcorus-ayuda-obligatorios small{
+    display:block;
+    margin-top:2px;
+    color:#756A6D;
+    font-size:.78rem;
+}
+
+.appcorus-obligatorio-chip{
+    display:inline-flex;
+    align-items:center;
+    margin-left:7px;
+    padding:2px 7px;
+    border-radius:999px;
+    background:#fff0f0;
+    color:#b42318;
+    border:1px solid #f3c6c2;
+    font-size:.68rem;
+    font-weight:800;
+    vertical-align:middle;
+    letter-spacing:0;
+}
+
+.appcorus-campo-con-error input,
+.appcorus-campo-con-error select,
+.appcorus-campo-con-error textarea,
+.appcorus-control-error{
+    border-color:#d92d20 !important;
+    box-shadow:0 0 0 3px rgba(217,45,32,.10) !important;
+    background:#fffafa !important;
+}
+
+.appcorus-campo-error{
+    margin-top:2px;
+    color:#b42318;
+    font-size:.78rem;
+    font-weight:700;
+}
+
+.appcorus-resumen-errores{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    margin:0 0 18px;
+    padding:14px 15px;
+    border:1px solid #f0b9b4;
+    border-radius:14px;
+    background:#fff5f4;
+    color:#7a271a;
+}
+
+.appcorus-resumen-errores[hidden]{
+    display:none !important;
+}
+
+.appcorus-resumen-errores-icono{
+    display:grid;
+    place-items:center;
+    flex:0 0 28px;
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:#d92d20;
+    color:#fff;
+    font-weight:900;
+}
+
+.appcorus-resumen-errores strong{
+    display:block;
+    font-size:.94rem;
+}
+
+.appcorus-resumen-errores p{
+    margin:3px 0 8px;
+    color:#9b3427;
+    font-size:.82rem;
+}
+
+.appcorus-resumen-errores-lista{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+}
+
+.appcorus-error-enlace{
+    border:1px solid #efb1aa;
+    border-radius:999px;
+    padding:5px 9px;
+    background:#fff;
+    color:#a4281d;
+    font:inherit;
+    font-size:.76rem;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.appcorus-error-enlace:hover,
+.appcorus-error-enlace:focus-visible{
+    background:#fff0ef;
+}
+
+.appcorus-proceso-paso.con-error{
+    border-color:#e6a29b !important;
+    background:#fff6f5 !important;
+    color:#a4281d !important;
+}
+
+.appcorus-proceso-paso.con-error > span{
+    background:#d92d20 !important;
+    color:#fff !important;
+}
+
+/* Un botón principal no debe verse inutilizable solo porque falte información. */
+.admin-btn-guardar:not([data-guardando="1"]),
+#btnGuardarNuevaActividad:not([data-guardando="1"]){
+    opacity:1;
+}
+
+@media(max-width:600px){
+    .appcorus-obligatorio-chip{
+        font-size:.64rem;
+        padding:2px 6px;
+    }
+
+    .appcorus-resumen-errores{
+        padding:12px;
+    }
+}
+
+/* ======================================================
+   APPCORUS UX2.4 - ERRORES CONTEXTUALES DE BACKEND
+   ====================================================== */
+
+.appcorus-catalogo-aviso{
+    margin-top:8px;
+    padding:10px 12px;
+    border:1px solid #f0c98d;
+    border-radius:11px;
+    background:#fff8e7;
+    color:#7a5310;
+    font-size:.78rem;
+    line-height:1.4;
+}
+
+.appcorus-catalogo-aviso strong{
+    display:block;
+    margin-bottom:2px;
+    color:#6e4808;
+}
+
+.appcorus-catalogo-aviso span{
+    display:block;
+}
+
+.appcorus-error-backend-contextual{
+    display:grid;
+    gap:4px;
+    margin:0 0 16px;
+    padding:14px 15px;
+    border:1px solid #efb0aa;
+    border-radius:14px;
+    background:#fff5f4;
+    color:#7a271a;
+}
+
+.appcorus-error-backend-contextual strong{
+    font-size:.94rem;
+}
+
+.appcorus-error-backend-contextual span{
+    font-size:.84rem;
+    line-height:1.45;
+}
+
+.appcorus-error-backend-contextual small{
+    margin-top:2px;
+    color:#a13a2d;
+    font-size:.75rem;
+}
+
+
+/* ======================================================
+   APPCORUS V3.7.8 - CALENDARIO OPERATIVO
+   ====================================================== */
+
+.appcorus-calendario-v378 .cabecera-calendario{
+    align-items:center;
+}
+
+.appcorus-calendario-nav{
+    width:42px;
+    height:42px;
+    border-radius:12px;
+}
+
+.appcorus-calendario-adminbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin:0 0 18px;
+    padding:14px 16px;
+    border:1px solid rgba(169,0,0,.12);
+    border-radius:16px;
+    background:#FFFDF5;
+}
+
+.appcorus-calendario-adminbar div{
+    display:grid;
+    gap:3px;
+}
+
+.appcorus-calendario-adminbar strong{
+    color:#A90000;
+    font-size:.9rem;
+}
+
+.appcorus-calendario-adminbar span{
+    color:#65758b;
+    font-size:.78rem;
+}
+
+.appcorus-calendario-adminbar button,
+.appcorus-dia-cabecera button{
+    border:0;
+    border-radius:12px;
+    padding:10px 14px;
+    background:#D70000;
+    color:#fff;
+    font:inherit;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+}
+
+.appcorus-calendario-v378 .calendar-grid{
+    align-items:stretch;
+}
+
+.appcorus-calendario-v378 .calendar-day{
+    min-height:88px;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:5px;
+    padding:8px;
+    border:1px solid #EADADA;
+    border-radius:12px;
+    background:#fff;
+    color:#3F3337;
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.appcorus-calendario-v378 .calendar-day:hover{
+    border-color:#D8B44A;
+    box-shadow:0 5px 14px rgba(169,0,0,.08);
+}
+
+.appcorus-calendario-v378 .calendar-day.selected{
+    border-color:#D70000;
+    box-shadow:0 0 0 2px rgba(169,0,0,.10);
+}
+
+.appcorus-calendario-v378 .calendar-day.hoy .appcorus-calendario-numero{
+    background:#D70000;
+    color:#fff;
+}
+
+.appcorus-calendario-numero{
+    width:27px;
+    height:27px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    font-size:.78rem;
+    font-weight:800;
+}
+
+.appcorus-calendario-eventos{
+    display:grid;
+    gap:3px;
+    min-width:0;
+}
+
+.appcorus-calendario-mini{
+    display:block;
+    overflow:hidden;
+    padding:4px 6px;
+    border-radius:7px;
+    background:#FFF4F4;
+    color:#D70000;
+    font-size:.63rem;
+    font-weight:700;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.appcorus-calendario-mini.ensayo{
+    background:#f3efff;
+    color:#5d4290;
+}
+
+.appcorus-calendario-mas{
+    color:#7E7175;
+    font-size:.62rem;
+    font-weight:700;
+}
+
+.appcorus-calendario-ayuda,
+.appcorus-calendario-vacio{
+    margin-top:16px;
+    padding:20px;
+    border:1px dashed #ced8e5;
+    border-radius:16px;
+    background:#fbfcfe;
+    color:#71656A;
+    text-align:center;
+}
+
+.appcorus-calendario-ayuda{
+    display:grid;
+    gap:5px;
+}
+
+.appcorus-calendario-ayuda strong{
+    color:#4B3D42;
+}
+
+.appcorus-dia-cabecera{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin:18px 0 12px;
+}
+
+.appcorus-dia-cabecera h2{
+    margin:0;
+    color:#44353B;
+    font-size:1.05rem;
+}
+
+.appcorus-dia-cabecera p{
+    margin:4px 0 0;
+    color:#807171;
+    font-size:.82rem;
+}
+
+.appcorus-calendario-lista{
+    display:grid;
+    gap:10px;
+}
+
+.appcorus-calendario-evento{
+    display:grid;
+    grid-template-columns:72px 1fr;
+    gap:14px;
+    padding:16px;
+    border:1px solid #e2e8f0;
+    border-radius:16px;
+    background:#fff;
+}
+
+.appcorus-calendario-evento.con-esquema{
+    cursor:pointer;
+}
+
+.appcorus-calendario-evento.con-esquema:hover,
+.appcorus-calendario-evento.con-esquema:focus{
+    border-color:#D8B44A;
+    box-shadow:0 8px 20px rgba(169,0,0,.08);
+    outline:none;
+}
+
+.appcorus-calendario-evento-hora{
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:3px;
+    color:#D70000;
+    font-weight:800;
+    font-size:.9rem;
+}
+
+.appcorus-calendario-evento-contenido h3{
+    margin:3px 0 8px;
+    color:#3C3034;
+    font-size:1rem;
+}
+
+.appcorus-calendario-evento-contenido p{
+    margin:4px 0;
+    color:#756A6D;
+    font-size:.82rem;
+}
+
+.appcorus-calendario-evento-tipo{
+    color:#6C5D62;
+    font-size:.72rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.035em;
+}
+
+.appcorus-calendario-relacion{
+    font-style:italic;
+}
+
+.appcorus-calendario-ir-esquema{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px solid #edf0f4;
+    color:#D70000;
+    font-weight:800;
+    font-size:.82rem;
+}
+
+.appcorus-calendario-adminacciones{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    margin-top:12px;
+}
+
+.appcorus-calendario-adminacciones button{
+    border:1px solid #cbd8e8;
+    border-radius:9px;
+    padding:7px 10px;
+    background:#FFFDF5;
+    color:#D70000;
+    font:inherit;
+    font-size:.74rem;
+    font-weight:700;
+    cursor:pointer;
+}
+
+/* ======================================================
+   APPCORUS V3.7.8 - BIBLIOTECA MUSICAL
+   ====================================================== */
+
+.biblioteca-encabezado{
+    margin-bottom:14px;
+}
+
+.biblioteca-encabezado h2{
+    margin:0;
+    color:#A90000;
+    font-size:1.25rem;
+}
+
+.biblioteca-encabezado p{
+    margin:5px 0 0;
+    color:#766A6A;
+    font-size:.84rem;
+}
+
+.biblioteca-tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:7px;
+    margin-bottom:16px;
+    padding:5px;
+    border-radius:14px;
+    background:#FFF6F6;
+}
+
+.biblioteca-tab{
+    border:0;
+    border-radius:10px;
+    padding:11px 12px;
+    background:transparent;
+    color:#6E6165;
+    font:inherit;
+    font-size:.82rem;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.biblioteca-tab.activo{
+    background:#fff;
+    color:#D70000;
+    box-shadow:0 3px 10px rgba(169,0,0,.09);
+}
+
+.biblioteca-panel[hidden]{display:none !important}
+
+.biblioteca-cantos-intro{
+    margin-bottom:12px;
+}
+
+.biblioteca-cantos-intro h3{
+    margin:0;
+    color:#263b55;
+    font-size:1rem;
+}
+
+.biblioteca-herramientas-cabecera h3{
+    margin:0;
+    color:#263b55;
+    font-size:1rem;
+}
+
+.biblioteca-herramientas-cabecera p{
+    margin:5px 0 14px;
+    color:#766A6A;
+    font-size:.82rem;
+}
+
+.biblioteca-controles{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;
+    margin-bottom:14px;
+}
+
+.biblioteca-controles label{
+    display:grid;
+    gap:6px;
+    color:#6C5D62;
+    font-size:.72rem;
+    font-weight:800;
+}
+
+.biblioteca-controles select{
+    min-height:42px;
+    border:1px solid #d1dbe7;
+    border-radius:10px;
+    padding:0 10px;
+    background:#fff;
+    color:#22364e;
+    font:inherit;
+}
+
+.biblioteca-resultado{
+    padding:18px;
+    border:1px solid #e0e7ef;
+    border-radius:16px;
+    background:#fff;
+}
+
+.biblioteca-resultado-cabecera{
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:16px;
+}
+
+.biblioteca-resultado-cabecera span{
+    color:#7E7175;
+    font-size:.7rem;
+    font-weight:800;
+    text-transform:uppercase;
+}
+
+.biblioteca-resultado-cabecera h3{
+    margin:2px 0 0;
+    color:#A90000;
+    font-size:1.15rem;
+}
+
+.biblioteca-resultado-cabecera small{
+    color:#83767A;
+    text-align:right;
+}
+
+.biblioteca-diagrama{
+    max-width:360px;
+    margin:0 auto;
+}
+
+.biblioteca-diagrama-cuerdas{
+    position:relative;
+    height:230px;
+    display:grid;
+    grid-template-columns:repeat(var(--cuerdas),1fr);
+    border-top:4px solid #55484C;
+    border-bottom:1px solid #bbc6d2;
+    background:repeating-linear-gradient(to bottom, transparent 0, transparent calc(20% - 1px), #bbc6d2 calc(20% - 1px), #bbc6d2 20%);
+}
+
+.biblioteca-cuerda{
+    position:relative;
+    display:flex;
+    justify-content:center;
+}
+
+.biblioteca-cuerda-linea{
+    position:absolute;
+    top:0;
+    bottom:0;
+    width:2px;
+    background:#71656A;
+}
+
+.biblioteca-cuerda-estado{
+    position:absolute;
+    top:-27px;
+    z-index:2;
+    color:#6C5D62;
+    font-weight:900;
+}
+
+.biblioteca-cuerda small{
+    position:absolute;
+    bottom:-24px;
+    color:#766B6B;
+    font-weight:800;
+}
+
+.biblioteca-dedo{
+    position:absolute;
+    z-index:3;
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:#D70000;
+    transform:translateY(-50%);
+}
+
+.biblioteca-trastes{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    margin-top:30px;
+    color:#93878B;
+    font-size:.68rem;
+    text-align:center;
+}
+
+.biblioteca-notas-escala{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    padding:15px 0;
+}
+
+.biblioteca-notas-escala span{
+    min-width:48px;
+    padding:10px 12px;
+    border-radius:999px;
+    background:#FFF6F6;
+    color:#56474D;
+    font-weight:800;
+    text-align:center;
+}
+
+.biblioteca-notas-escala span.tonica{
+    background:#D70000;
+    color:#fff;
+}
+
+.biblioteca-ayuda-teoria,
+.biblioteca-sin-diagrama{
+    margin:12px 0 0;
+    color:#766A6A;
+    font-size:.8rem;
+    text-align:center;
+}
+
+@media (max-width:720px){
+    .appcorus-calendario-adminbar,
+    .appcorus-dia-cabecera{
+        align-items:stretch;
+        flex-direction:column;
+    }
+
+    .appcorus-calendario-adminbar button,
+    .appcorus-dia-cabecera button{
+        width:100%;
+    }
+
+    .appcorus-calendario-v378 .calendar-day{
+        min-height:58px;
+        padding:5px;
+    }
+
+    .appcorus-calendario-mini{
+        width:7px;
+        height:7px;
+        padding:0;
+        border-radius:50%;
+        font-size:0;
+    }
+
+    .appcorus-calendario-eventos{
+        display:flex;
+        gap:3px;
+        flex-wrap:wrap;
+    }
+
+    .appcorus-calendario-mas{
+        font-size:.55rem;
+    }
+
+    .appcorus-calendario-evento{
+        grid-template-columns:58px 1fr;
+        padding:13px;
+    }
+
+    .biblioteca-controles{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .biblioteca-resultado-cabecera{
+        flex-direction:column;
+    }
+
+    .biblioteca-resultado-cabecera small{
+        text-align:left;
+    }
+}
+
+@media (max-width:430px){
+    .biblioteca-tabs{
+        grid-template-columns:1fr;
+    }
+
+    .biblioteca-controles{
+        grid-template-columns:1fr;
+    }
+}
+
+/* V3.7.8 - diagrama SVG de acordes */
+.biblioteca-acorde-svg{width:100%;height:auto;overflow:visible}
+.biblioteca-fret{stroke:#bcc7d3;stroke-width:1.5}
+.biblioteca-fret.cejuela{stroke:#55484C;stroke-width:5}
+.biblioteca-string{stroke:#6E6065;stroke-width:1.5}
+.biblioteca-finger{fill:#D70000}
+.biblioteca-openmute{fill:#695C60;font-size:20px;font-weight:800}
+.biblioteca-string-label{fill:#796C70;font-size:13px;font-weight:800}
+.biblioteca-fret-num{fill:#968A8E;font-size:11px;font-weight:700}
+
+
+
+/* ======================================================
+   APPCORUS V3.7.9 - CANTORAL PRACTICO
+   ====================================================== */
+
+.cantoral-buscador{margin:12px 0 14px}
+
+.cantoral-accesos{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.cantoral-selector{
+    position:relative;
+    display:grid;
+    grid-template-columns:44px 1fr;
+    gap:10px;
+    align-items:center;
+    min-height:92px;
+    padding:14px;
+    border:1px solid #dce5ef;
+    border-radius:16px;
+    background:#fff;
+    box-shadow:0 5px 15px rgba(31,66,110,.05);
+}
+
+.cantoral-selector-icono{
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    border-radius:13px;
+    background:#FFF4F4;
+    font-size:1.25rem;
+}
+
+.cantoral-selector-texto{
+    display:grid;
+    gap:2px;
+    padding-right:4px;
+}
+
+.cantoral-selector-texto strong{
+    color:#493A40;
+    font-size:.9rem;
+}
+
+.cantoral-selector-texto small{
+    color:#877A7E;
+    font-size:.72rem;
+}
+
+.cantoral-selector select{
+    grid-column:1 / -1;
+    width:100%;
+    min-height:44px;
+    border:1px solid #cfdbe8;
+    border-radius:11px;
+    padding:0 12px;
+    background:#fff;
+    color:#4B3C42;
+    font:inherit;
+    font-size:.84rem;
+    font-weight:700;
+}
+
+.cantoral-acciones-indice{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin:12px 0;
+}
+
+.cantoral-btn-secundario,
+.cantoral-btn-limpiar{
+    min-height:42px;
+    border-radius:11px;
+    padding:0 14px;
+    font:inherit;
+    font-size:.8rem;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.cantoral-btn-secundario{
+    border:1px solid #D8B44A;
+    background:#FFFDF5;
+    color:#D70000;
+}
+
+.cantoral-btn-limpiar{
+    border:0;
+    background:transparent;
+    color:#796C70;
+}
+
+.cantoral-resumen{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    align-items:center;
+    min-height:44px;
+    margin:10px 0;
+    padding:10px 12px;
+    border-radius:12px;
+    background:#f4f7fa;
+    color:#73666A;
+    font-size:.78rem;
+}
+
+.cantoral-resumen strong{color:#59464D}
+.cantoral-resumen span{white-space:nowrap}
+
+.cantoral-indice{
+    display:grid;
+    gap:7px;
+}
+
+.cantoral-letra{
+    position:sticky;
+    top:0;
+    z-index:2;
+    margin-top:10px;
+    padding:7px 10px;
+    border-radius:9px;
+    background:#eaf2fb;
+    color:#D70000;
+    font-size:.8rem;
+    font-weight:900;
+}
+
+.cantoral-canto{
+    display:grid;
+    grid-template-columns:62px 1fr auto;
+    gap:10px;
+    align-items:center;
+    width:100%;
+    border:1px solid #e0e7ef;
+    border-radius:13px;
+    padding:11px 12px;
+    background:#fff;
+    color:inherit;
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+}
+
+.cantoral-canto:hover,
+.cantoral-canto:focus-visible{
+    border-color:#D8BFC7;
+    background:#FFFCFD;
+}
+
+.cantoral-codigo{
+    display:inline-flex;
+    justify-content:center;
+    border-radius:8px;
+    padding:5px 7px;
+    background:#FFFDF8;
+    color:#D70000;
+    font-size:.7rem;
+    font-weight:900;
+}
+
+.cantoral-canto-info{
+    display:grid;
+    gap:3px;
+    min-width:0;
+}
+
+.cantoral-canto-info strong{
+    overflow:hidden;
+    color:#48393F;
+    font-size:.86rem;
+    text-overflow:ellipsis;
+}
+
+.cantoral-canto-info small{
+    color:#7a899a;
+    font-size:.7rem;
+}
+
+.cantoral-ver{
+    color:#D70000;
+    font-size:.72rem;
+    font-weight:900;
+    white-space:nowrap;
+}
+
+.cantoral-vacio{
+    display:grid;
+    gap:5px;
+    justify-items:center;
+    padding:28px 16px;
+    color:#807171;
+    text-align:center;
+}
+
+.cantoral-vacio div{font-size:1.8rem}
+.cantoral-vacio strong{color:#604F55}
+.cantoral-vacio span{font-size:.78rem}
+
+.cantoral-visor-cabecera{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    gap:14px;
+    align-items:center;
+    margin-bottom:12px;
+}
+
+.cantoral-visor-cabecera h3{
+    margin:2px 0;
+    color:#A90000;
+    font-size:1rem;
+}
+
+.cantoral-visor-cabecera span,
+.cantoral-visor-cabecera p{
+    margin:0;
+    color:#7E7175;
+    font-size:.72rem;
+}
+
+.cantoral-volver,
+.cantoral-pantalla-completa{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:40px;
+    border-radius:10px;
+    padding:0 12px;
+    font:inherit;
+    font-size:.76rem;
+    font-weight:800;
+    text-decoration:none;
+    cursor:pointer;
+}
+
+.cantoral-volver{
+    border:1px solid #d1dce8;
+    background:#fff;
+    color:#5D4C52;
+}
+
+.cantoral-pantalla-completa{
+    border:0;
+    background:#D70000;
+    color:#fff;
+}
+
+.cantoral-pdf-contenedor{
+    overflow:hidden;
+    border:1px solid #dfe7f0;
+    border-radius:14px;
+    background:#f5f7fa;
+}
+
+.cantoral-pdf{
+    display:block;
+    width:100%;
+    height:68vh;
+    min-height:560px;
+    border:0;
+    background:#fff;
+}
+
+.cantoral-pdf-ayuda{
+    padding:8px 12px;
+    color:#807171;
+    font-size:.7rem;
+    text-align:center;
+}
+
+
+/* ======================================================
+   APPCORUS V3.7.9 - DIAGRAMA DE ESCALAS
+   ====================================================== */
+
+.biblioteca-escala-leyenda{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    flex-wrap:wrap;
+    margin:8px 0 10px;
+    color:#75686D;
+    font-size:.72rem;
+    font-weight:700;
+}
+
+.biblioteca-escala-leyenda span{
+    display:inline-flex;
+    gap:6px;
+    align-items:center;
+}
+
+.biblioteca-escala-leyenda i{
+    display:inline-block;
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:#D70000;
+}
+
+.biblioteca-escala-leyenda i.tonica{background:#d28b13}
+
+.biblioteca-escala-scroll{
+    overflow-x:auto;
+    padding:6px 0 4px;
+    -webkit-overflow-scrolling:touch;
+}
+
+.biblioteca-escala-svg{
+    display:block;
+    min-width:760px;
+    width:100%;
+    height:auto;
+}
+
+.biblioteca-escala-fret{
+    stroke:#c3ccd7;
+    stroke-width:1.2;
+}
+
+.biblioteca-escala-nut{
+    stroke:#54464B;
+    stroke-width:5;
+}
+
+.biblioteca-escala-string{
+    stroke:#64788e;
+    stroke-width:1.6;
+}
+
+.biblioteca-escala-traste-num{
+    fill:#8794a3;
+    font-size:12px;
+    font-weight:700;
+}
+
+.biblioteca-escala-cuerda-label{
+    fill:#615057;
+    font-size:13px;
+    font-weight:900;
+}
+
+.biblioteca-escala-nota{
+    fill:#D70000;
+    stroke:#fff;
+    stroke-width:2;
+}
+
+.biblioteca-escala-nota.tonica{fill:#d28b13}
+
+.biblioteca-escala-nota-texto{
+    fill:#fff;
+    font-size:10px;
+    font-weight:900;
+    pointer-events:none;
+}
+
+.biblioteca-escala-desliza{
+    display:none;
+    margin:7px 0 0;
+    color:#93878B;
+    font-size:.68rem;
+    text-align:center;
+}
+
+@media (max-width:720px){
+    .cantoral-accesos{grid-template-columns:1fr}
+
+    .cantoral-canto{
+        grid-template-columns:54px 1fr;
+    }
+
+    .cantoral-ver{
+        grid-column:2;
+        justify-self:start;
+    }
+
+    .cantoral-visor-cabecera{
+        grid-template-columns:1fr;
+        align-items:stretch;
+    }
+
+    .cantoral-volver,
+    .cantoral-pantalla-completa{
+        width:100%;
+    }
+
+    .cantoral-pdf{
+        min-height:480px;
+        height:65vh;
+    }
+
+    .biblioteca-escala-desliza{display:block}
+}
+
+@media (max-width:430px){
+    .cantoral-resumen{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .cantoral-canto-info small{white-space:normal}
+}
+
+\n\n/* ======================================================\n   APPCORUS V3.7.9.1 - LECTOR MOVIL DEL CANTORAL
+   ====================================================== */
+
+.cantoral-visor-cabecera-movil{
+    position:sticky;
+    top:8px;
+    z-index:8;
+    padding:10px;
+    border:1px solid #dfe7f0;
+    border-radius:14px;
+    background:rgba(255,255,255,.96);
+    box-shadow:0 8px 24px rgba(31,55,82,.09);
+    backdrop-filter:blur(8px);
+}
+
+.cantoral-titulo-canto{
+    min-width:0;
+}
+
+.cantoral-titulo-canto h3{
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.cantoral-pdf-original{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:40px;
+    padding:0 11px;
+    border:1px solid #d5e0eb;
+    border-radius:10px;
+    background:#FFFEFD;
+    color:#6A555D;
+    font-size:.7rem;
+    font-weight:800;
+    text-decoration:none;
+    white-space:nowrap;
+}
+
+.cantoral-lector{
+    display:grid;
+    gap:10px;
+}
+
+.cantoral-render-estado{
+    display:grid;
+    gap:4px;
+    justify-items:center;
+    padding:26px 14px;
+    border:1px solid #e0e7ef;
+    border-radius:14px;
+    background:#f7f9fc;
+    color:#64788e;
+    font-size:.8rem;
+    text-align:center;
+}
+
+.cantoral-render-estado[hidden]{
+    display:none !important;
+}
+
+.cantoral-render-estado strong{
+    color:#604F55;
+}
+
+.cantoral-render-estado span{
+    font-size:.72rem;
+}
+
+.cantoral-paginas{
+    display:grid;
+    gap:14px;
+    width:100%;
+}
+
+.cantoral-pagina{
+    display:grid;
+    justify-items:center;
+    width:100%;
+    overflow:hidden;
+    border:1px solid #dfe6ee;
+    border-radius:14px;
+    background:#fff;
+    box-shadow:0 6px 20px rgba(37,56,78,.06);
+}
+
+.cantoral-canvas{
+    display:block;
+    max-width:100%;
+    height:auto;
+    background:#fff;
+}
+
+.cantoral-continuacion{
+    width:100%;
+    padding:8px 12px;
+    border-bottom:1px solid #e8edf3;
+    background:#FFFEFD;
+    color:#7F7276;
+    font-size:.68rem;
+    font-weight:800;
+    text-align:center;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+}
+
+.cantoral-zoom-ayuda{
+    padding:3px 12px 10px;
+    color:#8794a3;
+    font-size:.68rem;
+    text-align:center;
+}
+
+@media (max-width:720px){
+    .cantoral-visor-cabecera-movil{
+        top:6px;
+        grid-template-columns:1fr auto;
+        gap:8px;
+    }
+
+    .cantoral-visor-cabecera-movil .cantoral-volver{
+        grid-column:1 / -1;
+        width:100%;
+    }
+
+    .cantoral-titulo-canto{
+        padding:2px 3px;
+    }
+
+    .cantoral-titulo-canto h3{
+        white-space:normal;
+    }
+
+    .cantoral-pdf-original{
+        align-self:center;
+    }
+
+    .cantoral-pagina{
+        border-radius:10px;
+    }
+}
+
+@media (max-width:430px){
+    .cantoral-visor-cabecera-movil{
+        grid-template-columns:1fr;
+    }
+
+    .cantoral-pdf-original{
+        width:100%;
+    }
+}
+
+
+/* ======================================================
+   APPCORUS V3.7.9.2 - ACTUALIZACIONES
+   ====================================================== */
+
+.appcorus-actualizacion-wrap{
+    width:min(100%, 420px);
+    margin:0 auto 5px;
+    display:grid;
+    justify-items:center;
+    gap:6px;
+}
+
+.appcorus-btn-buscar-actualizacion{
+    appearance:none;
+    border:0;
+    border-radius:999px;
+    padding:4px 10px;
+    background:rgba(255,255,255,.10);
+    color:rgba(255,255,255,.88);
+    font:inherit;
+    font-size:.68rem;
+    font-weight:650;
+    cursor:pointer;
+    transition:background .18s ease, transform .18s ease, opacity .18s ease;
+}
+
+.appcorus-btn-buscar-actualizacion:hover:not(:disabled),
+.appcorus-btn-buscar-actualizacion:focus-visible{
+    background:rgba(255,255,255,.18);
+}
+
+.appcorus-btn-buscar-actualizacion:active:not(:disabled){
+    transform:translateY(1px);
+}
+
+.appcorus-btn-buscar-actualizacion:disabled{
+    opacity:.65;
+    cursor:default;
+}
+
+.appcorus-aviso-actualizacion{
+    width:100%;
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    padding:8px 10px;
+    border-radius:12px;
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    font-size:.72rem;
+    line-height:1.3;
+}
+
+.appcorus-aviso-actualizacion[hidden]{
+    display:none !important;
+}
+
+.appcorus-aviso-actualizacion-texto{
+    display:grid;
+    gap:1px;
+    text-align:left;
+}
+
+.appcorus-aviso-actualizacion-texto strong{
+    font-size:.74rem;
+}
+
+.appcorus-aviso-actualizacion-texto span{
+    opacity:.86;
+    font-size:.68rem;
+}
+
+.appcorus-aviso-ok{
+    background:rgba(34,197,94,.20);
+}
+
+.appcorus-aviso-error{
+    background:rgba(239,68,68,.22);
+}
+
+.appcorus-aviso-nueva-version{
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.18);
+}
+
+.appcorus-btn-actualizar-ahora{
+    flex:0 0 auto;
+    appearance:none;
+    border:0;
+    border-radius:999px;
+    padding:7px 11px;
+    background:#fff;
+    color:#D70000;
+    font:inherit;
+    font-size:.70rem;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.appcorus-btn-actualizar-ahora:disabled{
+    opacity:.72;
+    cursor:default;
+}
+
+@media (max-width:520px){
+    .appcorus-actualizacion-wrap{
+        width:min(100%, 330px);
+    }
+
+    .appcorus-aviso-actualizacion{
+        gap:8px;
+        padding:7px 8px;
+    }
+
+    .appcorus-btn-actualizar-ahora{
+        padding:6px 9px;
+    }
+}
+\n\n/* ======================================================
+   APPCORUS V3.7.9.6 - CANTORAL ADMINISTRABLE
+   ====================================================== */
+.cantoral-btn-agregar{width:100%;min-height:46px;margin:0 0 12px;border:0;border-radius:13px;background:#D70000;color:#fff;font:inherit;font-weight:800;cursor:pointer}.cantoral-acciones-canto{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.cantoral-acciones-canto button{min-height:42px;border:1px solid #E1D4D7;border-radius:11px;padding:0 13px;background:#fff;color:#5B4850;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}.cantoral-acciones-canto .cantoral-accion-video{border-color:#ffcccc;background:#fff5f5;color:#b42318}.cantoral-hoja-app{padding:24px 20px;border:1px solid #dfe6ee;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(37,56,78,.06)}.cantoral-hoja-app pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92rem;line-height:1.55;color:#1f2d3d}.admin-cantoral{max-width:820px;margin:0 auto}.admin-canto-form{display:grid;gap:15px}.admin-canto-codigo{display:grid;gap:3px;padding:14px 16px;border:1px solid #EADADA;border-radius:14px;background:#FFFDF5}.admin-canto-codigo span,.admin-canto-campo>span{color:#6C5D62;font-size:.78rem;font-weight:800}.admin-canto-codigo strong{color:#D70000;font-size:1.05rem}.admin-canto-codigo small,.admin-canto-campo>small{color:#7a899a;font-size:.72rem}.admin-canto-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.admin-canto-campo{display:grid;gap:7px}.admin-canto-campo b{margin-left:6px;padding:2px 6px;border-radius:999px;background:#FFF0F0;color:#D70000;font-size:.64rem}.admin-canto-campo em{font-style:normal;color:#8E8286;font-size:.68rem}.admin-canto-campo input,.admin-canto-campo select,.admin-canto-campo textarea{width:100%;box-sizing:border-box;border:1px solid #E1D4D7;border-radius:12px;padding:11px 12px;background:#fff;color:#22364e;font:inherit}.admin-canto-campo textarea{resize:vertical;min-height:260px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.45}.admin-canto-campo .campo-error{border-color:#d92d20;background:#fffafa}.admin-canto-error{min-height:16px;color:#b42318;font-size:.72rem}.admin-canto-mensaje{padding:11px 13px;border-radius:11px;font-size:.8rem;font-weight:700}.admin-canto-mensaje.ok{background:#ecfdf3;color:#067647}.admin-canto-mensaje.error{background:#fff1f0;color:#b42318}.admin-canto-acciones{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}.admin-canto-acciones button{min-width:150px}.admin-card#btnAdminCantoral .admin-card-icono{background:#FFF4F4}
+@media(max-width:620px){.admin-canto-grid{grid-template-columns:1fr}.admin-canto-acciones{display:grid;grid-template-columns:1fr}.admin-canto-acciones button{width:100%;min-width:0}.cantoral-acciones-canto{display:grid;grid-template-columns:1fr 1fr}.cantoral-acciones-canto .cantoral-accion-video{grid-column:1/-1}.cantoral-hoja-app{padding:18px 14px}.cantoral-hoja-app pre{font-size:.84rem}}
+
+/* ======================================================
+   APPCORUS V3.7.9.8 - CALENDARIO LITÚRGICO
+   ====================================================== */
+
+.appcorus-ayuda-campo{
+    display:block;
+    margin-top:5px;
+    color:#766A6A;
+    font-size:.72rem;
+    line-height:1.35;
+}
+
+.appcorus-liturgia-leyenda{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 12px;
+    margin:0 0 14px;
+    padding:10px 12px;
+    border:1px solid #e3e9f0;
+    border-radius:13px;
+    background:#fbfcfe;
+}
+
+.appcorus-liturgia-leyenda span{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:#6E6266;
+    font-size:.7rem;
+    font-weight:750;
+}
+
+.appcorus-liturgia-leyenda i{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#807171;
+    box-shadow:0 0 0 1px rgba(0,0,0,.08);
+}
+
+.appcorus-liturgia-leyenda .lit-verde i{background:#2e7d32}
+.appcorus-liturgia-leyenda .lit-morado i{background:#6a3d9a}
+.appcorus-liturgia-leyenda .lit-blanco i{background:#fff8dc;border:1px solid #c6a64b}
+.appcorus-liturgia-leyenda .lit-rojo i{background:#c62828}
+.appcorus-liturgia-leyenda .lit-rosa i{background:#c85b7d}
+.appcorus-liturgia-leyenda .lit-ensayo i{background:#756969}
+
+.appcorus-calendario-mini.lit-verde{
+    background:#e8f5e9;
+    color:#256029;
+    border-left:3px solid #2e7d32;
+}
+
+.appcorus-calendario-mini.lit-morado{
+    background:#f2eafa;
+    color:#60358d;
+    border-left:3px solid #6a3d9a;
+}
+
+.appcorus-calendario-mini.lit-blanco{
+    background:#fffaf0;
+    color:#725f1f;
+    border-left:3px solid #c6a64b;
+}
+
+.appcorus-calendario-mini.lit-rojo{
+    background:#fdecec;
+    color:#982121;
+    border-left:3px solid #c62828;
+}
+
+.appcorus-calendario-mini.lit-rosa{
+    background:#fcebf1;
+    color:#98405f;
+    border-left:3px solid #c85b7d;
+}
+
+.appcorus-calendario-mini.lit-ensayo{
+    background:#eef2f5;
+    color:#665A5E;
+    border-left:3px solid #756969;
+}
+
+.appcorus-calendario-mini.lit-neutro{
+    background:#FFF4F4;
+    color:#D70000;
+    border-left:3px solid #D8B44A;
+}
+
+.appcorus-calendario-evento.lit-verde{border-left:5px solid #2e7d32}
+.appcorus-calendario-evento.lit-morado{border-left:5px solid #6a3d9a}
+.appcorus-calendario-evento.lit-blanco{border-left:5px solid #c6a64b}
+.appcorus-calendario-evento.lit-rojo{border-left:5px solid #c62828}
+.appcorus-calendario-evento.lit-rosa{border-left:5px solid #c85b7d}
+.appcorus-calendario-evento.lit-ensayo{border-left:5px solid #756969}
+.appcorus-calendario-evento.lit-neutro{border-left:5px solid #D8B44A}
+
+.appcorus-liturgia-chip{
+    display:inline-flex;
+    align-items:center;
+    width:max-content;
+    max-width:100%;
+    margin:0 0 6px;
+    padding:4px 8px;
+    border-radius:999px;
+    font-size:.68rem;
+    font-weight:800;
+}
+
+.appcorus-liturgia-chip.lit-verde{background:#e8f5e9;color:#256029}
+.appcorus-liturgia-chip.lit-morado{background:#f2eafa;color:#60358d}
+.appcorus-liturgia-chip.lit-blanco{background:#fff8dc;color:#725f1f;border:1px solid #dfca83}
+.appcorus-liturgia-chip.lit-rojo{background:#fdecec;color:#982121}
+.appcorus-liturgia-chip.lit-rosa{background:#fcebf1;color:#98405f}
+.appcorus-liturgia-chip.lit-neutro{background:#FFF4F4;color:#D70000}
+
+.appcorus-coro-asignado{
+    font-weight:750;
+    color:#65535A !important;
+}
+
+@media (max-width:720px){
+    .appcorus-liturgia-leyenda{
+        gap:7px 10px;
+        padding:9px 10px;
+    }
+
+    .appcorus-calendario-mini.lit-verde,
+    .appcorus-calendario-mini.lit-morado,
+    .appcorus-calendario-mini.lit-blanco,
+    .appcorus-calendario-mini.lit-rojo,
+    .appcorus-calendario-mini.lit-rosa,
+    .appcorus-calendario-mini.lit-ensayo,
+    .appcorus-calendario-mini.lit-neutro{
+        border-left:0;
+    }
+}
+
+
+/* ======================================================
+   V3.7.9.9 - CANTOS DEL ESQUEMA ABREN EL CANTORAL
+   ====================================================== */
+button.linea-canto.appcorus-esquema-canto-abrir {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    border-left: 0;
+    border-right: 0;
+    border-top: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+button.linea-canto.appcorus-esquema-canto-abrir:hover,
+button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
+    background: rgba(101, 13, 43, .06);
+}
+
+.appcorus-esquema-canto-accion {
+    margin-left: auto;
+    padding-left: 12px;
+    white-space: nowrap;
+    font-size: .78rem;
+    font-weight: 700;
+    color: #D70000;
+}
+
+@media (max-width: 640px) {
+    .appcorus-esquema-canto-accion {
+        display: block;
+        margin-left: 0;
+        padding-left: 0;
+        margin-top: 5px;
+    }
+}
+
+
+/* =====================================================
+   APPCORUS V3.8.0.0 - SESIÓN UNIFICADA
+   ===================================================== */
+.appcorus-v38-login-overlay{position:fixed;inset:0;z-index:999999;background:linear-gradient(160deg,#FFFDF8,#FFFDF5);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:'Poppins',sans-serif}.appcorus-v38-login-card{width:min(450px,100%);background:#fff;border-radius:26px;padding:26px 24px;box-shadow:0 24px 70px rgba(169,0,0,.18)}.appcorus-v38-login-brand{text-align:center;margin-bottom:20px}.appcorus-v38-login-brand img{width:86px;height:86px;object-fit:contain}.appcorus-v38-login-brand h1{margin:2px 0 4px;color:#D70000;font-size:1.7rem}.appcorus-v38-login-brand p{margin:0;color:#756969;font-size:.9rem;line-height:1.45}.appcorus-v38-tabs{display:grid;grid-template-columns:1fr 1fr;background:#FFF6F6;border-radius:14px;padding:4px;margin:18px 0}.appcorus-v38-tabs button{border:0;background:transparent;border-radius:11px;padding:10px;font:inherit;font-weight:700;color:#756969}.appcorus-v38-tabs button.activo{background:#fff;color:#D70000;box-shadow:0 3px 12px rgba(30,70,110,.1)}.appcorus-v38-tabpanel label,.appcorus-v38-legacy label,.appcorus-v38-user-form label{display:block;font-weight:700;color:#37474f;margin:12px 0}.appcorus-v38-tabpanel label>span,.appcorus-v38-user-form label>span{font-size:.68rem;color:#c62828;margin-left:5px}.appcorus-v38-tabpanel input,.appcorus-v38-legacy input,.appcorus-v38-legacy select,.appcorus-v38-user-form input,.appcorus-v38-user-form select,.appcorus-v38-session-coro select{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #E4CFCF;border-radius:13px;padding:0 13px;font:inherit;background:#fff;margin-top:6px}.appcorus-v38-recordar{display:flex!important;align-items:center;gap:8px;font-size:.84rem!important;font-weight:600!important}.appcorus-v38-recordar input{width:auto!important;min-height:0!important;margin:0!important}.appcorus-v38-primary,.appcorus-v38-legacy button{width:100%;min-height:50px;border:0;border-radius:14px;background:#A90000;color:#fff;font:inherit;font-weight:800;cursor:pointer}.appcorus-v38-login-error{background:#ffebee;color:#b71c1c;padding:11px 13px;border-radius:12px;font-size:.86rem;margin:10px 0}.appcorus-v38-google-info{padding:14px;border-radius:13px;background:#FFFDF8;color:#5E5050;display:flex;flex-direction:column;gap:4px;font-size:.84rem}.appcorus-v38-google-button{display:flex;justify-content:center;min-height:46px;margin:18px 0}.appcorus-v38-legacy{margin-top:18px;border-top:1px solid #EADADA;padding-top:15px;color:#756969}.appcorus-v38-legacy summary{cursor:pointer;font-weight:700}.appcorus-v38-legacy p{font-size:.8rem}.appcorus-v38-sesion-btn{margin-top:10px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;padding:6px 13px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}.appcorus-v38-session-overlay{position:fixed;inset:0;z-index:1000000;background:rgba(169,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}.appcorus-v38-session-card{position:relative;width:min(430px,100%);background:#fff;border-radius:24px;padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.22)}.appcorus-v38-session-close{position:absolute;right:14px;top:10px;border:0;background:transparent;font-size:1.7rem;color:#756969}.appcorus-v38-session-user{display:flex;align-items:center;gap:12px;padding-right:35px}.appcorus-v38-session-user>span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#FFF0F0;font-size:1.4rem}.appcorus-v38-session-user div{display:flex;flex-direction:column}.appcorus-v38-session-user small{color:#756969}.appcorus-v38-session-coro,.appcorus-v38-session-coro-fijo{display:block;margin:18px 0}.appcorus-v38-session-coro-fijo{background:#FFFDF8;border-radius:13px;padding:12px;display:flex;flex-direction:column}.appcorus-v38-session-coro-fijo span{font-size:.72rem;color:#807171}.appcorus-v38-migration-note{background:#fff8e1;color:#795548;border-radius:12px;padding:11px;font-size:.8rem;margin:12px 0}.appcorus-v38-logout{width:100%;min-height:46px;border:1px solid #ffcdd2;border-radius:13px;background:#fff;color:#c62828;font:inherit;font-weight:700}.appcorus-v38-user-grid{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:22px;align-items:start}.appcorus-v38-user-form{background:#fff;border:1px solid #EADADA;border-radius:18px;padding:18px}.appcorus-v38-user-scope{padding:11px;border-radius:12px;background:#FFFDF8;color:#706064;font-size:.84rem;margin:12px 0}.appcorus-v38-user-list{display:grid;gap:9px}.appcorus-v38-user-card{background:#fff;border:1px solid #EADADA;border-radius:15px;padding:12px;display:flex;gap:10px;align-items:center}.appcorus-v38-user-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#FFF0F0;color:#A90000;font-weight:800}.appcorus-v38-user-card>div:last-child{display:flex;flex-direction:column;min-width:0}.appcorus-v38-user-card span,.appcorus-v38-user-card small{color:#756969;font-size:.76rem}.appcorus-v38-user-empty{padding:20px;border:1px dashed #E4CFCF;border-radius:15px;color:#807171;text-align:center}@media(max-width:720px){.appcorus-v38-user-grid{grid-template-columns:1fr}.appcorus-v38-login-card{padding:22px 18px}.appcorus-v38-session-overlay{padding:0;align-items:flex-end}.appcorus-v38-session-card{border-radius:24px 24px 0 0}}
+
+
+/* ======================================================
+   APPCORUS V3.8.0.0 - MIEMBROS Y ACCESO DEL CORO
+   ====================================================== */
+.appcorus-v38-miembros-selector{max-width:420px;margin:0 0 16px}.appcorus-v38-miembros-selector label{display:flex;flex-direction:column;gap:6px;font-weight:700;color:#5E5050}.appcorus-v38-miembros-selector select{min-height:46px;border:1px solid #E4CFCF;border-radius:12px;padding:0 12px;background:#fff;font:inherit}.appcorus-v38-access-card{background:linear-gradient(135deg,#FFFDF5,#FFF4F4);border:1px solid #EADADA;border-radius:18px;padding:18px;margin:0 0 20px}.appcorus-v38-access-info{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}.appcorus-v38-access-info>div:first-child{display:flex;flex-direction:column;gap:3px}.appcorus-v38-access-info span{font-size:.72rem;color:#807171;text-transform:uppercase;letter-spacing:.03em}.appcorus-v38-access-info strong{color:#A90000;font-size:1.05rem}.appcorus-v38-access-info small{color:#756969}.appcorus-v38-access-key{min-width:160px;background:#fff;border:1px solid #EADADA;border-radius:14px;padding:11px 13px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}.appcorus-v38-access-key span{grid-column:1/-1}.appcorus-v38-access-key strong{font-size:1.2rem;letter-spacing:.12em}.appcorus-v38-access-key button{border:0;background:transparent;color:#A90000;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}.appcorus-v38-key-form{display:flex;gap:10px;align-items:end;margin-top:14px;padding-top:14px;border-top:1px solid #EADADA}.appcorus-v38-key-form label{flex:1;display:flex;flex-direction:column;gap:5px;font-weight:700;color:#5E5050}.appcorus-v38-key-form input{min-height:44px;border:1px solid #E4CFCF;border-radius:11px;padding:0 12px;font:inherit}.appcorus-v38-key-form button{min-height:44px;border:0;border-radius:11px;background:#A90000;color:#fff;padding:0 16px;font:inherit;font-weight:700}.appcorus-v38-member-grid{display:grid;grid-template-columns:minmax(270px,360px) 1fr;gap:22px;align-items:start}.appcorus-v38-member-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.appcorus-v38-member-title h3{margin:0 0 12px}.appcorus-v38-member-title span{font-size:.76rem;color:#756969}.appcorus-v38-user-card.inactivo{opacity:.62}.appcorus-v38-member-data{flex:1!important}.appcorus-v38-member-state{margin-left:auto;border:1px solid #E4CFCF;border-radius:10px;background:#fff;color:#5E5050;padding:7px 10px;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}.appcorus-v38-user-card.inactivo .appcorus-v38-member-state{color:#A90000;border-color:#D8B44A}.appcorus-v38-user-form label small{font-weight:500;color:#807171}.appcorus-v38-user-form datalist{display:none}@media(max-width:720px){.appcorus-v38-member-grid{grid-template-columns:1fr}.appcorus-v38-access-info{grid-template-columns:1fr}.appcorus-v38-access-key{min-width:0}.appcorus-v38-key-form{flex-direction:column;align-items:stretch}.appcorus-v38-user-card{align-items:flex-start}.appcorus-v38-member-state{margin-left:0;align-self:center}}
+
+
+/* AppCorus V3.8.0.1 - estructura de coros y coordinadores */
+.appcorus-v3801-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}.appcorus-v3801-listado{margin-top:22px}.appcorus-v3801-coro-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.appcorus-v3801-coro-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid rgba(0,0,0,.1);border-radius:16px;background:var(--card-bg,#fff)}.appcorus-v3801-coro-card>div{display:flex;flex-direction:column;gap:3px}.appcorus-v3801-coro-card span,.appcorus-v3801-coro-card small{font-size:.8rem;opacity:.7}.appcorus-v3801-coro-card.inactivo{opacity:.55}.appcorus-v3801-estructura .appcorus-v38-user-form{align-self:start}@media(max-width:760px){.appcorus-v3801-grid{grid-template-columns:1fr}.appcorus-v3801-coro-list{grid-template-columns:1fr}}
+
+
+/* ======================================================
+   APPCORUS V3.8.0.2 - iPHONE / iPAD
+   ====================================================== */
+.appcorus-ios-login-info{
+    margin:14px 0;
+    padding:14px 15px;
+    border:1px solid #d8e6f7;
+    border-radius:16px;
+    background:#FFFDF5;
+    display:grid;
+    gap:6px;
+    color:#55424A;
+}
+.appcorus-ios-login-info strong{font-size:.95rem;color:#A90000}
+.appcorus-ios-login-info span{font-size:.86rem;line-height:1.45}
+.appcorus-ios-login-info button{
+    justify-self:start;
+    border:0;
+    background:transparent;
+    color:#D70000;
+    font-weight:700;
+    padding:5px 0;
+    cursor:pointer;
+}
+.appcorus-ios-modal{
+    position:fixed;
+    inset:0;
+    z-index:100000;
+    background:rgba(169,0,0,.58);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    padding:max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+}
+.appcorus-ios-card{
+    position:relative;
+    width:min(100%,520px);
+    max-height:88vh;
+    overflow:auto;
+    border-radius:24px;
+    background:#fff;
+    padding:24px 20px 20px;
+    box-shadow:0 24px 70px rgba(0,0,0,.28);
+}
+.appcorus-ios-cerrar{
+    position:absolute;
+    right:14px;
+    top:12px;
+    border:0;
+    background:#FFF6F6;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    font-size:24px;
+    cursor:pointer;
+}
+.appcorus-ios-icono{font-size:38px;margin-bottom:6px}
+.appcorus-ios-card h2{margin:0 42px 14px 0;font-size:1.35rem;color:#A90000}
+.appcorus-ios-card ol{margin:0 0 16px;padding-left:22px;display:grid;gap:11px;color:#5B4850;line-height:1.45}
+.appcorus-ios-nota{margin:14px 0;padding:12px 14px;border-radius:14px;background:#fff8e6;color:#694d13;font-size:.9rem;line-height:1.45}
+.appcorus-ios-entendido{width:100%}
+@media (min-width:700px){.appcorus-ios-modal{align-items:center}}
+
+.appcorus-ios-install-top{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:#FFF4F4;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#A90000;font-size:.86rem}.appcorus-ios-install-top button{border:0;border-radius:999px;background:#D70000;color:#fff;padding:8px 12px;font-weight:700;white-space:nowrap;cursor:pointer}
+
+/* ======================================================
+   APPCORUS V3.8.0.4 - RETORNO iPHONE / EDICIÓN COROS / COORDINADORES
+   ====================================================== */
+.appcorus-v3803-card-actions{
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.appcorus-v3803-card-actions small{margin-right:.2rem}
+.admin-btn-secundario{
+  border:1px solid rgba(169,0,0,.24);
+  background:#fff;
+  color:#D70000;
+  border-radius:12px;
+  padding:.72rem 1rem;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:.65rem;
+}
+.admin-btn-secundario:hover{background:#FFFDF5}
+@media (max-width:700px){
+  .appcorus-v3803-card-actions{width:100%;justify-content:flex-start;margin-top:.45rem}
+}
+
+/* =========================================================
+   APPCORUS V3.8.1.8 · USUARIOS Y PERMISOS
+   ========================================================= */
+.v3818-users-screen,.v3818-coros-screen{max-width:1180px;margin:0 auto}.v3818-users-head{align-items:flex-end}.v3818-coro-link{white-space:nowrap}.v3818-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.v3818-summary>div{background:#fff;border:1px solid #EADADA;border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:3px}.v3818-summary span{font-size:.78rem;color:#6f8190}.v3818-summary strong{font-size:1.45rem;color:#A90000}.v3818-toolbar{display:grid;grid-template-columns:minmax(250px,1.6fr) minmax(170px,.8fr) minmax(130px,.65fr) auto;gap:10px;align-items:center;margin:0 0 20px}.v3818-search-wrap{position:relative}.v3818-search-wrap>span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#807171;font-size:1.2rem;pointer-events:none}.v3818-search-wrap input,.v3818-toolbar select{width:100%;min-height:46px;border:1px solid #E4CFCF;border-radius:13px;background:#fff;padding:0 13px;font:inherit;color:#263238}.v3818-search-wrap input{padding-left:40px}.v3818-new-user{min-height:46px;white-space:nowrap}.v3818-user-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:18px;align-items:start}.v3818-user-list{display:grid;gap:10px}.v3818-user-row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid #EADADA;border-radius:16px;padding:13px 14px}.v3818-user-row.is-inactive{opacity:.58}.v3818-user-avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#FFF0F0;color:#A90000;font-weight:900}.v3818-user-info{min-width:0;display:flex;flex-direction:column;gap:3px}.v3818-user-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.v3818-user-info strong{color:#44373B}.v3818-user-info span,.v3818-user-info small{font-size:.8rem;color:#6c7d8a;overflow-wrap:anywhere}.v3818-user-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.v3818-user-actions button,.v3818-coro-card button{border:1px solid #E4CFCF;border-radius:10px;background:#fff;padding:8px 10px;font:inherit;font-size:.76rem;font-weight:700;color:#5E5050;cursor:pointer}.v3818-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;font-size:.65rem!important;font-weight:800;line-height:1}.v3818-badge-ok{background:#e8f5e9;color:#2e7d32}.v3818-badge-off{background:#eceff1;color:#756969}.v3818-badge-money{background:#fff3e0;color:#a35b00}.v3818-editor{position:sticky;top:12px;background:#fff;border:1px solid #EADADA;border-radius:18px;padding:17px;box-shadow:0 12px 35px rgba(25,61,91,.08)}.v3818-editor[hidden]{display:none}.v3818-editor-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.v3818-editor-head h3{margin:2px 0 4px;color:#A90000}.v3818-editor-head p{margin:0;color:#6c7d8a;font-size:.8rem;line-height:1.45}.v3818-eyebrow{font-size:.66rem;font-weight:900;letter-spacing:.08em;color:#756969}.v3818-flat-form{border:0;padding:0;margin-top:8px}.v3818-flat-form label small{display:block;margin-top:4px;line-height:1.35}.v3818-permission-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:14px;background:#FFFDF5;border:1px solid #EADADA;border-radius:14px;padding:12px!important}.v3818-permission-toggle>div{display:flex;flex-direction:column;gap:2px}.v3818-permission-toggle input{width:22px!important;height:22px;min-height:0!important;flex:0 0 auto;margin:0!important}.v3818-form-note{margin:12px 0;background:#fff8e1;color:#715c18;border-radius:12px;padding:10px 12px;font-size:.78rem;line-height:1.4}.v3818-coro-form{max-width:520px;margin:18px 0}.v3818-coro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:11px}.v3818-coro-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:center;background:#fff;border:1px solid #EADADA;border-radius:16px;padding:14px}.v3818-coro-card.is-inactive{opacity:.58}.v3818-coro-icon{width:42px;height:42px;border-radius:12px;background:#FFF4F4;display:grid;place-items:center}.v3818-coro-card>div:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0}.v3818-coro-card span,.v3818-coro-card small{font-size:.78rem;color:#6c7d8a}
+@media(max-width:900px){.v3818-toolbar{grid-template-columns:1fr 1fr}.v3818-search-wrap{grid-column:1/-1}.v3818-new-user{width:100%}.v3818-user-layout{grid-template-columns:1fr}.v3818-editor{position:static}}
+@media(max-width:620px){.v3818-summary{grid-template-columns:repeat(3,1fr);gap:7px}.v3818-summary>div{padding:11px 9px}.v3818-summary span{font-size:.66rem}.v3818-summary strong{font-size:1.22rem}.v3818-toolbar{grid-template-columns:1fr}.v3818-search-wrap{grid-column:auto}.v3818-user-row{grid-template-columns:42px minmax(0,1fr);padding:12px}.v3818-user-avatar{width:40px;height:40px}.v3818-user-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.v3818-user-actions button{min-height:40px}.v3818-coro-card{grid-template-columns:40px minmax(0,1fr);}.v3818-coro-card button{grid-column:1/-1;width:100%}.v3818-users-head{align-items:flex-start}.v3818-coro-link{width:100%}}
+
+
+/* =====================================================
+   APPCORUS V3.8.2.0 · ACCESO SIMPLE / TESORERO
+   ===================================================== */
+.v3819-access-info,.v3819-permission-explain,.v3819-fixed-coro,.v3819-empty-treasurer{display:flex;align-items:flex-start;gap:12px;border:1px solid #EADADA;border-radius:16px;background:#fff;padding:14px 16px;margin:12px 0}.v3819-access-info{background:#f4fbf7;border-color:#bfe3ca}.v3819-access-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#16803c;color:#fff;font-weight:900}.v3819-access-info strong,.v3819-permission-explain strong,.v3819-empty-treasurer strong{display:block;color:#33292A}.v3819-access-info small,.v3819-permission-explain small,.v3819-empty-treasurer small,.v3819-fixed-coro small{display:block;margin-top:3px;color:#756969;line-height:1.4}.v3819-treasurer-card,.v3819-treasurer-form{margin-top:16px;border:1px solid #EADADA;border-radius:18px;background:#fff;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.05)}.v3819-treasurer-title{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.v3819-treasurer-title h3{margin:3px 0 4px;color:#33292A}.v3819-treasurer-title p{margin:0;color:#756969}.v3819-current-treasurer{margin-top:14px}.v3819-treasurer-person{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border:1px solid #EFE4E6;border-radius:15px;background:#FFFCFD}.v3819-treasurer-avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#FFF0F0;color:#D70000;font-weight:900;font-size:1.05rem}.v3819-treasurer-data{min-width:0}.v3819-treasurer-data strong,.v3819-treasurer-data span,.v3819-treasurer-data small{display:block}.v3819-treasurer-data span{color:#5E5054;overflow-wrap:anywhere}.v3819-treasurer-data small{margin-top:3px;color:#756969}.v3819-treasurer-actions{display:flex;gap:8px;flex-wrap:wrap}.v3819-treasurer-actions button{border:1px solid #E1D4D7;border-radius:10px;background:#fff;padding:9px 11px;font:inherit;font-weight:750;cursor:pointer}.v3819-treasurer-actions .danger{border-color:#efb3ad;color:#a5281d}.v3819-permission-explain{background:#FFFDF5}.v3819-permission-explain>span{font-size:1.4rem}.v3819-fixed-coro{display:block}.v3819-fixed-coro>span{display:block;color:#756969;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.v3819-fixed-coro>strong{display:block;margin-top:3px;font-size:1rem;color:#33292A}
+@media(max-width:640px){.v3819-treasurer-card,.v3819-treasurer-form{padding:14px;border-radius:15px}.v3819-treasurer-title{display:grid}.v3819-treasurer-title .admin-btn-guardar{width:100%}.v3819-treasurer-person{grid-template-columns:44px minmax(0,1fr)}.v3819-treasurer-avatar{width:44px;height:44px}.v3819-treasurer-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.v3819-treasurer-actions button{width:100%}}
+
+
+/* ======================================================
+   APPCORUS V3.8.2.2 - LOGIN SIMPLE / ARRANQUE ROBUSTO
+   Completa estilos de las clases v3819 usadas por app.js.
+   ====================================================== */
+.appcorus-v3819-login-card{width:min(500px,100%);padding:30px 28px}
+.appcorus-v3819-login-panel{display:grid;gap:14px}
+.appcorus-v3819-step-head{display:grid;grid-template-columns:34px minmax(0,1fr);gap:11px;align-items:start;margin-top:4px}
+.appcorus-v3819-step-head>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#FFF4F4;color:#D70000;font-weight:900;font-size:.88rem;line-height:1}
+.appcorus-v3819-step-head>div{min-width:0}
+.appcorus-v3819-step-head strong{display:block;color:#382E31;font-size:.98rem;line-height:1.25}
+.appcorus-v3819-step-head small{display:block;margin-top:3px;color:#6b7b8c;font-size:.78rem;line-height:1.35;font-weight:500}
+.appcorus-v38-tabpanel .appcorus-v3819-field{display:grid;margin:0 0 3px 45px;font-weight:700;color:#37474f}
+.appcorus-v38-tabpanel .appcorus-v3819-field>span{display:block;margin:0 0 6px;color:#5E5050;font-size:.76rem;font-weight:800}
+.appcorus-v38-tabpanel .appcorus-v3819-field select,
+.appcorus-v38-tabpanel .appcorus-v3819-field input{width:100%;box-sizing:border-box;min-height:50px;border:1px solid #E2D5D8;border-radius:14px;padding:0 14px;font:inherit;background:#fff;color:#43363A;margin:0;outline:none}
+.appcorus-v38-tabpanel .appcorus-v3819-field select:focus,
+.appcorus-v38-tabpanel .appcorus-v3819-field input:focus{border-color:#D70000;box-shadow:0 0 0 3px rgba(169,0,0,.11)}
+.appcorus-v3819-main-action{margin-top:2px}
+.appcorus-v3819-simple-note{display:grid;gap:4px;padding:13px 14px;border-radius:14px;background:#f5f9fe;border:1px solid #dce8f5;color:#695C60;font-size:.82rem;line-height:1.4}
+.appcorus-v3819-simple-note strong{color:#44353B}
+.appcorus-v3819-google-help{margin-left:45px;color:#6b7b8c;font-size:.78rem;line-height:1.4}
+.appcorus-v3819-google-disabled{width:100%;min-height:48px;border:0;border-radius:13px;background:#EADADA;color:#7D7074;font:inherit;font-weight:800}
+@media(max-width:560px){
+  .appcorus-v3819-login-card{padding:24px 18px;border-radius:22px}
+  .appcorus-v3819-step-head{grid-template-columns:31px minmax(0,1fr);gap:9px}
+  .appcorus-v3819-step-head>span{width:28px;height:28px}
+  .appcorus-v38-tabpanel .appcorus-v3819-field,.appcorus-v3819-google-help{margin-left:40px}
+}
+.appcorus-v3819-login-panel[hidden]{display:none!important}
+
+
+/* AppCorus V3.8.2.4 - estado visible del backend en login */
+.appcorus-v3823-estado {
+    margin: -8px 0 18px 60px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    font-weight: 650;
+}
+.appcorus-v3823-estado-info { color: #6E6266; }
+.appcorus-v3823-estado-ok { color: #1f7a4d; }
+.appcorus-v3823-estado-warn { color: #9a6700; }
+@media (max-width: 620px) {
+    .appcorus-v3823-estado { margin-left: 0; }
+}

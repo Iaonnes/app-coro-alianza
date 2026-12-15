@@ -1,0 +1,449 @@
+/* =========================================================
+   APPCORUS V3.8.6.9 · ENCABEZADO INSTITUCIONAL PREMIUM
+   Conserva identidad roja y hace visibles blanco aperlado
+   y dorado con capas ligeras, fluidas y sin ornamento excesivo.
+   Solo presentación del encabezado; no cambia lógica.
+   ========================================================= */
+
+:root{
+  --appcorus-header-red:#D70000;
+  --appcorus-header-red-deep:#970000;
+  --appcorus-header-pearl:#FFFDF8;
+  --appcorus-header-pearl-soft:#F8F3EA;
+  --appcorus-header-gold:#D8B44A;
+  --appcorus-header-gold-light:#F0D77C;
+  --ac-header-h:176px;
+}
+
+.app-header,
+header.app-header{
+  position:sticky !important;
+  top:0 !important;
+  z-index:var(--appcorus-header-sticky-z,80) !important;
+  min-height:var(--ac-header-h) !important;
+  height:auto !important;
+  padding:50px 30px 18px !important;
+  border:0 !important;
+  border-bottom:3px solid var(--appcorus-header-gold) !important;
+  border-radius:0 0 30px 30px !important;
+  isolation:isolate !important;
+  overflow:hidden !important;
+  background:
+    radial-gradient(ellipse at 18% 92%,rgba(255,253,248,.20) 0,rgba(255,253,248,.08) 16rem,rgba(255,253,248,0) 30rem),
+    radial-gradient(ellipse at 82% 8%,rgba(255,253,248,.25) 0,rgba(255,253,248,0) 27rem),
+    radial-gradient(ellipse at 62% 112%,rgba(216,180,74,.16) 0,rgba(216,180,74,0) 24rem),
+    linear-gradient(116deg,#970000 0%,#B90000 29%,#D70000 61%,#B50000 100%) !important;
+  box-shadow:0 15px 38px rgba(126,0,0,.19) !important;
+}
+
+/* Velo aperlado: aporta profundidad sin cubrir el rojo de marca. */
+.app-header::before,
+header.app-header::before{
+  content:"" !important;
+  position:absolute !important;
+  z-index:0 !important;
+  pointer-events:none !important;
+  top:-178px !important;
+  right:-112px !important;
+  left:auto !important;
+  width:min(520px,46vw) !important;
+  height:310px !important;
+  border:1px solid rgba(255,253,248,.28) !important;
+  border-left-color:rgba(240,215,124,.68) !important;
+  border-radius:0 0 0 74% !important;
+  transform:rotate(-7deg) skewX(-8deg) !important;
+  background:linear-gradient(142deg,rgba(255,253,248,.16),rgba(255,253,248,.055) 54%,rgba(255,253,248,0) 78%) !important;
+  box-shadow:inset 0 -1px 0 rgba(216,180,74,.22) !important;
+}
+
+/* Filete de oro y perla en la base del encabezado. */
+.app-header::after,
+header.app-header::after{
+  content:"" !important;
+  position:absolute !important;
+  z-index:1 !important;
+  pointer-events:none !important;
+  left:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  top:auto !important;
+  width:100% !important;
+  height:8px !important;
+  border:0 !important;
+  opacity:1 !important;
+  background:linear-gradient(90deg,
+    #C79C31 0%,
+    #F8E9B4 17%,
+    #FFFDF8 24%,
+    #D8B44A 43%,
+    #FFFDF8 63%,
+    #F8F3EA 76%,
+    #E5C96F 86%,
+    #C79C31 100%) !important;
+  clip-path:polygon(0 42%,13% 42%,25% 0,38% 42%,55% 42%,68% 0,81% 42%,100% 42%,100% 100%,0 100%) !important;
+}
+
+.header-orbe{
+  position:absolute !important;
+  display:block !important;
+  z-index:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  pointer-events:none !important;
+  opacity:1 !important;
+  border-radius:50% !important;
+}
+.header-orbe-1{
+  width:250px !important;
+  height:250px !important;
+  top:-205px !important;
+  left:37% !important;
+  border:1px solid rgba(255,253,248,.18) !important;
+  background:radial-gradient(circle,rgba(255,253,248,.15),rgba(255,253,248,0) 70%) !important;
+}
+.header-orbe-2{
+  width:340px !important;
+  height:210px !important;
+  right:-105px !important;
+  bottom:-155px !important;
+  border:1px solid rgba(216,180,74,.28) !important;
+  background:radial-gradient(ellipse,rgba(255,253,248,.15),rgba(216,180,74,.12) 42%,rgba(216,180,74,0) 72%) !important;
+}
+
+.header-contenido{
+  position:relative !important;
+  z-index:2 !important;
+  width:min(1120px,100%) !important;
+  max-width:1120px !important;
+  min-height:102px !important;
+  margin:0 auto !important;
+  display:grid !important;
+  grid-template-columns:104px minmax(0,1fr) auto !important;
+  grid-template-areas:
+    "logo identity version"
+    "logo identity update" !important;
+  align-items:center !important;
+  justify-items:stretch !important;
+  column-gap:22px !important;
+  row-gap:7px !important;
+  text-align:left !important;
+}
+
+.header-logo-box{
+  grid-area:logo !important;
+  width:100px !important;
+  height:100px !important;
+  margin:0 !important;
+  padding:8px !important;
+  display:grid !important;
+  place-items:center !important;
+  align-self:center !important;
+  border:2px solid rgba(216,180,74,.92) !important;
+  border-radius:27px !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#FFFDF8 52%,#F7F0E2 100%) !important;
+  box-shadow:
+    0 13px 30px rgba(70,0,0,.22),
+    inset 0 0 0 3px rgba(255,255,255,.78),
+    inset 0 -3px 9px rgba(171,130,48,.09) !important;
+  transform:none !important;
+}
+
+.header-logo-box .logo,
+.app-header .logo,
+header.app-header .logo{
+  width:100% !important;
+  height:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:19px !important;
+  object-fit:contain !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  transform:none !important;
+}
+
+.header-identidad{
+  grid-area:identity !important;
+  position:relative !important;
+  min-width:0 !important;
+  align-self:center !important;
+  padding:17px 0 0 !important;
+  text-align:left !important;
+}
+
+.header-identidad::before{
+  content:"APPCORUS" !important;
+  position:absolute !important;
+  top:-1px !important;
+  left:0 !important;
+  color:var(--appcorus-header-gold-light) !important;
+  font-size:.69rem !important;
+  line-height:1 !important;
+  font-weight:900 !important;
+  letter-spacing:.19em !important;
+  text-shadow:0 1px 5px rgba(70,0,0,.16) !important;
+}
+
+.header-titulo-linea{
+  display:block !important;
+  min-width:0 !important;
+  text-align:left !important;
+}
+
+.header-titulo-linea h1,
+.app-header .header-identidad h1,
+header.app-header .header-identidad h1{
+  max-width:760px !important;
+  margin:0 !important;
+  color:#FFFFFF !important;
+  font-size:clamp(1.55rem,2.65vw,2.22rem) !important;
+  font-weight:850 !important;
+  line-height:1.08 !important;
+  letter-spacing:-.035em !important;
+  text-shadow:0 2px 8px rgba(69,0,0,.16) !important;
+  text-wrap:balance !important;
+  overflow-wrap:normal !important;
+}
+
+.header-lema{
+  max-width:670px !important;
+  margin:8px 0 0 !important;
+  color:rgba(255,253,248,.91) !important;
+  font-size:.91rem !important;
+  font-weight:500 !important;
+  line-height:1.36 !important;
+  letter-spacing:.005em !important;
+}
+
+/* Línea breve de oro bajo la identidad, sin decorar en exceso. */
+.header-identidad::after{
+  content:"" !important;
+  display:block !important;
+  width:58px !important;
+  height:3px !important;
+  margin:11px 0 0 !important;
+  border-radius:999px !important;
+  background:linear-gradient(90deg,#F0D77C,#D8B44A 68%,rgba(216,180,74,.15)) !important;
+  box-shadow:0 1px 4px rgba(75,0,0,.12) !important;
+}
+
+.app-version{
+  grid-area:version !important;
+  justify-self:end !important;
+  align-self:end !important;
+  min-height:29px !important;
+  margin:0 0 2px !important;
+  padding:6px 11px !important;
+  border:1px solid rgba(240,215,124,.72) !important;
+  border-radius:999px !important;
+  background:rgba(255,253,248,.13) !important;
+  color:#FFFDF8 !important;
+  font-size:.67rem !important;
+  font-weight:750 !important;
+  line-height:1 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12) !important;
+  white-space:nowrap !important;
+}
+.app-version strong,
+.app-version span{color:inherit !important;font-size:inherit !important}
+
+.appcorus-actualizacion-wrap{
+  position:static !important;
+  grid-area:update !important;
+  justify-self:end !important;
+  align-self:start !important;
+  width:auto !important;
+  margin:0 !important;
+  transform:none !important;
+  z-index:3 !important;
+}
+.appcorus-btn-buscar-actualizacion{
+  min-height:38px !important;
+  padding:8px 14px !important;
+  border:1px solid rgba(216,180,74,.88) !important;
+  border-radius:13px !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#FFFDFB 56%,#F4EBD8 100%) !important;
+  color:#A90000 !important;
+  font-size:.75rem !important;
+  font-weight:850 !important;
+  box-shadow:0 7px 18px rgba(69,0,0,.13),inset 0 -2px 0 rgba(216,180,74,.18) !important;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease !important;
+}
+.appcorus-btn-buscar-actualizacion:hover{
+  transform:translateY(-1px) !important;
+  background:#FFFFFF !important;
+  box-shadow:0 10px 22px rgba(69,0,0,.16),inset 0 -2px 0 rgba(216,180,74,.28) !important;
+}
+
+#btnCambiarCoroAppCorus{
+  position:absolute !important;
+  top:13px !important;
+  right:68px !important;
+  left:auto !important;
+  z-index:5 !important;
+  min-height:38px !important;
+  margin:0 !important;
+  padding:7px 12px !important;
+  border:1px solid rgba(240,215,124,.58) !important;
+  border-radius:12px !important;
+  background:rgba(255,253,248,.10) !important;
+  color:#FFFDF8 !important;
+  font-size:.72rem !important;
+  font-weight:800 !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10) !important;
+  backdrop-filter:blur(8px) !important;
+}
+#btnCambiarCoroAppCorus:hover{
+  border-color:rgba(240,215,124,.9) !important;
+  background:rgba(255,253,248,.18) !important;
+}
+
+.btn-administracion{
+  position:absolute !important;
+  top:12px !important;
+  right:16px !important;
+  z-index:5 !important;
+  width:40px !important;
+  height:40px !important;
+  border:1px solid rgba(240,215,124,.58) !important;
+  border-radius:12px !important;
+  background:rgba(255,253,248,.10) !important;
+  color:#FFFDF8 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10) !important;
+  backdrop-filter:blur(8px) !important;
+}
+.btn-administracion:hover{
+  border-color:rgba(240,215,124,.9) !important;
+  background:rgba(255,253,248,.18) !important;
+}
+
+/* Tablet: conserva una cabecera horizontal y reduce proporciones. */
+@media(max-width:980px){
+  :root{--ac-header-h:158px}
+  .app-header,header.app-header{
+    min-height:var(--ac-header-h) !important;
+    padding:48px 18px 16px !important;
+  }
+  .header-contenido{
+    width:min(900px,100%) !important;
+    grid-template-columns:84px minmax(0,1fr) auto !important;
+    column-gap:15px !important;
+    row-gap:6px !important;
+  }
+  .header-logo-box{width:82px !important;height:82px !important;border-radius:23px !important;padding:6px !important}
+  .header-logo-box .logo{border-radius:16px !important}
+  .header-titulo-linea h1,.app-header .header-identidad h1{font-size:clamp(1.25rem,3vw,1.8rem) !important}
+  .header-lema{font-size:.79rem !important;margin-top:6px !important}
+}
+
+/* Móvil: identidad compacta sin solaparse con cambiar coro ni administración. */
+@media(max-width:640px){
+  :root{--ac-header-h:164px}
+  .app-header,header.app-header{
+    min-height:var(--ac-header-h) !important;
+    padding:48px 13px 15px !important;
+    border-radius:0 0 22px 22px !important;
+  }
+  .app-header::before,header.app-header::before{
+    width:72vw !important;
+    height:250px !important;
+    right:-100px !important;
+    top:-125px !important;
+    opacity:.72 !important;
+  }
+  .header-contenido{
+    width:100% !important;
+    grid-template-columns:65px minmax(0,1fr) !important;
+    grid-template-areas:
+      "logo identity"
+      "logo version"
+      "logo update" !important;
+    column-gap:12px !important;
+    row-gap:5px !important;
+    align-items:center !important;
+    min-height:98px !important;
+  }
+  .header-logo-box{
+    width:64px !important;
+    height:64px !important;
+    padding:5px !important;
+    border-radius:19px !important;
+    border-width:1.5px !important;
+    align-self:center !important;
+  }
+  .header-logo-box .logo{border-radius:13px !important}
+  .header-identidad{padding:14px 0 0 !important}
+  .header-identidad::before{top:-1px !important;font-size:.55rem !important;letter-spacing:.17em !important}
+  .header-titulo-linea h1,.app-header .header-identidad h1{
+    font-size:clamp(.98rem,4.3vw,1.24rem) !important;
+    line-height:1.13 !important;
+    letter-spacing:-.025em !important;
+  }
+  .header-lema{
+    max-width:100% !important;
+    margin-top:4px !important;
+    font-size:.68rem !important;
+    line-height:1.25 !important;
+    white-space:normal !important;
+    display:-webkit-box !important;
+    -webkit-line-clamp:2 !important;
+    -webkit-box-orient:vertical !important;
+    overflow:hidden !important;
+  }
+  .header-identidad::after{width:40px !important;height:2px !important;margin-top:6px !important}
+  .app-version{
+    grid-area:version !important;
+    justify-self:start !important;
+    align-self:start !important;
+    min-height:22px !important;
+    margin:0 !important;
+    padding:4px 7px !important;
+    font-size:.56rem !important;
+  }
+  .appcorus-actualizacion-wrap{
+    position:static !important;
+    grid-area:update !important;
+    justify-self:start !important;
+    align-self:start !important;
+    margin:0 !important;
+  }
+  .appcorus-btn-buscar-actualizacion{
+    min-height:29px !important;
+    padding:5px 9px !important;
+    border-radius:10px !important;
+    font-size:.61rem !important;
+  }
+  #btnCambiarCoroAppCorus{
+    top:9px !important;
+    right:57px !important;
+    left:auto !important;
+    min-height:34px !important;
+    max-width:calc(100% - 112px) !important;
+    padding:6px 8px !important;
+    font-size:.62rem !important;
+  }
+  .btn-administracion{
+    top:8px !important;
+    right:10px !important;
+    width:36px !important;
+    height:36px !important;
+    border-radius:11px !important;
+  }
+}
+
+@media(max-width:380px){
+  :root{--ac-header-h:170px}
+  .header-contenido{grid-template-columns:57px minmax(0,1fr) !important;column-gap:9px !important}
+  .header-logo-box{width:56px !important;height:56px !important;border-radius:16px !important}
+  .header-titulo-linea h1,.app-header .header-identidad h1{font-size:.96rem !important}
+  .header-lema{font-size:.64rem !important}
+  #btnCambiarCoroAppCorus{right:53px !important;max-width:calc(100% - 103px) !important}
+  .btn-administracion{right:8px !important;width:34px !important;height:34px !important}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .appcorus-btn-buscar-actualizacion{transition:none !important}
+}

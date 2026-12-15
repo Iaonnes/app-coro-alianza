@@ -1,0 +1,645 @@
+/* =====================================================================
+   APPCORUS V3.8.7.1 · SISTEMA VISUAL COMÚN + INICIO (PILOTO)
+   Capa aditiva y reversible. No cambia HTML, JavaScript ni datos.
+   Las variables son semánticas; los estilos de pantalla quedan bajo #inicio.
+   ===================================================================== */
+
+:root {
+  --appcorus-ui-brand: #D70000;
+  --appcorus-ui-brand-strong: #A90000;
+  --appcorus-ui-brand-soft: #FFF0F0;
+  --appcorus-ui-pearl: #FFFFFF;
+  --appcorus-ui-ivory: #FFFDF8;
+  --appcorus-ui-ivory-soft: #FFFBF4;
+  --appcorus-ui-gold: #D8B44A;
+  --appcorus-ui-gold-light: #F0D77C;
+  --appcorus-ui-gold-soft: #FFF8E7;
+  --appcorus-ui-ink: #33292A;
+  --appcorus-ui-muted: #756969;
+  --appcorus-ui-border: #EADADA;
+  --appcorus-ui-border-strong: #DFC6C6;
+  --appcorus-ui-shadow-card: 0 8px 24px rgba(75, 28, 33, .075);
+  --appcorus-ui-shadow-soft: 0 4px 14px rgba(75, 28, 33, .055);
+  --appcorus-ui-radius-card: 22px;
+  --appcorus-ui-radius-control: 13px;
+  --appcorus-ui-content: 960px;
+}
+
+/* ---------------------------------------------------------------------
+   INICIO · contenedor y jerarquía
+   --------------------------------------------------------------------- */
+#inicio {
+  width: min(100%, var(--appcorus-ui-content));
+  max-width: var(--appcorus-ui-content);
+  margin-inline: auto;
+  padding: 8px 0 22px;
+  color: var(--appcorus-ui-ink);
+  box-sizing: border-box;
+}
+
+#inicio *,
+#inicio *::before,
+#inicio *::after {
+  box-sizing: border-box;
+}
+
+#inicio .inicio-encabezado {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 4px;
+  margin: 0 0 15px !important;
+}
+
+#inicio .inicio-fecha-hoy {
+  order: 0;
+  margin: 0;
+  color: var(--appcorus-ui-muted) !important;
+  font-size: .82rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: .015em;
+}
+
+#inicio .inicio-encabezado h2 {
+  order: 1;
+  margin: 0 !important;
+  color: var(--appcorus-ui-brand-strong) !important;
+  font-size: clamp(1.28rem, 2.6vw, 1.55rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.16;
+  letter-spacing: -.025em;
+}
+
+/* ---------------------------------------------------------------------
+   PRÓXIMO EVENTO · tarjeta principal
+   Se conserva la clase de tipo de evento para mantener su semántica.
+   --------------------------------------------------------------------- */
+#inicio .evento-destacado {
+  position: relative;
+  width: 100%;
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 1px solid var(--appcorus-ui-border);
+  border-left-width: 6px;
+  border-radius: var(--appcorus-ui-radius-card);
+  background: var(--appcorus-ui-pearl);
+  box-shadow: var(--appcorus-ui-shadow-card);
+  overflow: hidden;
+}
+
+#inicio .evento-destacado-superior {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 42px;
+  margin: 0 0 17px !important;
+  padding: 8px 11px;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(112deg, var(--appcorus-ui-brand-strong), var(--appcorus-ui-brand)) !important;
+  box-shadow: 0 6px 15px rgba(169,0,0,.14);
+}
+
+#inicio .evento-destacado-superior,
+#inicio .evento-destacado-superior * {
+  color: #FFFFFF !important;
+}
+
+#inicio .evento-destacado-superior .evento-tipo-badge {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 10px;
+  border: 1px solid rgba(255,255,255,.27) !important;
+  border-radius: 999px;
+  background: rgba(255,255,255,.13) !important;
+  font-size: .78rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#inicio .evento-destacado-superior .evento-faltante {
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  background: rgba(255,255,255,.12);
+  font-size: .76rem;
+  font-weight: 750;
+  line-height: 1.25;
+  text-align: right;
+  white-space: normal;
+}
+
+#inicio .evento-destacado-contenido {
+  display: grid !important;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(13px, 2.5vw, 21px);
+  min-width: 0;
+}
+
+#inicio .evento-fecha-grande {
+  /* La capa UIUX heredada define display:grid!important; se fija una sola columna. */
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  width: 104px;
+  min-width: 0;
+  min-height: 108px;
+  padding: 12px 8px;
+  border: 1px solid rgba(216,180,74,.42);
+  border-radius: 17px;
+  background: linear-gradient(155deg, #FFFFFF 0%, var(--appcorus-ui-ivory) 100%);
+  box-shadow: inset 0 1px 0 #FFFFFF;
+  text-align: center;
+}
+
+#inicio .evento-dia-semana {
+  color: var(--appcorus-ui-muted) !important;
+  font-size: .70rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+#inicio .evento-fecha-grande strong {
+  display: block;
+  margin: 5px 0 3px;
+  color: var(--appcorus-ui-brand) !important;
+  font-size: 2.65rem;
+  font-weight: 900;
+  line-height: .98;
+  letter-spacing: -.055em;
+}
+
+#inicio .evento-mes {
+  color: var(--appcorus-ui-brand-strong) !important;
+  font-size: .72rem;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+#inicio .evento-info-principal {
+  min-width: 0;
+  flex: initial;
+}
+
+#inicio .evento-info-principal h3 {
+  margin: 0 0 10px !important;
+  color: var(--appcorus-ui-ink) !important;
+  font-size: clamp(1.08rem, 2.4vw, 1.34rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+
+#inicio .evento-info-principal p {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 6px 0 !important;
+  color: var(--appcorus-ui-muted) !important;
+  font-size: .91rem;
+  font-weight: 600;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------
+   HOY EN EL CORO
+   --------------------------------------------------------------------- */
+#inicio .appcorus-home-today,
+#inicio .appcorus-home-foryou {
+  margin-top: 24px;
+}
+
+#inicio .appcorus-home-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 11px;
+}
+
+#inicio .appcorus-home-section-head h3 {
+  margin: 0;
+  color: var(--appcorus-ui-brand-strong) !important;
+  font-size: 1.04rem;
+  font-weight: 850;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+
+#inicio .appcorus-home-section-head > span {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid var(--appcorus-ui-border);
+  border-radius: 999px;
+  background: var(--appcorus-ui-brand-soft);
+  color: var(--appcorus-ui-brand-strong) !important;
+  font-size: .70rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+#inicio .appcorus-today-list {
+  display: grid;
+  gap: 8px;
+}
+
+#inicio .appcorus-today-card {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--appcorus-ui-border);
+  border-radius: 15px;
+  background: var(--appcorus-ui-pearl);
+  box-shadow: var(--appcorus-ui-shadow-soft);
+}
+
+#inicio .appcorus-today-time {
+  min-width: 0;
+  padding-right: 10px;
+  border-right: 1px solid var(--appcorus-ui-border);
+  color: var(--appcorus-ui-brand-strong);
+  font-size: .86rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+#inicio .appcorus-today-info {
+  min-width: 0;
+}
+
+#inicio .appcorus-today-info strong {
+  display: block;
+  color: var(--appcorus-ui-ink);
+  font-size: .91rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+#inicio .appcorus-today-info small {
+  display: block;
+  margin-top: 3px;
+  color: var(--appcorus-ui-muted);
+  font-size: .78rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#inicio .appcorus-mini-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--appcorus-ui-gold);
+  border-radius: var(--appcorus-ui-radius-control);
+  background: var(--appcorus-ui-gold-soft);
+  color: var(--appcorus-ui-brand-strong);
+  font: inherit;
+  font-size: .79rem;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+#inicio .appcorus-mini-go:hover {
+  border-color: var(--appcorus-ui-gold-light);
+  background: #FFF1C8;
+}
+
+/* ---------------------------------------------------------------------
+   PARA TI · continuidad y sugerencia contextual
+   --------------------------------------------------------------------- */
+#inicio .appcorus-foryou-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#inicio .appcorus-smart-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 174px;
+  padding: 17px;
+  border: 1px solid var(--appcorus-ui-border);
+  border-radius: 18px;
+  background: var(--appcorus-ui-pearl);
+  box-shadow: var(--appcorus-ui-shadow-soft);
+  overflow: hidden;
+}
+
+#inicio .appcorus-smart-card::after {
+  content: "";
+  position: absolute;
+  top: -34px;
+  right: -33px;
+  width: 94px;
+  height: 94px;
+  border: 1px solid rgba(216,180,74,.22);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+#inicio .appcorus-smart-card.continue {
+  border-color: var(--appcorus-ui-border);
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFF9F8 100%);
+}
+
+#inicio .appcorus-smart-card.suggestion {
+  border-color: rgba(216,180,74,.60);
+  background: linear-gradient(145deg, #FFFFFF 0%, var(--appcorus-ui-gold-soft) 100%);
+}
+
+#inicio .appcorus-smart-kicker {
+  display: block;
+  margin: 0 0 2px;
+  color: var(--appcorus-ui-brand-strong);
+  font-size: .68rem;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+#inicio .appcorus-smart-card h4 {
+  position: relative;
+  z-index: 1;
+  margin: 7px 0 5px;
+  color: var(--appcorus-ui-ink) !important;
+  font-size: .98rem;
+  font-weight: 850;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+#inicio .appcorus-smart-card p {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 14px;
+  color: var(--appcorus-ui-muted) !important;
+  font-size: .82rem;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+#inicio .appcorus-smart-card button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  max-width: 100%;
+  margin-top: auto;
+  padding: 9px 13px;
+  border: 1px solid var(--appcorus-ui-brand);
+  border-radius: var(--appcorus-ui-radius-control);
+  background: var(--appcorus-ui-brand);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: .81rem;
+  font-weight: 850;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease;
+}
+
+#inicio .appcorus-smart-card button:hover {
+  background: var(--appcorus-ui-brand-strong);
+}
+
+#inicio .appcorus-smart-card.suggestion button {
+  border-color: var(--appcorus-ui-brand-strong);
+  background: var(--appcorus-ui-brand-strong);
+}
+
+#inicio .appcorus-smart-spark {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  z-index: 1;
+  font-size: 1.1rem;
+}
+
+/* ---------------------------------------------------------------------
+   ESTADO SIN EVENTOS
+   --------------------------------------------------------------------- */
+#inicio .inicio-sin-eventos {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  margin: 6px 0 0;
+  padding: clamp(25px, 5vw, 38px) 20px;
+  border: 1px dashed var(--appcorus-ui-border-strong);
+  border-radius: var(--appcorus-ui-radius-card);
+  background: linear-gradient(145deg, #FFFFFF, var(--appcorus-ui-ivory-soft));
+  box-shadow: none;
+  text-align: center;
+}
+
+#inicio .inicio-sin-eventos-icono {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 0 5px;
+  border: 1px solid rgba(216,180,74,.48);
+  border-radius: 18px;
+  background: var(--appcorus-ui-gold-soft);
+  font-size: 1.75rem;
+}
+
+#inicio .inicio-sin-eventos h2 {
+  margin: 0;
+  color: var(--appcorus-ui-brand-strong) !important;
+  font-size: 1.08rem;
+  font-weight: 850;
+  line-height: 1.3;
+}
+
+#inicio .inicio-sin-eventos p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--appcorus-ui-muted) !important;
+  font-size: .88rem;
+  line-height: 1.48;
+}
+
+/* Foco visible y respuesta táctil sin modificar acciones. */
+#inicio button:focus-visible {
+  outline: 3px solid rgba(215,0,0,.25);
+  outline-offset: 3px;
+}
+
+#inicio button:active {
+  transform: translateY(1px);
+}
+
+/* ---------------------------------------------------------------------
+   RESPONSIVE
+   --------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  #inicio {
+    padding: 5px 0 18px;
+  }
+
+  #inicio .evento-destacado {
+    padding: 13px;
+    border-radius: 19px;
+  }
+
+  #inicio .evento-destacado-superior {
+    align-items: flex-start !important;
+    margin-bottom: 13px !important;
+    padding: 8px 9px;
+    border-radius: 13px !important;
+  }
+
+  #inicio .evento-destacado-superior .evento-faltante {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  #inicio .evento-destacado-contenido {
+    display: grid !important;
+    grid-template-columns: 78px minmax(0, 1fr) !important;
+    gap: 11px !important;
+  }
+
+  #inicio .evento-fecha-grande {
+    width: 78px !important;
+    min-width: 0 !important;
+    min-height: 94px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 9px 5px;
+    border-radius: 14px;
+  }
+
+  #inicio .evento-fecha-grande strong {
+    font-size: 2.25rem;
+  }
+
+  #inicio .evento-dia-semana,
+  #inicio .evento-mes {
+    font-size: .64rem;
+  }
+
+  #inicio .evento-info-principal h3 {
+    margin-bottom: 7px !important;
+    font-size: 1.02rem !important;
+  }
+
+  #inicio .evento-info-principal p {
+    margin: 5px 0 !important;
+    font-size: .82rem;
+  }
+
+  #inicio .appcorus-home-today,
+  #inicio .appcorus-home-foryou {
+    margin-top: 20px;
+  }
+
+  #inicio .appcorus-today-card {
+    grid-template-columns: 53px minmax(0, 1fr) 42px;
+    gap: 9px;
+    padding: 10px 9px;
+  }
+
+  #inicio .appcorus-today-time {
+    padding-right: 7px;
+    font-size: .78rem;
+  }
+
+  #inicio .appcorus-mini-go {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 7px 8px;
+    font-size: .74rem;
+  }
+
+  #inicio .appcorus-smart-card {
+    min-height: 164px;
+    padding: 14px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  #inicio .appcorus-foryou-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #inicio .appcorus-smart-card {
+    min-height: 0;
+  }
+
+  #inicio .appcorus-smart-card p {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  #inicio .evento-destacado-contenido {
+    grid-template-columns: 70px minmax(0, 1fr) !important;
+    gap: 9px !important;
+  }
+
+  #inicio .evento-fecha-grande {
+    width: 70px !important;
+    min-width: 0 !important;
+    min-height: 88px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #inicio .evento-info-principal h3 {
+    font-size: .96rem !important;
+  }
+
+  #inicio .appcorus-today-card {
+    grid-template-columns: 48px minmax(0, 1fr) 39px;
+    gap: 7px;
+    padding-inline: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inicio .appcorus-mini-go,
+  #inicio .appcorus-smart-card button {
+    transition: none;
+  }
+}

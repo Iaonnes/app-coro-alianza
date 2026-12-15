@@ -1,0 +1,420 @@
+/* =====================================================
+   APPCORUS V3.8.5.8 · TEMA LITÚRGICO GLOBAL AISLADO
+   Solo apariencia. No modifica lógica funcional.
+   ===================================================== */
+:root{
+  --appcorus-theme-primary:#D70000;--appcorus-theme-dark:#A90000;--appcorus-theme-secondary:#BF0000;
+  --appcorus-theme-soft:#FFF0F0;--appcorus-theme-on:#FFFFFF;--appcorus-theme-shadow:rgba(169,0,0,.20);
+  --appcorus-theme-surface:#FFFFFF;--appcorus-theme-surface-2:#FFF9F7;--appcorus-theme-border:#E8D9D8;--appcorus-theme-gold:#D8B44A;
+}
+
+html[data-appcorus-theme] body{
+  background:linear-gradient(180deg,var(--appcorus-theme-surface-2),#F7F7F6 32%,#F6F7F8 100%)!important;
+}
+
+/* Header / navegación */
+html[data-appcorus-theme] .app-header,html[data-appcorus-theme] header.app-header{
+  background:radial-gradient(circle at 16% 5%,rgba(255,255,255,.15),transparent 23rem),linear-gradient(118deg,var(--appcorus-theme-dark),var(--appcorus-theme-primary) 58%,var(--appcorus-theme-secondary))!important;
+  border-bottom:2px solid var(--appcorus-theme-gold)!important;box-shadow:0 10px 34px var(--appcorus-theme-shadow)!important;
+  transition:background .25s ease,box-shadow .25s ease,border-color .25s ease;
+}
+html[data-appcorus-theme] .header-identidad h1,html[data-appcorus-theme] .header-lema,html[data-appcorus-theme] .app-version,html[data-appcorus-theme] .btn-administracion{color:var(--appcorus-theme-on)!important}
+html[data-appcorus-theme] .header-nota{color:var(--appcorus-theme-gold)!important}
+html[data-appcorus-theme] .header-logo-box{border-color:var(--appcorus-theme-gold)!important}
+html[data-appcorus-theme] .bottom-nav{border-top-color:var(--appcorus-theme-border)!important;background:rgba(255,255,255,.96)!important}
+html[data-appcorus-theme] .bottom-nav .nav-item.activo{background:var(--appcorus-theme-soft)!important;color:var(--appcorus-theme-primary)!important;border-color:var(--appcorus-theme-gold)!important}
+html[data-appcorus-theme] .bottom-nav .nav-item.activo .nav-icon,html[data-appcorus-theme] .bottom-nav .nav-item:hover{stroke:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-primary)!important}
+
+/* Botones principales */
+html[data-appcorus-theme] :is(.admin-btn-guardar,.admin-nuevo-evento,.appcorus-v38-primary,.cantoral-btn-agregar,.tes-primary,.appcorus-v3819-main-action,.v3829-primary,.v3830-add-primary,.v3811-btn.primary,.btn-ver-calendario,button.btn-primario,.btn-primary,.appcorus-calendario-adminbar button,.appcorus-routine-continue button,.appcorus-routine-card button,.appcorus-routine-actions .listen,.appcorus-exercise-actions .primary,.afinador-boton,.appcorus-smart-card button,.appcorus-esquema-visor-cerrar,.appcorus-esquema-visor-volver){
+  background:linear-gradient(135deg,var(--appcorus-theme-primary),var(--appcorus-theme-secondary))!important;border-color:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-on)!important;box-shadow:0 7px 17px var(--appcorus-theme-shadow)!important
+}
+html[data-appcorus-theme] :is(.admin-btn-guardar,.admin-nuevo-evento,.appcorus-v38-primary,.cantoral-btn-agregar,.tes-primary,.appcorus-v3819-main-action,.v3829-primary,.v3830-add-primary,.btn-ver-calendario,.btn-primary,.afinador-boton):hover:not(:disabled){background:var(--appcorus-theme-dark)!important}
+
+/* Botones secundarios, filtros y controles */
+html[data-appcorus-theme] :is(.admin-btn-secundario,.cantoral-btn-secundario,.cantoral-btn-limpiar,.appcorus-actividad-btn-secundario,.v3830-filter-toggle,.v3830-inline-add,.v3829-add,.v3829-pick-song,.appcorus-practice-now,.appcorus-calendar-filter-btn,.appcorus-mini-go,.v3845-clear-song,.tes-filter,.tes-icon-btn){
+  background:var(--appcorus-theme-surface)!important;border-color:var(--appcorus-theme-border)!important;color:var(--appcorus-theme-primary)!important
+}
+html[data-appcorus-theme] :is(.v3830-filter-toggle.activo,.biblioteca-tab.activo,.appcorus-calendar-views button.activo,.appcorus-choice-row button.activo){background:var(--appcorus-theme-soft)!important;color:var(--appcorus-theme-primary)!important;border-color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] :is(.v3830-filter-toggle span,.appcorus-proceso-paso.activo>span){background:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-on)!important}
+html[data-appcorus-theme] input[type="checkbox"],html[data-appcorus-theme] input[type="radio"]{accent-color:var(--appcorus-theme-primary)!important}
+
+/* Inputs / búsqueda */
+html[data-appcorus-theme] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){border-color:var(--appcorus-theme-border)!important;background:var(--appcorus-theme-surface)!important}
+html[data-appcorus-theme] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea):focus{border-color:var(--appcorus-theme-primary)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--appcorus-theme-primary) 14%,transparent)!important;outline:none!important}
+
+/* Cards y paneles: TODAS las familias visibles */
+html[data-appcorus-theme] :is(.card,.admin-card,.admin-evento-card,.admin-panel,.calendario-panel,.card-resumen,.card-evento-calendario,.appcorus-today-card,.appcorus-smart-card,.appcorus-library-card,.appcorus-library-workspace,.appcorus-theory-card,.appcorus-training-card,.appcorus-routine-card,.appcorus-v38-access-card,.appcorus-v38-login-card,.appcorus-v38-session-card,.appcorus-v38-user-card,.appcorus-v3801-coro-card,.appcorus-v3819-login-card,.v3811-code-card,.v3811-form-card,.v3814-identidad-card,.v3818-coro-card,.v3819-treasurer-card,.v3830-action-card,.tes-kpi,.tes-account-kpi,.tes-modal-card,.appcorus-ios-card,.appcorus-exercise-panel){
+  border-color:var(--appcorus-theme-border)!important;background:var(--appcorus-theme-surface)!important;box-shadow:0 7px 22px color-mix(in srgb,var(--appcorus-theme-primary) 7%,transparent)!important
+}
+html[data-appcorus-theme] :is(.appcorus-library-card:hover,.appcorus-library-card.activo,.v3830-action-card:hover,.admin-card:hover){border-color:var(--appcorus-theme-primary)!important;box-shadow:0 9px 24px var(--appcorus-theme-shadow)!important}
+html[data-appcorus-theme] .appcorus-library-card.activo{background:linear-gradient(145deg,var(--appcorus-theme-soft),var(--appcorus-theme-surface))!important}
+html[data-appcorus-theme] .tes-kpi-principal{background:linear-gradient(135deg,var(--appcorus-theme-soft),var(--appcorus-theme-surface))!important;border-color:var(--appcorus-theme-gold)!important}
+
+/* Listas y filas */
+html[data-appcorus-theme] :is(.v3829-song-row,.v3818-user-row,.tes-check-row,.linea-canto,.appcorus-agenda-card,.appcorus-week-day,.appcorus-week-event,.biblioteca-item,.lista-proximos-eventos>*,.appcorus-actividad-ensayo-card){border-color:var(--appcorus-theme-border)!important;background:var(--appcorus-theme-surface)!important}
+html[data-appcorus-theme] :is(.v3829-song-row,.v3818-user-row,.tes-check-row,.linea-canto,.appcorus-agenda-card,.appcorus-week-event,.biblioteca-item):hover{border-color:var(--appcorus-theme-primary)!important;background:var(--appcorus-theme-surface-2)!important}
+html[data-appcorus-theme] .appcorus-week-event{border-left-color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] .appcorus-week-day.hoy{box-shadow:inset 4px 0 0 var(--appcorus-theme-gold)!important}
+
+/* Pestañas, chips no semánticos y badges */
+html[data-appcorus-theme] :is(.biblioteca-tabs,.appcorus-v38-tabs,.appcorus-v3819-tabs,.appcorus-calendar-views,.v3830-filters-panel,.appcorus-calendar-filters){border-color:var(--appcorus-theme-border)!important;background:var(--appcorus-theme-surface-2)!important}
+html[data-appcorus-theme] :is(.v3829-chip,.evento-tipo-badge,.tipo-chip,.tipo-ensayo-chip,.tipo-evento-chip,.tipo-misa-chip,.tipo-presentacion-chip,.appcorus-routine-badge,.appcorus-obligatorio-chip){background:var(--appcorus-theme-soft)!important;color:var(--appcorus-theme-dark)!important;border-color:var(--appcorus-theme-border)!important}
+
+/* Modales / ventanas */
+html[data-appcorus-theme] :is(.tes-modal-card,.v3829-modal,.appcorus-ios-modal){background:var(--appcorus-theme-surface)!important;border-color:var(--appcorus-theme-border)!important;box-shadow:0 22px 70px color-mix(in srgb,var(--appcorus-theme-dark) 22%,transparent)!important}
+html[data-appcorus-theme] :is(.tes-modal-head,.v3829-modal-head){border-bottom-color:var(--appcorus-theme-border)!important;background:var(--appcorus-theme-surface-2)!important}
+html[data-appcorus-theme] :is(.tes-modal-close,.v3829-modal-close){color:var(--appcorus-theme-primary)!important;border-color:var(--appcorus-theme-border)!important;background:var(--appcorus-theme-surface)!important}
+
+/* Títulos y acentos */
+html[data-appcorus-theme] :is(.biblioteca-encabezado h2,.appcorus-library-intro h3,.appcorus-library-workspace-head h3,.appcorus-library-card strong,.appcorus-calendario-adminbar strong,.afinador-titulo,.afinador-cents,.appcorus-home-section-head h3,.appcorus-routine-kicker,.appcorus-routine-continue span,.appcorus-routine-percent,.appcorus-routine-step h4,.appcorus-routine-timer strong,.appcorus-guide-head span,.v3829-eyebrow,.v3814-identidad-cantoral h3,.tes-kpi strong,.tes-account-kpi strong){color:var(--appcorus-theme-dark)!important}
+html[data-appcorus-theme] :is(.appcorus-esquema-visor-nav,.appcorus-esquema-visor-contexto,.appcorus-esquema-hoja-externa,.appcorus-home-section-head span,.appcorus-smart-kicker,.appcorus-mini-go,#cardEsquema .appcorus-esquema-canto-accion,.v3845-clear-song,.appcorus-routine-time,.appcorus-routine-cue b,.appcorus-routine-rhythm,.appcorus-routine-ear,.appcorus-circle-chord-name,.biblioteca-diagrama-titulo strong,.admin-canto-codigo strong,.admin-canto-campo b){color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] :is(#cardEsquema .appcorus-esquema-canto-accion,.v3845-clear-song,.appcorus-routine-time,.appcorus-routine-notes span,.appcorus-routine-words span){background:var(--appcorus-theme-soft)!important}
+
+/* Cantoral */
+html[data-appcorus-theme] .v3814-identidad-cantoral{--v3814-accent:var(--appcorus-theme-primary)!important;border-left-color:var(--appcorus-theme-primary)!important;background:linear-gradient(135deg,var(--appcorus-theme-surface),var(--appcorus-theme-soft))!important;box-shadow:0 8px 24px var(--appcorus-theme-shadow)!important}
+html[data-appcorus-theme] .cantoral-btn-agregar{color:var(--appcorus-theme-on)!important}
+
+/* Afinador */
+html[data-appcorus-theme] .afinador-nota{background:radial-gradient(circle at 35% 25%,var(--appcorus-theme-secondary),var(--appcorus-theme-primary) 60%,var(--appcorus-theme-dark))!important;box-shadow:0 13px 28px var(--appcorus-theme-shadow),inset 0 0 0 1px rgba(255,255,255,.12)!important}
+html[data-appcorus-theme] .afinador-frecuencia{background:var(--appcorus-theme-soft)!important;border-color:var(--appcorus-theme-border)!important}
+html[data-appcorus-theme] .afinador-aguja{background:linear-gradient(90deg,var(--appcorus-theme-dark) 0 22%,var(--appcorus-theme-gold) 22% 78%,var(--appcorus-theme-dark) 78% 100%)!important}
+html[data-appcorus-theme] .afinador-aguja::before{background:linear-gradient(135deg,var(--appcorus-theme-gold),var(--appcorus-theme-secondary),var(--appcorus-theme-gold))!important}
+html[data-appcorus-theme] .afinador-aguja::after{background:var(--appcorus-theme-primary)!important}
+
+/* Entrenamiento */
+html[data-appcorus-theme] .appcorus-routine-cue b{background:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-on)!important}
+html[data-appcorus-theme] .appcorus-routine-progress i{background:linear-gradient(90deg,var(--appcorus-theme-primary),var(--appcorus-theme-gold))!important}
+html[data-appcorus-theme] .biblioteca-acorde-horizontal .biblioteca-finger{fill:var(--appcorus-theme-primary)!important;stroke:#fff!important}
+html[data-appcorus-theme] .biblioteca-acorde-horizontal .biblioteca-barre{stroke:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] .biblioteca-acorde-horizontal .biblioteca-barre-label{fill:var(--appcorus-theme-primary)!important}
+
+/* Inicio / calendario */
+html[data-appcorus-theme] .evento-destacado-superior{background:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--appcorus-theme-gold) 25%,transparent),transparent 18rem),linear-gradient(135deg,var(--appcorus-theme-dark),var(--appcorus-theme-primary) 58%,var(--appcorus-theme-secondary))!important;border-color:var(--appcorus-theme-gold)!important;box-shadow:0 15px 38px var(--appcorus-theme-shadow)!important}
+html[data-appcorus-theme] .evento-faltante,html[data-appcorus-theme] .evento-proximo-info strong{color:var(--appcorus-theme-dark)!important}
+
+/* Navidad / Tiempo Pascual: BLANCO predominante + dorado */
+html[data-appcorus-theme="blanco"] .app-header,html[data-appcorus-theme="blanco"] header.app-header{background:radial-gradient(circle at 15% 0%,#FFFFFF 0 18%,transparent 42%),linear-gradient(118deg,#FFFFFF 0%,#FFFDF8 54%,#E9D38D 100%)!important;border-bottom-color:#C6A64B!important;box-shadow:0 10px 30px rgba(128,102,23,.14)!important}
+html[data-appcorus-theme="blanco"] :is(.header-identidad h1,.header-lema,.app-version,.btn-administracion){color:#4A3C16!important}
+html[data-appcorus-theme="blanco"] .header-nota{color:#806617!important}
+
+/* 25 de diciembre / Domingo de Resurrección: DORADO protagonista */
+html[data-appcorus-theme="oro"] .app-header,html[data-appcorus-theme="oro"] header.app-header{background:radial-gradient(circle at 16% 3%,rgba(255,255,255,.58),transparent 22rem),linear-gradient(118deg,#B88B20 0%,#D8B44A 56%,#F0D77C 100%)!important;border-bottom-color:#FFFFFF!important;box-shadow:0 11px 34px rgba(139,106,18,.23)!important}
+html[data-appcorus-theme="oro"] :is(.header-identidad h1,.header-lema,.app-version,.btn-administracion){color:#2F260F!important}
+html[data-appcorus-theme="oro"] .header-nota{color:#5E4910!important}
+
+/* Celebraciones marianas: azul + blanco + dorado */
+html[data-appcorus-theme="azul"] .app-header,html[data-appcorus-theme="azul"] header.app-header{background:radial-gradient(circle at 16% 4%,rgba(255,255,255,.18),transparent 23rem),linear-gradient(118deg,#1C4F85 0%,#2F6FB0 62%,#4C8CC7 100%)!important;border-bottom-color:var(--appcorus-theme-gold)!important}
+
+/* Guadalupe: verde predominante + blanco + rojo + detalles dorados */
+html[data-appcorus-theme="guadalupe"] .app-header,html[data-appcorus-theme="guadalupe"] header.app-header{
+  background:radial-gradient(circle at 16% 4%,rgba(255,255,255,.13),transparent 23rem),linear-gradient(118deg,#0F572B 0%,#18733A 68%,#236F3D 100%)!important;
+  border-bottom:3px solid var(--appcorus-theme-gold)!important;box-shadow:0 12px 36px rgba(24,115,58,.22)!important
+}
+html[data-appcorus-theme="guadalupe"] .app-header::after,html[data-appcorus-theme="guadalupe"] header.app-header::after{
+  content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:6px!important;border-radius:0!important;
+  background:linear-gradient(90deg,#18733A 0 33.333%,#FFFFFF 33.333% 66.666%,#C91524 66.666% 100%)!important;box-shadow:0 -1px 0 #D8B44A!important;z-index:2!important
+}
+html[data-appcorus-theme="guadalupe"] .header-nota{color:#F0D77C!important}
+html[data-appcorus-theme="guadalupe"] .bottom-nav .nav-item.activo{background:#FFFFFF!important;color:#0F572B!important;border-color:#D8B44A!important;box-shadow:inset 0 -3px 0 #C91524!important}
+html[data-appcorus-theme="guadalupe"] :is(.appcorus-library-card.activo,.v3830-filter-toggle.activo,.biblioteca-tab.activo){background:#FFFFFF!important;color:#0F572B!important;border-color:#D8B44A!important;box-shadow:inset 4px 0 0 #C91524!important}
+html[data-appcorus-theme="guadalupe"] :is(.appcorus-home-section-head span,.v3829-chip,.evento-tipo-badge,.tipo-chip){background:#FFFFFF!important;color:#0F572B!important;border-color:#D8B44A!important}
+html[data-appcorus-theme="guadalupe"] :is(.admin-btn-secundario,.cantoral-btn-secundario,.appcorus-actividad-btn-secundario){color:#C91524!important;border-color:#D8B44A!important}
+html[data-appcorus-theme="guadalupe"] .evento-destacado-superior{background:linear-gradient(115deg,#0F572B 0 72%,#18733A 100%)!important;border-color:#D8B44A!important;box-shadow:inset 0 -5px 0 #C91524,0 15px 38px rgba(24,115,58,.20)!important}
+
+/* Reina de los Mártires: rojo patronal con prioridad máxima */
+html[data-appcorus-theme="patronal"] .app-header,html[data-appcorus-theme="patronal"] header.app-header{background:radial-gradient(circle at 16% 5%,rgba(255,255,255,.16),transparent 23rem),linear-gradient(118deg,#A90000 0%,#D70000 58%,#BF0000 100%)!important;border-bottom-color:var(--appcorus-theme-gold)!important;box-shadow:0 12px 38px rgba(169,0,0,.27)!important}
+
+/* Colores semánticos: deliberadamente NO cambian con el tema */
+html[data-appcorus-theme] .appcorus-liturgia-chip.lit-verde{background:#e8f5e9!important;color:#256029!important;border-color:#b8d9ba!important}
+html[data-appcorus-theme] .appcorus-liturgia-chip.lit-morado{background:#f2eafa!important;color:#60358d!important;border-color:#d9c6ec!important}
+html[data-appcorus-theme] .appcorus-liturgia-chip.lit-blanco{background:#fff8dc!important;color:#725f1f!important;border-color:#dfca83!important}
+html[data-appcorus-theme] .appcorus-liturgia-chip.lit-rojo{background:#fdecec!important;color:#982121!important;border-color:#e8bcbc!important}
+html[data-appcorus-theme] .appcorus-liturgia-chip.lit-azul{background:#eef6fd!important;color:#1c4f85!important;border-color:#a9c9e8!important}
+html[data-appcorus-theme] .appcorus-liturgia-chip.lit-rosa{background:#fcebf1!important;color:#98405f!important;border-color:#ecc6d3!important}
+html[data-appcorus-theme] :is(.tes-success,.v3818-badge-ok){background:#238653!important;color:#fff!important}
+html[data-appcorus-theme] :is(.tes-danger,.admin-btn-cancelar,.btn-danger,.danger,[data-action="eliminar"],[data-action="delete"]){color:#a13c32!important}
+html[data-appcorus-theme] .v3830-toast.error>span{background:#fdeaea!important;color:#c63434!important}
+
+@media (prefers-reduced-motion:reduce){html[data-appcorus-theme] .app-header{transition:none!important}}
+
+/* V3.8.5.8 · Compatibilidad con módulos históricos de mayor especificidad */
+html[data-appcorus-theme] #btnCambiarCoroAppCorus,
+html[data-appcorus-theme] .btn-administracion{
+  color:var(--appcorus-theme-on)!important;
+  border-color:color-mix(in srgb,var(--appcorus-theme-gold) 62%,transparent)!important;
+  background:color-mix(in srgb,var(--appcorus-theme-primary) 18%,transparent)!important;
+}
+html[data-appcorus-theme] #listaCantos li,
+html[data-appcorus-theme] #listaEsquemas .card{
+  border-color:var(--appcorus-theme-border)!important;
+  background:var(--appcorus-theme-surface)!important;
+  box-shadow:0 7px 22px color-mix(in srgb,var(--appcorus-theme-primary) 7%,transparent)!important;
+}
+html[data-appcorus-theme] #listaCantos li:hover,
+html[data-appcorus-theme] #listaEsquemas .card:hover{
+  border-color:var(--appcorus-theme-primary)!important;
+  box-shadow:0 9px 24px var(--appcorus-theme-shadow)!important;
+}
+html[data-appcorus-theme] #listaEsquemas .titulo-esquema{color:var(--appcorus-theme-dark)!important}
+html[data-appcorus-theme] #listaEsquemas .descripcion-esquema,
+html[data-appcorus-theme] .descripcion-esquema{
+  background:linear-gradient(90deg,var(--appcorus-theme-surface-2),var(--appcorus-theme-surface))!important;
+  border-left-color:var(--appcorus-theme-gold)!important;color:inherit!important;
+}
+html[data-appcorus-theme] #listaEsquemas .momento,
+html[data-appcorus-theme] .linea-canto .momento,
+html[data-appcorus-theme] .momento{
+  background:var(--appcorus-theme-soft)!important;color:var(--appcorus-theme-primary)!important;
+  border-color:var(--appcorus-theme-border)!important;
+}
+html[data-appcorus-theme] :is(.admin-btn-agregar-lugar,.appcorus-v38-key-form button){
+  background:linear-gradient(135deg,var(--appcorus-theme-primary),var(--appcorus-theme-secondary))!important;
+  border-color:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-on)!important;
+  box-shadow:0 7px 17px var(--appcorus-theme-shadow)!important;
+}
+html[data-appcorus-theme="blanco"] #btnCambiarCoroAppCorus,
+html[data-appcorus-theme="blanco"] .btn-administracion,
+html[data-appcorus-theme="oro"] #btnCambiarCoroAppCorus,
+html[data-appcorus-theme="oro"] .btn-administracion{
+  color:#4A3C16!important;background:rgba(255,255,255,.62)!important;border-color:#C6A64B!important;
+}
+html[data-appcorus-theme="guadalupe"] #btnCambiarCoroAppCorus,
+html[data-appcorus-theme="guadalupe"] .btn-administracion{
+  background:rgba(255,255,255,.16)!important;border-color:#D8B44A!important;color:#fff!important;
+}
+
+/* V3.8.5.8 · Cobertura final de módulos heredados */
+html[data-appcorus-theme] :is(.tes-section,.tes-action,.biblioteca-resultado,.cantoral-canto,.v3818-summary>div,.v3818-editor,.appcorus-v38-user-form,.appcorus-v38-tabpanel,.appcorus-v3819-login-panel,.biblioteca-panel,.card-dia-seleccionado){
+  background:var(--appcorus-theme-surface)!important;border-color:var(--appcorus-theme-border)!important;
+}
+html[data-appcorus-theme] .tes-action{color:var(--appcorus-theme-dark)!important;box-shadow:0 6px 18px color-mix(in srgb,var(--appcorus-theme-primary) 7%,transparent)!important}
+html[data-appcorus-theme] .tes-action:hover:not(:disabled){border-color:var(--appcorus-theme-primary)!important;box-shadow:0 8px 22px var(--appcorus-theme-shadow)!important}
+html[data-appcorus-theme] :is(.tes-action-icon,.admin-card-icono,.v3818-user-avatar,.v3818-coro-icon,.appcorus-v38-session-user>span){background:var(--appcorus-theme-soft)!important;color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] :is(.v3818-summary strong,.v3818-editor-head h3,.appcorus-v38-login-brand h1,.card-dia-seleccionado h2){color:var(--appcorus-theme-dark)!important}
+html[data-appcorus-theme] :is(.v3818-user-actions button,.v3818-coro-card button,.v35-btn-actualizar-cantos,.appcorus-btn-buscar-actualizacion,.appcorus-v38-google-button button){background:var(--appcorus-theme-surface)!important;border-color:var(--appcorus-theme-border)!important;color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] :is(.appcorus-btn-actualizar-ahora,.v3830-primary-action,.appcorus-v38-sesion-btn){background:linear-gradient(135deg,var(--appcorus-theme-primary),var(--appcorus-theme-secondary))!important;border-color:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-on)!important}
+html[data-appcorus-theme] .appcorus-v38-tabs{background:var(--appcorus-theme-soft)!important}
+html[data-appcorus-theme] .appcorus-v38-tabs button.activo{background:var(--appcorus-theme-surface)!important;color:var(--appcorus-theme-primary)!important;box-shadow:0 3px 12px var(--appcorus-theme-shadow)!important}
+html[data-appcorus-theme] .v3818-permission-toggle{background:var(--appcorus-theme-surface-2)!important;border-color:var(--appcorus-theme-border)!important}
+html[data-appcorus-theme] .v3818-badge-money{background:#FFF7DE!important;color:#7A5A00!important;border-color:#E6CF83!important}
+html[data-appcorus-theme] .v3818-badge-off{background:#EEF0F2!important;color:#686F75!important;border-color:#D5D9DD!important}
+html[data-appcorus-theme] .v3829-empty-chip{color:var(--appcorus-theme-dark)!important}
+
+/* Tablas y listados administrativos */
+html[data-appcorus-theme] table{border-color:var(--appcorus-theme-border)!important;background:var(--appcorus-theme-surface)!important}
+html[data-appcorus-theme] table thead th{background:var(--appcorus-theme-soft)!important;color:var(--appcorus-theme-dark)!important;border-color:var(--appcorus-theme-border)!important}
+html[data-appcorus-theme] table tbody td{border-color:var(--appcorus-theme-border)!important}
+html[data-appcorus-theme] table tbody tr:hover{background:var(--appcorus-theme-surface-2)!important}
+
+/* Contenedores de listas / acciones */
+html[data-appcorus-theme] :is(.appcorus-calendario-lista,.appcorus-v3801-listado,.admin-esquema-lista-ensayos,.tes-actions,.tes-account-kpis,.tes-kpis,.v3816-admin-cards,.v3829-chips){color:inherit}
+html[data-appcorus-theme] :is(.v3829-modal-body,.tes-modal-actions,.v3829-modal-actions,.tes-report-actions,.tes-member-actions,.v3818-user-actions,.v3819-treasurer-actions,.appcorus-v3803-card-actions,.appcorus-v3805-form-actions){border-color:var(--appcorus-theme-border)!important}
+
+
+/* ======================================================
+   V3.8.5.8 · GAUDETE / LAETARE + MODALES 100% TEMATIZADOS
+   ====================================================== */
+html[data-appcorus-theme="rosa"] .app-header,
+html[data-appcorus-theme="rosa"] header.app-header{
+  background:radial-gradient(circle at 16% 4%,rgba(255,255,255,.22),transparent 23rem),linear-gradient(118deg,#98405F 0%,#C85B83 62%,#E18AAA 100%)!important;
+  border-bottom-color:var(--appcorus-theme-gold)!important;
+  box-shadow:0 12px 36px rgba(152,64,95,.22)!important;
+}
+html[data-appcorus-theme="rosa"] .header-nota{color:#F0D77C!important}
+
+/* Selector inteligente de cantos / multiselección de tiempos y momentos */
+html[data-appcorus-theme] .v3829-modal-backdrop{
+  background:color-mix(in srgb,var(--appcorus-theme-dark) 58%,transparent)!important;
+}
+html[data-appcorus-theme] .v3829-modal-head h3,
+html[data-appcorus-theme] .v3829-song-row strong{
+  color:var(--appcorus-theme-dark)!important;
+}
+html[data-appcorus-theme] .v3829-eyebrow{
+  color:var(--appcorus-theme-primary)!important;
+}
+html[data-appcorus-theme] :is(.v3829-add,.v3829-pick-song){
+  border-color:var(--appcorus-theme-gold)!important;
+  background:var(--appcorus-theme-surface-2)!important;
+  color:var(--appcorus-theme-primary)!important;
+}
+html[data-appcorus-theme] :is(.v3829-add,.v3829-pick-song):hover{
+  background:var(--appcorus-theme-soft)!important;
+  border-color:var(--appcorus-theme-primary)!important;
+}
+html[data-appcorus-theme] .v3829-option{
+  border-color:var(--appcorus-theme-border)!important;
+  background:var(--appcorus-theme-surface)!important;
+  color:inherit!important;
+}
+html[data-appcorus-theme] .v3829-option b{
+  background:var(--appcorus-theme-soft)!important;
+}
+html[data-appcorus-theme] .v3829-option.selected{
+  border-color:var(--appcorus-theme-primary)!important;
+  background:var(--appcorus-theme-soft)!important;
+  color:var(--appcorus-theme-primary)!important;
+}
+html[data-appcorus-theme] .v3829-option.selected b{
+  background:var(--appcorus-theme-primary)!important;
+  color:var(--appcorus-theme-on)!important;
+}
+html[data-appcorus-theme] .v3829-primary{
+  background:linear-gradient(135deg,var(--appcorus-theme-primary),var(--appcorus-theme-secondary))!important;
+  color:var(--appcorus-theme-on)!important;
+  box-shadow:0 7px 18px var(--appcorus-theme-shadow)!important;
+}
+html[data-appcorus-theme] .v3829-secondary{
+  background:var(--appcorus-theme-surface-2)!important;
+  color:var(--appcorus-theme-dark)!important;
+  border:1px solid var(--appcorus-theme-border)!important;
+}
+html[data-appcorus-theme] .v3829-song-search{
+  border-color:var(--appcorus-theme-border)!important;
+  background:var(--appcorus-theme-surface)!important;
+  box-shadow:0 4px 14px color-mix(in srgb,var(--appcorus-theme-primary) 7%,transparent)!important;
+}
+html[data-appcorus-theme] .v3829-song-search:focus-within{
+  border-color:var(--appcorus-theme-primary)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--appcorus-theme-primary) 14%,transparent)!important;
+}
+html[data-appcorus-theme] .v3829-song-context>div{
+  background:var(--appcorus-theme-surface-2)!important;
+  border-color:var(--appcorus-theme-border)!important;
+}
+html[data-appcorus-theme] .v3829-song-context strong{color:var(--appcorus-theme-dark)!important}
+html[data-appcorus-theme] .v3829-song-context button{
+  border-color:var(--appcorus-theme-gold)!important;
+  background:var(--appcorus-theme-surface)!important;
+  color:var(--appcorus-theme-primary)!important;
+}
+html[data-appcorus-theme] .v3829-song-row b{
+  color:var(--appcorus-theme-primary)!important;
+  background:var(--appcorus-theme-soft)!important;
+  border:1px solid var(--appcorus-theme-border)!important;
+}
+html[data-appcorus-theme] .v3829-song-row:hover{
+  border-color:var(--appcorus-theme-primary)!important;
+  background:var(--appcorus-theme-surface-2)!important;
+}
+html[data-appcorus-theme] .v3829-chip button{
+  background:var(--appcorus-theme-soft)!important;
+  color:var(--appcorus-theme-primary)!important;
+}
+
+/* Visor rápido también obedece al tema, no al rojo histórico */
+html[data-appcorus-theme] .appcorus-esquema-visor-dialog{border-color:var(--appcorus-theme-border)!important}
+html[data-appcorus-theme] .appcorus-esquema-visor-header{background:linear-gradient(135deg,var(--appcorus-theme-surface-2),var(--appcorus-theme-surface))!important;border-bottom-color:var(--appcorus-theme-border)!important}
+html[data-appcorus-theme] .appcorus-esquema-visor-contexto{color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] .appcorus-esquema-visor-heading h2{color:var(--appcorus-theme-dark)!important}
+html[data-appcorus-theme] .appcorus-esquema-visor-cerrar,
+html[data-appcorus-theme] .appcorus-esquema-visor-volver{
+  background:var(--appcorus-theme-primary)!important;
+  color:var(--appcorus-theme-on)!important;
+  box-shadow:0 6px 16px var(--appcorus-theme-shadow)!important;
+}
+html[data-appcorus-theme] .appcorus-esquema-visor-footer{border-top-color:var(--appcorus-theme-border)!important}
+html[data-appcorus-theme] .appcorus-esquema-hoja-externa,
+html[data-appcorus-theme] .appcorus-esquema-pdf-continuacion{color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] .appcorus-esquema-pdf-continuacion{background:var(--appcorus-theme-soft)!important}
+
+/* Acciones de esquema y consulta: tema activo */
+html[data-appcorus-theme] .appcorus-esquema-ayuda-rapida{border-color:var(--appcorus-theme-border)!important;background:var(--appcorus-theme-surface-2)!important}
+html[data-appcorus-theme] .appcorus-esquema-ayuda-rapida strong{color:var(--appcorus-theme-dark)!important}
+html[data-appcorus-theme] #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--appcorus-theme-primary) 32%,transparent)!important;
+}
+
+/* =====================================================
+   V3.8.5.8 · PUENTE VISUAL PARA ESTILOS HISTÓRICOS
+   Reemplaza colores de marca escritos directamente en CSS antiguo,
+   sin cambiar comportamiento ni eventos JavaScript.
+   ===================================================== */
+html[data-appcorus-theme] :is(
+  .navegacion-esquema button,.cabecera-calendario button,.admin-nuevo-evento,
+  .admin-btn-guardar,.admin-btn-agregar-lugar,.afinador-boton
+){
+  background:linear-gradient(135deg,var(--appcorus-theme-primary),var(--appcorus-theme-secondary))!important;
+  border-color:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-on)!important;
+  box-shadow:0 7px 17px var(--appcorus-theme-shadow)!important
+}
+html[data-appcorus-theme] :is(.navegacion-esquema button,.cabecera-calendario button,.admin-nuevo-evento,.admin-btn-guardar,.admin-btn-agregar-lugar):hover:not(:disabled){
+  background:var(--appcorus-theme-dark)!important
+}
+
+html[data-appcorus-theme] :is(
+  .titulo-esquema h2,.titulo-calendario,.cantos-encabezado h2,.admin-usuario h2,.admin-acceso h2,
+  .admin-eventos-cabecera h2,.admin-formulario-encabezado h2,.appcorus-actividad-titulo-bloque h3,
+  .appcorus-actividad-resumen-principal strong,.appcorus-actividad-resumen-seccion strong,
+  .afinador-titulo,.inicio-encabezado h2,.card-resumen h2
+){color:var(--appcorus-theme-dark)!important}
+
+html[data-appcorus-theme] :is(
+  .momento,.canto-categoria-flecha,.admin-card>span:last-child,.admin-evento-fecha strong,
+  .admin-volver,.admin-evento-editar,.admin-validando,#listaCantos a,.evento-fecha-grande strong,
+  .evento-proximo-fecha strong,.appcorus-actividad-btn-secundario
+){color:var(--appcorus-theme-primary)!important}
+
+html[data-appcorus-theme] .descripcion-esquema{
+  border-left-color:var(--appcorus-theme-primary)!important;
+  background:var(--appcorus-theme-surface)!important
+}
+html[data-appcorus-theme] :is(.evento-destacado,.evento-proximo){border-left-color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] .evento-tipo-badge{
+  background:var(--appcorus-theme-soft)!important;color:var(--appcorus-theme-primary)!important;
+  border-color:var(--appcorus-theme-border)!important
+}
+html[data-appcorus-theme] :is(.admin-evento-editar,.appcorus-actividad-btn-secundario){
+  background:var(--appcorus-theme-soft)!important;border-color:var(--appcorus-theme-border)!important
+}
+html[data-appcorus-theme] :is(.buscador input,.cantos-buscador input,.admin-form-campo input,.admin-form-campo select,.admin-esquema-seccion textarea):focus{
+  border-color:var(--appcorus-theme-primary)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--appcorus-theme-primary) 12%,transparent)!important
+}
+html[data-appcorus-theme] :is(.admin-form-activo input,.admin-esquema-check-evento input,.appcorus-actividad-opcion input){accent-color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] .admin-esquema-numero{
+  background:var(--appcorus-theme-soft)!important;color:var(--appcorus-theme-primary)!important
+}
+html[data-appcorus-theme] :is(.calendar-day.hoy,.calendar-day.today){
+  box-shadow:inset 0 0 0 2px var(--appcorus-theme-primary)!important
+}
+html[data-appcorus-theme] .bottom-nav .nav-item.activo::before{background:var(--appcorus-theme-primary)!important}
+
+/* Formación / entrenamiento histórico */
+html[data-appcorus-theme] :is(
+  .appcorus-routine-kicker,.appcorus-routine-continue span,.appcorus-routine-time,.appcorus-routine-percent,
+  .appcorus-routine-step h4,.appcorus-routine-rhythm,.appcorus-routine-ear,.appcorus-routine-timer strong,
+  .appcorus-routine-finished h4,.appcorus-theory-example span,.appcorus-meter-examples b,
+  .appcorus-key-example span,.appcorus-chord-example span,.appcorus-circle-chord-name
+){color:var(--appcorus-theme-primary)!important}
+html[data-appcorus-theme] :is(.appcorus-routine-time,.appcorus-routine-notes span,.appcorus-routine-words span,.appcorus-key-example span,.appcorus-chord-example span){
+  background:var(--appcorus-theme-soft)!important;border-color:var(--appcorus-theme-border)!important
+}
+html[data-appcorus-theme] :is(.appcorus-routine-cue b,.appcorus-routine-finished-icon){
+  background:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-on)!important
+}
+html[data-appcorus-theme] .appcorus-routine-progress i{background:linear-gradient(90deg,var(--appcorus-theme-primary),var(--appcorus-theme-gold))!important}
+html[data-appcorus-theme] :is(.appcorus-routine-nav button.primary,.appcorus-routine-finished button.primary){
+  background:var(--appcorus-theme-primary)!important;border-color:var(--appcorus-theme-primary)!important;color:var(--appcorus-theme-on)!important
+}
+
+/* Destructivos y mensajes de error conservan rojo semántico. */
+html[data-appcorus-theme] :is(.admin-evento-eliminar,.admin-canto-eliminar,.btn-danger,[data-action="eliminar"],[data-action="delete"],.admin-error){
+  --appcorus-danger:#B42318;color:var(--appcorus-danger)!important
+}
+
+/* Botones heredados no destructivos que aún usan color fijo */
+html[data-appcorus-theme] :is(.tes-secondary,.cantoral-volver,.appcorus-calendario-nav,.appcorus-audio-main,.appcorus-ios-entendido,.appcorus-routine-close,.tes-back,.v3814-canto-action:not(.danger),.v3843-clear-song,.admin-nuevo-evento-secundario){
+  background:var(--appcorus-theme-surface)!important;
+  border-color:var(--appcorus-theme-border)!important;
+  color:var(--appcorus-theme-primary)!important;
+}
+html[data-appcorus-theme] :is(.appcorus-audio-main,.appcorus-ios-entendido){
+  background:linear-gradient(135deg,var(--appcorus-theme-primary),var(--appcorus-theme-secondary))!important;
+  color:var(--appcorus-theme-on)!important;
+  border-color:var(--appcorus-theme-primary)!important;
+}
+html[data-appcorus-theme] .appcorus-exercise-actions button[data-open-tuner]{
+  border-color:var(--appcorus-theme-border)!important;color:var(--appcorus-theme-primary)!important;background:var(--appcorus-theme-surface)!important
+}

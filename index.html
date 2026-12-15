@@ -26,64 +26,70 @@
     <link
         id="appCorusStylePrincipal"
         rel="stylesheet"
-        href="css/style.css?v=3.8.7.2">
+        href="css/style.css?v=3.8.7.3">
 
     <link
         id="appCorusStyleTesoreria"
         rel="stylesheet"
-        href="css/tesoreria.css?v=3.8.7.2">
+        href="css/tesoreria.css?v=3.8.7.3">
 
     <link
         id="appCorusStyleUIUX"
         rel="stylesheet"
-        href="css/uiux-3828.css?v=3.8.7.2">
+        href="css/uiux-3828.css?v=3.8.7.3">
 
     <link
         id="appCorusStyleUX3830"
         rel="stylesheet"
-        href="css/ux-3830.css?v=3.8.7.2">
+        href="css/ux-3830.css?v=3.8.7.3">
 
     <link
         id="appCorusStyleReina"
         rel="stylesheet"
-        href="css/theme-reina.css?v=3.8.7.2">
+        href="css/theme-reina.css?v=3.8.7.3">
 
     <link
         id="appCorusStylePolish3834"
         rel="stylesheet"
-        href="css/polish-3834.css?v=3.8.7.2">
+        href="css/polish-3834.css?v=3.8.7.3">
 
     <link
         id="appCorusStyleExperience3860"
         rel="stylesheet"
-        href="css/experience-3860.css?v=3.8.7.2">
+        href="css/experience-3860.css?v=3.8.7.3">
 
     <link
         id="appCorusTemaLiturgico3860"
         rel="stylesheet"
-        href="css/theme-liturgico-3860.css?v=3.8.7.2">
+        href="css/theme-liturgico-3860.css?v=3.8.7.3">
 
     <link
         id="appCorusHeaderPremium3868"
         rel="stylesheet"
-        href="css/header-premium-3868.css?v=3.8.7.2">
+        href="css/header-premium-3868.css?v=3.8.7.3">
 
     <link
         id="appCorusHeaderResponsive3870"
         rel="stylesheet"
-        href="css/header-responsive-3870.css?v=3.8.7.2">
+        href="css/header-responsive-3870.css?v=3.8.7.3">
 
     <!-- Sistema visual aditivo: se carga al final para aislar el piloto de Inicio. -->
     <link
         id="appCorusDesignSystem3871"
         rel="stylesheet"
-        href="css/design-system-3871.css?v=3.8.7.2">
+        href="css/design-system-3871.css?v=3.8.7.3">
 
     <!-- Ajuste aislado de filas y botones del lector de Esquemas. -->
     <link
         id="appCorusSchemeReader3872"
         rel="stylesheet"
-        href="css/esquemas-reader-3872.css?v=3.8.7.2">
+        href="css/esquemas-reader-3872.css?v=3.8.7.3">
+
+    <!-- Biblioteca musical: rediseño exploratorio y de aprendizaje. -->
+    <link
+        id="appCorusBibliotecaExperience3873"
+        rel="stylesheet"
+        href="css/biblioteca-experience-3873.css?v=3.8.7.3">
 
 
     <!-- =========================
@@ -393,11 +399,20 @@
             id="cantos"
             class="seccion">
 
-            <div class="biblioteca-encabezado">
-                <div>
-                    <h2>📚 Biblioteca musical</h2>
-                    <p>Cantos del coro, acordes y escalas para los músicos.</p>
+            <div class="biblioteca-encabezado biblioteca-hero">
+                <div class="biblioteca-hero-copy">
+                    <span class="biblioteca-hero-eyebrow">ESPACIO MUSICAL · APPCORUS</span>
+                    <h2>Biblioteca musical</h2>
+                    <p>Descubre cantos, explora nuevos acordes y aprende a disfrutar más la música.</p>
+                    <div class="biblioteca-hero-ruta" aria-label="Descubre, practica y aprende">
+                        <span>Descubre</span><i aria-hidden="true"></i><span>Practica</span><i aria-hidden="true"></i><span>Aprende</span>
+                    </div>
                 </div>
+                <div class="biblioteca-hero-emblema" aria-hidden="true">
+                    <span>♫</span>
+                    <small>CRECER<br>EN LA MÚSICA</small>
+                </div>
+                <span class="biblioteca-hero-destello" aria-hidden="true">♪</span>
             </div>
 
             <div class="biblioteca-tabs" role="tablist" aria-label="Biblioteca musical">
@@ -407,8 +422,11 @@
                     type="button"
                     role="tab"
                     aria-selected="true"
+                    aria-controls="bibliotecaPanelCantos"
                     onclick="appCorusBibliotecaMostrar('cantos')">
-                    📖 Cantoral
+                    <span class="biblioteca-tab-icono" aria-hidden="true">📖</span>
+                    <span class="biblioteca-tab-texto"><strong>Cantoral</strong><small>Encuentra el canto para cada celebración</small></span>
+                    <span class="biblioteca-tab-flecha" aria-hidden="true">→</span>
                 </button>
 
                 <button
@@ -417,8 +435,11 @@
                     type="button"
                     role="tab"
                     aria-selected="false"
+                    aria-controls="bibliotecaPanelTeoria"
                     onclick="appCorusBibliotecaMostrar('teoria')">
-                    🎼 Formación musical
+                    <span class="biblioteca-tab-icono" aria-hidden="true">🎼</span>
+                    <span class="biblioteca-tab-texto"><strong>Formación musical</strong><small>Aprende, practica y fortalece tus habilidades</small></span>
+                    <span class="biblioteca-tab-flecha" aria-hidden="true">→</span>
                 </button>
             </div>
 
@@ -427,18 +448,29 @@
                 <div id="cantoralPanelIndice">
 
                     <div class="cantos-encabezado biblioteca-cantos-intro">
+                        <span class="biblioteca-seccion-eyebrow">REPERTORIO DEL CORO</span>
                         <h3>Cantoral Nueva Alianza</h3>
-                        <p>Busca un canto o elige dónde lo necesitas. No tienes que recorrer todo el cantoral.</p>
+                        <p>Encuentra la música que acompaña cada momento de la celebración y descubre cantos para seguir creciendo.</p>
                     </div>
 
-                    <div class="buscador cantos-buscador cantoral-buscador">
-                        <span class="buscador-icono">🔎</span>
-                        <input
-                            type="search"
-                            id="cantoralBuscar"
-                            autocomplete="off"
-                            placeholder="Buscar por nombre o código..."
-                            oninput="appCorusCantoralAplicarFiltros()">
+                    <div class="cantoral-busqueda-bloque">
+                        <label class="cantoral-busqueda-titulo" for="cantoralBuscar">¿Qué canto te gustaría encontrar?</label>
+                        <div class="buscador cantos-buscador cantoral-buscador">
+                            <span class="buscador-icono" aria-hidden="true">🔎</span>
+                            <input
+                                type="search"
+                                id="cantoralBuscar"
+                                autocomplete="off"
+                                placeholder="Escribe el nombre o código del canto..."
+                                aria-label="Buscar canto por nombre o código"
+                                oninput="appCorusCantoralAplicarFiltros()">
+                        </div>
+                        <small class="cantoral-busqueda-ayuda">También puedes explorar por momento de misa o tiempo litúrgico.</small>
+                    </div>
+
+                    <div class="cantoral-explora-cabecera">
+                        <div><span class="biblioteca-seccion-eyebrow">EXPLORA EL REPERTORIO</span><h4>Encuentra cantos por ocasión</h4></div>
+                        <span class="cantoral-explora-icono" aria-hidden="true">✧</span>
                     </div>
 
                     <div class="cantoral-accesos">
@@ -730,8 +762,8 @@
         }
     </script>
 
-    <script src="js/boot.js?v=3.8.7.2"></script>
-        <script src="js/afinador.js?v=3.8.7.2"></script>
+    <script src="js/boot.js?v=3.8.7.3"></script>
+        <script src="js/afinador.js?v=3.8.7.3"></script>
 
 
 </body>

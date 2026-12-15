@@ -1,0 +1,490 @@
+/* =========================================================
+   APPCORUS V3.8.5.2 · IDENTIDAD REINA DE LOS MÁRTIRES
+   Paleta oficial: rojo vivo, perla/marfil y oro refinado.
+   Capa visual; conserva la lógica funcional existente.
+   ========================================================= */
+
+:root{
+  --reina-rojo:#D70000;
+  --reina-rojo-oscuro:#A90000;
+  --reina-rojo-secundario:#BF0000;
+  /* Alias conservados para no romper capas anteriores */
+  --reina-borgona:var(--reina-rojo);
+  --reina-borgona-oscuro:var(--reina-rojo-oscuro);
+  --reina-borgona-suave:#E12B2B;
+  --reina-perla:#FFFFFF;
+  --reina-marfil:#FFFDF8;
+  --reina-marfil-calido:#F5F0EC;
+  --reina-oro:#D8B44A;
+  --reina-oro-claro:#F0D77C;
+  --reina-texto:#33292A;
+  --reina-texto-sec:#756969;
+  --reina-borde:#EADADA;
+  --reina-sombra:0 12px 34px rgba(169,0,0,.10);
+  --reina-sombra-suave:0 5px 16px rgba(169,0,0,.07);
+
+  --ac-primary:var(--reina-borgona);
+  --ac-primary-700:var(--reina-borgona-oscuro);
+  --ac-primary-900:var(--reina-borgona-oscuro);
+  --ac-accent:var(--reina-oro);
+  --ac-bg:#FFFDF8;
+  --ac-bg-soft:var(--reina-marfil);
+  --ac-surface:var(--reina-perla);
+  --ac-surface-soft:#FFFBF8;
+  --ac-border:var(--reina-borde);
+  --ac-border-strong:#E0C4C4;
+  --ac-text:var(--reina-texto);
+  --ac-muted:var(--reina-texto-sec);
+  --ac-muted-2:#92868A;
+  --ac-shadow-sm:var(--reina-sombra-suave);
+  --ac-shadow-md:var(--reina-sombra);
+  --ac-shadow-lg:0 24px 64px rgba(169,0,0,.15);
+
+  --app-primary:var(--reina-borgona);
+  --app-primary-2:#BF0000;
+  --app-bg:#FFFDF8;
+  --app-surface:#FFFFFF;
+  --app-text:var(--reina-texto);
+  --app-muted:var(--reina-texto-sec);
+  --app-border:var(--reina-borde);
+  --app-shadow:0 10px 24px rgba(169,0,0,.08);
+}
+
+html{background:#FFFDF8!important}
+body{
+  background:
+    radial-gradient(circle at 12% -7%,rgba(212,182,107,.12),transparent 27rem),
+    radial-gradient(circle at 92% 0%,rgba(169,0,0,.055),transparent 24rem),
+    linear-gradient(180deg,#FFFFFF 0%,#FFFDF8 44%,#FFFDF8 100%)!important;
+  color:var(--reina-texto)!important;
+}
+
+::selection{background:rgba(169,0,0,.16)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline-color:rgba(169,0,0,.25)!important;
+}
+
+/* Brand header */
+.app-header,header.app-header{
+  background:
+    radial-gradient(circle at 16% 5%,rgba(255,255,255,.12),transparent 23rem),
+    linear-gradient(118deg,var(--reina-borgona-oscuro) 0%,var(--reina-borgona) 58%,#BF0000 100%)!important;
+  box-shadow:0 10px 34px rgba(169,0,0,.22)!important;
+  border-bottom:1px solid rgba(212,182,107,.42)!important;
+}
+.header-logo-box{
+  background:rgba(255,255,255,.97)!important;
+  border:1px solid rgba(212,182,107,.72)!important;
+  box-shadow:0 7px 20px rgba(28,8,15,.17)!important;
+}
+.header-logo-box .logo{object-fit:contain!important}
+.header-identidad h1,.header-lema,.app-version{color:#fff!important}
+.header-lema{opacity:.86!important}
+.btn-administracion{
+  border-color:rgba(231,207,147,.58)!important;
+  background:rgba(255,255,255,.12)!important;
+  color:#fff!important;
+}
+.btn-administracion:hover{background:rgba(212,182,107,.20)!important}
+
+/* Surfaces */
+.evento-destacado,.admin-panel,.admin-eventos,.admin-formulario-evento,.admin-esquema-seccion,
+.cantoral-selector,.cantoral-hoja-app,.appcorus-v38-user-form,.appcorus-v38-user-card,
+.admin-card,.tes-section,.tes-kpi,.tes-action,.biblioteca-resultado,.cantoral-canto,
+.evento-proximo,.v3811-form-card,.v3814-identidad-card{
+  border-color:var(--reina-borde)!important;
+  box-shadow:var(--reina-sombra-suave)!important;
+}
+
+h1,h2,h3,.admin-card strong,.tes-topbar-title h2,.inicio-sin-eventos h2{
+  color:var(--reina-borgona-oscuro)!important;
+}
+
+/* Primary actions */
+.admin-btn-guardar,.admin-nuevo-evento,.appcorus-v38-primary,.cantoral-btn-agregar,
+.tes-primary,.appcorus-v3819-main-action,.v3829-primary,.btn-ver-calendario,
+button.btn-primario,.btn-primary{
+  background:linear-gradient(135deg,var(--reina-borgona),#BF0000)!important;
+  border-color:var(--reina-borgona)!important;
+  color:#fff!important;
+  box-shadow:0 7px 17px rgba(169,0,0,.18)!important;
+}
+.admin-btn-guardar:hover,.admin-nuevo-evento:hover,.appcorus-v38-primary:hover,.cantoral-btn-agregar:hover,
+.tes-primary:hover,.appcorus-v3819-main-action:hover,.v3829-primary:hover,.btn-ver-calendario:hover{
+  background:linear-gradient(135deg,var(--reina-borgona-oscuro),var(--reina-borgona))!important;
+}
+
+/* Secondary / add actions */
+.admin-btn-secundario,.admin-btn-cancelar,.admin-volver,.tes-secondary,
+.v3829-add,.v3829-pick-song,.v3830-inline-add,.v3830-filter-toggle,
+.cantoral-btn-secundario{
+  border-color:var(--reina-oro)!important;
+  background:#FFFDF5!important;
+  color:var(--reina-borgona)!important;
+}
+.v3829-add:hover,.v3829-pick-song:hover,.v3830-inline-add:hover,.v3830-filter-toggle.activo{
+  background:#FCF3D8!important;
+  border-color:#F0D77C!important;
+  color:var(--reina-borgona-oscuro)!important;
+}
+
+/* Bottom navigation */
+.bottom-nav{
+  border-color:#ECDDDF!important;
+  background:rgba(255,255,255,.96)!important;
+  box-shadow:0 -10px 30px rgba(169,0,0,.08)!important;
+}
+.bottom-nav .nav-item{color:#705F5F!important}
+.bottom-nav .nav-item:hover{background:#FFF8F8!important;color:var(--reina-borgona)!important}
+.bottom-nav .nav-item.activo{
+  background:#FFF0F0!important;
+  color:var(--reina-borgona)!important;
+}
+.bottom-nav .nav-item.activo .nav-icon{stroke:var(--reina-borgona)!important}
+
+/* Login */
+.appcorus-v38-login-overlay{
+  background:
+    radial-gradient(circle at 18% 10%,rgba(212,182,107,.12),transparent 22rem),
+    linear-gradient(160deg,#FFFEFD,#FFF7F7)!important;
+}
+.appcorus-v38-login-card,.appcorus-v3819-login-card{
+  border:1px solid var(--reina-borde)!important;
+  box-shadow:0 24px 70px rgba(169,0,0,.15)!important;
+}
+.appcorus-v38-login-brand img{border-radius:50%!important}
+.appcorus-v38-login-brand h1{color:var(--reina-borgona)!important}
+.appcorus-v38-tabs,.appcorus-v3819-tabs{background:#FFF6F6!important}
+.appcorus-v38-tabs button.activo,.appcorus-v3819-tabs button.activo,
+.appcorus-v38-tabs button[aria-selected="true"],.appcorus-v3819-tabs button[aria-selected="true"]{
+  background:#fff!important;color:var(--reina-borgona)!important;box-shadow:0 4px 13px rgba(169,0,0,.09)!important;
+}
+.appcorus-v38-recordar input{accent-color:var(--reina-borgona)!important}
+
+/* Cards / icons */
+.admin-card-icono,.tes-action-icon,.cantoral-selector-icono,.appcorus-v38-session-user>span,.v3818-user-avatar{
+  background:#FFF0F0!important;
+  color:var(--reina-borgona)!important;
+}
+.admin-avatar{background:linear-gradient(135deg,#FFF0F0,#FFF8EB)!important;color:var(--reina-borgona)!important}
+
+/* Forms */
+input,select,textarea{
+  border-color:#E4CFCF!important;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--reina-borgona)!important;
+  box-shadow:0 0 0 3px rgba(169,0,0,.09)!important;
+}
+
+/* Calendar */
+.calendar-day.hoy,.calendar-day.today{box-shadow:inset 0 0 0 2px var(--reina-borgona)!important}
+.calendar-day:hover{border-color:#E3BDBD!important;background:#FFFAFA!important}
+
+/* Cantoral / Biblioteca */
+.biblioteca-tab.activo{
+  color:var(--reina-borgona)!important;
+  border-color:var(--reina-borgona)!important;
+  background:#FFF0F0!important;
+}
+.cantoral-selector-icono{background:#FFF7E8!important}
+.cantoral-btn-agregar{background:linear-gradient(135deg,var(--reina-borgona),#BF0000)!important}
+.admin-canto-codigo{background:#FFF8F6!important;border-color:#EBD8D8!important}
+.admin-canto-codigo strong{color:var(--reina-borgona)!important}
+.admin-canto-campo b{background:#FFF0F0!important;color:var(--reina-borgona)!important}
+
+/* Smart song picker V3.8.2.9+ */
+.v3829-chip{
+  border-color:#E9C8C8!important;background:#FFF4F4!important;color:var(--reina-borgona-oscuro)!important;
+}
+.v3829-chip button{background:#FFE3E3!important;color:var(--reina-borgona)!important}
+.v3829-modal-backdrop{background:rgba(120,0,0,.58)!important}
+.v3829-modal{border:1px solid #ECDADA!important;box-shadow:0 24px 70px rgba(120,0,0,.28)!important}
+.v3829-modal-head{border-color:#F0DEDE!important}
+.v3829-modal-head h3{color:var(--reina-borgona-oscuro)!important}
+.v3829-eyebrow{color:var(--reina-borgona)!important}
+.v3829-modal-close{background:#FFF4F4!important;color:var(--reina-borgona)!important}
+.v3829-option{border-color:#EAD3D3!important;color:var(--reina-texto)!important}
+.v3829-option.selected{border-color:var(--reina-borgona)!important;background:#FFF2F2!important;color:var(--reina-borgona)!important}
+.v3829-option.selected b{background:var(--reina-borgona)!important}
+.v3829-secondary{background:#FFF6F6!important;color:var(--reina-borgona-oscuro)!important}
+.v3829-song-search{border-color:#E4CFCF!important;box-shadow:0 4px 14px rgba(169,0,0,.05)!important}
+.v3829-song-context>div{background:#FFF8F8!important;border-color:#EEDDDD!important}
+.v3829-song-context strong{color:var(--reina-borgona-oscuro)!important}
+.v3829-song-context button{border-color:var(--reina-oro)!important;color:var(--reina-borgona)!important;background:#FFFDF5!important}
+.v3829-song-row{border-color:#EEDDDD!important}
+.v3829-song-row:hover{border-color:#E1AAAA!important;background:#FFFAFA!important}
+.v3829-song-row strong{color:var(--reina-borgona-oscuro)!important}
+.v3829-song-row b{color:var(--reina-borgona)!important;background:#FFF0F0!important}
+
+/* UX 3.8.3 */
+.v3830-filter-toggle span{background:var(--reina-borgona)!important}
+.v3830-admin-intro{border-color:#EEDDDD!important;background:linear-gradient(135deg,#FFFDFD,#FFF7F7)!important}
+.v3830-admin-intro span{color:var(--reina-borgona)!important}
+.v3830-admin-intro strong{color:var(--reina-borgona-oscuro)!important}
+
+/* Tesorería */
+.tes-topbar-title h2{color:var(--reina-borgona-oscuro)!important}
+.tes-kpi-principal{background:linear-gradient(135deg,#FFF4F4,#FFFDF5)!important}
+.tes-action-icon{background:#FFF0F0!important}
+.tes-spinner{border-color:#EADDE1!important;border-top-color:var(--reina-borgona)!important}
+.tes-toast{background:var(--reina-borgona-oscuro)!important}
+
+/* Keep liturgical semantic colors untouched: Advent/Lent purple, red, rose, etc. */
+
+@media (max-width:640px){
+  .header-logo-box{border-color:rgba(212,182,107,.82)!important}
+}
+
+/* =========================================================
+   APPCORUS V3.8.4.3 · HOMOLOGACIÓN TOTAL DE IDENTIDAD
+   Elimina el azul heredado de la UI general y da presencia
+   al oro refinado sin alterar los colores litúrgicos.
+   ========================================================= */
+
+:root{
+  --reina-oro-fuerte:#F0D77C;
+  --reina-oro-suave:#FCF3D8;
+  --reina-borgona-glow:rgba(169,0,0,.12);
+  --reina-oro-glow:rgba(212,182,107,.24);
+}
+
+/* Enlaces y acciones textuales */
+a,
+.canto a,
+.linea-canto a,
+.cantoral-visor a,
+.cantoral-hoja-app a,
+.biblioteca-panel a,
+.admin-panel a,
+.v3811-btn,
+.appcorus-v38-access-key button,
+.v35-btn-actualizar-cantos{
+  color:var(--reina-borgona)!important;
+}
+a:hover,.canto a:hover,.linea-canto a:hover,.cantoral-visor a:hover{
+  color:var(--reina-borgona-oscuro)!important;
+}
+
+/* Inicio: evento destacado ya no usa azul */
+.evento-destacado{
+  border-left:0!important;
+  border:1px solid #EADADA!important;
+  background:#fff!important;
+}
+.evento-destacado-superior{
+  position:relative!important;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(212,182,107,.18),transparent 18rem),
+    linear-gradient(135deg,var(--reina-borgona-oscuro),var(--reina-borgona) 58%,#BF0000)!important;
+  border:1px solid rgba(212,182,107,.62)!important;
+  box-shadow:0 15px 38px rgba(169,0,0,.20)!important;
+}
+.evento-destacado-superior::after{
+  content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;border-radius:999px;
+  background:linear-gradient(90deg,transparent,var(--reina-oro),transparent);opacity:.9;
+}
+.evento-destacado-superior .evento-tipo-badge{
+  background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(231,207,147,.72)!important;
+  color:#fff!important;
+}
+.evento-faltante{background:#fff!important;color:var(--reina-borgona)!important;border:1px solid var(--reina-oro)!important}
+.evento-fecha-grande{background:#FFFDF5!important;border:1px solid #EADADA!important}
+.evento-proximo{
+  border-left:4px solid var(--reina-oro)!important;
+  background:#fff!important;
+}
+.evento-proximo-fecha{background:#FFF4F4!important;border:1px solid #EADADA!important;border-radius:13px!important;padding:7px 4px!important}
+.evento-proximo-info strong{color:var(--reina-borgona-oscuro)!important}
+
+/* Oro visible en encabezado, versión y actualización */
+.app-version{
+  border-color:rgba(231,207,147,.58)!important;
+  background:rgba(212,182,107,.12)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)!important;
+}
+.appcorus-btn-buscar-actualizacion{
+  border:1px solid var(--reina-oro)!important;
+  background:linear-gradient(180deg,#FFFFFF,#FFFDF5)!important;
+  color:var(--reina-borgona)!important;
+  box-shadow:0 6px 16px rgba(169,0,0,.10),inset 0 -2px 0 rgba(212,182,107,.16)!important;
+}
+.appcorus-btn-buscar-actualizacion:hover{
+  border-color:var(--reina-oro-fuerte)!important;
+  background:var(--reina-oro-suave)!important;
+  color:var(--reina-borgona-oscuro)!important;
+}
+
+/* Botones primarios y secundarios, incluidos estilos inyectados */
+.v3811-btn.primary,
+.v3830-add-primary,
+.admin-btn-agregar-lugar,
+.afinador-boton,
+.appcorus-v38-key-form button,
+#btnActivarNotificacionesAppCorus{
+  background:linear-gradient(135deg,var(--reina-borgona),#BF0000)!important;
+  border-color:var(--reina-borgona)!important;
+  color:#fff!important;
+  box-shadow:0 7px 18px rgba(169,0,0,.18)!important;
+}
+.v3811-btn:not(.primary):not(.danger),
+.v35-btn-actualizar-cantos,
+.admin-btn-secundario,.admin-btn-cancelar,.admin-volver,
+.cantoral-btn-secundario,.tes-secondary{
+  background:#FFFDF5!important;
+  border-color:var(--reina-oro)!important;
+  color:var(--reina-borgona)!important;
+}
+.v3811-btn:not(.primary):not(.danger):hover,
+.v35-btn-actualizar-cantos:hover:not(:disabled){
+  background:var(--reina-oro-suave)!important;
+  border-color:var(--reina-oro-fuerte)!important;
+}
+
+/* Captura de cantos y administración */
+.appcorus-cantoral-admin-v3811 .v3811-admin-top h2,
+.v3811-form-card h3,
+.v3811-code-card strong,
+.v3818-summary strong,
+.v3818-editor-head h3,
+.appcorus-v38-access-info strong{
+  color:var(--reina-borgona-oscuro)!important;
+}
+.v3811-code-card,.appcorus-v38-access-card,.v3818-permission-toggle,.v3818-coro-icon{
+  background:#FFF8F6!important;border-color:#EADADA!important;
+}
+.v3811-field input:focus,.v3811-field select:focus,.v3811-field textarea:focus,
+.appcorus-v38-tabpanel .appcorus-v3819-field input:focus,
+.admin-nuevo-lugar-fila input:focus,.v3816-config-input:focus{
+  border-color:var(--reina-borgona)!important;
+  box-shadow:0 0 0 3px rgba(169,0,0,.10)!important;
+}
+.v3818-user-avatar,.appcorus-v38-user-avatar{
+  background:#FFF0F0!important;color:var(--reina-borgona)!important;
+}
+
+/* Esquemas y cantos */
+.momento,
+.linea-canto .momento,
+.canto-accion,
+.canto-acciones a,
+.cantoral-accion,
+.admin-canto-accion{
+  color:var(--reina-borgona)!important;
+}
+.momento{background:linear-gradient(90deg,#FFF4F4,#FFFDF5)!important;border-radius:999px!important;padding:.25rem .55rem!important}
+.linea-canto{border-bottom-color:#EFE4E6!important}
+
+/* Biblioteca / tabs / chips */
+.biblioteca-tab.activo,
+.v3830-filter-toggle.activo,
+.v3829-option.selected{
+  box-shadow:inset 0 -2px 0 var(--reina-oro)!important;
+}
+.biblioteca-finger{fill:var(--reina-borgona)!important}
+
+/* Afinador: marca AppCorus, estados de afinación siguen conservando su semántica */
+.afinador-titulo{color:var(--reina-borgona)!important}
+.afinador-aguja{
+  background:linear-gradient(90deg,var(--reina-borgona-oscuro),var(--reina-oro),var(--reina-borgona))!important;
+  filter:drop-shadow(0 2px 2px rgba(169,0,0,.18))!important;
+}
+.afinador-aguja::after{background:var(--reina-oro)!important}
+
+/* Progreso, selección y controles */
+.appcorus-proceso-paso.activo{
+  border-color:var(--reina-oro)!important;background:#FFFDF5!important;color:var(--reina-borgona)!important;
+  box-shadow:0 5px 15px rgba(169,0,0,.08)!important;
+}
+.appcorus-proceso-paso.activo>span{background:var(--reina-borgona)!important;color:#fff!important}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--reina-borgona)!important}
+
+/* Toast informativo: no azul */
+.v3830-toast.info>span{background:#FCF3D8!important;color:var(--reina-borgona)!important}
+.v3830-help{border-color:var(--reina-oro)!important;background:#FFFDF5!important;color:var(--reina-borgona)!important}
+.v3830-help:hover::after,.v3830-help:focus-visible::after{background:var(--reina-borgona-oscuro)!important}
+
+/* Línea dorada como firma visual en superficies importantes */
+.admin-panel,.cantoral-hoja-app,.v3811-form-card,.tes-section,.biblioteca-resultado{
+  position:relative;
+}
+.admin-panel::before,.cantoral-hoja-app::before,.v3811-form-card::before,.tes-section::before,.biblioteca-resultado::before{
+  content:"";display:block;height:2px;width:54px;border-radius:999px;
+  background:var(--reina-oro);margin:0 0 12px;opacity:.9;
+}
+
+/* Neutraliza azules de fondos de UI heredados sin tocar colores litúrgicos */
+.v35-cantos-toolbar,.appcorus-v38-google-info,.appcorus-v38-session-coro-fijo,
+.appcorus-v38-user-scope,.admin-nuevo-lugar-box{
+  background:#FFFDF8!important;border-color:#EADADA!important;
+}
+.v35-cantos-estado.cargando{color:var(--reina-borgona)!important}
+
+/* IMPORTANTE: las clases/etiquetas de tiempo litúrgico conservan sus colores
+   propios (Adviento/Cuaresma morado, Ordinario verde, celebraciones rojas, etc.). */
+
+/* Firma dorada en navegación activa */
+.bottom-nav .nav-item.activo{
+  border:1px solid rgba(212,182,107,.62)!important;
+  box-shadow:inset 0 -2px 0 var(--reina-oro),0 4px 12px rgba(169,0,0,.05)!important;
+}
+.bottom-nav .nav-item.activo .nav-icon{color:var(--reina-borgona)!important}
+.header-nota{color:var(--reina-oro-claro)!important}
+
+/* =========================================================
+   V3.8.4.3 · EVENTO DESTACADO DORADO
+   El evento principal contrasta con el header borgoña sin
+   convertirse en una tarjeta completamente amarilla.
+   ========================================================= */
+.evento-destacado{
+  border:1px solid rgba(212,182,107,.72)!important;
+  border-left:5px solid var(--reina-oro)!important;
+  background:
+    radial-gradient(circle at 92% 12%,rgba(255,255,255,.74),transparent 17rem),
+    radial-gradient(circle at 8% 110%,rgba(212,182,107,.18),transparent 20rem),
+    linear-gradient(128deg,#FFFDF8 0%,#F8EAC8 54%,#E6CA82 100%)!important;
+  box-shadow:0 18px 42px rgba(116,83,22,.15)!important;
+}
+.evento-destacado::after{
+  color:rgba(169,0,0,.055)!important;
+}
+.evento-destacado-superior{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.evento-destacado-superior,
+.evento-destacado-superior *{
+  color:var(--reina-borgona-oscuro)!important;
+}
+.evento-destacado .evento-tipo-badge{
+  background:rgba(255,255,255,.68)!important;
+  border:1px solid rgba(169,0,0,.16)!important;
+  color:var(--reina-borgona)!important;
+  box-shadow:0 4px 12px rgba(169,0,0,.05)!important;
+}
+.evento-destacado .evento-faltante{
+  background:var(--reina-borgona)!important;
+  color:#fff!important;
+  border:1px solid rgba(169,0,0,.12)!important;
+}
+.evento-destacado .evento-fecha-grande{
+  background:rgba(255,255,255,.86)!important;
+  color:var(--reina-borgona)!important;
+  border:1px solid rgba(212,182,107,.72)!important;
+  box-shadow:0 10px 25px rgba(92,62,15,.10)!important;
+}
+.evento-destacado .evento-fecha-grande strong{
+  color:var(--reina-borgona)!important;
+}
+.evento-destacado .evento-dia-semana,
+.evento-destacado .evento-mes{
+  color:#765B38!important;
+}
+.evento-destacado .evento-info-principal h3{
+  color:var(--reina-borgona-oscuro)!important;
+}
+.evento-destacado .evento-info-principal p{
+  color:#5B463B!important;
+}
