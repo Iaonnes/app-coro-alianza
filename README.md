@@ -1,3 +1,37 @@
+# AppCorus V3.8.6.8
+
+## Encabezado institucional: rojo, blanco aperlado y dorado
+
+Esta versión toma como base la 3.8.6.7 y rediseña únicamente la presentación del encabezado principal.
+
+### Qué cambia
+- Fondo rojo con gradientes más profundos y capas de luz perlada discretas.
+- Filete inferior fluido en blanco aperlado y dorado.
+- Marco del logotipo aperlado con borde dorado y sombra más refinada.
+- Identidad del coro con mejor jerarquía tipográfica y una pequeña línea dorada.
+- Versión y acción de actualización integradas en una columna ordenada.
+- Botones de cambiar coro y administración con tratamiento más ligero, borde dorado y fondo translúcido.
+- Ajustes específicos para tablet y móvil para evitar cruces entre título y controles.
+
+### Qué permanece igual
+- La identidad roja sigue siendo dominante.
+- Blanco aperlado y dorado son los dos colores de apoyo claramente visibles.
+- Se conservan el contenido, los identificadores, las acciones y la estructura funcional del encabezado.
+- No cambia la navegación, el tema litúrgico, los esquemas, el Cantoral ni el visor de letras.
+- No se modifica `js/app.js`, el backend, Google Sheets ni los datos.
+
+### Implementación
+- El rediseño se encuentra aislado en `css/header-premium-3868.css`.
+- `index.html` incorpora la nueva hoja de estilos y actualiza los parámetros de caché a 3.8.6.8.
+- `version.json` identifica la revisión visual 3.8.6.8.
+
+### Publicación
+- Sustituye el frontend por los archivos incluidos en este ZIP.
+- No requiere desplegar de nuevo Google Apps Script.
+- Después de publicar, utiliza el botón «Buscar actualización» o `actualizar.html` para evitar recursos anteriores en caché.
+
+---
+
 # AppCorus V3.8.6.7
 
 ## Identidad roja + color litúrgico con mayor presencia

@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.6.7",
-  "revision": "3.8.6.7",
+  "version": "V3.8.6.8",
+  "revision": "3.8.6.8",
   "fecha": "2026-12-14",
-  "descripcion": "Ajusta el visor rápido de letras en Esquemas: aplica los acentos litúrgicos en la cabecera, el área de lectura y controles secundarios; evita que la cabecera del canto se comprima o quede recortada. Conserva identidad roja y botones principales. Sin cambios de backend ni datos."
+  "descripcion": "Rediseña el encabezado principal con identidad roja, blanco aperlado y dorado: marco luminoso para el logo, composición horizontal más fluida, acentos perla/oro y controles mejor integrados. No modifica lógica funcional, datos ni backend."
 }
