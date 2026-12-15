@@ -1,0 +1,115 @@
+# Historial de cambios — AppCorus
+
+## V3.8.7.1 · Primera mejora visual controlada de Inicio
+
+**Tipo:** versión funcional de frontend (solo presentación).
+
+### Cambios
+- Se añade `css/design-system-3871.css` como hoja aislada y reversible.
+- Se establecen tokens semánticos para identidad roja, blanco aperlado, marfil, oro, texto, bordes, radios y sombras.
+- Se rediseñan exclusivamente los componentes visibles de `#inicio`: encabezado, próximo evento, Hoy en el coro, Para ti y estado vacío.
+- Se mejora el ajuste de títulos largos, acciones, tamaños táctiles y distribución móvil.
+- Se actualizan `version.json`, `boot.js`, `actualizar.html`, `firebase-messaging-sw.js` y la caché PWA.
+
+### Sin cambios funcionales
+- Sin cambios en lógica de `js/app.js` ni `js/experience-3860.js` (salvo el número de versión de respaldo en `app.js`).
+- Sin cambios en backend `.gs`, datos, estructura de Sheets, Cantoral, Drive, permisos o contratos API.
+- Se mantienen los selectores y atributos de interacción existentes.
+
+### Verificación
+- Sintaxis JavaScript: verificada.
+- Referencias locales del frontend: verificadas.
+- Integridad del ZIP: verificada.
+- Vista previa estática responsive: revisada en anchos 360, 375, 390, 430, 753, 1024 y 1440 px.
+- Prueba real autenticada contra el backend publicado: no realizada en este entorno.
+
+---
+
+# Cambios de documentación — Sistema visual común (base V3.8.7.0)
+
+- Se incorporó la especificación del sistema visual común y la paleta institucional.
+- Se documentaron la cascada CSS, hojas cargadas y hojas históricas no enlazadas.
+- Se definió el alcance y las pruebas de regresión para el rediseño visual de Inicio.
+- No se modificaron HTML, CSS activo, JavaScript funcional, backend ni datos.
+- Esta entrega es documentación de preparación; no cambia la versión funcional 3.8.7.0.
+
+---
+
+# Historial de cambios de AppCorus
+
+## Primer paso completado — mapa de datos y relaciones
+
+**Tipo:** documentación/auditoría estática. La versión funcional permanece en V3.8.7.0.
+
+### Añadido y actualizado
+- Diccionario completo de encabezados observados en `AppCorus_DB.xlsx`.
+- Mapa lógico de relaciones entre coros, eventos, esquemas, integrantes y Tesorería.
+- Auditoría de coincidencia de encabezados, duplicados y referencias huérfanas sobre la copia XLSX.
+- Diferenciación explícita de las hojas `Tesoreria_*` (coinciden con el backend) y `Tes_*` (vacías y no referenciadas por el `.gs` recibido).
+- Registro del posible registro antiguo de Push que no tiene `id_coro`.
+- Advertencia sobre inicialización de Tesorería, que puede modificar estructura y fechas de baja.
+
+### Sin cambios
+- No se modificó `backend/Code.gs` ni ningún archivo funcional de frontend.
+- No se modificó la exportación XLSX original ni se incluyó en el paquete final.
+- No se modificó Google Sheets ni se llamó a la implementación publicada.
+
+### Pendiente
+- Confirmar la estructura contra una exportación actual de producción.
+- Confirmar los consumidores de las hojas auxiliares/legadas sin uso identificado en el `.gs` recibido.
+
+---
+
+## V3.8.7.0 — Línea base documentada
+
+**Tipo:** documentación e inventario estático.  
+**Versión funcional:** permanece en V3.8.7.0.
+
+### Añadido
+- Guía de documentación técnica.
+- Arquitectura actual del frontend y sus integraciones conocidas.
+- Mapa de carpetas y archivos.
+- Mapa de módulos y flujos principales.
+- Inventario de acciones que solicita el frontend al backend.
+- Línea base de verificaciones estáticas y limitaciones.
+- Riesgos y plan de mantenimiento seguro.
+
+### Sin cambios
+- No se modificó lógica JavaScript.
+- No se modificaron hojas CSS ni estructura HTML.
+- No se modificaron archivos del Cantoral, audio, imágenes o manifest.
+- No se modificó el Service Worker ni la configuración de Firebase.
+- No se modificó ni se volvió a desplegar el backend.
+
+### Pendiente
+- Código fuente `.gs` recibido e incorporado en el paquete documental; la implementación remota aún debe confirmarse.
+- Contrastar el diccionario de Google Sheets y las relaciones con la copia XLSX de referencia (completado en esta etapa documental; falta verificación contra producción).
+- Validar los contratos de API contra el backend.
+- Ejecutar pruebas funcionales con cuentas de los diferentes perfiles.
+
+
+## Documentación integral del backend — frontend V3.8.7.0
+
+**Tipo:** incorporación documental; no cambia la versión funcional.
+
+### Añadido
+- Copia exacta del backend `.gs` proporcionado como actual.
+- Mapa del backend y sus dependencias de Google.
+- Contratos GET/POST y acciones de Tesorería.
+- Diccionario de hojas y encabezados observados.
+- Catálogo de 231 funciones con ubicación por línea.
+- Revisión estática de seguridad, riesgos y operaciones que requieren respaldo.
+
+### Verificaciones
+- Sintaxis JavaScript aceptada por `node --check` sobre copia temporal `.js`.
+- 39 acciones literales encontradas en el frontend y con ruta en el backend recibido.
+
+### Sin cambios
+- No se alteraron funciones de frontend ni `.gs`.
+- No se modificaron hojas de Google, datos de Drive, Cantoral o PDFs.
+- No se publicó el backend ni se llamó a la implementación remota.
+
+### Pendiente
+- Confirmar versión del backend desplegado mediante diagnóstico.
+- Confirmar los encabezados documentados contra una exportación actual de producción, sin secretos.
+- Ejecutar pruebas funcionales controladas por perfil en copia de datos.

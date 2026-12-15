@@ -1,4 +1,57 @@
-# AppCorus V3.8.7.0
+# AppCorus V3.8.7.1
+
+## Documentación técnica y mantenimiento
+
+Este paquete incorpora la documentación del frontend y del backend recibido. Empieza por la [guía técnica](docs/00_GUIA_DE_DOCUMENTACION.md).
+
+Documentos esenciales:
+
+- [Arquitectura actual](docs/01_ARQUITECTURA_ACTUAL.md)
+- [Mapa de archivos](docs/02_MAPA_DE_ARCHIVOS.md)
+- [Módulos y flujos](docs/03_MODULOS_Y_FLUJOS.md)
+- [Backend actual](docs/07_BACKEND_ACTUAL.md)
+- [API y contratos](docs/08_API_Y_CONTRATOS.md)
+- [Diccionario de datos](docs/09_DICCIONARIO_DE_DATOS.md)
+- [Mapa de relaciones](docs/12_MAPA_RELACIONES.md)
+- [Auditoría de estructura e integridad](docs/13_AUDITORIA_ESTRUCTURA_DATOS.md)
+- [Sistema visual común](docs/14_SISTEMA_VISUAL_COMUN.md)
+- [Auditoría CSS y cascada](docs/15_AUDITORIA_CSS_Y_CASCADA.md)
+- [Alcance del rediseño de Inicio](docs/16_PLAN_REDISENO_INICIO.md)
+- [Catálogo de funciones](docs/10_CATALOGO_FUNCIONES_BACKEND.md)
+- [Revisión de seguridad](docs/11_REVISION_SEGURIDAD_Y_RIESGOS_BACKEND.md)
+
+El código fuente de Google Apps Script recibido se conserva en [`backend/Code.gs`](backend/Code.gs), sin modificaciones. Consulta [`backend/README.md`](backend/README.md) antes de cualquier operación de despliegue.
+
+**Versiones identificadas:** frontend V3.8.7.1; backend declara 3.8.5.8. La versión desplegada debe confirmarse con el diagnóstico remoto.
+
+**Importante:** el XLSX utilizado para el mapa de datos no se incluye en este ZIP para evitar distribuir filas de datos personales o tokens. La documentación registra únicamente nombres de hojas, encabezados, relaciones y conteos estructurales.
+
+---
+
+
+## Primera mejora visual · V3.8.7.1
+
+Esta versión incorpora el primer piloto visual real de AppCorus: una capa aditiva de tokens semánticos y un rediseño CSS aislado de Inicio. El cambio conserva la estructura y los manejadores existentes.
+
+### Incluye
+- Nueva hoja `css/design-system-3871.css`, cargada al final de la cascada y precargada por la PWA.
+- Tokens semánticos de marca, perla, marfil, oro, texto, bordes, sombras y radios.
+- Mejora de la jerarquía de Inicio: encabezado, próximo evento, Hoy en el coro, Para ti y estado sin eventos.
+- Ajustes responsivos para móvil pequeño, móvil estándar y pantallas amplias.
+- Versionado del frontend, boot, actualización manual y caché PWA a `3.8.7.1`.
+
+### Integridad funcional
+- No se modificaron `js/app.js` salvo el número de versión de respaldo.
+- No se modificó `js/experience-3860.js`, la lógica de renderizado, las acciones `data-home-event` / `data-smart-action` ni la navegación.
+- No se modificaron backend, hojas de Google Sheets, permisos, login, Cantoral, PDF ni archivos Drive.
+- La revisión de eventos, esquemas y sugerencias sigue siendo la implementación existente.
+
+### Publicación
+- Publica el frontend completo de este ZIP, conservando la estructura de carpetas.
+- No requiere volver a desplegar Google Apps Script.
+- Tras publicar, utiliza `actualizar.html` para renovar la caché de AppCorus.
+
+---
 
 ## Actualización de versión oficial
 
