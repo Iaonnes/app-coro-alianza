@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.7.4",
-  "revision": "3.8.7.4",
+  "version": "V3.8.7.5",
+  "revision": "3.8.7.5",
   "fecha": "2026-12-15",
-  "descripcion": "Biblioteca musical refinada y aviso de actualización no intrusivo. Corrige la presentación del Cantoral y Formación musical; elimina el panel flotante de actualización. Sin cambios en lógica del Cantoral ni backend."
+  "descripcion": "Navegación roja institucional uniforme en todas las pantallas; reserva de espacio inferior. Sin cambios en backend ni lógica funcional."
 }

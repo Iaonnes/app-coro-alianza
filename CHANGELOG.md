@@ -171,3 +171,8 @@
 - Se actualizan carga y precaché PWA, versión visible y herramienta `actualizar.html`.
 ### Conservado
 - Lógica del Cantoral y Formación musical, filtros, búsqueda, IDs, archivos PDF, datos y backend sin cambios.
+
+## V3.8.7.5 — Navegación roja institucional
+- Nueva capa CSS para fijar iconos y textos de navegación en rojo, sin depender del tiempo litúrgico.
+- Fondo activo aperlado y reserva de espacio inferior.
+- Sin cambios de lógica ni backend.
