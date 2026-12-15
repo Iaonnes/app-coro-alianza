@@ -748,8 +748,8 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
-    patch: 4,
-    build: 5
+    patch: 7,
+    build: 0
 });
 
 function obtenerVersionAppCorus() {

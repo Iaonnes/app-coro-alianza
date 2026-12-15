@@ -1,6 +1,29 @@
-# AppCorus V3.8.6.9
+# AppCorus V3.8.7.0
 
-## Corrección del encabezado + blanco aperlado
+## Actualización de versión oficial
+
+Esta entrega establece la versión oficial **3.8.7.0**. Conserva las correcciones del encabezado responsivo y del visor rápido, y actualiza las referencias de versión, el control de actualizaciones y la caché de la PWA para evitar mezclar recursos de versiones anteriores.
+
+### Incluye
+- Encabezado compacto y responsivo, con identidad roja, blanco aperlado y detalles dorados.
+- Controles de cambio de coro y administración contenidos en su espacio, sin invadir versión ni actualización.
+- Acentos litúrgicos y corrección del visor de letras de Esquemas heredados de las versiones anteriores.
+- `version.json`, `js/boot.js`, `actualizar.html`, parámetros de recursos y caché PWA actualizados a `3.8.7.0`.
+- Hojas CSS del encabezado agregadas al precaché del Service Worker.
+
+### Integridad funcional
+- No se modifican el backend, Google Sheets, las hojas de datos ni los contratos API.
+- No se cambia la lógica funcional de `js/app.js`; únicamente se alinea su versión de respaldo.
+- Los módulos, datos y documentos del Cantoral se conservan.
+
+### Publicación
+- Reemplaza los archivos del frontend por los incluidos en este ZIP.
+- No requiere volver a desplegar Google Apps Script.
+- Después de publicar, utiliza `actualizar.html` para renovar la PWA.
+
+---
+
+## V3.8.6.10 · Corrección del encabezado + blanco aperlado
 
 Esta revisión corrige el problema visual de la V3.8.6.8. La causa era que los dos elementos decorativos `.header-orbe` tenían dimensiones, pero no estaban posicionados de forma absoluta; por ello ocupaban espacio en el flujo normal y expandían el encabezado hasta desordenar la pantalla.
 
@@ -21,9 +44,7 @@ Reemplaza los archivos del frontend por los de este ZIP. Después fuerza la actu
 
 ---
 
-# AppCorus V3.8.6.9
-
-## Encabezado institucional: rojo, blanco aperlado y dorado
+## V3.8.6.9 · Encabezado institucional: rojo, blanco aperlado y dorado
 
 Esta versión toma como base la 3.8.6.7 y rediseña únicamente la presentación del encabezado principal.
 
@@ -45,8 +66,8 @@ Esta versión toma como base la 3.8.6.7 y rediseña únicamente la presentación
 
 ### Implementación
 - El rediseño se encuentra aislado en `css/header-premium-3868.css`.
-- `index.html` incorpora la nueva hoja de estilos y actualiza los parámetros de caché a 3.8.6.8.
-- `version.json` identifica la revisión visual 3.8.6.8.
+- `index.html` incorpora la nueva hoja de estilos y actualiza los parámetros de caché de aquella entrega a 3.8.6.9.
+- `version.json` identifica la revisión visual 3.8.6.9.
 
 ### Publicación
 - Sustituye el frontend por los archivos incluidos en este ZIP.

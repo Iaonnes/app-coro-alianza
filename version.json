@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.6.9",
-  "revision": "3.8.6.9",
-  "fecha": "2026-12-15",
-  "descripcion": "Corrige el encabezado premium: los orbes decorativos quedan fuera del flujo, se recupera la altura compacta y se incorpora un poco más de blanco aperlado sin mover la distribución funcional."
+  "version": "V3.8.7.0",
+  "revision": "3.8.7.0",
+  "fecha": "2026-12-14",
+  "descripcion": "Actualiza la numeración oficial de AppCorus y renueva la caché de la PWA. Conserva el encabezado responsivo rojo, blanco aperlado y dorado, junto con los acentos litúrgicos y la corrección del visor."
 }
