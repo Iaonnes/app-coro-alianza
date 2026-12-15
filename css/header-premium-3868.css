@@ -1,5 +1,5 @@
 /* =========================================================
-   APPCORUS V3.8.6.8 · ENCABEZADO INSTITUCIONAL PREMIUM
+   APPCORUS V3.8.6.9 · ENCABEZADO INSTITUCIONAL PREMIUM
    Conserva identidad roja y hace visibles blanco aperlado
    y dorado con capas ligeras, fluidas y sin ornamento excesivo.
    Solo presentación del encabezado; no cambia lógica.
@@ -12,7 +12,7 @@
   --appcorus-header-pearl-soft:#F8F3EA;
   --appcorus-header-gold:#D8B44A;
   --appcorus-header-gold-light:#F0D77C;
-  --ac-header-h:180px;
+  --ac-header-h:176px;
 }
 
 .app-header,
@@ -21,15 +21,17 @@ header.app-header{
   top:0 !important;
   z-index:var(--appcorus-header-sticky-z,80) !important;
   min-height:var(--ac-header-h) !important;
-  padding:58px 30px 23px !important;
+  height:auto !important;
+  padding:50px 30px 18px !important;
   border:0 !important;
   border-bottom:3px solid var(--appcorus-header-gold) !important;
   border-radius:0 0 30px 30px !important;
   isolation:isolate !important;
   overflow:hidden !important;
   background:
-    radial-gradient(ellipse at 82% 8%,rgba(255,253,248,.22) 0,rgba(255,253,248,0) 27rem),
-    radial-gradient(ellipse at 62% 112%,rgba(216,180,74,.18) 0,rgba(216,180,74,0) 24rem),
+    radial-gradient(ellipse at 18% 92%,rgba(255,253,248,.20) 0,rgba(255,253,248,.08) 16rem,rgba(255,253,248,0) 30rem),
+    radial-gradient(ellipse at 82% 8%,rgba(255,253,248,.25) 0,rgba(255,253,248,0) 27rem),
+    radial-gradient(ellipse at 62% 112%,rgba(216,180,74,.16) 0,rgba(216,180,74,0) 24rem),
     linear-gradient(116deg,#970000 0%,#B90000 29%,#D70000 61%,#B50000 100%) !important;
   box-shadow:0 15px 38px rgba(126,0,0,.19) !important;
 }
@@ -41,11 +43,11 @@ header.app-header::before{
   position:absolute !important;
   z-index:0 !important;
   pointer-events:none !important;
-  top:-142px !important;
+  top:-178px !important;
   right:-112px !important;
   left:auto !important;
-  width:min(570px,52vw) !important;
-  height:330px !important;
+  width:min(520px,46vw) !important;
+  height:310px !important;
   border:1px solid rgba(255,253,248,.28) !important;
   border-left-color:rgba(240,215,124,.68) !important;
   border-radius:0 0 0 74% !important;
@@ -66,40 +68,46 @@ header.app-header::after{
   bottom:0 !important;
   top:auto !important;
   width:100% !important;
-  height:5px !important;
+  height:8px !important;
   border:0 !important;
   opacity:1 !important;
   background:linear-gradient(90deg,
     #C79C31 0%,
     #F8E9B4 17%,
-    #FFFDF8 29%,
-    #D8B44A 47%,
-    #FFFDF8 68%,
-    #E5C96F 84%,
+    #FFFDF8 24%,
+    #D8B44A 43%,
+    #FFFDF8 63%,
+    #F8F3EA 76%,
+    #E5C96F 86%,
     #C79C31 100%) !important;
   clip-path:polygon(0 42%,13% 42%,25% 0,38% 42%,55% 42%,68% 0,81% 42%,100% 42%,100% 100%,0 100%) !important;
 }
 
 .header-orbe{
+  position:absolute !important;
+  display:block !important;
   z-index:0 !important;
+  margin:0 !important;
+  padding:0 !important;
   pointer-events:none !important;
   opacity:1 !important;
+  border-radius:50% !important;
 }
 .header-orbe-1{
-  width:270px !important;
-  height:270px !important;
-  top:-224px !important;
-  left:34% !important;
-  border:1px solid rgba(255,253,248,.14) !important;
-  background:radial-gradient(circle,rgba(255,253,248,.12),rgba(255,253,248,0) 69%) !important;
+  width:250px !important;
+  height:250px !important;
+  top:-205px !important;
+  left:37% !important;
+  border:1px solid rgba(255,253,248,.18) !important;
+  background:radial-gradient(circle,rgba(255,253,248,.15),rgba(255,253,248,0) 70%) !important;
 }
 .header-orbe-2{
   width:340px !important;
-  height:190px !important;
+  height:210px !important;
   right:-105px !important;
-  bottom:-135px !important;
-  border:1px solid rgba(216,180,74,.24) !important;
-  background:radial-gradient(ellipse,rgba(216,180,74,.19),rgba(216,180,74,0) 70%) !important;
+  bottom:-155px !important;
+  border:1px solid rgba(216,180,74,.28) !important;
+  background:radial-gradient(ellipse,rgba(255,253,248,.15),rgba(216,180,74,.12) 42%,rgba(216,180,74,0) 72%) !important;
 }
 
 .header-contenido{
@@ -132,7 +140,7 @@ header.app-header::after{
   align-self:center !important;
   border:2px solid rgba(216,180,74,.92) !important;
   border-radius:27px !important;
-  background:linear-gradient(145deg,#FFFFFF 0%,#FFFDF8 57%,#F3EBDD 100%) !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#FFFDF8 52%,#F7F0E2 100%) !important;
   box-shadow:
     0 13px 30px rgba(70,0,0,.22),
     inset 0 0 0 3px rgba(255,255,255,.78),
@@ -255,7 +263,7 @@ header.app-header .header-identidad h1{
   padding:8px 14px !important;
   border:1px solid rgba(216,180,74,.88) !important;
   border-radius:13px !important;
-  background:linear-gradient(145deg,#FFFFFF 0%,#FFFDF8 72%,#F6EFDf 100%) !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#FFFDFB 56%,#F4EBD8 100%) !important;
   color:#A90000 !important;
   font-size:.75rem !important;
   font-weight:850 !important;
@@ -314,10 +322,10 @@ header.app-header .header-identidad h1{
 
 /* Tablet: conserva una cabecera horizontal y reduce proporciones. */
 @media(max-width:980px){
-  :root{--ac-header-h:166px}
+  :root{--ac-header-h:158px}
   .app-header,header.app-header{
     min-height:var(--ac-header-h) !important;
-    padding:56px 18px 21px !important;
+    padding:48px 18px 16px !important;
   }
   .header-contenido{
     width:min(900px,100%) !important;
@@ -333,17 +341,17 @@ header.app-header .header-identidad h1{
 
 /* Móvil: identidad compacta sin solaparse con cambiar coro ni administración. */
 @media(max-width:640px){
-  :root{--ac-header-h:184px}
+  :root{--ac-header-h:164px}
   .app-header,header.app-header{
     min-height:var(--ac-header-h) !important;
-    padding:57px 13px 20px !important;
+    padding:48px 13px 15px !important;
     border-radius:0 0 22px 22px !important;
   }
   .app-header::before,header.app-header::before{
     width:72vw !important;
     height:250px !important;
     right:-100px !important;
-    top:-115px !important;
+    top:-125px !important;
     opacity:.72 !important;
   }
   .header-contenido{
@@ -427,7 +435,7 @@ header.app-header .header-identidad h1{
 }
 
 @media(max-width:380px){
-  :root{--ac-header-h:190px}
+  :root{--ac-header-h:170px}
   .header-contenido{grid-template-columns:57px minmax(0,1fr) !important;column-gap:9px !important}
   .header-logo-box{width:56px !important;height:56px !important;border-radius:16px !important}
   .header-titulo-linea h1,.app-header .header-identidad h1{font-size:.96rem !important}

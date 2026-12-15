@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.6.8",
-  "revision": "3.8.6.8",
-  "fecha": "2026-12-14",
-  "descripcion": "Rediseña el encabezado principal con identidad roja, blanco aperlado y dorado: marco luminoso para el logo, composición horizontal más fluida, acentos perla/oro y controles mejor integrados. No modifica lógica funcional, datos ni backend."
+  "version": "V3.8.6.9",
+  "revision": "3.8.6.9",
+  "fecha": "2026-12-15",
+  "descripcion": "Corrige el encabezado premium: los orbes decorativos quedan fuera del flujo, se recupera la altura compacta y se incorpora un poco más de blanco aperlado sin mover la distribución funcional."
 }

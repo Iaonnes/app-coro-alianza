@@ -1,4 +1,27 @@
-# AppCorus V3.8.6.8
+# AppCorus V3.8.6.9
+
+## Corrección del encabezado + blanco aperlado
+
+Esta revisión corrige el problema visual de la V3.8.6.8. La causa era que los dos elementos decorativos `.header-orbe` tenían dimensiones, pero no estaban posicionados de forma absoluta; por ello ocupaban espacio en el flujo normal y expandían el encabezado hasta desordenar la pantalla.
+
+### Cambios
+- Los orbes decorativos ahora son absolutos, circulares y no participan en el cálculo del alto del encabezado.
+- Se recupera un encabezado compacto y horizontal, con dimensiones adaptables a escritorio, tablet y móvil.
+- Se refuerza ligeramente el blanco aperlado en los reflejos del fondo, el marco del logotipo y el botón de actualización.
+- Se mantiene el rojo institucional como color dominante y el dorado como filete fino.
+- No se cambia el contenido ni la ubicación de los controles funcionales.
+
+### Integridad funcional
+- No se modifica `js/app.js`, los módulos JS, los datos del Cantoral ni los esquemas.
+- No se modifica el backend ni Google Sheets.
+- No requiere publicar Apps Script.
+
+### Publicación
+Reemplaza los archivos del frontend por los de este ZIP. Después fuerza la actualización de la PWA para retirar CSS anterior.
+
+---
+
+# AppCorus V3.8.6.9
 
 ## Encabezado institucional: rojo, blanco aperlado y dorado
 
