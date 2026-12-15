@@ -1,0 +1,1293 @@
+/* =====================================================================
+   APPCORUS V3.8.7.3 · BIBLIOTECA MUSICAL
+   Rediseño visual exploratorio: Cantoral + Formación musical.
+
+   Alcance seguro:
+   - Solo presentación dentro de #cantos.
+   - Conserva IDs, eventos onclick/oninput y selectores usados por JS.
+   - No modifica datos, filtros, permisos, audio, visor ni backend.
+   - Paleta de marca: rojo/borgoña, perla, marfil y dorado.
+   ===================================================================== */
+
+#cantos {
+  --lib-red: #D70000;
+  --lib-red-deep: #920000;
+  --lib-wine: #6F151D;
+  --lib-gold: #D8B44A;
+  --lib-gold-soft: #FFF5D9;
+  --lib-pearl: #FFFFFF;
+  --lib-ivory: #FFFCF6;
+  --lib-rose-soft: #FFF1F1;
+  --lib-ink: #35282B;
+  --lib-muted: #796D70;
+  --lib-border: #EADDDD;
+  --lib-shadow: 0 12px 30px rgba(92, 26, 31, .075);
+  color: var(--lib-ink);
+}
+
+#cantos,
+#cantos * {
+  box-sizing: border-box;
+}
+
+/* HERO · una bienvenida cálida, más editorial y menos genérica */
+#cantos .biblioteca-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  min-height: 188px;
+  margin: 0 0 18px;
+  padding: clamp(21px, 4vw, 34px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(216, 180, 74, .58);
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 82% 20%, rgba(255,255,255,.16), transparent 27%),
+    radial-gradient(circle at 72% 110%, rgba(216,180,74,.18), transparent 34%),
+    linear-gradient(118deg, #74131C 0%, #A90000 48%, #D70000 100%);
+  box-shadow: 0 13px 28px rgba(111, 21, 29, .16);
+}
+
+#cantos .biblioteca-hero::before,
+#cantos .biblioteca-hero::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+#cantos .biblioteca-hero::before {
+  width: 255px;
+  height: 255px;
+  right: 50px;
+  top: -164px;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(255,255,255,.035), 0 0 0 38px rgba(255,255,255,.025);
+}
+
+#cantos .biblioteca-hero::after {
+  right: 0;
+  bottom: 0;
+  width: 54%;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #F0D77C, rgba(255,255,255,.78));
+}
+
+#cantos .biblioteca-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 650px;
+  min-width: 0;
+}
+
+#cantos .biblioteca-hero-eyebrow,
+#cantos .biblioteca-seccion-eyebrow {
+  display: inline-block;
+  color: #B58A27;
+  font-size: .67rem;
+  font-weight: 950;
+  letter-spacing: .15em;
+  line-height: 1.3;
+}
+
+#cantos .biblioteca-hero-eyebrow {
+  margin-bottom: 8px;
+  color: #F8E5A9;
+}
+
+#cantos .biblioteca-hero h2 {
+  margin: 0;
+  color: #FFFFFF !important;
+  font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+
+#cantos .biblioteca-hero p {
+  max-width: 550px;
+  margin: 9px 0 14px;
+  color: rgba(255,255,255,.88) !important;
+  font-size: clamp(.87rem, 1.5vw, .98rem);
+  line-height: 1.5;
+}
+
+#cantos .biblioteca-hero-ruta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #FFF7E5;
+  font-size: .71rem;
+  font-weight: 800;
+}
+
+#cantos .biblioteca-hero-ruta span {
+  padding: 5px 9px;
+  border: 1px solid rgba(255,255,255,.23);
+  border-radius: 999px;
+  background: rgba(255,255,255,.095);
+}
+
+#cantos .biblioteca-hero-ruta i {
+  width: 15px;
+  height: 1px;
+  background: rgba(240,215,124,.85);
+}
+
+#cantos .biblioteca-hero-emblema {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 126px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 126px;
+  height: 126px;
+  border: 1px solid rgba(255,255,255,.57);
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(255,255,255,.22), rgba(255,255,255,.07));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 8px 22px rgba(67,0,0,.15);
+  color: #FFF4D2;
+  text-align: center;
+}
+
+#cantos .biblioteca-hero-emblema > span {
+  color: #FFFFFF;
+  font-family: Georgia, serif;
+  font-size: 3.4rem;
+  line-height: .9;
+  text-shadow: 0 3px 12px rgba(57,0,0,.2);
+}
+
+#cantos .biblioteca-hero-emblema small {
+  color: #FFF0C2;
+  font-size: .53rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  line-height: 1.35;
+}
+
+#cantos .biblioteca-hero-destello {
+  position: absolute;
+  right: 22%;
+  bottom: -28px;
+  color: rgba(255,255,255,.075);
+  font-family: Georgia, serif;
+  font-size: 9rem;
+  line-height: 1;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+/* CAMBIO DE ESPACIO · dos accesos tipo tarjeta */
+#cantos .biblioteca-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin: 0 0 23px;
+  padding: 0;
+  background: transparent;
+}
+
+#cantos .biblioteca-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 13px 15px;
+  border: 1px solid var(--lib-border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #FFFFFF, #FFFCF8);
+  box-shadow: 0 5px 16px rgba(73, 34, 37, .045);
+  color: var(--lib-ink);
+  text-align: left;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+
+#cantos .biblioteca-tab:hover {
+  transform: translateY(-2px);
+  border-color: rgba(216,180,74,.75);
+  box-shadow: 0 9px 22px rgba(92,26,31,.09);
+}
+
+#cantos .biblioteca-tab.activo {
+  border-color: rgba(216,180,74,.9);
+  background: linear-gradient(125deg, #FFF6F0, #FFFDF7 72%);
+  box-shadow: inset 4px 0 0 var(--lib-red), 0 8px 19px rgba(92,26,31,.075);
+}
+
+#cantos .biblioteca-tab-icono {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #F0DDC5;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #FFF1F0, #FFF8E7);
+  font-size: 1.45rem;
+}
+
+#cantos .biblioteca-tab-texto {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+#cantos .biblioteca-tab-texto strong {
+  color: #8E0909;
+  font-size: .91rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+#cantos .biblioteca-tab-texto small {
+  color: var(--lib-muted);
+  font-size: .72rem;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+#cantos .biblioteca-tab-flecha {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #FFF0E7;
+  color: var(--lib-red-deep);
+  font-size: 1rem;
+  font-weight: 900;
+  transition: transform .18s ease;
+}
+
+#cantos .biblioteca-tab:hover .biblioteca-tab-flecha,
+#cantos .biblioteca-tab.activo .biblioteca-tab-flecha {
+  transform: translateX(2px);
+}
+
+#cantos .biblioteca-panel[hidden] {
+  display: none !important;
+}
+
+/* CANTORAL · identidad de repertorio */
+#cantos .biblioteca-cantos-intro {
+  position: relative;
+  margin: 0 0 17px;
+  padding: 2px 1px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#cantos .biblioteca-cantos-intro h3 {
+  margin: 5px 0 6px;
+  color: #8E0909 !important;
+  font-size: clamp(1.18rem, 2.5vw, 1.48rem);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+#cantos .biblioteca-cantos-intro p {
+  max-width: 730px;
+  margin: 0;
+  color: var(--lib-muted);
+  font-size: .87rem;
+  line-height: 1.55;
+}
+
+#cantos .cantoral-busqueda-bloque {
+  margin: 0 0 19px;
+  padding: 17px 18px 14px;
+  border: 1px solid #EAD9D5;
+  border-radius: 19px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFFCF7 100%);
+  box-shadow: var(--lib-shadow);
+}
+
+#cantos .cantoral-busqueda-titulo {
+  display: block;
+  margin: 0 0 9px;
+  color: #4B3032;
+  font-size: .91rem;
+  font-weight: 850;
+}
+
+#cantos .cantoral-buscador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  margin: 0;
+  padding: 0 15px;
+  border: 1.5px solid #E8D4D0;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: inset 0 1px 2px rgba(80,30,30,.025);
+}
+
+#cantos .cantoral-buscador:focus-within {
+  border-color: #C98B78;
+  box-shadow: 0 0 0 3px rgba(215,0,0,.075);
+}
+
+#cantos .cantoral-buscador .buscador-icono {
+  flex: 0 0 auto;
+  font-size: 1.15rem;
+  opacity: .85;
+}
+
+#cantos .cantoral-buscador input {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--lib-ink);
+  font: inherit;
+  font-size: .9rem;
+}
+
+#cantos .cantoral-buscador input::placeholder {
+  color: #A39494;
+  opacity: 1;
+}
+
+#cantos .cantoral-busqueda-ayuda {
+  display: block;
+  margin: 8px 2px 0;
+  color: #897B7D;
+  font-size: .7rem;
+  line-height: 1.4;
+}
+
+#cantos .cantoral-explora-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 1px 10px;
+}
+
+#cantos .cantoral-explora-cabecera h4 {
+  margin: 4px 0 0;
+  color: #4B3032;
+  font-size: .98rem;
+  font-weight: 900;
+}
+
+#cantos .cantoral-explora-icono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #EAD7A5;
+  border-radius: 12px;
+  background: #FFF8E6;
+  color: #A47716;
+  font-size: 1.25rem;
+}
+
+#cantos .cantoral-accesos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+#cantos .cantoral-selector {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+  min-height: 116px;
+  padding: 13px;
+  border: 1px solid #E9DCD6;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #FFFFFF, #FFFCF8);
+  box-shadow: 0 5px 14px rgba(73,34,37,.045);
+}
+
+#cantos .cantoral-selector-icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #F0E0C8;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #FFF0EF, #FFF8E7);
+  font-size: 1.2rem;
+}
+
+#cantos .cantoral-selector-texto {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+#cantos .cantoral-selector-texto strong {
+  color: #51383B;
+  font-size: .81rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+#cantos .cantoral-selector-texto small {
+  color: #928486;
+  font-size: .67rem;
+  line-height: 1.3;
+}
+
+#cantos .cantoral-selector select {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 0 11px;
+  border: 1px solid #E5D5D0;
+  border-radius: 11px;
+  background: #FFFFFF;
+  color: #5A4144;
+  font: inherit;
+  font-size: .79rem;
+  font-weight: 750;
+}
+
+#cantos .cantoral-selector select:focus-visible,
+#cantos .cantoral-btn-secundario:focus-visible,
+#cantos .cantoral-btn-limpiar:focus-visible,
+#cantos .appcorus-library-card:focus-visible {
+  outline: 3px solid rgba(169,0,0,.23);
+  outline-offset: 2px;
+}
+
+#cantos .cantoral-acciones-indice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 14px 0 10px;
+}
+
+#cantos .cantoral-btn-secundario,
+#cantos .cantoral-btn-limpiar {
+  min-height: 42px;
+  border-radius: 12px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+#cantos .cantoral-btn-secundario {
+  border: 1px solid #D8B44A;
+  background: linear-gradient(135deg, #FFF9E9, #FFFFFF);
+  color: #920000;
+  box-shadow: 0 3px 8px rgba(120,80,10,.05);
+}
+
+#cantos .cantoral-btn-secundario:hover {
+  background: #FFF1CC;
+}
+
+#cantos .cantoral-btn-limpiar {
+  border: 1px solid #E8DADA;
+  background: #FFFFFF;
+  color: #76696D;
+}
+
+#cantos .cantoral-resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 45px;
+  margin: 10px 0 12px;
+  padding: 10px 13px;
+  border: 1px solid #F0E2D4;
+  border-radius: 12px;
+  background: #FFFAF2;
+  color: #796B6D;
+  font-size: .76rem;
+  line-height: 1.4;
+}
+
+#cantos .cantoral-resumen strong {
+  color: #8E0909;
+}
+
+#cantos .cantoral-resumen span {
+  white-space: nowrap;
+}
+
+#cantos .cantoral-indice {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+#cantos .cantoral-letra {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 12px 0 2px;
+  padding: 8px 11px;
+  border: 1px solid #F0E0D4;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #FFF0EE, #FFFAF1);
+  color: #9A1111;
+  font-size: .82rem;
+  font-weight: 950;
+}
+
+#cantos .cantoral-canto {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #E9DDDA;
+  border-radius: 15px;
+  background: linear-gradient(115deg, #FFFFFF, #FFFEFC);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+
+#cantos .cantoral-canto:hover,
+#cantos .cantoral-canto:focus-visible {
+  transform: translateY(-1px);
+  border-color: #D8B44A;
+  background: #FFFFFF;
+  box-shadow: 0 7px 17px rgba(92,26,31,.07);
+}
+
+#cantos .cantoral-codigo {
+  display: inline-flex;
+  justify-content: center;
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid #F0E0C8;
+  border-radius: 9px;
+  background: #FFF8E9;
+  color: #9A1717;
+  font-size: .68rem;
+  font-weight: 950;
+}
+
+#cantos .cantoral-canto-info {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+#cantos .cantoral-canto-info strong {
+  overflow: visible;
+  color: #463437;
+  font-size: .86rem;
+  font-weight: 850;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+#cantos .cantoral-canto-info small {
+  color: #8A797B;
+  font-size: .69rem;
+  line-height: 1.35;
+}
+
+#cantos .cantoral-ver {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #EAD6D0;
+  border-radius: 10px;
+  background: #FFF5F2;
+  color: #990A0A;
+  font-size: .7rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+#cantos .cantoral-vacio {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 36px 18px;
+  border: 1px dashed #DCC9C3;
+  border-radius: 17px;
+  background: #FFFCF8;
+  color: #817174;
+  text-align: center;
+}
+
+#cantos .cantoral-vacio div {
+  font-size: 2rem;
+}
+
+#cantos .cantoral-vacio strong {
+  color: #6E282D;
+  font-size: .95rem;
+}
+
+#cantos .cantoral-vacio span {
+  max-width: 390px;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+/* FORMACIÓN MUSICAL · hub de aprendizaje */
+#cantos #bibliotecaMusicalHerramientas {
+  min-width: 0;
+}
+
+#cantos .appcorus-library-hub {
+  display: grid;
+  gap: 16px;
+}
+
+#cantos .appcorus-library-intro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 96px;
+  padding: 18px 20px;
+  overflow: hidden;
+  border: 1px solid #ECDCCF;
+  border-radius: 19px;
+  background:
+    radial-gradient(circle at 96% 4%, rgba(216,180,74,.17), transparent 29%),
+    linear-gradient(120deg, #FFF3EF, #FFFCF7 68%);
+}
+
+#cantos .appcorus-library-intro::after {
+  content: "♫";
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 57px;
+  height: 57px;
+  border: 1px solid #EBD6B7;
+  border-radius: 18px;
+  background: rgba(255,255,255,.78);
+  color: #AA2020;
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  transform: rotate(5deg);
+}
+
+#cantos .appcorus-library-intro h3 {
+  margin: 0;
+  color: #8E0909 !important;
+  font-size: 1.18rem;
+  font-weight: 900;
+}
+
+#cantos .appcorus-library-intro p {
+  margin: 5px 0 0;
+  color: var(--lib-muted);
+  font-size: .83rem;
+  line-height: 1.45;
+}
+
+#cantos .appcorus-library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#cantos .appcorus-library-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  min-width: 0;
+  min-height: 151px;
+  padding: 17px 16px 15px;
+  overflow: hidden;
+  border: 1px solid #EBDDD8;
+  border-radius: 19px;
+  background: linear-gradient(150deg, #FFFFFF 0%, #FFFCF9 100%);
+  color: var(--lib-ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 16px rgba(73,34,37,.045);
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+#cantos .appcorus-library-card::after {
+  position: absolute;
+  right: 13px;
+  bottom: 11px;
+  content: "Explorar  →";
+  color: #A05B4C;
+  font-size: .66rem;
+  font-weight: 900;
+  letter-spacing: .015em;
+  opacity: .85;
+}
+
+#cantos .appcorus-library-card:hover {
+  transform: translateY(-3px);
+  border-color: #D8B44A;
+  box-shadow: 0 11px 24px rgba(92,26,31,.09);
+}
+
+#cantos .appcorus-library-card.activo {
+  border-color: #D8B44A;
+  background: linear-gradient(145deg, #FFF1EE, #FFFDF7 82%);
+  box-shadow: inset 0 0 0 1px rgba(216,180,74,.35), 0 9px 20px rgba(92,26,31,.075);
+}
+
+#cantos .appcorus-library-card i {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 11px;
+  border: 1px solid #F0DECA;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #FFF0EF, #FFF8E7);
+  font-style: normal;
+  font-size: 1.55rem;
+}
+
+#cantos .appcorus-library-card:nth-child(2) i,
+#cantos .appcorus-library-card:nth-child(5) i {
+  background: linear-gradient(145deg, #FFF7E5, #FFFFFF);
+  border-color: #EEDDAF;
+}
+
+#cantos .appcorus-library-card strong {
+  display: block;
+  margin: 0 0 4px;
+  color: #8E0909 !important;
+  font-size: .92rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+#cantos .appcorus-library-card small {
+  max-width: 100%;
+  padding-right: 4px;
+  color: #817376;
+  font-size: .73rem;
+  line-height: 1.4;
+}
+
+#cantos .appcorus-library-workspace {
+  min-width: 0;
+  min-height: 220px;
+  padding: clamp(14px, 2.5vw, 21px);
+  border: 1px solid #EADDD7;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #FFFFFF, #FFFCF8);
+  box-shadow: 0 7px 21px rgba(73,34,37,.05);
+}
+
+#cantos .appcorus-library-workspace-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+#cantos .appcorus-library-workspace-head h3 {
+  margin: 0;
+  color: #8E0909 !important;
+  font-size: 1.16rem;
+  font-weight: 900;
+}
+
+#cantos .appcorus-library-workspace-head p {
+  max-width: 720px;
+  margin: 5px 0 0;
+  color: var(--lib-muted);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+/* Afinación visual de controles y tarjetas internas de aprendizaje */
+#cantos .appcorus-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 9px 0;
+}
+
+#cantos .appcorus-choice-row button {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #E7D8D2;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #6E5356;
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+#cantos .appcorus-choice-row button.activo {
+  border-color: #D8B44A;
+  background: #FFF4E8;
+  color: #970A0A;
+  box-shadow: inset 0 0 0 1px rgba(216,180,74,.22);
+}
+
+#cantos .appcorus-theory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#cantos .appcorus-theory-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #EADDD7;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #FFFFFF, #FFFCF8);
+  box-shadow: 0 4px 13px rgba(73,34,37,.035);
+}
+
+#cantos .appcorus-theory-card h4 {
+  margin: 0 0 9px;
+  color: #8E0909;
+  font-size: .92rem;
+  font-weight: 900;
+}
+
+#cantos .appcorus-theory-card p {
+  color: var(--lib-muted);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+#cantos .appcorus-routine-zone,
+#cantos .appcorus-individual-zone {
+  display: grid;
+  gap: 12px;
+}
+
+#cantos .appcorus-routine-zone-head,
+#cantos .appcorus-individual-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#cantos .appcorus-routine-zone-head h4,
+#cantos .appcorus-individual-head h4 {
+  margin: 4px 0 0;
+  color: #56373A;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+#cantos .appcorus-routine-zone-head > small {
+  color: #88797B;
+  font-size: .68rem;
+}
+
+#cantos .appcorus-routine-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+#cantos .appcorus-routine-card {
+  min-width: 0;
+  border-color: #E8DAD4;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #FFFFFF, #FFFCF8);
+  box-shadow: 0 5px 15px rgba(73,34,37,.04);
+}
+
+#cantos .appcorus-routine-card.recommended {
+  border-color: #D8B44A;
+  background: linear-gradient(145deg, #FFF8E8, #FFFFFF);
+}
+
+#cantos .appcorus-routine-card button,
+#cantos .appcorus-training-card button {
+  border-radius: 11px;
+  background: linear-gradient(110deg, #A90000, #D70000);
+  box-shadow: 0 4px 10px rgba(169,0,0,.12);
+}
+
+#cantos .appcorus-training-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#cantos .appcorus-training-card {
+  min-width: 0;
+  border-color: #EADDD7;
+  border-radius: 15px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(73,34,37,.035);
+}
+
+#cantos .appcorus-training-icon {
+  border: 1px solid #F0DECA;
+  background: linear-gradient(145deg, #FFF0EF, #FFF8E7);
+}
+
+#cantos .appcorus-training-card strong {
+  color: #50383B;
+  font-size: .82rem;
+  line-height: 1.3;
+}
+
+#cantos .appcorus-training-card small {
+  display: block;
+  margin-top: 3px;
+  color: #88797B;
+  font-size: .7rem;
+  line-height: 1.4;
+}
+
+/* El resto de módulos musicales conserva sus diagramas y comportamiento. */
+#cantos .biblioteca-resultado {
+  border-color: #EADDD7;
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(73,34,37,.045);
+}
+
+#cantos .biblioteca-notas-escala span {
+  border: 1px solid #EADDD7;
+  background: #FFF8F2;
+  color: #5C4447;
+}
+
+#cantos .biblioteca-notas-escala span.tonica {
+  border-color: #A90000;
+  background: #A90000;
+  color: #FFFFFF;
+}
+
+#cantos .appcorus-routine-continue {
+  border-color: #EAD7C3;
+  border-radius: 16px;
+  background: #FFFBF3;
+}
+
+#cantos .appcorus-routine-player,
+#cantos .appcorus-exercise-panel {
+  border-radius: 18px;
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+  #cantos .biblioteca-hero {
+    min-height: 164px;
+    padding: 21px 19px;
+  }
+
+  #cantos .biblioteca-hero-emblema {
+    flex-basis: 94px;
+    width: 94px;
+    height: 94px;
+  }
+
+  #cantos .biblioteca-hero-emblema > span {
+    font-size: 2.7rem;
+  }
+
+  #cantos .appcorus-library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #cantos .appcorus-routine-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  #cantos .biblioteca-hero {
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 0;
+    padding: 20px 17px 18px;
+    border-radius: 21px;
+  }
+
+  #cantos .biblioteca-hero-emblema {
+    flex-basis: 65px;
+    width: 65px;
+    height: 65px;
+    margin-top: 12px;
+  }
+
+  #cantos .biblioteca-hero-emblema > span {
+    font-size: 2.1rem;
+  }
+
+  #cantos .biblioteca-hero-emblema small {
+    display: none;
+  }
+
+  #cantos .biblioteca-hero p {
+    margin: 8px 0 11px;
+    font-size: .81rem;
+  }
+
+  #cantos .biblioteca-hero-ruta {
+    gap: 5px;
+    font-size: .62rem;
+  }
+
+  #cantos .biblioteca-hero-ruta span {
+    padding: 4px 7px;
+  }
+
+  #cantos .biblioteca-hero-ruta i {
+    width: 8px;
+  }
+
+  #cantos .biblioteca-tabs {
+    gap: 8px;
+    margin-bottom: 19px;
+  }
+
+  #cantos .biblioteca-tab {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 8px;
+    min-height: 77px;
+    padding: 10px;
+    border-radius: 15px;
+  }
+
+  #cantos .biblioteca-tab-icono {
+    width: 35px;
+    height: 35px;
+    border-radius: 11px;
+    font-size: 1.1rem;
+  }
+
+  #cantos .biblioteca-tab-texto strong {
+    font-size: .76rem;
+  }
+
+  #cantos .biblioteca-tab-texto small {
+    font-size: .63rem;
+  }
+
+  #cantos .biblioteca-tab-flecha {
+    display: none;
+  }
+
+  #cantos .biblioteca-cantos-intro p {
+    font-size: .81rem;
+  }
+
+  #cantos .cantoral-busqueda-bloque {
+    padding: 14px 13px 12px;
+    border-radius: 16px;
+  }
+
+  #cantos .cantoral-buscador {
+    min-height: 53px;
+    padding: 0 11px;
+  }
+
+  #cantos .cantoral-buscador input {
+    min-height: 50px;
+    font-size: .81rem;
+  }
+
+  #cantos .cantoral-accesos {
+    gap: 8px;
+  }
+
+  #cantos .cantoral-selector {
+    grid-template-columns: 31px minmax(0, 1fr);
+    gap: 7px;
+    min-height: 108px;
+    padding: 9px;
+    border-radius: 14px;
+  }
+
+  #cantos .cantoral-selector-icono {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+    font-size: .98rem;
+  }
+
+  #cantos .cantoral-selector-texto strong {
+    font-size: .71rem;
+  }
+
+  #cantos .cantoral-selector-texto small {
+    font-size: .59rem;
+  }
+
+  #cantos .cantoral-selector select {
+    min-height: 40px;
+    padding-inline: 7px;
+    font-size: .69rem;
+  }
+
+  #cantos .cantoral-canto {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px;
+    padding: 11px 10px;
+  }
+
+  #cantos .cantoral-ver {
+    grid-column: 2;
+    justify-self: start;
+    min-height: 30px;
+    margin-top: 1px;
+  }
+
+  #cantos .appcorus-library-intro {
+    min-height: 82px;
+    padding: 14px;
+  }
+
+  #cantos .appcorus-library-intro::after {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 1.55rem;
+  }
+
+  #cantos .appcorus-library-intro h3 {
+    font-size: 1.03rem;
+  }
+
+  #cantos .appcorus-library-intro p {
+    font-size: .75rem;
+  }
+
+  #cantos .appcorus-library-card {
+    min-height: 137px;
+    padding: 13px 12px 28px;
+    border-radius: 16px;
+  }
+
+  #cantos .appcorus-library-card i {
+    width: 41px;
+    height: 41px;
+    margin-bottom: 9px;
+    border-radius: 13px;
+    font-size: 1.32rem;
+  }
+
+  #cantos .appcorus-library-card strong {
+    font-size: .82rem;
+  }
+
+  #cantos .appcorus-library-card small {
+    font-size: .67rem;
+  }
+
+  #cantos .appcorus-theory-grid,
+  #cantos .appcorus-training-list {
+    grid-template-columns: 1fr;
+  }
+
+  #cantos .appcorus-library-workspace {
+    padding: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  #cantos .biblioteca-hero-emblema {
+    display: none;
+  }
+
+  /* La hoja UIUX anterior impone 2 columnas con !important. */
+  #cantos .biblioteca-tabs {
+    grid-template-columns: 1fr !important;
+  }
+
+  #cantos .biblioteca-tab {
+    grid-template-columns: 39px minmax(0, 1fr) auto;
+    min-height: 65px;
+  }
+
+  #cantos .biblioteca-tab-flecha {
+    display: grid;
+  }
+
+  #cantos .cantoral-accesos {
+    grid-template-columns: 1fr;
+  }
+
+  #cantos .cantoral-selector {
+    grid-template-columns: 40px minmax(0, 1fr);
+    min-height: 98px;
+    padding: 11px;
+  }
+
+  #cantos .cantoral-selector-icono {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cantos .biblioteca-tab,
+  #cantos .biblioteca-tab-flecha,
+  #cantos .appcorus-library-card,
+  #cantos .cantoral-canto {
+    transition: none !important;
+  }
+}
+
+/* Ajustes finos sobre componentes heredados de la versión anterior. */
+#cantos .biblioteca-cantos-intro {
+  text-align: left !important;
+  padding: 14px 16px !important;
+  border: 1px solid #EADDD7 !important;
+  border-left: 4px solid #D8B44A !important;
+  border-radius: 15px !important;
+  background: linear-gradient(110deg, #FFFFFF, #FFFCF7) !important;
+  box-shadow: 0 4px 13px rgba(73,34,37,.035) !important;
+}
+
+#cantos .cantoral-buscador .buscador-icono {
+  position: static !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  z-index: auto;
+}
+
+#cantos .cantoral-buscador input {
+  padding: 0 !important;
+}

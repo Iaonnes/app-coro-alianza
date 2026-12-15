@@ -160,3 +160,14 @@
 - Confirmar versión del backend desplegado mediante diagnóstico.
 - Confirmar los encabezados documentados contra una exportación actual de producción, sin secretos.
 - Ejecutar pruebas funcionales controladas por perfil en copia de datos.
+
+
+## [3.8.7.4] - 2026-12-15
+### Corregido
+- El aviso de actualización ya no se muestra como panel fijo superpuesto; el botón del encabezado ofrece la actualización disponible.
+- Se corrige la causa CSS heredada que posicionaba el aviso con `position: fixed`.
+### Mejorado
+- Refinamiento del diseño de Biblioteca musical: portada editorial más ligera, selector de áreas más claro, Cantoral más organizado y Formación musical mejor jerarquizada.
+- Se actualizan carga y precaché PWA, versión visible y herramienta `actualizar.html`.
+### Conservado
+- Lógica del Cantoral y Formación musical, filtros, búsqueda, IDs, archivos PDF, datos y backend sin cambios.

@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.7.3",
-  "revision": "3.8.7.3",
+  "version": "V3.8.7.4",
+  "revision": "3.8.7.4",
   "fecha": "2026-12-15",
-  "descripcion": "Rediseño visual de Biblioteca musical: Cantoral más exploratorio y Formación musical enfocada al aprendizaje. Sin cambios en lógica, Cantoral, datos ni backend."
+  "descripcion": "Biblioteca musical refinada y aviso de actualización no intrusivo. Corrige la presentación del Cantoral y Formación musical; elimina el panel flotante de actualización. Sin cambios en lógica del Cantoral ni backend."
 }

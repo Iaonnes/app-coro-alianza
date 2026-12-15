@@ -1,4 +1,4 @@
-# AppCorus V3.8.7.3
+# AppCorus V3.8.7.4
 
 ## Documentación técnica y mantenimiento
 
@@ -20,12 +20,13 @@ Documentos esenciales:
 - [Plan y criterios de mejora de Esquemas](docs/18_PLAN_Y_CRITERIOS_ESQUEMAS.md)
 - [Implementación visual de Esquemas V3.8.7.2](docs/19_IMPLEMENTACION_ESQUEMAS_3872.md)
 - [Rediseño de Biblioteca musical V3.8.7.3](docs/20_REDISENO_BIBLIOTECA_3873.md)
+- [Refinamiento de Biblioteca y actualizador V3.8.7.4](docs/21_REFINAMIENTO_BIBLIOTECA_Y_ACTUALIZADOR_3874.md)
 - [Catálogo de funciones](docs/10_CATALOGO_FUNCIONES_BACKEND.md)
 - [Revisión de seguridad](docs/11_REVISION_SEGURIDAD_Y_RIESGOS_BACKEND.md)
 
 El código fuente de Google Apps Script recibido se conserva en [`backend/Code.gs`](backend/Code.gs), sin modificaciones. Consulta [`backend/README.md`](backend/README.md) antes de cualquier operación de despliegue.
 
-**Versiones identificadas:** frontend V3.8.7.3; backend fuente recibido declara 3.8.5.8. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
+**Versiones identificadas:** frontend V3.8.7.4; backend fuente recibido declara 3.8.5.8. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
 
 **Importante:** el XLSX utilizado para el mapa de datos no se incluye en este ZIP para evitar distribuir filas de datos personales o tokens. La documentación registra únicamente nombres de hojas, encabezados, relaciones y conteos estructurales.
 
@@ -246,3 +247,16 @@ Esta entrega rediseña visualmente Biblioteca como un espacio para descubrir can
 - Reemplaza el frontend completo desde el ZIP, conservando la estructura de carpetas.
 - No requiere volver a desplegar Google Apps Script.
 - Después de publicar, abre `actualizar.html` para renovar la caché PWA.
+
+
+## Refinamiento de Biblioteca y actualización discreta · V3.8.7.4
+
+- Biblioteca reordenada visualmente: portada editorial ligera, navegación Cantoral/Formación más clara y tarjetas de aprendizaje homogéneas.
+- Se conservan los IDs, acciones, filtros, contenido y estructura dinámica existentes.
+- El aviso fijo de nueva versión deja de cubrir la aplicación: el botón del encabezado cambia a «Actualizar» cuando detecta una versión nueva.
+- Se actualizan revisión, carga CSS, Service Worker, caché y `actualizar.html` a V3.8.7.4.
+- Se actualiza el valor de respaldo de versión en `js/app.js`.
+- No se modifican los procesos de Cantoral, Formación musical, Tesorería ni backend.
+
+### Diagnóstico de la captura previa
+La captura compartida mostraba la versión local V3.8.7.2 mientras el `version.json` remoto anunciaba V3.8.7.3. Esto confirma que el navegador estaba ejecutando recursos locales anteriores frente a un manifiesto remoto más nuevo. Además, `uiux-3828.css` imponía `position: fixed` al aviso de actualización, causando que cubriera parte del contenido. La V3.8.7.4 evita el panel superpuesto y permite identificar la versión local en el encabezado.

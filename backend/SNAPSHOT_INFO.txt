@@ -5,5 +5,5 @@ Functions: 231
 Bytes: 317050
 SHA-256: 79577f22f95488cd705b06d1f8d7fe9febaafcba89825d9816c3be69a2439c80
 Declared backend version: 3.8.5.8
-Frontend package version: 3.8.7.2
+Frontend package version: 3.8.7.3
 Source preserved byte-for-byte: yes

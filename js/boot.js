@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.7.2
+// APPCORUS BOOT · V3.8.7.4
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.7.2";
+    const revision = "3.8.7.4";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -29,6 +29,8 @@
     asegurarCss("appCorusTemaLiturgico3860", "./css/theme-liturgico-3860.css");
     asegurarCss("appCorusDesignSystem3871", "./css/design-system-3871.css");
     asegurarCss("appCorusSchemeReader3872", "./css/esquemas-reader-3872.css");
+    asegurarCss("appCorusBibliotecaExperience3873", "./css/biblioteca-experience-3873.css");
+    asegurarCss("appCorusBibliotecaRefine3874", "./css/biblioteca-refine-3874.css");
 
     const script = document.createElement("script");
     script.src = "./js/app.js?v=" + encodeURIComponent(revision);
@@ -46,13 +48,13 @@
                     const tema = document.createElement("script");
                     tema.src = "./js/theme-liturgico-3860.js?v=" + encodeURIComponent(revision);
                     tema.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.7.2.");
+                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.7.4.");
                     document.body.appendChild(tema);
                 };
-                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.7.2.");
+                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.7.4.");
                 document.body.appendChild(experience);
             };
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.7.2.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.7.4.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {

@@ -749,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 7,
-    build: 1
+    build: 4
 });
 
 function obtenerVersionAppCorus() {
@@ -20772,9 +20772,13 @@ function appCorusAsegurarUIActualizacion() {
     botonBuscar.type = "button";
     botonBuscar.id = "appCorusBtnBuscarActualizacion";
     botonBuscar.className = "appcorus-btn-buscar-actualizacion";
-    botonBuscar.innerHTML = "↻ Buscar actualización";
+    botonBuscar.textContent = "↻ Buscar actualización";
     botonBuscar.setAttribute("aria-label", "Buscar una nueva versión de AppCorus");
+    botonBuscar.title = "Buscar una nueva versión de AppCorus";
+    botonBuscar.dataset.actualizacionDisponible = "false";
 
+    // Se conserva el contenedor de estado por compatibilidad con pantallas
+    // anteriores, pero los avisos ya no se presentan como panel flotante.
     const aviso = document.createElement("div");
     aviso.id = "appCorusAvisoActualizacion";
     aviso.className = "appcorus-aviso-actualizacion";
@@ -20787,49 +20791,81 @@ function appCorusAsegurarUIActualizacion() {
     version.insertAdjacentElement("afterend", contenedor);
 
     botonBuscar.addEventListener("click", () => {
+        if (botonBuscar.dataset.actualizacionDisponible === "true") {
+            appCorusActualizarAhora(false);
+            return;
+        }
         appCorusBuscarActualizacion(true, true);
     });
 }
 
 function appCorusMostrarEstadoActualizacion(texto, tipo = "info") {
+    const boton = document.getElementById("appCorusBtnBuscarActualizacion");
     const aviso = document.getElementById("appCorusAvisoActualizacion");
-    if (!aviso) return;
-    aviso.hidden = false;
-    aviso.className = `appcorus-aviso-actualizacion appcorus-aviso-${tipo}`;
-    aviso.innerHTML = `<span>${escaparHtml(String(texto || ""))}</span>`;
+    if (aviso) {
+        aviso.hidden = true;
+        aviso.textContent = "";
+    }
+    if (!boton || boton.dataset.actualizacionDisponible === "true") return;
+
+    const mensaje = String(texto || "").trim();
+    let etiqueta = "↻ Buscar actualización";
+    if (/ya tienes la última versión/i.test(mensaje)) etiqueta = "✓ AppCorus al día";
+    else if (/sin conexión/i.test(mensaje)) etiqueta = "Sin conexión";
+    else if (tipo === "error") etiqueta = "↻ Reintentar";
+    else if (/actualizando|preparando/i.test(mensaje)) etiqueta = "Actualizando…";
+
+    boton.textContent = etiqueta;
+    boton.title = mensaje || "Estado de actualización";
+    boton.setAttribute("aria-label", mensaje || etiqueta);
+    boton.dataset.estadoTemporal = "true";
+
+    window.clearTimeout(boton._appCorusRestaurarEstado);
+    boton._appCorusRestaurarEstado = window.setTimeout(() => {
+        if (!boton.isConnected || boton.dataset.actualizacionDisponible === "true") return;
+        boton.textContent = "↻ Buscar actualización";
+        boton.title = "Buscar una nueva versión de AppCorus";
+        boton.setAttribute("aria-label", "Buscar una nueva versión de AppCorus");
+        delete boton.dataset.estadoTemporal;
+    }, 2600);
 }
 
 function appCorusOcultarEstadoActualizacion() {
     const aviso = document.getElementById("appCorusAvisoActualizacion");
-    if (!aviso) return;
-    aviso.hidden = true;
-    aviso.innerHTML = "";
+    if (aviso) {
+        aviso.hidden = true;
+        aviso.textContent = "";
+    }
 }
 
 function appCorusMostrarNuevaVersion(info) {
-    const aviso = document.getElementById("appCorusAvisoActualizacion");
-    if (!aviso) return;
+    const boton = document.getElementById("appCorusBtnBuscarActualizacion");
+    if (!boton) return;
 
-    const versionVisible = String(info?.version || "Nueva versión");
+    const versionVisible = String(info?.version || "la nueva versión").trim();
+    appCorusVersionRemota = info || appCorusVersionRemota;
 
-    aviso.hidden = false;
-    aviso.className = "appcorus-aviso-actualizacion appcorus-aviso-nueva-version";
-    aviso.innerHTML = `
-        <div class="appcorus-aviso-actualizacion-texto">
-            <strong>Nueva versión disponible</strong>
-            <span>${escaparHtml(versionVisible)}</span>
-        </div>
-        <button
-            type="button"
-            id="appCorusBtnActualizarAhora"
-            class="appcorus-btn-actualizar-ahora">
-            Actualizar ahora
-        </button>
-    `;
+    // La disponibilidad se comunica en el propio control del encabezado.
+    // No se crea una tarjeta fija que cubra el contenido de la aplicación.
+    appCorusOcultarEstadoActualizacion();
+    window.clearTimeout(boton._appCorusRestaurarEstado);
+    boton.dataset.actualizacionDisponible = "true";
+    delete boton.dataset.estadoTemporal;
+    boton.classList.add("appcorus-actualizacion-disponible");
+    boton.textContent = "↻ Actualizar";
+    boton.title = `Hay una nueva versión (${versionVisible}). Pulsa para actualizar AppCorus.`;
+    boton.setAttribute("aria-label", `Actualizar AppCorus a ${versionVisible}`);
+}
 
-    document
-        .getElementById("appCorusBtnActualizarAhora")
-        ?.addEventListener("click", () => appCorusActualizarAhora(false));
+function appCorusRestablecerBotonActualizacion() {
+    const boton = document.getElementById("appCorusBtnBuscarActualizacion");
+    if (!boton || boton.dataset.actualizacionDisponible === "true") return;
+    window.clearTimeout(boton._appCorusRestaurarEstado);
+    boton.textContent = "↻ Buscar actualización";
+    boton.title = "Buscar una nueva versión de AppCorus";
+    boton.setAttribute("aria-label", "Buscar una nueva versión de AppCorus");
+    boton.classList.remove("appcorus-actualizacion-disponible");
+    delete boton.dataset.estadoTemporal;
 }
 
 async function appCorusLeerVersionPublicada() {
@@ -20994,7 +21030,9 @@ async function appCorusBuscarActualizacion(manual = false, forzar = false) {
     } finally {
         if (manual && boton) {
             boton.disabled = false;
-            boton.innerHTML = "↻ Buscar actualización";
+            if (boton.dataset.actualizacionDisponible !== "true" && boton.dataset.estadoTemporal !== "true") {
+                appCorusRestablecerBotonActualizacion();
+            }
         }
     }
 }

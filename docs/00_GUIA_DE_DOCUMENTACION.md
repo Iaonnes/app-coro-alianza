@@ -1,6 +1,6 @@
 # Documentación técnica de AppCorus
 
-**Frontend de referencia:** V3.8.7.2  
+**Frontend de referencia:** V3.8.7.3  
 **Backend fuente recibido:** versión declarada 3.8.5.8  
 **Fecha de revisión:** 15 de diciembre de 2026
 

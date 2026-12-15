@@ -3,7 +3,7 @@
 ## Fuente
 
 - Frontend de referencia inicial: ZIP recibido con `version.json` V3.8.7.0.
-- Frontend vigente de este paquete: V3.8.7.2.
+- Frontend vigente de este paquete: V3.8.7.3.
 - Backend: archivo `.gs` compartido en esta conversación, guardado sin cambios en `backend/Code.gs`.
 
 ## Verificaciones estáticas

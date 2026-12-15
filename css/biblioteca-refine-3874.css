@@ -1,0 +1,532 @@
+/* =====================================================================
+   APPCORUS V3.8.7.4 · BIBLIOTECA EDITORIAL + ACTUALIZACIÓN DISCRETA
+   Refinamiento de presentación. Conserva identificadores y acciones.
+   ===================================================================== */
+
+/* Evitar que el aviso antiguo de actualización flote sobre el contenido. */
+.appcorus-aviso-actualizacion,
+#appCorusAvisoActualizacion {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  z-index: auto !important;
+}
+
+.appcorus-aviso-actualizacion[hidden],
+#appCorusAvisoActualizacion[hidden] {
+  display: none !important;
+}
+
+.appcorus-btn-buscar-actualizacion.appcorus-actualizacion-disponible {
+  background: linear-gradient(135deg, #FFF8E8, #FFFFFF) !important;
+  border-color: #F0D77C !important;
+  color: #920000 !important;
+  box-shadow: 0 6px 16px rgba(75, 0, 0, .12), inset 0 -2px 0 rgba(216,180,74,.22) !important;
+}
+
+/* BIBLIOTECA: una portada editorial más ligera, sin competir con el header rojo. */
+#cantos {
+  --lib74-red: #C90000;
+  --lib74-wine: #711B25;
+  --lib74-deep: #4C2930;
+  --lib74-ink: #342B2D;
+  --lib74-muted: #75696B;
+  --lib74-gold: #D8B44A;
+  --lib74-gold-pale: #FFF7E4;
+  --lib74-rose-pale: #FFF2F0;
+  --lib74-pearl: #FFFFFF;
+  --lib74-ivory: #FFFCF7;
+  --lib74-line: #E9DDDA;
+  --lib74-shadow: 0 8px 24px rgba(75, 27, 33, .055);
+  width: min(100%, 1120px);
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: 8px 0 28px;
+  color: var(--lib74-ink);
+}
+
+#cantos *, #cantos *::before, #cantos *::after { box-sizing: border-box; }
+
+#cantos .biblioteca-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 22px;
+  min-height: 0;
+  margin: 0 0 17px;
+  padding: clamp(20px, 3vw, 30px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #EADCCB;
+  border-left: 6px solid var(--lib74-red);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(216,180,74,.14), transparent 24%),
+    linear-gradient(112deg, #FFFFFF 0%, #FFFCF7 62%, #FFF7EF 100%);
+  box-shadow: var(--lib74-shadow);
+}
+
+#cantos .biblioteca-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 118px;
+  top: -92px;
+  width: 190px;
+  height: 190px;
+  border: 1px solid rgba(216,180,74,.32);
+  border-radius: 50%;
+  box-shadow: 0 0 0 15px rgba(216,180,74,.045), 0 0 0 31px rgba(169,0,0,.025);
+}
+
+#cantos .biblioteca-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: 42%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #E7C96D, #FFF0C3);
+}
+
+#cantos .biblioteca-hero-copy { min-width: 0; max-width: 760px; }
+#cantos .biblioteca-hero-eyebrow,
+#cantos .biblioteca-seccion-eyebrow {
+  display: inline-block;
+  color: #A36F16 !important;
+  font-size: .66rem;
+  font-weight: 950;
+  line-height: 1.35;
+  letter-spacing: .13em;
+}
+#cantos .biblioteca-hero-eyebrow { margin-bottom: 7px; }
+#cantos .biblioteca-hero h2 {
+  margin: 0 !important;
+  color: var(--lib74-wine) !important;
+  font-size: clamp(1.55rem, 3vw, 2.08rem) !important;
+  font-weight: 950 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.035em;
+}
+#cantos .biblioteca-hero p {
+  max-width: 660px;
+  margin: 9px 0 14px !important;
+  color: var(--lib74-muted) !important;
+  font-size: clamp(.84rem, 1.4vw, .96rem);
+  line-height: 1.55;
+}
+#cantos .biblioteca-hero-ruta {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--lib74-wine) !important;
+  font-size: .69rem;
+  font-weight: 850;
+}
+#cantos .biblioteca-hero-ruta span {
+  padding: 5px 10px;
+  border: 1px solid #EBDCCB;
+  border-radius: 999px;
+  background: rgba(255,255,255,.84);
+  color: var(--lib74-wine) !important;
+}
+#cantos .biblioteca-hero-ruta i {
+  display: block;
+  width: 12px;
+  height: 1px;
+  background: var(--lib74-gold);
+}
+#cantos .biblioteca-hero-emblema {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  flex: 0 0 104px;
+  width: 104px;
+  height: 104px;
+  border: 1px solid #E8D5A6;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #FFFDF7, #FFF1D5);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px rgba(99,57,31,.06);
+  color: var(--lib74-red);
+  text-align: center;
+  transform: rotate(2deg);
+}
+#cantos .biblioteca-hero-emblema > span {
+  color: var(--lib74-red) !important;
+  font-family: Georgia, serif;
+  font-size: 3.1rem;
+  line-height: .88;
+}
+#cantos .biblioteca-hero-emblema small {
+  color: #8F651C !important;
+  font-size: .53rem;
+  font-weight: 950;
+  letter-spacing: .1em;
+  line-height: 1.3;
+}
+#cantos .biblioteca-hero-destello { display: none !important; }
+
+/* Navegación entre Cantoral y Formación: selector compacto y legible. */
+#cantos .biblioteca-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  gap: 8px;
+  margin: 0 0 23px !important;
+  padding: 5px;
+  border: 1px solid #E8DDDA;
+  border-radius: 17px;
+  background: #F8F4EF;
+  box-shadow: inset 0 1px 2px rgba(65,35,35,.035);
+}
+#cantos .biblioteca-tab {
+  display: grid !important;
+  grid-template-columns: 42px minmax(0,1fr) 22px !important;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 75px;
+  padding: 11px 14px;
+  border: 1px solid transparent !important;
+  border-radius: 13px !important;
+  background: transparent !important;
+  color: var(--lib74-ink) !important;
+  text-align: left;
+  box-shadow: none !important;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+#cantos .biblioteca-tab.activo {
+  border-color: #E7D5A9 !important;
+  background: linear-gradient(135deg, #FFFFFF, #FFF9EE) !important;
+  box-shadow: 0 4px 12px rgba(75,27,33,.06), inset 3px 0 0 var(--lib74-red) !important;
+}
+#cantos .biblioteca-tab-icono {
+  display: grid !important;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #EADCCB;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #FFF0EF, #FFF9E9);
+  font-size: 1.25rem;
+}
+#cantos .biblioteca-tab-texto { display: grid; min-width: 0; gap: 4px; }
+#cantos .biblioteca-tab-texto strong {
+  color: var(--lib74-wine) !important;
+  font-size: .88rem;
+  font-weight: 950;
+  line-height: 1.2;
+}
+#cantos .biblioteca-tab-texto small {
+  color: var(--lib74-muted) !important;
+  font-size: .7rem;
+  font-weight: 550;
+  line-height: 1.35;
+}
+#cantos .biblioteca-tab-flecha {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFF2E2;
+  color: #9A2224 !important;
+  font-size: .9rem;
+  font-weight: 900;
+}
+#cantos .biblioteca-tab.activo .biblioteca-tab-flecha { background: #F7E8BE; }
+#cantos .biblioteca-panel[hidden] { display: none !important; }
+
+/* Cantoral: búsqueda como punto de entrada; filtros como herramientas. */
+#cantos .biblioteca-cantos-intro {
+  margin: 0 0 14px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: left !important;
+}
+#cantos .biblioteca-cantos-intro h3 {
+  margin: 5px 0 5px !important;
+  color: var(--lib74-wine) !important;
+  font-size: clamp(1.18rem, 2.3vw, 1.42rem) !important;
+  font-weight: 950 !important;
+  line-height: 1.2;
+}
+#cantos .biblioteca-cantos-intro p {
+  margin: 0 !important;
+  color: var(--lib74-muted) !important;
+  font-size: .84rem;
+  line-height: 1.5;
+}
+#cantos .cantoral-busqueda-bloque {
+  margin: 0 0 17px !important;
+  padding: 15px 16px 13px !important;
+  border: 1px solid var(--lib74-line) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(145deg, #FFFFFF, #FFFCF7) !important;
+  box-shadow: var(--lib74-shadow) !important;
+}
+#cantos .cantoral-busqueda-titulo {
+  margin: 0 0 8px !important;
+  color: var(--lib74-deep) !important;
+  font-size: .85rem !important;
+  font-weight: 900 !important;
+}
+#cantos .cantoral-buscador {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 54px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  border: 1.5px solid #E5D4CE !important;
+  border-radius: 13px !important;
+  background: #FFFFFF !important;
+  box-shadow: inset 0 1px 2px rgba(75,27,33,.025) !important;
+}
+#cantos .cantoral-buscador:focus-within {
+  border-color: #B66C65 !important;
+  box-shadow: 0 0 0 3px rgba(201,0,0,.075) !important;
+}
+#cantos .cantoral-buscador .buscador-icono {
+  position: static !important;
+  display: inline-flex !important;
+  flex: 0 0 22px !important;
+  align-items: center;
+  justify-content: center;
+  width: 22px !important;
+  height: 22px !important;
+  transform: none !important;
+  font-size: 1.1rem;
+}
+#cantos .cantoral-buscador input {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 50px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--lib74-ink) !important;
+  font: inherit !important;
+  font-size: .88rem !important;
+}
+#cantos .cantoral-busqueda-ayuda { margin: 7px 1px 0 !important; color: #8A7B7C !important; font-size: .68rem !important; }
+#cantos .cantoral-explora-cabecera { margin: 0 1px 9px !important; }
+#cantos .cantoral-explora-cabecera h4 { margin: 3px 0 0 !important; color: var(--lib74-deep) !important; font-size: .95rem !important; font-weight: 900 !important; }
+#cantos .cantoral-explora-icono { background: var(--lib74-gold-pale) !important; border-color: #E9D9AF !important; color: #A47716 !important; }
+#cantos .cantoral-accesos { gap: 10px !important; }
+#cantos .cantoral-selector {
+  min-height: 105px !important;
+  padding: 12px !important;
+  border: 1px solid var(--lib74-line) !important;
+  border-radius: 15px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 4px 13px rgba(73,34,37,.035) !important;
+}
+#cantos .cantoral-selector-texto strong { color: var(--lib74-deep) !important; font-size: .78rem !important; }
+#cantos .cantoral-selector-texto small { color: #8B7D7E !important; font-size: .65rem !important; }
+#cantos .cantoral-selector select {
+  min-height: 41px !important;
+  border: 1px solid #E7DAD6 !important;
+  border-radius: 10px !important;
+  background: #FFFEFC !important;
+  color: #594347 !important;
+  font-size: .76rem !important;
+}
+#cantos .cantoral-resumen {
+  border-color: #EEE2D0 !important;
+  border-radius: 11px !important;
+  background: #FFFAF0 !important;
+  color: var(--lib74-muted) !important;
+}
+#cantos .cantoral-resumen strong { color: var(--lib74-wine) !important; }
+#cantos .cantoral-canto {
+  grid-template-columns: 54px minmax(0,1fr) auto !important;
+  gap: 10px !important;
+  padding: 11px 12px !important;
+  border-color: var(--lib74-line) !important;
+  border-radius: 14px !important;
+  background: #FFFFFF !important;
+}
+#cantos .cantoral-canto:hover { border-color: #D8B44A !important; box-shadow: 0 6px 15px rgba(75,27,33,.06) !important; }
+#cantos .cantoral-codigo { background: #FFF7E8 !important; color: #8B2727 !important; }
+#cantos .cantoral-canto-info strong { color: var(--lib74-ink) !important; font-size: .83rem !important; }
+#cantos .cantoral-ver { min-height: 35px !important; border-color: #EBD6CE !important; border-radius: 10px !important; background: #FFF5F1 !important; color: #990A0A !important; }
+
+/* Formación: áreas de aprendizaje diferenciadas y fáciles de explorar. */
+#cantos .appcorus-library-hub { display: grid !important; gap: 15px !important; }
+#cantos .appcorus-library-intro {
+  min-height: 0 !important;
+  padding: 17px 19px !important;
+  border: 1px solid #EADCCB !important;
+  border-left: 5px solid var(--lib74-red) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(110deg, #FFFFFF 0%, #FFFCF7 70%, #FFF5E6 100%) !important;
+  box-shadow: 0 5px 15px rgba(75,27,33,.045) !important;
+}
+#cantos .appcorus-library-intro::after {
+  width: 49px !important;
+  height: 49px !important;
+  border: 1px solid #EAD7A8 !important;
+  border-radius: 15px !important;
+  background: #FFF7E5 !important;
+  color: var(--lib74-red) !important;
+  font-size: 1.7rem !important;
+}
+#cantos .appcorus-library-intro h3 { color: var(--lib74-wine) !important; font-size: 1.14rem !important; font-weight: 950 !important; }
+#cantos .appcorus-library-intro p { margin-top: 4px !important; color: var(--lib74-muted) !important; font-size: .8rem !important; }
+#cantos .appcorus-library-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  gap: 11px !important;
+}
+#cantos .appcorus-library-card {
+  display: grid !important;
+  align-content: start !important;
+  justify-items: start !important;
+  min-height: 145px !important;
+  padding: 15px 15px 30px !important;
+  border: 1px solid #E9DDDA !important;
+  border-radius: 17px !important;
+  background: linear-gradient(150deg, #FFFFFF, #FFFCF8) !important;
+  box-shadow: 0 4px 13px rgba(73,34,37,.04) !important;
+  color: var(--lib74-ink) !important;
+  text-align: left !important;
+}
+#cantos .appcorus-library-card::after {
+  right: 13px !important;
+  bottom: 10px !important;
+  color: #9A5A4B !important;
+  font-size: .65rem !important;
+  font-weight: 900 !important;
+}
+#cantos .appcorus-library-card.activo {
+  border-color: #D8B44A !important;
+  background: linear-gradient(145deg, #FFF4EF, #FFFDF7) !important;
+  box-shadow: inset 3px 0 0 var(--lib74-red), 0 7px 17px rgba(75,27,33,.06) !important;
+}
+#cantos .appcorus-library-card i {
+  display: grid !important;
+  place-items: center !important;
+  width: 43px !important;
+  height: 43px !important;
+  margin: 0 0 10px !important;
+  border: 1px solid #EADAC8 !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg, #FFF0EF, #FFF8E8) !important;
+  font-size: 1.42rem !important;
+  font-style: normal !important;
+}
+#cantos .appcorus-library-card:nth-child(2) i,
+#cantos .appcorus-library-card:nth-child(5) i { background: #FFF7E5 !important; border-color: #EBDDAE !important; }
+#cantos .appcorus-library-card strong { margin: 0 0 4px !important; color: var(--lib74-wine) !important; font-size: .87rem !important; font-weight: 950 !important; line-height: 1.25 !important; }
+#cantos .appcorus-library-card small { color: var(--lib74-muted) !important; font-size: .7rem !important; line-height: 1.38 !important; }
+#cantos .appcorus-library-workspace {
+  min-width: 0 !important;
+  padding: clamp(14px,2.4vw,20px) !important;
+  border: 1px solid #E7DCD8 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #FFFFFF, #FFFCF8) !important;
+  box-shadow: 0 6px 18px rgba(73,34,37,.045) !important;
+}
+#cantos .appcorus-library-workspace-head { margin-bottom: 14px !important; }
+#cantos .appcorus-library-workspace-head h3 { color: var(--lib74-wine) !important; font-size: 1.08rem !important; font-weight: 950 !important; }
+#cantos .appcorus-library-workspace-head p { margin-top: 5px !important; color: var(--lib74-muted) !important; font-size: .79rem !important; line-height: 1.48 !important; }
+#cantos .appcorus-choice-row { gap: 7px !important; margin: 10px 0 !important; }
+#cantos .appcorus-choice-row button { min-height: 36px !important; padding: 6px 12px !important; border-color: #E6D9D4 !important; background: #FFFFFF !important; color: #6E5356 !important; }
+#cantos .appcorus-choice-row button.activo { border-color: #D8B44A !important; background: #FFF4E7 !important; color: #970A0A !important; }
+#cantos .appcorus-theory-grid { gap: 10px !important; }
+#cantos .appcorus-theory-card { padding: 14px !important; border-color: #E9DDDA !important; border-radius: 15px !important; background: #FFFFFF !important; box-shadow: 0 3px 11px rgba(73,34,37,.03) !important; }
+#cantos .appcorus-theory-card h4 { color: var(--lib74-wine) !important; font-size: .88rem !important; }
+#cantos .appcorus-theory-card p { color: var(--lib74-muted) !important; font-size: .75rem !important; }
+#cantos .appcorus-routine-card { border-color: #E8DAD4 !important; border-radius: 16px !important; box-shadow: 0 4px 13px rgba(73,34,37,.035) !important; }
+#cantos .appcorus-routine-card.recommended { border-color: #E7D28D !important; background: linear-gradient(145deg, #FFF9E9, #FFFFFF) !important; }
+#cantos .appcorus-routine-card button,
+#cantos .appcorus-training-card button { background: linear-gradient(110deg, #A90000, #D70000) !important; color: #FFFFFF !important; }
+#cantos .appcorus-training-list { gap: 9px !important; }
+#cantos .appcorus-training-card { border-color: #E9DDDA !important; border-radius: 14px !important; background: #FFFFFF !important; }
+#cantos .appcorus-training-card strong { color: var(--lib74-deep) !important; }
+
+@media (max-width: 760px) {
+  #cantos .biblioteca-hero { padding: 19px 17px !important; }
+  #cantos .biblioteca-hero-emblema { flex-basis: 82px !important; width: 82px !important; height: 82px !important; border-radius: 22px !important; }
+  #cantos .biblioteca-hero-emblema > span { font-size: 2.6rem !important; }
+  #cantos .appcorus-library-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+}
+
+@media (max-width: 540px) {
+  #cantos { padding-top: 5px; }
+  #cantos .biblioteca-hero { grid-template-columns: minmax(0,1fr) 62px !important; gap: 10px !important; padding: 17px 14px !important; border-radius: 17px !important; }
+  #cantos .biblioteca-hero-emblema { flex-basis: 60px !important; width: 60px !important; height: 60px !important; margin: 0 !important; border-radius: 17px !important; }
+  #cantos .biblioteca-hero-emblema > span { font-size: 2rem !important; }
+  #cantos .biblioteca-hero-emblema small { display: none !important; }
+  #cantos .biblioteca-hero h2 { font-size: 1.38rem !important; }
+  #cantos .biblioteca-hero p { margin: 7px 0 10px !important; font-size: .77rem !important; }
+  #cantos .biblioteca-hero-ruta { gap: 5px !important; font-size: .61rem !important; }
+  #cantos .biblioteca-hero-ruta span { padding: 4px 7px !important; }
+  #cantos .biblioteca-hero-ruta i { width: 6px !important; }
+  #cantos .biblioteca-tabs { gap: 6px !important; margin-bottom: 18px !important; }
+  #cantos .biblioteca-tab { grid-template-columns: 31px minmax(0,1fr) !important; gap: 7px !important; min-height: 70px !important; padding: 8px !important; }
+  #cantos .biblioteca-tab-icono { width: 31px !important; height: 31px !important; border-radius: 10px !important; font-size: 1rem !important; }
+  #cantos .biblioteca-tab-texto strong { font-size: .72rem !important; }
+  #cantos .biblioteca-tab-texto small { font-size: .61rem !important; }
+  #cantos .biblioteca-tab-flecha { display: none !important; }
+  #cantos .cantoral-busqueda-bloque { padding: 13px 12px 11px !important; }
+  #cantos .cantoral-buscador { min-height: 50px !important; padding: 0 10px !important; }
+  #cantos .cantoral-buscador input { min-height: 47px !important; font-size: .82rem !important; }
+  #cantos .cantoral-accesos { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  #cantos .cantoral-selector { min-height: 96px !important; padding: 9px !important; }
+  #cantos .cantoral-selector-icono { width: 35px !important; height: 35px !important; }
+  #cantos .cantoral-selector-texto strong { font-size: .72rem !important; }
+  #cantos .cantoral-selector-texto small { font-size: .61rem !important; }
+  #cantos .cantoral-selector select { min-height: 39px !important; padding-inline: 8px !important; font-size: .71rem !important; }
+  #cantos .cantoral-canto { grid-template-columns: 45px minmax(0,1fr) auto !important; gap: 7px !important; padding: 10px 9px !important; }
+  #cantos .cantoral-ver { min-height: 33px !important; padding-inline: 8px !important; font-size: .66rem !important; }
+  #cantos .appcorus-library-intro { padding: 13px 14px !important; }
+  #cantos .appcorus-library-card { min-height: 132px !important; padding: 12px 11px 27px !important; }
+  #cantos .appcorus-library-card i { width: 38px !important; height: 38px !important; margin-bottom: 8px !important; font-size: 1.25rem !important; }
+  #cantos .appcorus-library-card strong { font-size: .79rem !important; }
+  #cantos .appcorus-library-card small { font-size: .65rem !important; }
+  #cantos .appcorus-library-workspace { padding: 12px !important; }
+  #cantos .appcorus-routine-grid { grid-template-columns: 1fr !important; }
+  #cantos .appcorus-theory-grid,
+  #cantos .appcorus-training-list { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 360px) {
+  #cantos .biblioteca-hero { grid-template-columns: minmax(0,1fr) !important; }
+  #cantos .biblioteca-hero-emblema { display: none !important; }
+  #cantos .biblioteca-tabs { grid-template-columns: 1fr !important; }
+  #cantos .biblioteca-tab { grid-template-columns: 36px minmax(0,1fr) auto !important; min-height: 62px !important; }
+  #cantos .biblioteca-tab-flecha { display: grid !important; }
+  #cantos .cantoral-accesos { grid-template-columns: 1fr !important; }
+  #cantos .cantoral-selector { min-height: 94px !important; }
+  #cantos .appcorus-library-grid { grid-template-columns: 1fr !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cantos .biblioteca-tab,
+  #cantos .appcorus-library-card,
+  #cantos .cantoral-canto { transition: none !important; }
+}

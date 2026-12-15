@@ -10,7 +10,7 @@
 
 ## Versiones identificadas
 
-- Frontend del paquete: **V3.8.7.2**.
+- Frontend del paquete: **V3.8.7.3**.
 - Constante `APPCORUS_BACKEND_VERSION` del archivo: **3.8.5.8**.
 - Comentarios del encabezado también describen compatibilidad/canonización 3.8.5.8.
 
