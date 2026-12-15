@@ -1,4 +1,4 @@
-# AppCorus V3.8.7.1
+# AppCorus V3.8.7.2
 
 ## Documentación técnica y mantenimiento
 
@@ -17,12 +17,14 @@ Documentos esenciales:
 - [Sistema visual común](docs/14_SISTEMA_VISUAL_COMUN.md)
 - [Auditoría CSS y cascada](docs/15_AUDITORIA_CSS_Y_CASCADA.md)
 - [Alcance del rediseño de Inicio](docs/16_PLAN_REDISENO_INICIO.md)
+- [Plan y criterios de mejora de Esquemas](docs/18_PLAN_Y_CRITERIOS_ESQUEMAS.md)
+- [Implementación visual de Esquemas V3.8.7.2](docs/19_IMPLEMENTACION_ESQUEMAS_3872.md)
 - [Catálogo de funciones](docs/10_CATALOGO_FUNCIONES_BACKEND.md)
 - [Revisión de seguridad](docs/11_REVISION_SEGURIDAD_Y_RIESGOS_BACKEND.md)
 
 El código fuente de Google Apps Script recibido se conserva en [`backend/Code.gs`](backend/Code.gs), sin modificaciones. Consulta [`backend/README.md`](backend/README.md) antes de cualquier operación de despliegue.
 
-**Versiones identificadas:** frontend V3.8.7.1; backend declara 3.8.5.8. La versión desplegada debe confirmarse con el diagnóstico remoto.
+**Versiones identificadas:** frontend V3.8.7.2; backend fuente recibido declara 3.8.5.8. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
 
 **Importante:** el XLSX utilizado para el mapa de datos no se incluye en este ZIP para evitar distribuir filas de datos personales o tokens. La documentación registra únicamente nombres de hojas, encabezados, relaciones y conteos estructurales.
 
@@ -205,3 +207,19 @@ La búsqueda por texto sigue siendo global, pero ordena primero los resultados q
 - La tipografía del canto permanece oscura y legible; el título, el botón cerrar y «Esquema» mantienen el rojo de AppCorus.
 - La cabecera del visor y el pie dejan de comprimirse; el desplazamiento queda limitado al área central de la letra/PDF. Los títulos y metadatos largos pueden envolver línea y se muestran completos.
 - Sin cambios en `js/app.js`, datos, Cantoral, esquemas, contratos API ni backend.
+
+
+## Segunda mejora visual · V3.8.7.2 · Lector de Esquemas
+
+Esta entrega corrige el recorte de las acciones «Ver letra» y «Abrir archivo» en las filas de Esquemas. El ajuste se implementa en `css/esquemas-reader-3872.css`, cargado al final de la cascada. Corrige el ancho mínimo heredado de las etiquetas de momento y permite que el título del canto se ajuste sin empujar el botón fuera de su espacio.
+
+### Integridad funcional
+- No se modifica la lógica de selección, agrupación o renderizado de esquemas.
+- No se modifica la función `appCorusEsquemaActivarCantosCantoral` ni el evento de apertura del visor/Cantoral.
+- No se modifica `experience-3860.js`, `js/app.js` ni el backend `.gs`.
+- No se modifican Google Sheets, archivos de Drive, PDF, datos del Cantoral ni permisos.
+
+### Publicación
+- Reemplaza el frontend completo con el contenido de este ZIP.
+- No requiere volver a desplegar Google Apps Script.
+- Después de publicar, abre `actualizar.html` para renovar la caché PWA.

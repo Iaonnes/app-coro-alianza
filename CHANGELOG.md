@@ -1,5 +1,28 @@
 # Historial de cambios — AppCorus
 
+## V3.8.7.2 · Corrección responsiva del lector de Esquemas
+
+**Tipo:** versión funcional de frontend (presentación de Esquemas).
+
+### Cambios
+- Se añade `css/esquemas-reader-3872.css` como última capa CSS, aislada bajo `#cardEsquema`.
+- Se elimina el recorte visual de «Ver letra» y «Abrir archivo»: se muestra la etiqueta completa en vez del texto escondido detrás de una flecha.
+- Se neutraliza el `min-width` heredado de `.momento`, que podía forzar una columna mayor que el espacio disponible.
+- El título del canto puede envolver líneas sin desplazar el botón de acción.
+- Las filas pendientes conservan una distribución de dos columnas.
+- Se actualizan `index.html`, `boot.js`, `actualizar.html`, `version.json` y la caché PWA a `3.8.7.2`.
+
+### Sin cambios funcionales
+- No se modifica `js/app.js`, `js/experience-3860.js`, la lógica de selección, la navegación de esquemas, los eventos de los botones ni el visor rápido.
+- No se modifican backend, Google Sheets, Drive, Cantoral, archivos PDF, permisos ni datos.
+
+### Verificación
+- Sintaxis JS/CSS y referencias locales: verificadas.
+- Vista previa estática de las filas en 320, 360, 375, 390, 430, 753 y 1024 px: verificada.
+- Prueba autenticada del visor y backend en producción: pendiente de validar desde la instalación real.
+
+---
+
 ## V3.8.7.1 · Primera mejora visual controlada de Inicio
 
 **Tipo:** versión funcional de frontend (solo presentación).

@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.7.1",
-  "revision": "3.8.7.1",
+  "version": "V3.8.7.2",
+  "revision": "3.8.7.2",
   "fecha": "2026-12-15",
-  "descripcion": "Primera mejora visual controlada: sistema de tokens semánticos y rediseño CSS aislado de Inicio. Sin cambios en lógica, backend, datos, Cantoral ni permisos."
+  "descripcion": "Segunda mejora visual controlada: corrección responsiva de filas y acciones del lector de Esquemas. Sin cambios en selección de cantos, visor, backend ni datos."
 }

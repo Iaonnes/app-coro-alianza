@@ -1,0 +1,210 @@
+/* ============================================================
+   APPCORUS V3.8.7.2 · LECTOR DE ESQUEMAS
+   Ajuste aislado de filas y acciones de consulta.
+
+   Alcance:
+   - Solo afecta las filas dentro de #cardEsquema.
+   - No modifica selección de cantos, navegación ni visor.
+   - Corrige el ancho mínimo heredado de .momento.
+   - Mantiene visible el texto completo de Ver letra / Abrir archivo.
+   ============================================================ */
+
+#cardEsquema button.linea-canto.appcorus-esquema-canto-abrir {
+  box-sizing: border-box !important;
+  display: grid !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 64px !important;
+  grid-template-columns: minmax(88px, 124px) minmax(0, 1fr) minmax(82px, max-content) !important;
+  align-items: center !important;
+  justify-items: stretch !important;
+  gap: 10px !important;
+  padding: 11px 10px !important;
+  text-align: left !important;
+  overflow: visible !important;
+}
+
+#cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .momento {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 5px 8px !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.2 !important;
+}
+
+#cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .canto {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  line-height: 1.35 !important;
+}
+
+#cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .appcorus-esquema-canto-accion {
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  justify-self: end !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  min-width: 82px !important;
+  max-width: 112px !important;
+  min-height: 36px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 7px 9px !important;
+  overflow: visible !important;
+  color: var(--appcorus-liturgical-accent, #A90000) !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.15 !important;
+  font-size: .73rem !important;
+}
+
+/* La V3.8.5.8 creaba una flecha con ::after para sustituir el texto.
+   En esta versión el botón conserva su etiqueta completa y accesible. */
+#cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .appcorus-esquema-canto-accion::after {
+  content: none !important;
+  display: none !important;
+}
+
+#cardEsquema button.linea-canto.appcorus-esquema-canto-abrir:hover,
+#cardEsquema button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
+  background: color-mix(in srgb, var(--appcorus-liturgical-accent, #A90000) 5%, #FFFFFF) !important;
+}
+
+#cardEsquema button.linea-canto.appcorus-esquema-canto-abrir:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--appcorus-liturgical-accent, #A90000) 35%, transparent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Filas sin enlace a letra: se conserva su presentación en dos columnas. */
+#cardEsquema .linea-canto:not(button) {
+  box-sizing: border-box;
+  grid-template-columns: minmax(88px, 124px) minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+}
+
+#cardEsquema .linea-canto:not(button) > .momento {
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#cardEsquema .linea-canto:not(button) > .canto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir {
+    min-height: 66px !important;
+    grid-template-columns: minmax(76px, 86px) minmax(0, 1fr) minmax(76px, 88px) !important;
+    gap: 7px !important;
+    padding: 10px 8px !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .momento {
+    padding: 5px 6px !important;
+    font-size: .72rem !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .canto {
+    font-size: .92rem !important;
+    line-height: 1.28 !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .appcorus-esquema-canto-accion {
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 88px !important;
+    min-height: 36px !important;
+    padding: 6px 5px !important;
+    font-size: .69rem !important;
+  }
+
+  #cardEsquema .linea-canto:not(button) {
+    grid-template-columns: minmax(76px, 86px) minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px 0;
+  }
+}
+
+@media (max-width: 380px) {
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir {
+    grid-template-columns: minmax(68px, 76px) minmax(0, 1fr) minmax(70px, 78px) !important;
+    gap: 6px !important;
+    padding-right: 6px !important;
+    padding-left: 6px !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .momento {
+    padding: 4px 5px !important;
+    font-size: .68rem !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .canto {
+    font-size: .88rem !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .appcorus-esquema-canto-accion {
+    max-width: 78px !important;
+    padding: 5px 4px !important;
+    font-size: .66rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir {
+    transition: none !important;
+  }
+}
+
+/* En pantallas muy estrechas, la acción baja debajo del título para
+   evitar que la columna del canto quede demasiado angosta. */
+@media (max-width: 340px) {
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir {
+    grid-template-columns: minmax(68px, 76px) minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: start !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .momento {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .canto {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  #cardEsquema button.linea-canto.appcorus-esquema-canto-abrir > .appcorus-esquema-canto-accion {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    justify-self: start !important;
+    width: auto !important;
+    min-width: 76px !important;
+    max-width: 100px !important;
+    margin-top: 5px !important;
+  }
+}

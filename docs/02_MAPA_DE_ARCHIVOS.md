@@ -78,3 +78,13 @@ El catálogo con las 231 funciones está en `docs/10_CATALOGO_FUNCIONES_BACKEND.
 ## Capa visual piloto V3.8.7.1
 
 - `css/design-system-3871.css`: tokens semánticos compartidos y estilos de Inicio aislados bajo `#inicio`. Es la última hoja CSS cargada y puede retirarse sin cambiar la lógica de negocio.
+
+
+## Lector de Esquemas · V3.8.7.2
+
+- `css/esquemas-reader-3872.css`: última capa visual del frontend. Controla exclusivamente las filas y acciones de consulta dentro de `#cardEsquema`. No contiene lógica de selección ni de apertura de archivos.
+- `index.html`: registra la hoja al final de las hojas de estilo.
+- `js/boot.js`: asegura que la hoja se cargue con la revisión actual.
+- `firebase-messaging-sw.js`: incluye la hoja en el shell offline y usa un nombre de caché nuevo.
+
+Para retirar este ajuste, quitar el enlace/aseguramiento y la entrada de shell descritos arriba, además del archivo CSS. No es necesario cambiar `js/app.js` ni el backend.

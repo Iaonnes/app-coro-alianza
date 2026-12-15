@@ -2,7 +2,8 @@
 
 ## Fuente
 
-- Frontend: ZIP recibido con `version.json` V3.8.7.0.
+- Frontend de referencia inicial: ZIP recibido con `version.json` V3.8.7.0.
+- Frontend vigente de este paquete: V3.8.7.2.
 - Backend: archivo `.gs` compartido en esta conversación, guardado sin cambios en `backend/Code.gs`.
 
 ## Verificaciones estáticas
@@ -39,3 +40,17 @@ El frontend informa V3.8.7.0 y `APPCORUS_BACKEND_VERSION` informa 3.8.5.8. Se de
 8. Consulta y operaciones autorizadas de Tesorería en copia de datos.
 9. Push y recordatorios, en prueba controlada.
 10. PWA y actualización de caché en Android, iOS y escritorio.
+
+
+## Verificación visual V3.8.7.2 · Esquemas
+
+- Se renderizó un escenario HTML de comprobación con las hojas CSS reales en su orden de cascada y las clases que genera `appCorusEsquemaActivarCantosCantoral`.
+- Se revisaron las anchuras de 320, 360, 375, 390, 430, 753 y 1024 px.
+- En todas las anchuras, el botón de acción queda dentro de la fila y no provoca desbordamiento horizontal; se verificaron las etiquetas «Ver letra» y «Abrir archivo».
+- En 320 px, el botón pasa debajo del título para reservar espacio legible al nombre del canto.
+- Se verificó que la fila pendiente continúa con dos columnas.
+- Sintaxis del CSS nuevo: aceptada; sintaxis JavaScript: `node --check` aceptada para todos los archivos JS del paquete.
+- Referencias locales registradas en `index.html`, `boot.js` y Service Worker: sin rutas faltantes.
+- Integridad del ZIP final: pendiente de la comprobación final de empaquetado.
+
+**Límite:** la prueba usó un escenario de presentación con CSS real, no una sesión autenticada de AppCorus. La apertura del visor, acceso a Drive/Cantoral y las llamadas remotas deberán comprobarse desde la aplicación publicada.
