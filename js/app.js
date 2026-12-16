@@ -749,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
     patch: 7,
-    build: 4
+    build: 7
 });
 
 function obtenerVersionAppCorus() {

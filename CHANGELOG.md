@@ -188,3 +188,7 @@
 - Validar perfil administrativo de la sesion vigente antes de mostrar o ejecutar acciones administrativas del calendario.
 - Renovar identificador interno de cache sin cambiar version visible.
 - Backend sin cambios.
+
+
+## V3.8.7.7
+Capa `css/polish-3877.css`: cabecera en flujo normal, navegación roja, calendario y formulario de actividad. Sin cambios de permisos ni backend.

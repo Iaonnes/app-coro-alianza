@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.7.6",
-  "revision": "3.8.7.6",
+  "version": "V3.8.7.7",
+  "revision": "3.8.7.7",
   "fecha": "2026-12-15",
-  "descripcion": "Pulido visual de Calendario: lectura, contraste, tarjetas, estados y adaptación móvil. Sin cambios funcionales ni de backend."
+  "descripcion": "Cabecera compacta, navegación roja, calendario y presentación de actividades."
 }

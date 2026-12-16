@@ -1,0 +1,44 @@
+/* 3.8.7.7: presentación global, calendario y formulario de actividad.
+   No cambiar eventos, permisos ni manejadores. Cabecera en flujo normal para
+   recuperar espacio al desplazarse; conserva todos sus controles. */
+html body header.app-header { position:relative !important; top:auto !important; min-height:0 !important; padding:44px 18px 10px !important; }
+html body .app-header .header-contenido { min-height:0 !important; grid-template-columns:64px minmax(0,1fr) auto !important; gap:4px 12px !important; }
+html body .app-header .header-logo-box { width:62px !important; height:62px !important; padding:4px !important; border-radius:16px !important; }
+html body .app-header .header-identidad h1 { font-size:clamp(1.05rem,2.5vw,1.65rem) !important; line-height:1.15 !important; overflow-wrap:anywhere !important; }
+html body .app-header .header-lema { margin-top:3px !important; font-size:.72rem !important; }
+html body .app-header .header-identidad::after { margin-top:4px !important; }
+@media(max-width:640px){
+ html body header.app-header { padding:43px 10px 9px !important; }
+ html body .app-header .header-contenido { grid-template-columns:48px minmax(0,1fr) !important; grid-template-areas:'logo identity' 'logo version' 'logo update' !important; gap:3px 8px !important; }
+ html body .app-header .header-logo-box { width:46px !important; height:46px !important; }
+ html body .app-header .header-identidad h1 { font-size:clamp(.96rem,4vw,1.18rem) !important; }
+}
+/* Mayor especificidad que las reglas litúrgicas: solo navegación. */
+html[data-appcorus-area] body .bottom-nav .nav-item,
+html[data-appcorus-area] body .bottom-nav .nav-item.activo span,
+html[data-appcorus-area][data-appcorus-liturgical-theme] body .bottom-nav .nav-item.activo .nav-icon { color:#D70000 !important; stroke:#D70000 !important; }
+html[data-appcorus-area][data-appcorus-liturgical-theme] body .bottom-nav .nav-item.activo,
+html[data-appcorus-area][data-appcorus-festive] body .bottom-nav .nav-item.activo { background:#FFF3F2 !important; border-color:#EAD7D5 !important; box-shadow:inset 0 -3px 0 #D70000 !important; }
+html body #ensayos .appcorus-calendario-nav,
+html body #ensayos .appcorus-calendar-filter-btn,
+html body #ensayos .appcorus-calendar-views button.activo { color:#D70000 !important; background:#FFF3F2 !important; border-color:#EAD7D5 !important; }
+/* Las celdas ocupan su columna completa. No forzar display del grid:
+   el controlador de Mes/Semana/Agenda lo oculta cuando corresponde. */
+#ensayos .appcorus-calendario-v378 .calendar-grid { grid-template-columns:repeat(7,minmax(0,1fr)) !important; justify-items:stretch !important; }
+#ensayos .appcorus-calendario-v378 .calendar-day { width:100% !important; max-width:none !important; height:auto !important; min-height:88px !important; aspect-ratio:auto !important; align-items:stretch !important; justify-content:flex-start !important; padding:7px !important; }
+#ensayos .appcorus-calendario-v378 .calendar-day.has-event::after { display:none !important; }
+#ensayos .appcorus-calendario-mini { white-space:normal !important; overflow-wrap:anywhere; line-height:1.2; }
+@media(max-width:600px){
+ #ensayos .appcorus-calendario-v378 .calendar-grid { gap:4px !important; }
+ #ensayos .appcorus-calendario-v378 .calendar-day { min-height:56px !important; padding:3px !important; }
+ #ensayos .appcorus-calendario-mini { white-space:nowrap !important; text-overflow:ellipsis; overflow:hidden; padding:2px !important; }
+}
+/* Formulario existente: conservar pasos, campos y validaciones. */
+#formNuevaActividadUX .appcorus-actividad-bloque { border:1px solid #EAD7D5; border-radius:16px; padding:clamp(12px,2vw,22px); background:#fff; }
+#formNuevaActividadUX .appcorus-actividad-titulo-bloque { gap:10px; flex-wrap:wrap; }
+#formNuevaActividadUX .appcorus-actividad-titulo-bloque h3 { color:#8e101c; }
+#formNuevaActividadUX .admin-form-campo { min-width:0; }
+#formNuevaActividadUX .admin-form-campo :is(input,select,textarea) { max-width:100%; box-sizing:border-box; }
+#formNuevaActividadUX .appcorus-proceso-paso { min-width:0; }
+#formNuevaActividadUX .appcorus-proceso-paso strong { overflow-wrap:anywhere; }
+@media(max-width:600px){ #formNuevaActividadUX .admin-form-fila { grid-template-columns:minmax(0,1fr) !important; flex-wrap:wrap; } }

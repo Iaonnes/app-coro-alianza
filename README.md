@@ -260,3 +260,7 @@ Esta entrega rediseña visualmente Biblioteca como un espacio para descubrir can
 
 ### Diagnóstico de la captura previa
 La captura compartida mostraba la versión local V3.8.7.2 mientras el `version.json` remoto anunciaba V3.8.7.3. Esto confirma que el navegador estaba ejecutando recursos locales anteriores frente a un manifiesto remoto más nuevo. Además, `uiux-3828.css` imponía `position: fixed` al aviso de actualización, causando que cubriera parte del contenido. La V3.8.7.4 evita el panel superpuesto y permite identificar la versión local en el encabezado.
+
+
+## V3.8.7.7
+Capa `css/polish-3877.css`: cabecera en flujo normal, navegación roja, calendario y formulario de actividad. Sin cambios de permisos ni backend.
