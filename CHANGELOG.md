@@ -1,3 +1,10 @@
+## V3.8.7.9 — Corrección Cantoral
+
+- Editar permanece visible para usuarios autorizados.
+- Superadmin autenticado puede gestionar cantos del índice sin depender del metadato origen.
+- Se mantienen los controles de coordinadores y del servidor.
+- Prueba de sesión real pendiente.
+
 ## V3.8.7.6 — Pulido visual de Calendario
 - Nueva capa `css/calendario-polish-3876.css` limitada a `#ensayos`.
 - Mejoras de tarjetas, contraste, foco accesible y adaptación móvil.

@@ -31,7 +31,8 @@
   function enhanceViewer() {
     const actions = document.querySelector('#cantoralVisor .cantoral-acciones-canto');
     if (!actions) return;
-    const admin = [...actions.querySelectorAll(':scope > button')].filter(b => /Nuevo canto|Editar|Eliminar|Restaurar original/.test(b.textContent));
+    // Editar permanece visible; solo agrupamos acciones secundarias ya autorizadas.
+    const admin = [...actions.querySelectorAll(':scope > button')].filter(b => /Nuevo canto|Eliminar|Restaurar original/.test(b.textContent));
     if (!admin.length) return;
     let menu = actions.querySelector('.ac-music-admin');
     if (!menu) { menu = document.createElement('details'); menu.className='ac-music-admin'; const summary=document.createElement('summary'); summary.textContent='Más opciones'; menu.append(summary); actions.append(menu); }

@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.7.8",
-  "revision": "3.8.7.8",
-  "fecha": "2026-12-15",
-  "descripcion": "Editor musical ampliado, vista previa y visor de Cantoral."
+  "version": "V3.8.7.9",
+  "revision": "3.8.7.9",
+  "fecha": "2026-12-16",
+  "descripcion": "Corrección de acceso a edición del Cantoral para Superadmin."
 }

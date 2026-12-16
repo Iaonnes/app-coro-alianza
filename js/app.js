@@ -22485,9 +22485,11 @@ appCorusCantoralV3811PuedeGestionar = function(canto) {
         return true;
     }
 
-    if (String(canto.origen || "").toLowerCase() !== "app") return false;
-
+    // El superadministrador autenticado puede editar cualquier canto del índice,
+    // incluso si el origen no está informado. El backend conserva su autorización.
     if (appCorusV3801EsSuper(usuario)) return true;
+
+    if (String(canto.origen || "").toLowerCase() !== "app") return false;
 
     const alcance = String(canto.alcance || "").trim().toUpperCase();
     const idCoroCanto = String(canto.idCoro || canto.id_coro || "").trim().toUpperCase();
