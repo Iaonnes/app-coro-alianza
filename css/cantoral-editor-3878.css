@@ -1,0 +1,20 @@
+/* Tipografía compartida: editor, vista previa y visor de cantos de texto. */
+.ac-music-editor { min-width:0; width:100%; --ac-music-size:16px; }
+.ac-music-toolbar { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.ac-music-toolbar button, #cantoralVisor .ac-music-admin summary { background:#fffaf3; color:#a90000; border:1px solid #d8c48c; border-radius:10px; padding:10px; min-height:44px; font:inherit; cursor:pointer; }
+.ac-music-panels { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.ac-music-editor #adminCantoLetra, .ac-music-preview, #cantoralVisor .cantoral-hoja-app pre { font-family:ui-monospace,SFMono-Regular,Consolas,monospace !important; font-size:var(--ac-music-size,16px) !important; line-height:1.55 !important; letter-spacing:0 !important; tab-size:4; white-space:pre !important; overflow-wrap:normal !important; word-break:normal !important; overflow-x:auto !important; box-sizing:border-box; max-width:100%; }
+.ac-music-editor #adminCantoLetra, .ac-music-preview { width:100%; min-height:320px !important; padding:14px !important; border:1px solid #ddd1d1; border-radius:12px; background:white; color:#252525; margin:0; }
+.ac-music-preview { display:none; }
+.ac-preview-only .ac-music-preview { display:block; }
+.ac-preview-only #adminCantoLetra { display:none; }
+.ac-music-editor small { display:block; margin-top:8px; color:#65565a; }
+.ac-editor-expanded { position:fixed !important; inset:0 !important; z-index:2147483000 !important; background:#fffdf8; padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom)); box-sizing:border-box; overflow:auto; }
+.ac-editor-expanded #adminCantoLetra,.ac-editor-expanded .ac-music-preview { min-height:65dvh !important; }
+@media(min-width:900px){ .ac-music-panels { grid-template-columns:repeat(2,minmax(0,1fr)); } .ac-music-preview { display:block; } .ac-preview-only .ac-music-panels { grid-template-columns:1fr; } }
+#formAdminCanto .v3811-form-actions { position:static !important; bottom:auto !important; }
+#formAdminCanto { padding-bottom:100px !important; }
+#cantoralVisor .cantoral-acciones-canto { display:flex !important; flex-wrap:wrap; gap:8px; }
+#cantoralVisor .cantoral-acciones-canto > button { flex:1 1 95px; min-width:0; width:auto !important; padding:8px !important; }
+#cantoralVisor .ac-music-admin { flex:1 1 100%; }
+#cantoralVisor .ac-music-admin button { margin:6px 6px 0 0; }

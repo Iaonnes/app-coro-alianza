@@ -192,3 +192,6 @@
 
 ## V3.8.7.7
 Capa `css/polish-3877.css`: cabecera en flujo normal, navegación roja, calendario y formulario de actividad. Sin cambios de permisos ni backend.
+
+## 3.8.7.8
+Editor musical ampliado, vista previa y acciones compactas del visor. Ver docs/24_EDITOR_CANTORAL_3878.md.
