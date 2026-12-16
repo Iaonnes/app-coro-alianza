@@ -1,0 +1,71 @@
+
+/* AppCorus V3.8.7.6 — Calendario: refinamiento exclusivamente visual.
+   Alcance: #ensayos / .appcorus-calendario-v378. No cambia eventos ni acciones.
+   Mantener después de navigation-red-3875.css en la cascada. */
+#ensayos .calendario-panel,
+#ensayos .appcorus-calendario-adminbar,
+#ensayos .appcorus-calendario-ayuda,
+#ensayos .appcorus-calendario-vacio {
+  border-color: rgba(128, 40, 40, .14);
+  background: linear-gradient(145deg, #fff, #fffaf6);
+  box-shadow: 0 8px 24px rgba(83, 19, 27, .045);
+}
+#ensayos .cabecera-calendario {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#ensayos .titulo-calendario,
+#ensayos .titulo-calendario-principal,
+#ensayos .appcorus-dia-cabecera h2 { color: #8e101c; }
+#ensayos .appcorus-calendario-adminbar {
+  border-left: 4px solid #c70012;
+  padding: clamp(12px, 2vw, 20px);
+}
+#ensayos .appcorus-calendario-adminbar strong { color: #9d0b18; }
+#ensayos .appcorus-calendario-adminbar span { color: #65565a; }
+#ensayos .appcorus-calendario-v378 .calendar-day {
+  min-width: 0;
+  border-color: #e8dede;
+  border-radius: 13px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+#ensayos .appcorus-calendario-v378 .calendar-day:focus-visible,
+#ensayos .appcorus-calendario-nav:focus-visible,
+#ensayos .appcorus-calendario-adminbar button:focus-visible {
+  outline: 3px solid #b58a27;
+  outline-offset: 2px;
+}
+#ensayos .appcorus-calendario-v378 .calendar-day.selected {
+  border-color: #b90010;
+  box-shadow: 0 0 0 2px rgba(185, 0, 16, .13);
+}
+#ensayos .appcorus-calendario-v378 .calendar-day.hoy .appcorus-calendario-numero {
+  background: #c70012;
+  color: white;
+}
+#ensayos .appcorus-calendario-mini { max-width: 100%; }
+#ensayos .appcorus-calendario-ayuda,
+#ensayos .appcorus-calendario-vacio {
+  border-style: solid;
+  color: #64565b;
+}
+#ensayos .appcorus-calendario-lista { gap: 12px; }
+#ensayos .appcorus-calendario-evento {
+  min-width: 0;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  #ensayos .appcorus-calendario-adminbar { align-items: stretch; flex-direction: column; }
+  #ensayos .appcorus-calendario-adminbar button { width: 100%; min-height: 44px; }
+  #ensayos .appcorus-calendario-v378 .calendar-day {
+    padding: 5px;
+    min-height: 58px;
+    border-radius: 10px;
+  }
+  #ensayos .appcorus-calendario-numero { width: 25px; height: 25px; }
+  #ensayos .appcorus-calendario-mini { font-size: .59rem; padding: 3px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ensayos .appcorus-calendario-v378 .calendar-day { transition: none; }
+}

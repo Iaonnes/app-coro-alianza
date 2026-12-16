@@ -18204,8 +18204,13 @@ function appCorusCalendarioFechaISO(dia) {
     return `${String(añoActual).padStart(4, "0")}-${String(mesActual + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
 }
 
+/** Permisos del calendario: solo perfiles administrativos con sesion vigente.
+ * No usar las variables globales de administracion como prueba de rol.
+ * La misma comprobacion protege el renderizado y las acciones del calendario.
+ */
 function appCorusCalendarioEsAdmin() {
-    return Boolean(adminUsuario && adminCredential);
+    const sesion = appCorusV38LeerSesion();
+    return Boolean(sesion?.sessionToken && appCorusV38EsAdmin(sesion.usuario));
 }
 
 function appCorusCalendarioEsEnsayo(evento) {

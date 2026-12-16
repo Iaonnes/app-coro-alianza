@@ -1,3 +1,10 @@
+## V3.8.7.6 — Pulido visual de Calendario
+- Nueva capa `css/calendario-polish-3876.css` limitada a `#ensayos`.
+- Mejoras de tarjetas, contraste, foco accesible y adaptación móvil.
+- Actualización de referencias versionadas y precaché PWA.
+- Sin cambios en backend, datos, eventos ni permisos.
+- Requiere validación en sesión real.
+
 ## V3.8.7.3 · Rediseño de Biblioteca musical
 
 **Tipo:** versión visual de frontend (Biblioteca).
@@ -176,3 +183,8 @@
 - Nueva capa CSS para fijar iconos y textos de navegación en rojo, sin depender del tiempo litúrgico.
 - Fondo activo aperlado y reserva de espacio inferior.
 - Sin cambios de lógica ni backend.
+
+## V3.8.7.6 - correccion de permisos de calendario
+- Validar perfil administrativo de la sesion vigente antes de mostrar o ejecutar acciones administrativas del calendario.
+- Renovar identificador interno de cache sin cambiar version visible.
+- Backend sin cambios.

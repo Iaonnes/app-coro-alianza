@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.7.5
+// APPCORUS BOOT · V3.8.7.6
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.7.5";
+    const revision = "3.8.7.6";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -34,6 +34,8 @@
 
     asegurarCss("appCorusNavigationRed3875", "./css/navigation-red-3875.css");
 
+    asegurarCss("appCorusCalendarioPolish3876", "./css/calendario-polish-3876.css");
+
     const script = document.createElement("script");
     script.src = "./js/app.js?v=" + encodeURIComponent(revision);
 
@@ -50,13 +52,13 @@
                     const tema = document.createElement("script");
                     tema.src = "./js/theme-liturgico-3860.js?v=" + encodeURIComponent(revision);
                     tema.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.7.5.");
+                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.7.6.");
                     document.body.appendChild(tema);
                 };
-                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.7.5.");
+                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.7.6.");
                 document.body.appendChild(experience);
             };
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.7.5.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.7.6.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {

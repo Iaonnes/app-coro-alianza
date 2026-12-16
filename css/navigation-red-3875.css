@@ -1,0 +1,39 @@
+/* AppCorus 3.8.7.5 | Navegación institucional uniforme.
+   ALCANCE: barra de navegación principal, en todas las áreas y tiempos.
+   No altera el color litúrgico de celebraciones, etiquetas ni contenidos.
+   Capa de compatibilidad: no editar los CSS históricos para esta corrección. */
+:root { --appcorus-nav-red: #D70000; }
+html body .bottom-nav .nav-item,
+html body .bottom-nav .nav-item.activo,
+html body .bottom-nav .nav-item:hover,
+html body .bottom-nav .nav-item:focus-visible,
+html body .bottom-nav .nav-item span,
+html body .bottom-nav .nav-item.activo span {
+  color: var(--appcorus-nav-red) !important;
+}
+html body .bottom-nav .nav-item .nav-icon,
+html body .bottom-nav .nav-item.activo .nav-icon,
+html body .bottom-nav .nav-item:hover .nav-icon,
+html body .bottom-nav .nav-item:focus-visible .nav-icon {
+  color: var(--appcorus-nav-red) !important;
+  stroke: var(--appcorus-nav-red) !important;
+}
+html body .bottom-nav .nav-item .nav-icon path,
+html body .bottom-nav .nav-item .nav-icon rect,
+html body .bottom-nav .nav-item .nav-icon circle,
+html body .bottom-nav .nav-item .nav-icon line,
+html body .bottom-nav .nav-item .nav-icon polyline {
+  stroke: var(--appcorus-nav-red) !important;
+}
+html body .bottom-nav .nav-item.activo {
+  background: #FFF3F2 !important;
+  box-shadow: inset 0 -3px 0 var(--appcorus-nav-red), 0 3px 12px rgba(151, 0, 0, .08) !important;
+}
+html body .bottom-nav .nav-item:hover:not(.activo),
+html body .bottom-nav .nav-item:focus-visible:not(.activo) {
+  background: #FFF7F5 !important;
+}
+/* No usar morado ni color litúrgico en la barra de navegación. */
+html body .bottom-nav { border-color: #EAD7D5 !important; }
+/* Mantener los últimos controles visibles sobre la barra fija. */
+html body { padding-bottom: max(100px, calc(84px + env(safe-area-inset-bottom))) !important; }

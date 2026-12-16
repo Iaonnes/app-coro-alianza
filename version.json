@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.7.5",
-  "revision": "3.8.7.5",
+  "version": "V3.8.7.6",
+  "revision": "3.8.7.6",
   "fecha": "2026-12-15",
-  "descripcion": "Navegación roja institucional uniforme en todas las pantallas; reserva de espacio inferior. Sin cambios en backend ni lógica funcional."
+  "descripcion": "Pulido visual de Calendario: lectura, contraste, tarjetas, estados y adaptación móvil. Sin cambios funcionales ni de backend."
 }
