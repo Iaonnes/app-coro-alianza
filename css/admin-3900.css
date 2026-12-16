@@ -1,0 +1,22 @@
+/* 3.9.0.0: exclusivamente Administración; conserva los controles y sus eventos. */
+#administracion .admin-panel{max-width:1120px!important;margin-inline:auto!important;padding:clamp(12px,2.5vw,28px)!important;background:#fffdf9!important;box-sizing:border-box!important}
+#administracion .admin-panel .admin-usuario{background:#fff!important;border:1px solid #e9e0dc!important;border-radius:16px!important;padding:16px!important;color:#302525!important;box-shadow:none!important}
+#administracion .admin-panel .admin-usuario :is(h2,p,small){color:#302525!important;overflow-wrap:anywhere}
+#administracion .v3816-admin-intro{background:transparent!important;border:0!important;box-shadow:none!important;padding:12px 0!important}
+#administracion .v3816-admin-intro h3{color:#8d1515!important;font-size:1.35rem!important}
+#administracion .v3816-admin-sections{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;align-items:start!important}
+#administracion .v3816-admin-section{min-width:0!important;margin:0!important;padding:14px!important;border:1px solid #e9e0dc!important;border-radius:16px!important;background:white!important;box-shadow:none!important}
+#administracion .v3816-admin-section-head{margin-bottom:12px!important;align-items:center!important}
+#administracion .v3816-admin-section-head>span{background:#fff1e9!important;color:#a60000!important}
+#administracion .v3816-admin-section-head h3{color:#821616!important;font-size:1.05rem!important}
+#administracion .v3816-admin-section-head p{color:#675b58!important;font-size:.82rem!important;line-height:1.4!important}
+#administracion .v3816-admin-cards{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+#administracion .v3816-admin-cards .admin-card{display:grid!important;grid-template-columns:42px minmax(0,1fr) 16px!important;align-items:center!important;gap:10px!important;min-height:72px!important;padding:10px!important;text-align:left!important;background:#fff!important;border:1px solid #eee4df!important;border-radius:12px!important;box-shadow:none!important;width:100%!important;box-sizing:border-box!important}
+#administracion .v3816-admin-cards .admin-card strong{color:#382323!important;white-space:normal!important;overflow-wrap:anywhere}
+#administracion .v3816-admin-cards .admin-card small{color:#675b58!important;white-space:normal!important;line-height:1.35!important;overflow-wrap:anywhere}
+#administracion .v3816-admin-cards .admin-card:focus-visible{outline:2px solid #a60000!important;outline-offset:2px}
+#administracion .v3816-admin-cards .admin-card:hover{border-color:#c99855!important;background:#fffaf2!important}
+#administracion .v3814-identidad-form .v3814-identidad-grid{min-width:0!important;gap:18px!important}
+#administracion .v3814-identidad-form :is(input,select,textarea,img){max-width:100%!important;box-sizing:border-box!important}
+#administracion .v3814-identidad-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+@media(max-width:700px){#administracion .v3816-admin-sections{grid-template-columns:minmax(0,1fr)!important}#administracion .v3814-identidad-form .v3814-identidad-grid{grid-template-columns:minmax(0,1fr)!important}#administracion .v3814-identidad-actions button{flex:1 1 140px!important}}

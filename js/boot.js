@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.8.0
+// APPCORUS BOOT · V3.9.0.0
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.8.0";
+    const revision = "3.9.0.0";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -54,13 +54,13 @@
                     const tema = document.createElement("script");
                     tema.src = "./js/theme-liturgico-3860.js?v=" + encodeURIComponent(revision + "-integral");
                     tema.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.8.0.");
+                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.9.0.0.");
                     document.body.appendChild(tema);
                 };
-                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.8.0.");
+                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.9.0.0.");
                 document.body.appendChild(experience);
             };
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.8.0.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.9.0.0.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {

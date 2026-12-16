@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.8.0",
-  "revision": "3.8.8.0",
+  "version": "V3.9.0.0",
+  "revision": "3.9.0.0",
   "fecha": "2026-12-16",
-  "descripcion": "Paquete integral de Cantoral y Biblioteca: editor, búsqueda, permisos, visor e impresión."
+  "descripcion": "Administración general: panel organizado e identidad adaptable."
 }

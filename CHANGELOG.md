@@ -209,3 +209,11 @@ Editor musical ampliado, vista previa y acciones compactas del visor. Ver docs/2
 
 ## V3.8.8.0
 Homologación del texto musical. Ver `docs/25_HOMOLOGACION_CANTORAL_3880.md`.
+
+
+## V3.8.9.0
+Filtros de integrantes, corrección de filtros de usuarios, confirmación de baja y mejoras visuales. Véase docs/INTEGRANTES_3890.md. Backend sin cambios.
+
+## V3.9.0.0 — Administración general
+
+Panel adaptable por categorías, tarjetas compactas, contexto del coro e identidad visual adaptable. CSS aislado en `css/admin-3900.css`. Se conservan botones, eventos, permisos y backend. Validación de sesión y visualización real pendiente.

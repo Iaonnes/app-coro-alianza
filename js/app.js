@@ -21530,7 +21530,7 @@ async function appCorusV38AbrirPanelSesion() {
 
 async function abrirAdminMiembrosV38() {
     appCorusV38SincronizarGlobals();
-    if (!adminUsuario || !adminCredential) return abrirAccesoAdministracion();
+    if (!adminUsuario || !adminCredential || !appCorusV38EsAdmin(adminUsuario)) return abrirAccesoAdministracion();
     const seccion = document.getElementById("administracion");
     if (!seccion) return;
 
@@ -21567,7 +21567,7 @@ async function abrirAdminMiembrosV38() {
 
         <div>
           <div class="appcorus-v38-member-title"><h3>Miembros del coro</h3><span id="v38MiembrosConteo"></span></div>
-          <div id="v38MiembrosLista" class="appcorus-v38-user-list"><div class="admin-validando">Cargando miembros…</div></div>
+          <div class="ac389-member-filters"><input id="ac389MemberSearch" type="search" aria-label="Buscar integrante" placeholder="Buscar nombre o instrumento"><select id="ac389MemberState" aria-label="Estado del integrante"><option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></select></div><div id="v38MiembrosLista" class="appcorus-v38-user-list"><div class="admin-validando">Cargando miembros…</div></div>
         </div>
       </div>
     </div>`;
@@ -21623,12 +21623,25 @@ async function abrirAdminMiembrosV38() {
       });
     };
 
+    // Filtrado local del padrón: no altera datos ni permisos.
+    const filtrarMiembros = () => {
+      const plegar=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+      const q=plegar(document.getElementById("ac389MemberSearch")?.value);
+      const estado=document.getElementById("ac389MemberState")?.value;
+      document.querySelectorAll("#v38MiembrosLista .appcorus-v38-user-card").forEach(card=>{const activo=!card.classList.contains("inactivo");card.hidden=!(plegar(card.querySelector(".appcorus-v38-member-data")?.textContent).includes(q)&&(estado!=="activos"||activo)&&(estado!=="inactivos"||!activo));});
+    };
+    document.getElementById("ac389MemberSearch")?.addEventListener("input",filtrarMiembros);
+    document.getElementById("ac389MemberState")?.addEventListener("change",filtrarMiembros);
+    let cargaMiembros=0;
     const cargarMiembros = async () => {
+      const solicitud=++cargaMiembros;
+      const coro=obtenerCoroObjetivo();
       const lista=document.getElementById("v38MiembrosLista");
       if(lista) lista.innerHTML=`<div class="admin-validando">Cargando miembros…</div>`;
       try {
-        const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"listarMiembrosCoro",sessionToken:adminCredential,idCoro:obtenerCoroObjetivo()})});
+        const r=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"listarMiembrosCoro",sessionToken:adminCredential,idCoro:coro})});
         const d=await r.json(); if(!d.ok) throw new Error(d.error||"No fue posible cargar los miembros.");
+        if(solicitud!==cargaMiembros || coro!==obtenerCoroObjetivo() || !lista?.isConnected)return;
         renderAcceso(d.accesoCoro);
         const activos=d.miembros.filter(m=>m.activo).length;
         const conteo=document.getElementById("v38MiembrosConteo"); if(conteo) conteo.textContent=`${activos} activo${activos===1?"":"s"}`;
@@ -21638,16 +21651,21 @@ async function abrirAdminMiembrosV38() {
           <div class="appcorus-v38-member-data"><strong>${escaparHtml(m.nombre)}</strong><span>${escaparHtml(m.funcion||"Sin función")}</span>${m.observaciones?`<small>${escaparHtml(m.observaciones)}</small>`:""}${!m.activo?`<small>Inactivo</small>`:""}</div>
           <button type="button" class="appcorus-v38-member-state" data-id="${escaparHtml(m.idMiembro)}" data-activo="${m.activo?"0":"1"}">${m.activo?"Dar de baja":"Reactivar"}</button>
         </article>`).join("");
+        filtrarMiembros();
         lista.querySelectorAll(".appcorus-v38-member-state").forEach(btn=>btn.addEventListener("click",async()=>{
           const activar=btn.dataset.activo==="1";
+          if(coro!==obtenerCoroObjetivo())return;
+          if(!activar && !confirm("¿Dar de baja a este integrante del coro?"))return;
+          btn.disabled=true;
           try{
-            const r2=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"cambiarEstadoMiembroCoro",sessionToken:adminCredential,idCoro:obtenerCoroObjetivo(),idMiembro:btn.dataset.id,activo:activar})});
+            const r2=await fetch(URL_API,{method:"POST",body:JSON.stringify({accion:"cambiarEstadoMiembroCoro",sessionToken:adminCredential,idCoro:coro,idMiembro:btn.dataset.id,activo:activar})});
             const d2=await r2.json(); if(!d2.ok) throw new Error(d2.error||"No fue posible actualizar el miembro.");
             await cargarMiembros();
           }catch(err){document.getElementById("v38MiembrosMensaje").innerHTML=`<div class="admin-error">${escaparHtml(err.message||"No fue posible actualizar el miembro.")}</div>`;}
+          finally{btn.disabled=false;}
         }));
       } catch(error) {
-        if(lista) lista.innerHTML=`<div class="admin-error">${escaparHtml(error.message||"No fue posible cargar los miembros.")}</div>`;
+        if(solicitud===cargaMiembros && lista?.isConnected) lista.innerHTML=`<div class="admin-error">${escaparHtml(error.message||"No fue posible cargar los miembros.")}</div>`;
       }
     };
 
@@ -25916,7 +25934,7 @@ mostrarPanelAdministracion = function(
     intro.innerHTML = `
         <div>
             <h3>Administración</h3>
-            <p>Elige una tarea. Cada módulo contiene solo las acciones necesarias para trabajar sin saturar la pantalla.</p>
+            <p>Selecciona una herramienta del coro actual. Las opciones dependen de tu perfil.</p>
         </div>
     `;
 
@@ -25949,7 +25967,7 @@ mostrarPanelAdministracion = function(
         <span class="admin-card-icono">🎨</span>
         <div>
             <strong>Configuración del coro</strong>
-            <small>Nombre del cantoral, logo y color de énfasis</small>
+            <small>Nombre del cantoral, imagen del coro y color de portada</small>
         </div>
         <span>›</span>
     `;
@@ -26012,7 +26030,7 @@ mostrarPanelAdministracion = function(
     [
         appCorusV3816CrearSeccionAdmin(
             "Trabajo del coro",
-            "Actividades, repertorios y cantos en un solo bloque.",
+            "Organiza celebraciones, repertorios y biblioteca de cantos.",
             "🎼",
             [
                 eventos,
@@ -26030,7 +26048,7 @@ mostrarPanelAdministracion = function(
         ),
         appCorusV3816CrearSeccionAdmin(
             "Configuración",
-            "Personaliza cómo se presenta este coro y su cantoral.",
+            "Configura la identidad visual y el nombre del cantoral.",
             "⚙️",
             [
                 botonConfiguracion
@@ -26864,7 +26882,7 @@ console.log(
           <div class="v3818-toolbar">
             <div class="v3818-search-wrap">
               <span>⌕</span>
-              <input id="v3818BuscarUsuario" type="search" placeholder="Buscar por nombre o correo" autocomplete="off">
+              <input id="v3818BuscarUsuario" aria-label="Buscar usuario por nombre o correo" type="search" placeholder="Buscar por nombre o correo" autocomplete="off">
             </div>
             <select id="v3818FiltroCoro" aria-label="Filtrar usuarios por coro" title="Este control solo filtra la lista de usuarios; no cambia el coro activo."><option value="">Filtrar usuarios: todos los coros</option></select>
             <select id="v3818FiltroEstado" aria-label="Filtrar por estado"><option value="ACTIVOS">Activos</option><option value="TODOS">Todos</option><option value="INACTIVOS">Inactivos</option></select>
@@ -26912,7 +26930,7 @@ console.log(
             document.getElementById("v3818Email").value=usuario?.email||"";
             document.getElementById("v3818Coro").value=usuario?.idCoro||"";
             const rol=document.getElementById("v3818Rol");if(rol)rol.value=rolVisible(usuario);
-            const tes=document.getElementById("v3818Tesoreria");if(tes)tes.checked=usuarioTieneTesoreria(usuario);
+            const tes=document.getElementById("v3818Tesoreria");if(tes){tes.checked=usuarioTieneTesoreria(usuario);tes.disabled=rol?.value!=="Coordinador de coro";if(tes.disabled)tes.checked=false;}
             editor.hidden=false;
             editor.scrollIntoView({behavior:"smooth",block:"nearest"});
             setTimeout(()=>document.getElementById("v3818Nombre")?.focus(),50);
@@ -26933,12 +26951,11 @@ console.log(
         }
 
         function render(){
-            cargarSelects();
             const q=normalizar(document.getElementById("v3818BuscarUsuario")?.value).toLowerCase();
             const fc=document.getElementById("v3818FiltroCoro")?.value||"";
             const fe=document.getElementById("v3818FiltroEstado")?.value||"ACTIVOS";
             let lista=[...estructura.coordinadores];
-            if(q)lista=lista.filter(u=>`${u.nombre||""} ${u.email||""}`.toLowerCase().includes(q));
+            if(q){const plegar=v=>String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();lista=lista.filter(u=>plegar(`${u.nombre||""} ${u.email||""}`).includes(plegar(q)));}
             if(fc)lista=lista.filter(u=>u.idCoro===fc);
             if(fe==="ACTIVOS")lista=lista.filter(u=>u.activo);
             if(fe==="INACTIVOS")lista=lista.filter(u=>!u.activo);
@@ -26987,6 +27004,10 @@ console.log(
             try{
                 const d=await apiUsuarios("obtenerEstructuraAdmin");
                 estructura=d;
+                const filtro=document.getElementById("v3818FiltroCoro");
+                const anterior=filtro?.value || "";
+                cargarSelects();
+                if(filtro) filtro.value=anterior;
                 render();
             }catch(e){msg(`<div class="admin-error">${escaparHtml(e.message)}</div>`);}
         }
