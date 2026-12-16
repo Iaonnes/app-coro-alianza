@@ -587,8 +587,8 @@
   }
 
   function renderLetra(canto){
-    const letra = String(canto?.letra || "").trim();
-    if (!letra) return "";
+    const letra = String(canto?.letra || "");
+    if (!letra.trim()) return "";
     return `
       <article class="appcorus-esquema-letra-hoja" aria-label="Letra de ${escapeSeguro(canto.titulo || "canto")}">
         <pre>${escapeSeguro(letra)}</pre>

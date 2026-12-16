@@ -1,3 +1,6 @@
+## 3.8.8.0 — paquete integral
+- Búsqueda por palabras, alternativas del mismo momento, impresión sin colapsar columnas y pulido de Biblioteca.
+
 ## V3.8.7.9 — Corrección Cantoral
 
 - Editar permanece visible para usuarios autorizados.
@@ -202,3 +205,7 @@ Capa `css/polish-3877.css`: cabecera en flujo normal, navegación roja, calendar
 
 ## 3.8.7.8
 Editor musical ampliado, vista previa y acciones compactas del visor. Ver docs/24_EDITOR_CANTORAL_3878.md.
+
+
+## V3.8.8.0
+Homologación del texto musical. Ver `docs/25_HOMOLOGACION_CANTORAL_3880.md`.

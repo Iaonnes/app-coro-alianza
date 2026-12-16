@@ -748,8 +748,8 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 8,
-    patch: 7,
-    build: 7
+    patch: 8,
+    build: 0
 });
 
 function obtenerVersionAppCorus() {
@@ -19870,7 +19870,8 @@ appCorusCantoralAplicarFiltros = function() {
         const texto = appCorusCantoralNormalizar(
             `${canto.codigo} ${canto.titulo} ${canto.uso} ${canto.tiempo} ${(canto.momentos || []).join(" ")} ${(canto.tiempos || []).join(" ")}`
         );
-        return texto.includes(busqueda);
+        // Búsqueda por palabras, independiente del orden y de espacios repetidos.
+        return busqueda.split(/\s+/).every(palabra => texto.includes(palabra));
     });
 
     const normalizarLista = valores => (Array.isArray(valores) ? valores : [valores])
@@ -19881,18 +19882,17 @@ appCorusCantoralAplicarFiltros = function() {
     let lista;
     if (momento && tiempo) {
         // Orden de relevancia compartido con el selector de esquemas:
-        // 1) tiempo + momento, 2) mismo momento, 3) mismo tiempo.
+        // 1) tiempo + momento, 2) mismo momento.
         const exactos = [];
         const mismoMomento = [];
-        const mismoTiempo = [];
         candidatos.forEach(canto => {
             const cm = coincideEtiqueta(canto.momentos, momento);
             const ct = coincideEtiqueta(canto.tiempos, tiempo);
             if (cm && ct) exactos.push(canto);
             else if (cm) mismoMomento.push(canto);
-            else if (ct) mismoTiempo.push(canto);
+            // Con momento explícito, no ofrecer cantos de otro momento.
         });
-        lista = [...exactos, ...mismoMomento, ...mismoTiempo];
+        lista = [...exactos, ...mismoMomento];
     } else if (momento) {
         lista = candidatos.filter(canto => coincideEtiqueta(canto.momentos, momento));
     } else if (tiempo) {
@@ -19909,7 +19909,7 @@ appCorusCantoralAplicarFiltros = function() {
 
     const contexto =
         partesContexto.length
-            ? partesContexto.join(" · ") + (momento && tiempo ? " · primero coincidencias exactas, luego mismo momento y después mismo tiempo" : "")
+            ? partesContexto.join(" · ") + (momento && tiempo ? " · primero coincidencias exactas, luego mismo momento" : "")
             : "Índice A–Z";
 
     resumen.innerHTML = `
@@ -20415,7 +20415,7 @@ function appCorusCantoralImprimir(codigo) {
             : `<p>Abre el canto antes de imprimir para preparar su hoja.</p>`;
     }
 
-    ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(canto.codigo)} · ${escaparHtml(canto.titulo)}</title><style>body{font-family:Arial,sans-serif;margin:0;padding:18px;color:#111}header{margin-bottom:14px}h1{font-size:20px;margin:3px 0}p{margin:3px 0;color:#555}img{display:block;max-width:100%;width:100%;height:auto;page-break-after:always}img:last-child{page-break-after:auto}.letra{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;font-size:14px;line-height:1.55}@media print{body{padding:0}header{margin:0 0 10mm}}</style></head><body><header><small>${escaparHtml(canto.codigo)}</small><h1>${escaparHtml(canto.titulo)}</h1><p>${escaparHtml(canto.uso || "")} · ${escaparHtml(canto.tiempo || "")}</p></header>${contenido}<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
+    ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(canto.codigo)} · ${escaparHtml(canto.titulo)}</title><style>body{font-family:Arial,sans-serif;margin:0;padding:18px;color:#111}header{margin-bottom:14px}h1{font-size:20px;margin:3px 0}p{margin:3px 0;color:#555}img{display:block;max-width:100%;width:100%;height:auto;page-break-after:always}img:last-child{page-break-after:auto}.letra{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;font-size:var(--print-size,14px);line-height:1.55;tab-size:4;font-variant-ligatures:none}@media print{body{padding:0}header{margin:0 0 10mm}}</style></head><body><header><small>${escaparHtml(canto.codigo)}</small><h1>${escaparHtml(canto.titulo)}</h1><p>${escaparHtml(canto.uso || "")} · ${escaparHtml(canto.tiempo || "")}</p></header>${contenido}<script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
     ventana.document.close();
 }
 
@@ -23003,8 +23003,11 @@ appCorusCantoralImprimir = async function(codigo) {
             return;
         }
 
-        const contenido = `<pre class="letra">${escaparHtml(canto.letra || "")}</pre>`;
-        ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(canto.codigo)} · ${escaparHtml(canto.titulo)}</title><style>@page{margin:12mm}body{font-family:Arial,sans-serif;margin:0;color:#111}header{margin-bottom:10mm}h1{font-size:20px;margin:3px 0}p{margin:3px 0;color:#555}.letra{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;font-size:14px;line-height:1.55}</style></head><body><header><small>${escaparHtml(canto.codigo)}</small><h1>${escaparHtml(canto.titulo)}</h1><p>${escaparHtml(canto.uso || "")} · ${escaparHtml(canto.tiempo || "")}</p></header>${contenido}<script>window.onload=()=>setTimeout(()=>window.print(),200);<\/script></body></html>`);
+        const textoImpresion = String(canto.letra || "").replace(/\t/g, "    ");
+        const columnas = Math.max(1, ...textoImpresion.split("\n").map(l => l.length));
+        const tamanoImpresion = Math.min(14, 680 / (columnas * 0.61));
+        const contenido = `<pre class="letra" style="--print-size:${tamanoImpresion}px">${escaparHtml(textoImpresion)}</pre>`;
+        ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escaparHtml(canto.codigo)} · ${escaparHtml(canto.titulo)}</title><style>@page{margin:12mm}body{font-family:Arial,sans-serif;margin:0;color:#111}header{margin-bottom:10mm}h1{font-size:20px;margin:3px 0}p{margin:3px 0;color:#555}.letra{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;font-size:var(--print-size,14px);line-height:1.55;tab-size:4;font-variant-ligatures:none}</style></head><body><header><small>${escaparHtml(canto.codigo)}</small><h1>${escaparHtml(canto.titulo)}</h1><p>${escaparHtml(canto.uso || "")} · ${escaparHtml(canto.tiempo || "")}</p></header>${contenido}<script>window.onload=()=>setTimeout(()=>window.print(),200);<\/script></body></html>`);
         ventana.document.close();
 
     } catch(error) {
@@ -24935,9 +24938,11 @@ function appCorusCantoralV3814AgregarCantoPdf(
     const margenX = 48;
     const margenSuperior = 58;
     const margenInferior = 48;
-    const tamano = 10.5;
-    const interlineado = 14;
-    const maximoCaracteres = 78;
+    // Una escala común conserva la relación entre acordes y sílabas.
+    const lineasOriginales = String(canto.letra || "").replace(/\r/g, "").split("\n").map(linea => linea.replace(/\t/g, "    "));
+    const anchoMaximo = Math.max(1, ...lineasOriginales.map(linea => fuentes.mono.widthOfTextAtSize(linea, 1)));
+    const tamano = Math.min(10.5, (ancho - 2 * margenX) / anchoMaximo);
+    const interlineado = Math.max(10, tamano * 1.35);
 
 
     const crearPagina =
@@ -24995,20 +25000,7 @@ function appCorusCantoralV3814AgregarCantoPdf(
         crearPagina();
 
 
-    const lineas =
-        String(
-            canto.letra ||
-            ""
-        )
-        .replace(/\r/g, "")
-        .split("\n")
-        .flatMap(
-            linea =>
-                appCorusCantoralV3814PartirLinea(
-                    linea,
-                    maximoCaracteres
-                )
-        );
+    const lineas = lineasOriginales;
 
 
     lineas.forEach(

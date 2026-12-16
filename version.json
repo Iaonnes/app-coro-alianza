@@ -1,6 +1,6 @@
 {
-  "version": "V3.8.7.9",
-  "revision": "3.8.7.9",
+  "version": "V3.8.8.0",
+  "revision": "3.8.8.0",
   "fecha": "2026-12-16",
-  "descripcion": "Corrección de acceso a edición del Cantoral para Superadmin."
+  "descripcion": "Paquete integral de Cantoral y Biblioteca: editor, búsqueda, permisos, visor e impresión."
 }

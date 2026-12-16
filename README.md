@@ -264,3 +264,7 @@ La captura compartida mostraba la versión local V3.8.7.2 mientras el `version.j
 
 ## V3.8.7.7
 Capa `css/polish-3877.css`: cabecera en flujo normal, navegación roja, calendario y formulario de actividad. Sin cambios de permisos ni backend.
+
+
+## V3.8.8.0
+Homologación del texto musical. Ver `docs/25_HOMOLOGACION_CANTORAL_3880.md`.

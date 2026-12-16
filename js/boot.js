@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.8.7.9
+// APPCORUS BOOT · V3.8.8.0
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.8.7.9";
+    const revision = "3.8.8.0";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -17,7 +17,7 @@
             enlace.rel = "stylesheet";
             document.head.appendChild(enlace);
         }
-        enlace.href = ruta + "?v=" + encodeURIComponent(revision);
+        enlace.href = ruta + "?v=" + encodeURIComponent(revision + "-integral");
     }
 
     asegurarCss("appCorusStylePrincipal", "./css/style.css");
@@ -39,40 +39,40 @@
     asegurarCss("appCorusPolish3877", "./css/polish-3877.css");
 
     const script = document.createElement("script");
-    script.src = "./js/app.js?v=" + encodeURIComponent(revision);
+    script.src = "./js/app.js?v=" + encodeURIComponent(revision + "-integral");
 
     script.onload = () => {
         const tesoreria = document.createElement("script");
-        tesoreria.src = "./js/tesoreria.js?v=" + encodeURIComponent(revision);
+        tesoreria.src = "./js/tesoreria.js?v=" + encodeURIComponent(revision + "-integral");
         tesoreria.onload = () => {
             const ux = document.createElement("script");
-            ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
+            ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision + "-integral");
             ux.onload = () => {
                 const experience = document.createElement("script");
-                experience.src = "./js/experience-3860.js?v=" + encodeURIComponent(revision);
+                experience.src = "./js/experience-3860.js?v=" + encodeURIComponent(revision + "-integral");
                 experience.onload = () => {
                     const tema = document.createElement("script");
-                    tema.src = "./js/theme-liturgico-3860.js?v=" + encodeURIComponent(revision);
+                    tema.src = "./js/theme-liturgico-3860.js?v=" + encodeURIComponent(revision + "-integral");
                     tema.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.7.9.");
+                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.8.8.0.");
                     document.body.appendChild(tema);
                 };
-                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.7.9.");
+                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.8.8.0.");
                 document.body.appendChild(experience);
             };
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.7.9.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.8.8.0.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {
             console.error("❌ No se pudo cargar Tesorería.");
             const ux = document.createElement("script");
-            ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision);
+            ux.src = "./js/ux-3830.js?v=" + encodeURIComponent(revision + "-integral");
             ux.onload = () => {
                 const experience = document.createElement("script");
-                experience.src = "./js/experience-3860.js?v=" + encodeURIComponent(revision);
+                experience.src = "./js/experience-3860.js?v=" + encodeURIComponent(revision + "-integral");
                 experience.onload = () => {
                     const tema = document.createElement("script");
-                    tema.src = "./js/theme-liturgico-3860.js?v=" + encodeURIComponent(revision);
+                    tema.src = "./js/theme-liturgico-3860.js?v=" + encodeURIComponent(revision + "-integral");
                     document.body.appendChild(tema);
                 };
                 document.body.appendChild(experience);

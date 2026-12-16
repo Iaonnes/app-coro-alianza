@@ -18,3 +18,38 @@
 #cantoralVisor .cantoral-acciones-canto > button { flex:1 1 95px; min-width:0; width:auto !important; padding:8px !important; }
 #cantoralVisor .ac-music-admin { flex:1 1 100%; }
 #cantoralVisor .ac-music-admin button { margin:6px 6px 0 0; }
+
+/* V3.8.8.0: contrato de presentación de texto musical.
+ * Los PDF históricos y sus canvas no usan estos selectores.
+ * El desplazamiento horizontal conserva columnas de acordes y sílabas. */
+.ac-music-editor #adminCantoLetra,
+.ac-music-editor .ac-music-preview,
+#cantoralVisor .cantoral-hoja-app pre,
+.appcorus-esquema-visor-rapido .appcorus-esquema-letra-hoja pre {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+  font-size: var(--ac-music-size, 16px) !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-variant-ligatures: none !important;
+  line-height: 1.55 !important;
+  letter-spacing: 0 !important;
+  tab-size: 4 !important;
+  white-space: pre !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  text-align: left !important;
+  overflow-x: auto !important;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#cantoralVisor .cantoral-hoja-app,
+.appcorus-esquema-visor-rapido .appcorus-esquema-letra-hoja { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+/* Paquete integral: resultados y formación compactos; sin cambiar acciones. */
+#cantos .appcorus-library-card { min-height:120px !important; }
+#cantos .v3814-canto-row { min-width:0; border-color:#eadada !important; }
+#cantos .v3814-canto-main { min-width:0; }
+#cantos .cantoral-canto-info { min-width:0; overflow-wrap:anywhere; }
+#cantos .v3814-canto-actions { flex-wrap:wrap; }
+@media(max-width:600px){ #cantos .v3814-canto-row { display:flex !important; flex-direction:column; align-items:stretch; } #cantos .v3814-canto-actions { padding:0 12px 10px; } }

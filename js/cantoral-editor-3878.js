@@ -17,7 +17,7 @@
     const note = document.createElement('small'); note.textContent = 'Conserva los espacios y saltos de línea. Desliza horizontalmente para consultar líneas largas. Los cantos históricos conservan su PDF original.';
     area.before(shell); shell.append(bar,panel,note); panel.append(area,preview);
     area.wrap = 'off'; area.spellcheck = false;
-    const sync = () => { preview.textContent = area.value.trim(); };
+    const sync = () => { preview.textContent = area.value; };
     area.addEventListener('input',sync); sync();
     let size = 16;
     const zoom = delta => { size = Math.max(12,Math.min(24,size+delta)); shell.style.setProperty('--ac-music-size',size+'px'); };
