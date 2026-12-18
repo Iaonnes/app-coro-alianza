@@ -268,3 +268,15 @@ Capa `css/polish-3877.css`: cabecera en flujo normal, navegación roja, calendar
 
 ## V3.8.8.0
 Homologación del texto musical. Ver `docs/25_HOMOLOGACION_CANTORAL_3880.md`.
+
+
+## V3.8.9.0
+Filtros de integrantes, corrección de filtros de usuarios, confirmación de baja y mejoras visuales. Véase docs/INTEGRANTES_3890.md. Backend sin cambios.
+
+## V3.9.0.0 — Administración general
+
+Panel adaptable por categorías, tarjetas compactas, contexto del coro e identidad visual adaptable. CSS aislado en `css/admin-3900.css`. Se conservan botones, eventos, permisos y backend. Validación de sesión y visualización real pendiente.
+
+## V3.9.1.0 — Tesorería integral
+
+Requiere actualizar `backend/Code.gs` en Google Apps Script además del frontend. Antes de desplegar, respaldar el código y probar en copia de la hoja. Consulte `docs/TESORERIA_3910.md` para instalación, migración, permisos, limitaciones y matriz de validación. Pruebas unitarias locales: `node tests/tesoreria-3910.test.cjs` (sin servicios reales).
