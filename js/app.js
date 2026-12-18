@@ -11898,7 +11898,7 @@ async function mostrarPantallaAccesoCoro() {
 
         <div class="appcorus-v38-tabs appcorus-v3819-tabs" role="tablist" aria-label="Tipo de acceso">
           <button type="button" class="activo" data-v38-tab="miembro">Integrante</button>
-          <button type="button" data-v38-tab="google">Coordinador</button>
+          <button type="button" data-v38-tab="google">Coordinador / Tesorero</button>
         </div>
 
         <section id="appCorusV38TabMiembro" class="appcorus-v38-tabpanel appcorus-v3819-login-panel">
@@ -11921,7 +11921,7 @@ async function mostrarPantallaAccesoCoro() {
 
         <section id="appCorusV38TabGoogle" class="appcorus-v38-tabpanel appcorus-v3819-login-panel" hidden>
           <div class="appcorus-v3819-simple-note">
-            <strong>Acceso de Coordinación</strong>
+            <strong>Acceso de Coordinación y Tesorería</strong>
             <span>También se usa para el acceso de Tesorería. AppCorus abrirá únicamente lo que tengas autorizado.</span>
           </div>
 
@@ -21920,7 +21920,7 @@ async function abrirAdminEstructuraV3801() {
 
 document.addEventListener("click", event => {
     const boton = event.target.closest?.("#btnAdminEstructuraV3801");
-    if (boton) { event.preventDefault(); abrirAdminEstructuraV3801(); }
+    if (boton && !event.defaultPrevented) { event.preventDefault(); window.abrirAdminEstructuraV3801?.(); }
 });
 
 console.log("✅ AppCorus V3.8.0.1 - Perfiles y Miembros + Coros/Coordinadores + Superadmin");
@@ -26804,7 +26804,7 @@ console.log(
 // APPCORUS V3.8.1.8 - USUARIOS Y PERMISOS SIMPLIFICADOS
 // Mejora UI/UX sin alterar la operación existente.
 // - Miembros del coro permanecen separados de usuarios administrativos.
-// - Tesorero deja de ser un perfil visible: es un permiso adicional.
+// - V3.9.1.1: Tesorero vuelve como perfil financiero explícito, con cargo por coro.
 // - Alta y edición de coordinadores desde una sola pantalla.
 // ======================================================
 (function(){
@@ -26819,7 +26819,7 @@ console.log(
 
     function rolVisible(u){
         const rol = normalizar(u?.rol);
-        return /tesorer/i.test(rol) ? "Coordinador de coro" : (rol || "Coordinador de coro");
+        return /tesorer/i.test(rol) ? "Tesorero" : (rol || "Coordinador de coro");
     }
 
     function usuarioTieneTesoreria(u){
@@ -26904,7 +26904,8 @@ console.log(
                 <label>Nombre <span>Obligatorio</span><input id="v3818Nombre" maxlength="100" placeholder="Ej. María López" required></label>
                 <label>Correo de Google <span>Obligatorio</span><input id="v3818Email" type="email" maxlength="160" placeholder="correo@gmail.com" required><small>Usará este correo para iniciar sesión en AppCorus.</small></label>
                 <label>Coro <span>Obligatorio</span><select id="v3818Coro" required><option value="">Selecciona un coro</option></select></label>
-                ${esSuper ? `<label>Tipo de acceso <span>Obligatorio</span><select id="v3818Rol"><option value="Coordinador de coro">Coordinador de coro</option><option value="Coordinador General">Coordinador General</option><option value="Superadministrador">Superadministrador</option></select><small>Para la mayoría de los casos usa “Coordinador de coro”.</small></label>` : `<input id="v3818Rol" type="hidden" value="Coordinador de coro">`}
+                ${esSuper ? `<label>Tipo de acceso <span>Obligatorio</span><select id="v3818Rol"><option value="Coordinador de coro">Coordinador de coro</option><option value="Tesorero">Tesorero</option><option value="Coordinador General">Coordinador General</option><option value="Superadministrador">Superadministrador</option></select><small>Para la mayoría de los casos usa “Coordinador de coro”.</small></label>` : `<input id="v3818Rol" type="hidden" value="Coordinador de coro">`}
+                ${esSuper ? `<label id="v3911CargoWrap" hidden>Cargo de Tesorería <span>Obligatorio</span><select id="v3911Cargo" disabled><option value="TITULAR">Titular</option><option value="SUPLENTE">Suplente</option></select><small>Acceso exclusivo a Tesorería del coro elegido. Para sustituir a otra persona, usa Encargados de Tesorería.</small></label>` : ""}
                 ${esSuper ? `<label class="v3818-permission-toggle"><div><strong>Administrar Tesorería</strong><small>Puede cobrar cuotas y registrar ingresos/gastos del coro asignado.</small></div><input id="v3818Tesoreria" type="checkbox" role="switch"></label>` : ""}
                 <div class="v3818-form-note">ℹ️ No necesitas crear primero el usuario en Google Sheets. Si no existe, se dará de alta al guardar.</div>
                 <div class="appcorus-v3805-form-actions"><button id="v3818GuardarUsuario" class="admin-btn-guardar" type="submit">Guardar usuario</button><button id="v3818CancelarUsuario" class="admin-btn-secundario" type="button">Cancelar</button></div>
@@ -26922,6 +26923,12 @@ console.log(
         const msg=html=>{const e=document.getElementById("v3818UsersMensaje");if(e)e.innerHTML=html||"";};
         const editor=document.getElementById("v3818Editor");
 
+        function actualizarTipoAcceso(){
+            const esTes=document.getElementById("v3818Rol")?.value==="Tesorero";
+            const wrap=document.getElementById("v3911CargoWrap"), cargo=document.getElementById("v3911Cargo");
+            if(wrap)wrap.hidden=!esTes;if(cargo)cargo.disabled=!esTes;
+            const permiso=document.getElementById("v3818Tesoreria")?.closest("label");if(permiso)permiso.hidden=esTes;
+        }
         function abrirEditor(usuario=null){
             editando=correoNormal(usuario?.email);
             document.getElementById("v3818EditorTitulo").textContent=usuario?"Editar usuario":"Agregar usuario";
@@ -26931,6 +26938,8 @@ console.log(
             document.getElementById("v3818Coro").value=usuario?.idCoro||"";
             const rol=document.getElementById("v3818Rol");if(rol)rol.value=rolVisible(usuario);
             const tes=document.getElementById("v3818Tesoreria");if(tes){tes.checked=usuarioTieneTesoreria(usuario);tes.disabled=rol?.value!=="Coordinador de coro";if(tes.disabled)tes.checked=false;}
+            const cargo=document.getElementById("v3911Cargo");if(cargo)cargo.value=usuario?.cargoTesoreria==="SUPLENTE"?"SUPLENTE":"TITULAR";
+            actualizarTipoAcceso();
             editor.hidden=false;
             editor.scrollIntoView({behavior:"smooth",block:"nearest"});
             setTimeout(()=>document.getElementById("v3818Nombre")?.focus(),50);
@@ -26974,7 +26983,7 @@ console.log(
                 <div class="v3818-user-avatar">${escaparHtml((u.nombre||u.email||"U").charAt(0).toUpperCase())}</div>
                 <div class="v3818-user-info">
                   <div class="v3818-user-name"><strong>${escaparHtml(u.nombre||u.email)}</strong>${estadoBadge(u.activo)}${permisoBadge(u)}</div>
-                  <span>${escaparHtml(rolVisible(u))} · ${escaparHtml(nombreCoro(estructura,u.idCoro))}</span>
+                  <span>${escaparHtml(rolVisible(u))}${u.cargoTesoreria?` · ${escaparHtml(u.cargoTesoreria==="TITULAR"?"Titular":u.cargoTesoreria==="SUPLENTE"?"Suplente":u.cargoTesoreria==="LEGADO"?"Acceso anterior":"Sin asignación")}`:""} · ${escaparHtml(nombreCoro(estructura,u.idCoro))}</span>
                   <small>${escaparHtml(u.email)}</small>
                 </div>
                 <div class="v3818-user-actions">
@@ -27013,6 +27022,7 @@ console.log(
         }
 
         document.getElementById("v3818Rol")?.addEventListener("change",e=>{
+            actualizarTipoAcceso();
             const tes=document.getElementById("v3818Tesoreria");
             if(tes){
                 const coord=e.target.value==="Coordinador de coro";
@@ -27033,12 +27043,13 @@ console.log(
                 idCoro:document.getElementById("v3818Coro")?.value||"",
                 rol:document.getElementById("v3818Rol")?.value||"Coordinador de coro",
                 emailOriginal:editando,
-                tesoreria:Boolean(document.getElementById("v3818Tesoreria")?.checked)
+                tesoreria:Boolean(document.getElementById("v3818Tesoreria")?.checked),
+                cargoTesoreria:document.getElementById("v3911Cargo")?.value||"TITULAR"
             };
             if(coordinador.nombre.length<2||!coordinador.email||!coordinador.idCoro){msg(`<div class="admin-error">Completa nombre, correo de Google y coro.</div>`);return;}
             const btn=document.getElementById("v3818GuardarUsuario");btn.disabled=true;btn.textContent="Guardando…";
             try{
-                const d=await apiUsuarios("guardarCoordinadorAdmin",{coordinador});
+                const d=await apiUsuarios(coordinador.rol==="Tesorero"?"tesoreriaAltaUsuario":"guardarCoordinadorAdmin",{coordinador,idCoro:coordinador.idCoro});
                 cerrarEditor();
                 let extra=d.tesoreriaReemplazada?` El responsable anterior de Tesorería fue sustituido.`:"";
                 msg(`<div class="admin-exito">✅ Usuario guardado correctamente.${extra}</div>`);
@@ -27267,7 +27278,7 @@ console.log(
           cont.appendChild(b);
         }
         b.innerHTML=`<span class="admin-card-icono">🔐</span><div><strong>Usuarios y accesos</strong><small>Asignar o cambiar al tesorero</small></div><span>›</span>`;
-        b.onclick=e=>{e.preventDefault();abrirTesoreroCoordinador();};
+        b.onclick=e=>{e.preventDefault();e.stopPropagation();if(window.appCorusTesoreria?.abrirEncargados)return window.appCorusTesoreria.abrirEncargados();abrirTesoreroCoordinador();};
       },0);
     };
     wrapped.__v3819TesUsers=true;

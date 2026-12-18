@@ -97,14 +97,18 @@ function adminPanelEnhance(){
   wrapped.__tesWrapped=true;window.mostrarPanelAdministracion=wrapped;
 }
 
-async function abrirTesoreria(idCoro){
+async function abrirTesoreria(idCoro,vista="inicio",volver=null){
   const seq=++tesLoadSeq;
   try{
     window.mostrarSeccion?.("administracion");loading();tesData=null;tesIdCoro=idCoro||tesSesion()?.idCoroActual||tesSesion()?.usuario?.idCoro||"";
-    const d=await api("tesoreriaObtener",{idCoro:tesIdCoro});if(seq!==tesLoadSeq)return false;tesData=d;tesIdCoro=d.idCoro;renderDashboard();return true;
+    const d=await api("tesoreriaObtener",{idCoro:tesIdCoro});if(seq!==tesLoadSeq)return false;tesData=d;tesIdCoro=d.idCoro;
+    if(vista==="encargados"){
+      if(d.versionTesoreria!==TES_VERSION||!d.permisos?.configurar)throw new Error("No tienes permiso para asignar encargados o falta actualizar el backend.");
+      renderResponsables(volver||renderDashboard);
+    }else renderDashboard();return true;
   }catch(e){
     if(seq!==tesLoadSeq)return false;
-    const s=tesSeccion();if(s)s.innerHTML=`<div class="tes-app">${topbar("Tesorería","")}<div class="tes-banner tes-banner-danger"><strong>No fue posible abrir Tesorería</strong>${h(e.message)}</div></div>`;bindBack(()=>window.mostrarSeccion?.("inicio"));return false;
+    const s=tesSeccion();if(s)s.innerHTML=`<div class="tes-app">${topbar("Tesorería","")}<div class="tes-banner tes-banner-danger"><strong>No fue posible abrir Tesorería</strong>${h(e.message)}</div></div>`;bindBack(volver||(()=>window.mostrarSeccion?.("inicio")));return false;
   }
 }
 
@@ -132,11 +136,11 @@ function bindCommonTop(){
 }
 
 function renderDashboard(){
-  const s=tesSeccion();if(!s||!tesData)return;const k=tesData.indicadores||{};const p=tesData.permisos||{}; if(tesData.versionTesoreria!=="3.9.1.0"){p.operar=false;p.configurar=false;}
+  const s=tesSeccion();if(!s||!tesData)return;const k=tesData.indicadores||{};const p=tesData.permisos||{}; if(tesData.versionTesoreria!==TES_VERSION){p.operar=false;p.configurar=false;}
   s.innerHTML=`<div class="tes-app">
     ${topbar("Tesorería",tesData.nombreCoro,coroSelector())}
     <div class="tes-identity"><strong>${h(tesData.usuario?.nombre||"")}</strong><span>${h(tesData.cargo||"Consulta")} · ${h(tesData.nombreCoro)}</span></div>
-    ${tesData.versionTesoreria!=="3.9.1.0"?`<div class="tes-banner tes-banner-danger">Actualiza y publica el backend V3.9.1.0 antes de registrar dinero.</div>`:""}
+    ${tesData.versionTesoreria!==TES_VERSION?`<div class="tes-banner tes-banner-danger">Actualiza y publica el backend V3.9.1.1 antes de registrar dinero.</div>`:""}
     ${!tesData.moduloActivo?`<div class="tes-banner"><strong>El módulo está desactivado</strong>${p.configurar?"Actívalo desde Configuración para comenzar a registrar cuotas y movimientos.":"El Coordinador debe activar Tesorería antes de registrar movimientos."}</div>`:""}
     <div class="tes-kpis">
       <div class="tes-kpi tes-kpi-principal"><span>Dinero disponible <b class="tes-help" title="Saldo inicial + entradas - salidas activas">i</b></span><strong>${money(k.saldoDisponible)}</strong><small>Saldo actual del coro</small></div>
@@ -220,7 +224,7 @@ function renderConfig(){
   if(!tesData.permisos.configurar)return toast("No tienes permiso para cambiar la configuración.","error");const c=tesData.config||{},s=tesSeccion(),dias=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
   const users=tesData.usuariosFinancieros||[];const members=(tesData.miembros||[]).filter(m=>m.activo||(c.exentosPermanentes||[]).includes(m.idMiembro));const ex=new Set(c.exentosPermanentes||[]);
   s.innerHTML=`<div class="tes-app">${topbar("Configuración de Tesorería",tesData.nombreCoro)}<div class="tes-section"><label class="tes-switch"><div><strong>Activar Tesorería</strong><small>Al desactivarla se conservan todos los datos.</small></div><input data-active type="checkbox" ${c.activo?"checked":""}></label><div class="tes-grid-2"><label class="tes-field"><span>Cuota semanal</span><input data-cuota type="number" min="0" step="0.01" value="${Number(c.cuotaSemanal||0).toFixed(2)}"><small>Si cambia, las semanas anteriores conservan su importe.</small></label><label class="tes-field"><span>Día de cobro</span><select data-dia ${tesData.tieneMovimientos?"disabled":""}>${dias.map((d,i)=>`<option value="${i+1}" ${Number(c.diaCobro)===i+1?"selected":""}>${d}</option>`).join("")}</select></label></div><div class="tes-grid-2"><label class="tes-field"><span>Fecha de inicio</span><input data-inicio type="date" value="${h(c.fechaInicio||todayIso())}" ${tesData.tieneMovimientos?"disabled":""}><small>${tesData.tieneMovimientos?"Bloqueada para proteger el historial.":"Desde cuándo se empiezan a generar cuotas."}</small></label><label class="tes-field"><span>Saldo inicial</span><input data-saldo type="number" step="0.01" value="${Number(c.saldoInicial||0).toFixed(2)}" ${tesData.tieneMovimientos?"disabled":""}><small>${tesData.tieneMovimientos?"Usa un ingreso/gasto de ajuste si necesitas corregirlo.":"Dinero existente al comenzar el control."}</small></label></div><label class="tes-switch"><div><strong>Cuota obligatoria</strong><small>Si es voluntaria, AppCorus muestra pendientes sin tratarlos como adeudos vencidos.</small></div><input data-oblig type="checkbox" ${c.cuotaObligatoria?"checked":""}></label><div class="tes-field"><span>Encargados de Tesorería</span><button class="tes-secondary" type="button" data-responsables>Asignar titular y suplente</button><small>Acceso individual por cuenta de Google.</small></div><label class="tes-switch"><div><strong>Permitir consulta al Coordinador General</strong><small>Solo consulta; no podrá registrar ni modificar movimientos.</small></div><input data-general type="checkbox" ${c.autorizaGeneral?"checked":""}></label><div class="tes-field"><span>Integrantes exentos</span><small>Las exenciones permanentes quedan bloqueadas al existir movimientos, para proteger el historial. Usa Exentar semana.</small><div class="tes-config-exentos">${members.map(m=>`<label class="tes-config-member"><input type="checkbox" data-exento ${tesData.tieneMovimientos?"disabled":""} value="${h(m.idMiembro)}" ${ex.has(m.idMiembro)?"checked":""}><span>${h(m.nombre)} · ${h(m.funcion)}</span></label>`).join("")||"<small>No hay integrantes activos.</small>"}</div></div><button class="tes-primary" type="button" data-save style="width:100%">Guardar configuración</button></div>${tesData.permisos.cargarPruebas?`<div class="tes-section tes-danger-zone"><div class="tes-section-head"><div><h3>Datos de prueba</h3><p>Crea un escenario de cobro completo únicamente si Tesorería todavía no tiene movimientos.</p></div></div><button class="tes-secondary" type="button" data-demo>Cargar escenario de prueba</button></div>`:""}</div>`;bindBack(renderDashboard);
-  s.querySelector("[data-responsables]").onclick=renderResponsables;
+  s.querySelector("[data-responsables]").onclick=()=>renderResponsables(renderConfig);
   s.querySelector("[data-save]").onclick=async()=>{const btn=s.querySelector("[data-save]");btn.disabled=true;btn.textContent="Guardando…";const cfg={idCoro:tesIdCoro,activo:s.querySelector("[data-active]").checked,cuotaSemanal:Number(s.querySelector("[data-cuota]").value||0),diaCobro:Number(s.querySelector("[data-dia]").value||1),fechaInicio:s.querySelector("[data-inicio]").value,saldoInicial:Number(s.querySelector("[data-saldo]").value||0),cuotaObligatoria:s.querySelector("[data-oblig]").checked,tesoreroEmail:c.tesoreroEmail||"",autorizaGeneral:s.querySelector("[data-general]").checked,exentosPermanentes:[...s.querySelectorAll("[data-exento]:checked")].map(x=>x.value)};try{const r=await api("tesoreriaGuardarConfig",{config:cfg});toast(r.mensaje||"Configuración guardada.");await abrirTesoreria(tesIdCoro);}catch(e){errorUI(e);btn.disabled=false;btn.textContent="Guardar configuración";}};
   s.querySelector("[data-demo]")?.addEventListener("click",async()=>{if(!confirm("Se cargarán datos ficticios sobre integrantes reales del coro para probar pagos, abonos, adelantos, ingreso y gasto. Solo funciona si Tesorería está vacía. ¿Continuar?"))return;try{const r=await api("tesoreriaCargarDatosPrueba",{idCoro:tesIdCoro});toast(r.mensaje||"Datos cargados.");await abrirTesoreria(tesIdCoro);}catch(e){errorUI(e);}});
 }
@@ -231,17 +235,17 @@ function patchLoginUI(){
   // ajuste de textContent generaba una nueva mutación, provocando un bucle
   // infinito que congelaba la página en el login.
   document.querySelectorAll('[data-v38-tab="google"]').forEach(b=>{
-    if(String(b.textContent||"").trim()!=="Coordinador"){
-      b.textContent="Coordinador";
+    if(String(b.textContent||"").trim()!=="Coordinador / Tesorero"){
+      b.textContent="Coordinador / Tesorero";
     }
   });
   document.querySelectorAll(".appcorus-v38-google-info strong").forEach(x=>{
     const actual=String(x.textContent||"").trim();
     if(
-      actual!=="Coordinadores registrados" &&
+      actual!=="Coordinadores y tesoreros registrados" &&
       /Coordinadores|Tesoreros|coordinación|Tesorería/i.test(actual)
     ){
-      x.textContent="Coordinadores registrados";
+      x.textContent="Coordinadores y tesoreros registrados";
     }
   });
 }
@@ -269,12 +273,13 @@ function renderCobroRapido(){
   const total=()=>{s.querySelector("[data-total]").textContent="Total: "+money(seleccion().reduce((a,x)=>a+Number(x.w.saldo),0));};s.querySelectorAll("[data-quick]").forEach(b=>b.onchange=total);
   const btn=s.querySelector("[data-submit]");btn.onclick=async()=>{const items=seleccion();if(!items.length)return toast("Selecciona al menos un integrante.","error");if(!confirm(`¿Registrar ${items.length} pagos por ${money(items.reduce((a,x)=>a+Number(x.w.saldo),0))}?`))return;btn.disabled=true;const back=s.querySelector("[data-tes-back]");back.disabled=true;const checks=[...s.querySelectorAll("[data-quick]")];const prev=checks.map(b=>b.disabled);checks.forEach(b=>b.disabled=true);let ok=0,errores=[];for(const x of items){try{await api("tesoreriaRegistrarPago",{idCoro:coro,pago:{idMiembro:x.m.idMiembro,fechaPago:todayIso(),aplicaciones:[{semana,importe:x.w.saldo}],claveIdempotencia:x.key}});ok++;x.b.checked=false;x.b.dataset.done="1";}catch(e){errores.push(x.m.nombre+": "+e.message);}if(!s.contains(btn))break;}if(!s.contains(btn))return;checks.forEach((b,i)=>b.disabled=prev[i]||b.dataset.done==="1");s.querySelector("[data-result]").textContent=`${ok} registrados. ${errores.length} no confirmados. ${errores.join(" · ")}`;back.disabled=false;btn.disabled=false;total();if(!errores.length){toast(`${ok} pagos registrados.`);if(await abrirTesoreria(coro))renderCobroRapido();}};
 }
-function renderResponsables(){
- if(!tesData?.permisos.configurar)return;const s=tesSeccion(),coro=tesIdCoro,c=tesData.config||{},users=tesData.usuariosFinancieros||[];
+function renderResponsables(volver=renderDashboard){
+ if(tesData?.versionTesoreria!==TES_VERSION||!tesData?.permisos.configurar)return;const s=tesSeccion(),coro=tesIdCoro,c=tesData.config||{},users=tesData.usuariosFinancieros||[];
  const fields=(key,title,id)=>{const u=users.find(x=>x.idUsuario===id);return `<fieldset class="tes-responsable"><legend>${title}</legend><label class="tes-field"><span>Cuenta existente (opcional)</span><select data-pick="${key}"><option value="">Elegir o escribir correo</option>${users.map(x=>`<option value="${h(x.email)}" ${x.idUsuario===id?"selected":""}>${h(x.nombre)} · ${h(x.email)}</option>`).join("")}</select></label><label class="tes-field"><span>Nombre</span><input data-name="${key}" value="${h(u?.nombre||"")}"></label><label class="tes-field"><span>Correo de Google</span><input type="email" data-email="${key}" value="${h(u?.email||"")}" placeholder="persona@gmail.com"></label><small>Deja el correo vacío para retirar la asignación.</small></fieldset>`;};
- s.innerHTML=`<div class="tes-app">${topbar("Encargados de Tesorería",tesData.nombreCoro)}<div class="tes-section"><p>Asigna a una persona por su correo Google. Si ya tiene cuenta de este coro, conserva su perfil. Si es nueva, tendrá acceso financiero individual.</p>${!c.responsablesGestionados?`<div class="tes-banner">Primera asignación: al guardar se reemplazan los accesos antiguos de tesoreros. Revisa a quién debes conservar.</div>`:""}${fields("titular","Tesorero titular",c.tesoreroId)}${fields("suplente","Tesorero suplente",c.suplenteId)}<button class="tes-primary" data-save>Guardar encargados</button><p data-message role="status"></p></div></div>`;bindBack(renderDashboard);
+ s.innerHTML=`<div class="tes-app">${topbar("Encargados de Tesorería",tesData.nombreCoro)}<div class="tes-section"><p>Asigna a una persona por su correo Google. Si ya tiene cuenta de este coro, conserva su perfil. Si es nueva, tendrá acceso financiero individual.</p>${!c.responsablesGestionados?`<div class="tes-banner">Primera asignación: al guardar se reemplazan los accesos antiguos de tesoreros. Revisa a quién debes conservar.</div>`:""}${fields("titular","Tesorero titular",c.tesoreroId)}${fields("suplente","Tesorero suplente",c.suplenteId)}<button class="tes-primary" type="button" data-save>Guardar encargados</button><p data-message role="status" aria-live="polite"></p></div></div>`;bindBack(volver);
  for(const key of ["titular","suplente"]){s.querySelector(`[data-pick="${key}"]`).onchange=e=>{const u=users.find(x=>x.email===e.target.value);s.querySelector(`[data-name="${key}"]`).value=u?.nombre||"";s.querySelector(`[data-email="${key}"]`).value=u?.email||"";};}
- s.querySelector("[data-save]").onclick=async e=>{const b=e.currentTarget;if(!confirm("¿Actualizar los responsables de este coro?"))return;const responsables={};for(const key of ["titular","suplente"])responsables[key]={nombre:s.querySelector(`[data-name="${key}"]`).value,email:s.querySelector(`[data-email="${key}"]`).value};b.disabled=true;try{const r=await api("tesoreriaAsignarResponsables",{idCoro:coro,responsables});toast(r.mensaje);if(await abrirTesoreria(coro))renderResponsables();}catch(err){s.querySelector("[data-message]").textContent=err.message;b.disabled=false;}};
+ s.querySelector("[data-save]").onclick=async e=>{const b=e.currentTarget;if(!confirm("¿Actualizar los responsables de este coro?"))return;const responsables={};for(const key of ["titular","suplente"])responsables[key]={nombre:s.querySelector(`[data-name="${key}"]`).value,email:s.querySelector(`[data-email="${key}"]`).value};b.disabled=true;const mensaje=s.querySelector("[data-message]");mensaje.textContent="Guardando…";let guardado=false;
+ try{const r=await api("tesoreriaAsignarResponsables",{idCoro:coro,responsables});guardado=true;if(!s.contains(b))return;const d=await api("tesoreriaObtener",{idCoro:coro});if(!s.contains(b))return;tesData=d;tesIdCoro=d.idCoro;renderResponsables(volver);s.querySelector("[data-message]").textContent=r.mensaje||"Encargados guardados.";toast(r.mensaje||"Encargados guardados.");}catch(err){if(s.contains(b)){mensaje.textContent=guardado?"Asignación guardada. No se pudo refrescar; vuelve a abrir Encargados.":err.message;b.disabled=guardado;}}};
 }
 function renderMetas(){const s=tesSeccion(),metas=tesData.metas||[],operar=tesData.permisos.operar,coro=tesIdCoro;const activas=metas.filter(m=>m.estado==="ACTIVA"),reservado=activas.reduce((a,m)=>a+Number(m.reservado),0),saldo=Number(tesData.indicadores.saldoDisponible||0);
  s.innerHTML=`<div class="tes-app">${topbar("Metas de ahorro",tesData.nombreCoro)}<div class="tes-section"><p>Las reservas son informativas: no generan movimientos ni bloquean gastos.</p><strong>Reservado: ${money(reservado)} · Sin reservar: ${money(saldo-reservado)}</strong>${reservado>saldo?`<div class="tes-banner">Las reservas superan el saldo actual. Ajusta las metas.</div>`:""}${operar?`<button class="tes-primary" data-new>Nueva meta</button>`:""}<div class="tes-list">${metas.map(m=>`<article class="tes-meta"><strong>${h(m.nombre)}</strong><small>${h(m.estado)} · ${money(m.reservado)} de ${money(m.objetivo)}</small><progress max="${Number(m.objetivo)||1}" value="${Number(m.reservado)||0}"></progress>${operar?`<button class="tes-secondary" data-meta="${h(m.id)}">Editar / archivar</button>`:""}</article>`).join("")||empty("Sin metas","Crea un objetivo de ahorro.")}</div><div data-form></div></div></div>`;bindBack(renderDashboard);
@@ -282,13 +287,15 @@ function renderMetas(){const s=tesSeccion(),metas=tesData.metas||[],operar=tesDa
 }
 function installTreasuryAccess(){
  const base=window.abrirAccesoAdministracion;if(typeof base==="function")window.abrirAccesoAdministracion=function(...args){if(String(tesSesion()?.usuario?.perfil||"").toUpperCase()==="TESORERO")return abrirTesoreria(tesSesion()?.idCoroActual);return base.apply(this,args);};
- const old=window.abrirAdminUsuariosV3819;const open=async function(...args){const u=tesSesion()?.usuario;if(String(u?.perfil||"").toUpperCase()==="COORDINADOR"){if(await abrirTesoreria(tesSesion()?.idCoroActual))renderResponsables();return;}return old?.apply(this,args);};
- window.abrirAdminUsuariosV3819=open;window.abrirAdminUsuariosV3818=open;
- const panel=window.mostrarPanelAdministracion;if(typeof panel==="function")window.mostrarPanelAdministracion=function(...args){panel.apply(this,args);setTimeout(()=>{const b=document.getElementById("btnAdminEstructuraV3801");if(b&&String(tesSesion()?.usuario?.perfil||"").toUpperCase()==="COORDINADOR")b.onclick=e=>{e.preventDefault();open();};},40);};
+ const old=window.abrirAdminUsuariosV3819;
+ const open=function(...args){const u=tesSesion()?.usuario;if(String(u?.perfil||"").toUpperCase()==="COORDINADOR")return abrirEncargados();return old?.apply(this,args);};
+ window.abrirAdminUsuariosV3819=open;window.abrirAdminUsuariosV3818=open;window.abrirAdminEstructuraV3801=open;
+ const panel=window.mostrarPanelAdministracion;if(typeof panel==="function")window.mostrarPanelAdministracion=function(...args){panel.apply(this,args);setTimeout(()=>{const b=document.getElementById("btnAdminEstructuraV3801");if(b&&String(tesSesion()?.usuario?.perfil||"").toUpperCase()==="COORDINADOR")b.onclick=e=>{e.preventDefault();e.stopPropagation();open();};},40);};
  const sync=()=>{const perfil=String(tesSesion()?.usuario?.perfil||"").toUpperCase();const nav=document.querySelector(".bottom-nav");if(!nav)return;let b=nav.querySelector("[data-tes-direct]");if(perfil!=="TESORERO"){b?.remove();return;}if(!b){b=document.createElement("button");b.type="button";b.className="nav-item";b.dataset.tesDirect="1";b.innerHTML=`<span aria-hidden="true">💰</span><span>Tesorería</span>`;b.onclick=()=>abrirTesoreria(tesSesion()?.idCoroActual);nav.appendChild(b);}};sync();window.addEventListener("focus",sync);document.addEventListener("click",()=>setTimeout(sync,100));setInterval(sync,2000);
 }
 window.abrirTesoreria=abrirTesoreria;
-window.appCorusTesoreria={version:TES_VERSION,abrir:abrirTesoreria};
+function abrirEncargados(){return abrirTesoreria(tesSesion()?.idCoroActual,"encargados",()=>window.mostrarPanelAdministracion?.(tesSesion()?.usuario));}
+window.appCorusTesoreria={version:TES_VERSION,abrir:abrirTesoreria,abrirEncargados};
 adminPanelEnhance();patchLoginUI();installTreasuryAccess();
 console.log("✅ AppCorus V"+TES_VERSION+" · Tesorería V1 cargada");
 

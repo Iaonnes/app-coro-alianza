@@ -1,3 +1,10 @@
+## V3.9.1.1 — Corrección de alta y navegación de Tesorería
+- Alta explícita de Tesorero desde Usuarios y permisos del Superadministrador, con cargo titular/suplente y cuenta Google por coro.
+- El backend conserva el cargo ocupado, impide conversiones implícitas y deja los reemplazos explícitos a Encargados. Conserva el saldo y la configuración financiera.
+- Unifica los manejadores de acceso a Encargados, sin pintar el tablero intermedio; guardar conserva la vista y Volver regresa al origen.
+- Ajusta el espacio inferior del formulario móvil. Renueva recursos y versión de backend; sin columnas nuevas respecto a 3.9.1.0.
+- Pruebas locales de autorización, pagos, alta de responsables y formulario móvil con API simulada. Despliegue real pendiente.
+
 ## 3.8.8.0 — paquete integral
 - Búsqueda por palabras, alternativas del mismo momento, impresión sin colapsar columnas y pulido de Biblioteca.
 
@@ -217,3 +224,10 @@ Filtros de integrantes, corrección de filtros de usuarios, confirmación de baj
 ## V3.9.0.0 — Administración general
 
 Panel adaptable por categorías, tarjetas compactas, contexto del coro e identidad visual adaptable. CSS aislado en `css/admin-3900.css`. Se conservan botones, eventos, permisos y backend. Validación de sesión y visualización real pendiente.
+
+## V3.9.1.0 — Tesorería integral (2026-12-18)
+- Asignación de titular y suplente por cuenta Google y coro, revalidación de permisos financieros por solicitud.
+- Cobro grupal, claves estables de reintento, bloqueo de escrituras, control de cancelaciones y comprobante interno de cuota.
+- Resumen por periodo, exportación CSV, impresión/PDF por navegador, metas de ahorro informativas.
+- Reutilización de datos existentes; nuevas columnas aditivas y hoja Tesoreria_Metas. Requiere publicar backend y frontend; validación real pendiente.
+- Se protege el calendario/exenciones permanentes después de registrar movimientos; no se habilita consulta personal mediante clave colectiva.

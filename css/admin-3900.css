@@ -20,3 +20,7 @@
 #administracion .v3814-identidad-form :is(input,select,textarea,img){max-width:100%!important;box-sizing:border-box!important}
 #administracion .v3814-identidad-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
 @media(max-width:700px){#administracion .v3816-admin-sections{grid-template-columns:minmax(0,1fr)!important}#administracion .v3814-identidad-form .v3814-identidad-grid{grid-template-columns:minmax(0,1fr)!important}#administracion .v3814-identidad-actions button{flex:1 1 140px!important}}
+
+/* V3.9.1.1: la visibilidad de estos controles depende del tipo de acceso. */
+#v3818UserForm #v3911CargoWrap[hidden],#v3818UserForm .v3818-permission-toggle[hidden]{display:none!important;}
+@media(max-width:700px){#administracion .v3818-users-screen{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important}#administracion .v3818-editor{position:relative;top:auto;}#administracion .v3818-editor :is(input,select,button){scroll-margin-bottom:110px;}}
