@@ -1,3 +1,17 @@
+## V3.9.1.3 — Reactivación autorizada y nombramiento de tesoreros
+- Superadministración y Coordinación General reactivan y reasignan cuentas locales inactivas con confirmación. Solo Superadministración administra perfiles globales.
+- Coordinación de coro nombra titular/suplente de su propio coro en Encargados, sin reactivar ni trasladar cuentas.
+- Se conserva el ID; se retira el encargo anterior al trasladar y se registran los cambios. No se trasladan movimientos financieros.
+- Las sesiones Google se contrastan con el registro vigente; reactivación/reasignación desde la aplicación revoca tokens anteriores mediante Script Properties.
+- No se añaden hojas o columnas respecto a 3.9.1.2. Se versiona caché, frontend y backend.
+- Pruebas aisladas de permisos, sesión, pagos y formulario móvil con API simulada correctas. Validación real pendiente.
+
+## V3.9.1.2 — Diagnóstico de alta de tesorero
+- Mantiene la adscripción exclusiva por coro y los perfiles existentes.
+- Distingue cuenta inactiva, otro coro, perfil incompatible y cargo ocupado.
+- Muestra errores dentro del formulario de alta, sin cerrar ni perder datos.
+- Aclara el mensaje de acceso Google. No añade columnas ni migra usuarios.
+
 ## V3.9.1.1 — Corrección de alta y navegación de Tesorería
 - Alta explícita de Tesorero desde Usuarios y permisos del Superadministrador, con cargo titular/suplente y cuenta Google por coro.
 - El backend conserva el cargo ocupado, impide conversiones implícitas y deja los reemplazos explícitos a Encargados. Conserva el saldo y la configuración financiera.

@@ -26904,10 +26904,11 @@ console.log(
                 <label>Nombre <span>Obligatorio</span><input id="v3818Nombre" maxlength="100" placeholder="Ej. María López" required></label>
                 <label>Correo de Google <span>Obligatorio</span><input id="v3818Email" type="email" maxlength="160" placeholder="correo@gmail.com" required><small>Usará este correo para iniciar sesión en AppCorus.</small></label>
                 <label>Coro <span>Obligatorio</span><select id="v3818Coro" required><option value="">Selecciona un coro</option></select></label>
-                ${esSuper ? `<label>Tipo de acceso <span>Obligatorio</span><select id="v3818Rol"><option value="Coordinador de coro">Coordinador de coro</option><option value="Tesorero">Tesorero</option><option value="Coordinador General">Coordinador General</option><option value="Superadministrador">Superadministrador</option></select><small>Para la mayoría de los casos usa “Coordinador de coro”.</small></label>` : `<input id="v3818Rol" type="hidden" value="Coordinador de coro">`}
-                ${esSuper ? `<label id="v3911CargoWrap" hidden>Cargo de Tesorería <span>Obligatorio</span><select id="v3911Cargo" disabled><option value="TITULAR">Titular</option><option value="SUPLENTE">Suplente</option></select><small>Acceso exclusivo a Tesorería del coro elegido. Para sustituir a otra persona, usa Encargados de Tesorería.</small></label>` : ""}
+                ${esSuper ? `<label>Tipo de acceso <span>Obligatorio</span><select id="v3818Rol"><option value="Coordinador de coro">Coordinador de coro</option><option value="Tesorero">Tesorero</option><option value="Coordinador General">Coordinador General</option><option value="Superadministrador">Superadministrador</option></select><small>Para la mayoría de los casos usa “Coordinador de coro”.</small></label>` : `<label>Tipo de acceso <span>Obligatorio</span><select id="v3818Rol"><option value="Coordinador de coro">Coordinador de coro</option><option value="Tesorero">Tesorero</option></select></label>`}
+                ${`<label id="v3911CargoWrap" hidden>Cargo de Tesorería <span>Obligatorio</span><select id="v3911Cargo" disabled><option value="TITULAR">Titular</option><option value="SUPLENTE">Suplente</option></select><small>Acceso exclusivo a Tesorería del coro elegido. Para sustituir a otra persona, usa Encargados de Tesorería.</small></label>`}
                 ${esSuper ? `<label class="v3818-permission-toggle"><div><strong>Administrar Tesorería</strong><small>Puede cobrar cuotas y registrar ingresos/gastos del coro asignado.</small></div><input id="v3818Tesoreria" type="checkbox" role="switch"></label>` : ""}
-                <div class="v3818-form-note">ℹ️ No necesitas crear primero el usuario en Google Sheets. Si no existe, se dará de alta al guardar.</div>
+                <div class="v3818-form-note">ℹ️ Las cuentas activas de otro coro no pueden reasignarse. Las inactivas se pueden reactivar con confirmación. Para un coordinador activo del mismo coro, usa Encargados de Tesorería.</div>
+                <div id="v3912FormError" class="admin-error" role="alert" tabindex="-1" hidden></div>
                 <div class="appcorus-v3805-form-actions"><button id="v3818GuardarUsuario" class="admin-btn-guardar" type="submit">Guardar usuario</button><button id="v3818CancelarUsuario" class="admin-btn-secundario" type="button">Cancelar</button></div>
               </form>
             </aside>
@@ -26929,7 +26930,13 @@ console.log(
             if(wrap)wrap.hidden=!esTes;if(cargo)cargo.disabled=!esTes;
             const permiso=document.getElementById("v3818Tesoreria")?.closest("label");if(permiso)permiso.hidden=esTes;
         }
+        function errorFormulario(texto=""){
+            const aviso=document.getElementById("v3912FormError");if(!aviso)return;
+            aviso.textContent=texto;aviso.hidden=!texto;
+            if(texto){aviso.focus({preventScroll:true});aviso.scrollIntoView({block:"nearest"});}
+        }
         function abrirEditor(usuario=null){
+            errorFormulario();
             editando=correoNormal(usuario?.email);
             document.getElementById("v3818EditorTitulo").textContent=usuario?"Editar usuario":"Agregar usuario";
             document.getElementById("v3818EditorAyuda").textContent=usuario?"Actualiza sus datos y permisos. Los cambios se aplican al siguiente inicio de sesión.":"Si el correo todavía no existe, AppCorus creará el acceso automáticamente.";
@@ -26945,6 +26952,7 @@ console.log(
             setTimeout(()=>document.getElementById("v3818Nombre")?.focus(),50);
         }
         function cerrarEditor(){
+            errorFormulario();
             editando="";
             document.getElementById("v3818UserForm")?.reset();
             editor.hidden=true;
@@ -27000,6 +27008,7 @@ console.log(
                 if(!u)return;
                 const activar=b.dataset.active==="1";
                 if(!activar && !confirm(`¿Desactivar el acceso de ${u.nombre||u.email}?`))return;
+                if(activar){abrirEditor(u);return;}
                 try{msg(`<div class="admin-validando">Actualizando acceso…</div>`);await apiUsuarios("cambiarEstadoCoordinadorAdmin",{email:u.email,activo:activar});msg(`<div class="admin-exito">✅ Acceso ${activar?"reactivado":"desactivado"}.</div>`);await cargar();}
                 catch(e){msg(`<div class="admin-error">${escaparHtml(e.message)}</div>`);}
             }));
@@ -27046,7 +27055,16 @@ console.log(
                 tesoreria:Boolean(document.getElementById("v3818Tesoreria")?.checked),
                 cargoTesoreria:document.getElementById("v3911Cargo")?.value||"TITULAR"
             };
-            if(coordinador.nombre.length<2||!coordinador.email||!coordinador.idCoro){msg(`<div class="admin-error">Completa nombre, correo de Google y coro.</div>`);return;}
+            errorFormulario();
+            if(coordinador.nombre.length<2||!/^\S+@\S+\.\S+$/.test(coordinador.email)||!coordinador.idCoro){errorFormulario("Completa nombre, correo de Google válido y coro.");return;}
+            const previa=estructura.coordinadores.find(u=>correoNormal(u.email)===correoNormal(editando||coordinador.email));
+            if(previa&&!previa.activo){
+                if(!confirm(`Reactivar ${previa.nombre||previa.email}\nAnterior: ${rolVisible(previa)} · ${nombreCoro(estructura,previa.idCoro)}\nNueva asignación: ${coordinador.rol} · ${nombreCoro(estructura,coordinador.idCoro)}\nSe conserva el ID y se revocan las sesiones anteriores. ¿Continuar?`))return;
+                coordinador.confirmarReactivacion=true;
+            }else if(previa&&coordinador.rol==="Tesorero"){
+                if(previa.idCoro!==coordinador.idCoro){errorFormulario(`Esta cuenta está activa en ${nombreCoro(estructura,previa.idCoro)}. Debe desactivarse antes de reasignarla.`);return;}
+                if(rolVisible(previa)!=="Tesorero"){errorFormulario(rolVisible(previa)==="Coordinador de coro"?"Este correo ya es coordinador de este coro. Usa Encargados de Tesorería para asignar el cargo sin cambiar su perfil.":"Este correo ya tiene otro perfil administrativo.");return;}
+            }
             const btn=document.getElementById("v3818GuardarUsuario");btn.disabled=true;btn.textContent="Guardando…";
             try{
                 const d=await apiUsuarios(coordinador.rol==="Tesorero"?"tesoreriaAltaUsuario":"guardarCoordinadorAdmin",{coordinador,idCoro:coordinador.idCoro});
@@ -27054,7 +27072,7 @@ console.log(
                 let extra=d.tesoreriaReemplazada?` El responsable anterior de Tesorería fue sustituido.`:"";
                 msg(`<div class="admin-exito">✅ Usuario guardado correctamente.${extra}</div>`);
                 await cargar();
-            }catch(err){msg(`<div class="admin-error">${escaparHtml(err.message)}</div>`);}
+            }catch(err){errorFormulario(err.message||"No se guardó el usuario. Inténtalo de nuevo.");}
             finally{btn.disabled=false;btn.textContent="Guardar usuario";}
         });
 

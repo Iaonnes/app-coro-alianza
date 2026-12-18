@@ -140,7 +140,7 @@ function renderDashboard(){
   s.innerHTML=`<div class="tes-app">
     ${topbar("Tesorería",tesData.nombreCoro,coroSelector())}
     <div class="tes-identity"><strong>${h(tesData.usuario?.nombre||"")}</strong><span>${h(tesData.cargo||"Consulta")} · ${h(tesData.nombreCoro)}</span></div>
-    ${tesData.versionTesoreria!==TES_VERSION?`<div class="tes-banner tes-banner-danger">Actualiza y publica el backend V3.9.1.1 antes de registrar dinero.</div>`:""}
+    ${tesData.versionTesoreria!==TES_VERSION?`<div class="tes-banner tes-banner-danger">Actualiza y publica el backend V3.9.1.3 antes de registrar dinero.</div>`:""}
     ${!tesData.moduloActivo?`<div class="tes-banner"><strong>El módulo está desactivado</strong>${p.configurar?"Actívalo desde Configuración para comenzar a registrar cuotas y movimientos.":"El Coordinador debe activar Tesorería antes de registrar movimientos."}</div>`:""}
     <div class="tes-kpis">
       <div class="tes-kpi tes-kpi-principal"><span>Dinero disponible <b class="tes-help" title="Saldo inicial + entradas - salidas activas">i</b></span><strong>${money(k.saldoDisponible)}</strong><small>Saldo actual del coro</small></div>

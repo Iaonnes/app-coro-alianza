@@ -1,4 +1,6 @@
-# AppCorus V3.8.7.4
+# AppCorus V3.9.1.3
+
+**Actualización vigente:** [Reactivación y reasignación autorizada de usuarios](docs/TESORERIA_3913.md). Requiere publicar `backend/Code.gs` 3.9.1.3 y actualizar el frontend. El resto de este README conserva el historial documental.
 
 ## Documentación técnica y mantenimiento
 
@@ -24,9 +26,9 @@ Documentos esenciales:
 - [Catálogo de funciones](docs/10_CATALOGO_FUNCIONES_BACKEND.md)
 - [Revisión de seguridad](docs/11_REVISION_SEGURIDAD_Y_RIESGOS_BACKEND.md)
 
-El código fuente de Google Apps Script recibido se conserva en [`backend/Code.gs`](backend/Code.gs), sin modificaciones. Consulta [`backend/README.md`](backend/README.md) antes de cualquier operación de despliegue.
+El código de Google Apps Script actualizado se encuentra en [`backend/Code.gs`](backend/Code.gs). Consulta [`backend/README.md`](backend/README.md) antes de cualquier operación de despliegue.
 
-**Versiones identificadas:** frontend V3.8.7.4; backend fuente recibido declara 3.8.5.8. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
+**Versiones vigentes del paquete:** frontend y backend V3.9.1.3. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
 
 **Importante:** el XLSX utilizado para el mapa de datos no se incluye en este ZIP para evitar distribuir filas de datos personales o tokens. La documentación registra únicamente nombres de hojas, encabezados, relaciones y conteos estructurales.
 
@@ -280,3 +282,11 @@ Panel adaptable por categorías, tarjetas compactas, contexto del coro e identid
 ## V3.9.1.0 — Tesorería integral
 
 Requiere actualizar `backend/Code.gs` en Google Apps Script además del frontend. Antes de desplegar, respaldar el código y probar en copia de la hoja. Consulte `docs/TESORERIA_3910.md` para instalación, migración, permisos, limitaciones y matriz de validación. Pruebas unitarias locales: `node tests/tesoreria-3910.test.cjs` (sin servicios reales).
+
+
+## V3.9.1.1 — Corrección de Tesorería
+
+Actualiza frontend y `backend/Code.gs` en la implementación existente. Consulta `docs/TESORERIA_3911.md`. No requiere cambios manuales de hojas respecto a 3.9.1.0.
+
+## V3.9.1.2 — Diagnóstico de alta de tesorero
+Actualizar frontend y `backend/Code.gs`, publicar la implementación existente y ejecutar `actualizar.html`. Las cuentas de otros coros no se trasladan. Los errores de alta se muestran junto al botón Guardar.
