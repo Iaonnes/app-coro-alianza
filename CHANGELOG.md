@@ -1,3 +1,11 @@
+## V3.9.4.2 — Studio: guía de ensayo sencilla
+- Edición guiada por Acordes o Letra; se muestra el elemento anterior, actual y siguiente. Captura en el tiempo del reproductor y avance secuencial.
+- Pistas independientes por audio y video, con seguimiento, corrección individual (tiempo, acorde o frase), deshacer por pista, añadir acordes manuales y velocidad de ensayo 50/75/100 % según el reproductor.
+- Vista previa del borrador antes de guardar. Los integrantes conservan la misma vista de práctica sin herramientas de edición.
+- La propuesta experimental del audio solo modifica los acordes; no cambia las marcas de letra. Las estimaciones se identifican por pista y no se presentan como sincronización real.
+- Migración de las guías anteriores al abrir y guardar. Mismo campo studio_appcorus, revisión optimista, acceso y validación del backend; versiones antiguas no pueden sobrescribir una guía ya migrada.
+- Pruebas automatizadas de lógica de captura, edición, reproducción simulada, permisos, compatibilidad, multimedia, navegación y Tesorería vigente correctas. Pendiente prueba visual y de audio real en navegador/móvil (Chromium no disponible en el entorno).
+
 ## V3.9.4.1 — Studio: acordes y acceso rápido
 - Tarjetas y visor del Cantoral: accesos Practicar y Agregar/Editar audio (solo perfiles autorizados); eliminación/restauración permanecen en Editar. Un único cargador compartido, independiente del formulario de la letra.
 - Studio: tiempo de reproducción visible, frase destacada y desplazamiento automático, acorde actual y siguiente. Tocar frase o acorde marcado permite ir a su tiempo. Guía inicial proporcional a la duración, identificada como estimada.

@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.4.1",
-  "revision": "3.9.4.1",
+  "version": "V3.9.4.2",
+  "revision": "3.9.4.2",
   "fecha": "2026-12-20",
-  "descripcion": "Studio: acordes actuales y siguientes, seguimiento visible, propuesta armónica de audio propio y acceso directo a la grabación."
+  "descripcion": "Studio: captura guiada de letra y acordes independientes, corrección de marcas, velocidad y vista previa."
 }

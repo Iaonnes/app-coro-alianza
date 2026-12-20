@@ -1,4 +1,4 @@
-/* AppCorus Studio 3.9.4.1. Vista original de ensayo, aislada del Cantoral. */
+/* AppCorus Studio 3.9.4.2. Vista original de ensayo, aislada del Cantoral. */
 (function(){
   "use strict";
   const EN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
@@ -173,7 +173,43 @@
       return {linea:phrase.linea,segundo:t,...(chord?{acorde:chord.acorde}:{}),estimada:true};
     });
   }
-  const core={acorde,transpose,chordLine,parseInline,parseSong,activeMark,markAt,units,estimate,markChord,validMark,chordFrame,smoothChords,suggestionMarks};
+  // Dos pistas independientes: una frase nunca corta un acorde sostenido.
+  function splitTracks(blocks,marks){
+    const letra=[],acordes=[];
+    for(const m of (marks||[]).filter(m=>validMark(blocks,m))){
+      const t={linea:m.linea,segundo:m.segundo,...(m.estimada?{estimada:true}:{})};
+      if(!letra.length||letra[letra.length-1].linea!==m.linea)letra.push(t);
+      const token=markChord(blocks,m);
+      if(token)acordes.push({...t,acorde:token,...(m.indice===undefined?{}:{indice:m.indice})});
+    }
+    return {letra,acordes};
+  }
+  function normalizeGuide(g,blocks){
+    const pistas={};
+    for(const medio of ["audio","youtube"]){
+      const old=g?.pistas?.[medio];
+      pistas[medio]=old?{letra:(old.letra||[]).filter(m=>validMark(blocks,m)),acordes:(old.acordes||[]).filter(m=>validMark(blocks,m)&&markChord(blocks,m))}:splitTracks(blocks,g?.[medio]);
+    }
+    return {tonalidad:g?.tonalidad||"",pistas};
+  }
+  function captureTrack(marks,mark,replace){
+    const t=Math.round(Number(mark.segundo)*10)/10;
+    if(!Number.isFinite(t)||t<0||t>7200)throw new Error("Tiempo inválido.");
+    const next=marks.filter(m=>m.segundo!==replace);
+    if(next.some(m=>Math.abs(m.segundo-t)<.05))throw new Error("Ya hay una marca en ese instante. Corrígela o elige otro tiempo.");
+    return markAt(next,mark.linea,t,mark.indice,mark.acorde);
+  }
+  function proposedChordMarks(blocks,duration,chords,lyrics){
+    const refs=lyrics?.length?lyrics:splitTracks(blocks,estimate(blocks,duration)).letra;
+    if(!refs.length)return [];
+    let marks=[];
+    for(const m of chords){
+      const line=(activeMark(refs,m.segundo)||refs[0]).linea;
+      marks=captureTrack(marks,{linea:line,segundo:m.segundo,acorde:m.acorde});
+    }
+    return marks.map(m=>({...m,estimada:true}));
+  }
+  const core={acorde,transpose,chordLine,parseInline,parseSong,activeMark,markAt,units,estimate,markChord,validMark,chordFrame,smoothChords,suggestionMarks,splitTracks,normalizeGuide,captureTrack,proposedChordMarks};
   if(typeof module!=="undefined" && module.exports){module.exports=core;return;}
 
   // El resto solo se ejecuta en la app. Se usa una vista de práctica bajo demanda.
@@ -182,7 +218,7 @@
   const byId=id=>document.getElementById(id);
   const q=(root,sel)=>root.querySelector(sel);
   const qa=(root,sel)=>Array.from(root.querySelectorAll(sel));
-  const emptyGuide=()=>({tonalidad:"",audio:[],youtube:[]});
+  const emptyGuide=()=>normalizeGuide({},[]);
   function ctx(){
     const session=appCorusV38LeerSesion();
     if(!session?.sessionToken)throw new Error("Inicia sesión para abrir Studio.");
@@ -272,14 +308,21 @@
           </div>
           <details class="st-position" data-studio-position hidden><summary>Posición del acorde</summary><div class="st-position-body"><select data-studio-instrument aria-label="Instrumento"><option value="guitarra">Guitarra</option><option value="mandolina">Mandolina</option></select><div data-studio-diagram></div></div></details>
           <section class="st-editor" data-studio-editor hidden>
-            <label class="st-label">Tonalidad original<select data-studio-original></select></label>
             <div class="st-mark-box" data-studio-mark-box hidden>
-              <span class="st-selected" data-studio-selected>Toca un acorde o una frase.</span>
+              <div class="st-source st-edit-mode" role="group" aria-label="Qué sincronizar">
+                <button type="button" data-studio-mode="acordes" aria-pressed="true">Acordes</button>
+                <button type="button" data-studio-mode="letra" aria-pressed="false">Letra</button>
+              </div>
+              <div class="st-speed"><label>Velocidad <select data-studio-speed><option value="1">Normal</option><option value=".75">75%</option><option value=".5">50%</option></select></label><small data-studio-progress></small></div>
+              <p class="st-guide-hint" data-studio-capture-hint>Reproduce y marca cuando escuches el cambio.</p><div class="st-guided"><div><small>Anterior</small><strong data-studio-prev>—</strong></div><div class="st-guided-current"><small>Marca ahora</small><strong data-studio-selected>—</strong></div><div><small>Siguiente</small><strong data-studio-upcoming>—</strong></div></div>
+              <label class="st-label" data-studio-manual-wrap hidden>Nuevo acorde<input data-studio-manual type="text" maxlength="24" placeholder="Do, Lam, Sol7" autocomplete="off"></label>
+              <button type="button" class="st-mark st-primary" data-studio-mark disabled>Marcar y avanzar</button>
+              <div class="st-guide-tools"><button type="button" data-studio-back>‹ Anterior</button><button type="button" data-studio-forward>Siguiente ›</button><button type="button" data-studio-undo>Deshacer</button><button type="button" data-studio-add>+ Acorde</button></div>
+              <details class="st-marks" data-studio-details><summary data-studio-marks-summary>Corregir marcas (0)</summary><div data-studio-marks></div><button type="button" data-studio-clear>Quitar marcas de esta pista</button></details>
               <button type="button" data-studio-detect class="st-detect" hidden>Proponer acordes del audio</button>
-              <label class="st-label" data-studio-manual-wrap hidden>Acorde (opcional)<input data-studio-manual type="text" maxlength="24" placeholder="Do, Lam, Sol7" autocomplete="off"></label>
-              <button type="button" class="st-mark" data-studio-mark disabled>Marcar y avanzar</button>
-              <details class="st-marks" data-studio-details><summary data-studio-marks-summary>Marcas (0)</summary><div data-studio-marks></div><button type="button" data-studio-clear>Quitar marcas de este medio</button></details>
             </div>
+            <details class="st-marks"><summary>Tonalidad original</summary><label class="st-label"><select data-studio-original aria-label="Tonalidad original"></select></label></details>
+            <button type="button" data-studio-preview>Probar guía</button>
             <p class="st-edit-status" role="status" data-studio-edit-status></p>
             <div class="st-edit-actions"><button type="button" data-studio-cancel>Cancelar</button><button type="button" class="st-primary" data-studio-save>Guardar guía</button></div>
           </section>
@@ -310,7 +353,7 @@
     const notes=(a.acc==="b"||a.acc==="♭")?SB:ES;
     return notes[a.pc]+(a.suffix==="m"?" menor":" mayor");
   }
-  function hasChord(s){return s.blocks.some(b=>b.chunks?.some(c=>c.chord))||list(s).some(m=>!!markChord(s.blocks,m));}
+  function hasChord(s){return s.blocks.some(b=>b.chunks?.some(c=>c.chord))||tracks(s).acordes.length>0;}
   function renderKey(s){
     const key=(s.editing?s.draft:s.guide).tonalidad;
     q(s.dialog,".st-key").hidden=!hasChord(s);
@@ -347,52 +390,78 @@
       row.addEventListener("click",()=>selectLine(s,b.line));row.addEventListener("keydown",e=>{if(e.target===row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selectLine(s,b.line);}});root.appendChild(row);
     }
   }
-  function list(s){return s.source==="audio" || s.source==="youtube"?(s.editing?s.draft:s.guide)[s.source]:[];}
-  function timeline(s){
-    const saved=list(s);
-    return saved.length?saved:s.estimated||[];
+  function tracks(s){
+    if(!["audio","youtube"].includes(s.source))return {letra:[],acordes:[]};
+    const g=s.editing?s.draft:s.guide;
+    return g?.pistas?.[s.source]||splitTracks(s.blocks,g?.[s.source]);
+  }
+  function list(s){return tracks(s)[s.mode||"acordes"];}
+  function effectiveTracks(s){
+    const t=tracks(s),est=splitTracks(s.blocks,s.estimated||[]);
+    return {letra:t.letra.length?t.letra:est.letra,acordes:t.acordes.length?t.acordes:est.acordes};
+  }
+  function queue(s){
+    const phrases=s.blocks.filter(b=>b.type==="phrase").map(b=>({linea:b.line}));
+    const marks=list(s);
+    if(s.mode==="letra")return phrases;
+    const written=units(s.blocks).filter(m=>m.indice!==undefined).map(m=>({...m,acorde:markChord(s.blocks,m)}));
+    return written.length&&!marks.some(m=>m.indice===undefined)?written:marks.map(m=>({...m,replace:m.segundo}));
+  }
+  function targetLabel(s,m){return m?(s.mode==="acordes"?markChord(s.blocks,m):describe(s.blocks.find(b=>b.line===m.linea))):"—";}
+  function matchingMark(s,m){return m?.replace!==undefined?list(s).find(x=>x.segundo===m.replace):list(s).find(x=>x.linea===m?.linea&&(s.mode==="letra"||x.indice===m.indice));}
+  function guideSelect(s,i){
+    s.queue=queue(s);s.cursor=Math.max(0,Math.min(i,s.queue.length));s.manual=false;
+    const m=s.queue[s.cursor];
+    selection(s,m?.linea??null,m?.indice);
+    if(m&&!s.preview)q(s.dialog,'[data-line="'+m.linea+'"]')?.scrollIntoView({block:"nearest",behavior:"smooth"});
+    q(s.dialog,"[data-studio-manual-wrap]").hidden=true;q(s.dialog,"[data-studio-manual]").value="";
+    q(s.dialog,"[data-studio-prev]").textContent=targetLabel(s,s.queue[s.cursor-1]);
+    q(s.dialog,"[data-studio-selected]").textContent=targetLabel(s,m)||(s.mode==="letra"?"Frase":"Acorde");
+    if(!m)q(s.dialog,"[data-studio-selected]").textContent=s.queue.length?"Listo":s.mode==="acordes"?"Agrega un acorde":"Sin frases";
+    q(s.dialog,"[data-studio-upcoming]").textContent=targetLabel(s,s.queue[s.cursor+1]);
+    q(s.dialog,"[data-studio-progress]").textContent=s.cursor===s.queue.length&&s.queue.length?"Lista":s.queue.length?(s.cursor+1)+" / "+s.queue.length:"";
+    updateMarkButton(s);
+  }
+  function startQueue(s){
+    const u=queue(s),i=u.findIndex(m=>{const x=matchingMark(s,m);return !x||x.estimada;});
+    guideSelect(s,i<0?u.length:i);
   }
   function selection(s,line,indice){
     s.selected=line;s.selectedChord=indice;
     qa(s.dialog,"[data-line]").forEach(r=>{
       const on=Number(r.dataset.line)===line;
-      r.classList.toggle("st-selected-line",on&&s.editing);
-      qa(r,"[data-chord-index]").forEach(c=>c.classList.toggle("st-chord-selected",on&&s.editing&&Number(c.dataset.chordIndex)===indice));
+      r.classList.toggle("st-selected-line",on&&s.editing&&!s.preview);
+      qa(r,"[data-chord-index]").forEach(c=>c.classList.toggle("st-chord-selected",on&&s.editing&&!s.preview&&Number(c.dataset.chordIndex)===indice));
     });
-    if(s.editing){
-      const b=s.blocks.find(b=>b.line===line);
-      const token=markChord(s.blocks,{linea:line,indice});
-      q(s.dialog,"[data-studio-selected]").textContent=token?token+" · "+(b.chunks[indice].text.trim()||"Acorde"):describe(b);
-      q(s.dialog,"[data-studio-manual-wrap]").hidden=indice!==undefined;
-      q(s.dialog,"[data-studio-manual]").value="";
-      updateMarkButton(s);
-    }
-    if(s.editing || s.source==="letra")refreshTrack(s);
   }
   function selectLine(s,line,indice){
     if(s.saving||s.analyzing)return;
-    selection(s,line,indice);
-    if(s.editing)return;
-    const marks=timeline(s).filter(m=>m.linea===line&&(indice===undefined||m.indice===indice));
+    if(s.editing&&!s.preview){
+      const i=queue(s).findIndex(m=>m.linea===line&&(s.mode==="letra"||indice===undefined||m.indice===indice));
+      if(i>=0)guideSelect(s,i);
+      else if(s.mode==="acordes"){selection(s,line,undefined);addManual(s);}
+      return;
+    }
+    const t=effectiveTracks(s),marks=(indice===undefined?t.letra:t.acordes).filter(m=>m.linea===line&&(indice===undefined||m.indice===indice));
     if(marks.length && s.ready){
       const t=marks.sort((a,b)=>Math.abs(a.segundo-(s.time||0))-Math.abs(b.segundo-(s.time||0)))[0].segundo;
       seek(s,t);
     }else{highlight(s,line,indice,false);refreshTrack(s);}
   }
-  function highlight(s,line,indice,scroll){
-    const change=s.active!==line, changeChord=s.activeChord!==indice;
+  function highlight(s,line,indice,scroll,chordLine=line){
+    const change=s.active!==line, changeChord=s.activeChord!==indice||s.activeChordLine!==chordLine;
     if(!change&&!changeChord)return;
-    s.active=line;s.activeChord=indice;
+    s.active=line;s.activeChord=indice;s.activeChordLine=chordLine;
     for(const row of qa(s.dialog,"[data-line]")){
       const on=line!==null && Number(row.dataset.line)===line;
       row.classList.toggle("st-active-line",on);
-      qa(row,"[data-chord-index]").forEach(c=>c.classList.toggle("st-chord-playing",on&&Number(c.dataset.chordIndex)===indice));
-      if(on && change && scroll && !s.editing)row.scrollIntoView({block:"center",behavior:"smooth"});
+      qa(row,"[data-chord-index]").forEach(c=>c.classList.toggle("st-chord-playing",Number(row.dataset.line)===chordLine&&Number(c.dataset.chordIndex)===indice));
+      if(on && change && scroll && (!s.editing||s.preview))row.scrollIntoView({block:"center",behavior:"smooth"});
     }
   }
   function refreshTrack(s){
-    const t=timeline(s), playing=activeMark(t,Number.isFinite(s.time)?s.time:-1);
-    const now=s.editing?markChord(s.blocks,{linea:s.selected,indice:s.selectedChord})||markChord(s.blocks,playing):s.source==="letra"?markChord(s.blocks,{linea:s.active,indice:s.activeChord}):markChord(s.blocks,playing);
+    const t=effectiveTracks(s).acordes, playing=activeMark(t,Number.isFinite(s.time)?s.time:-1);
+    const now=s.source==="letra"?markChord(s.blocks,{linea:s.active,indice:s.activeChord}):markChord(s.blocks,playing);
     const next=t.find(m=>m.segundo>(s.time||0)+.015&&markChord(s.blocks,m)&&markChord(s.blocks,m)!==now);
     const upcoming=markChord(s.blocks,next);
     const hasChords=hasChord(s);
@@ -405,8 +474,10 @@
     set("[data-studio-now]",now?transpose(now,s.shift):"—");
     set("[data-studio-next]",upcoming?transpose(upcoming,s.shift):"—");
     set("[data-studio-clock]",clock(s.time)+" / "+clock(s.duration));
-    const saved=list(s);
-    set("[data-studio-track-mode]",s.source==="letra"?"Acordes de la letra":saved.length?(saved.some(m=>m.estimada)?"Guía con tiempos estimados":saved.some(m=>m.indice!==undefined||m.acorde)?"Guía del coro":"Guía por frases"):(s.estimated?.length?"Seguimiento estimado":"Preparando seguimiento"));
+    const saved=tracks(s),hasLyrics=s.blocks.some(b=>b.type==="phrase");
+    const l=saved.letra.length?(saved.letra.some(m=>m.estimada)?"Letra estimada":new Set(saved.letra.map(m=>m.linea)).size<s.blocks.filter(b=>b.type==="phrase").length?"Letra parcial":"Letra marcada"):"Letra estimada";
+    const c=saved.acordes.length?(saved.acordes.some(m=>m.estimada)?"Acordes estimados":"Acordes marcados"):"Acordes estimados";
+    set("[data-studio-track-mode]",s.source==="letra"?"Acordes de la letra":!saved.letra.length&&!saved.acordes.length?"Seguimiento estimado":[hasLyrics?l:"",hasChords?c:""].filter(Boolean).join(" · "));
     const detail=q(s.dialog,"[data-studio-position]");
     if(detail.open){
       const inst=q(s.dialog,"[data-studio-instrument]").value;
@@ -423,7 +494,7 @@
   function updateFollow(s){
     const visible=s.source!=="letra"&&s.blocks.some(b=>b.type==="phrase");
     q(s.dialog,"[data-studio-tracking]").hidden=!visible && !hasChord(s);
-    q(s.dialog,"[data-studio-follow-wrap]").hidden=!visible||!timeline(s).length;
+    q(s.dialog,"[data-studio-follow-wrap]").hidden=!visible||!effectiveTracks(s).letra.length;
     refreshTrack(s);
   }
   function durationChanged(s,d){
@@ -433,40 +504,97 @@
   function tick(s,t){
     if(!live(s)||!Number.isFinite(t))return;
     s.time=t;updateMarkButton(s);
-    const m=activeMark(timeline(s),t);
-    if(m)highlight(s,m.linea,m.indice,s.follow);
-    else if(s.active!==null&&!s.editing)highlight(s,null,undefined,false);
+    const tracks=effectiveTracks(s),l=activeMark(tracks.letra,t),c=activeMark(tracks.acordes,t);
+    highlight(s,l?.linea??null,c?.indice,s.follow,c?.linea??null);
     refreshTrack(s);
   }
   function seek(s,t){
     if(!s.ready)return;
     try{if(s.audio)s.audio.currentTime=t;else if(s.yt)s.yt.seekTo(t,true);tick(s,t);}catch(_){}
   }
+  function mediaTime(s){
+    try{const t=s.audio?s.audio.currentTime:s.yt?s.yt.getCurrentTime():s.time;return Number.isFinite(t)?t:s.time;}catch(_){return s.time;}
+  }
+  function changeTrack(s,next){
+    const key=s.source+":"+s.mode;
+    s.history=s.history||{};
+    const h=s.history[key]||(s.history[key]=[]);
+    h.push(list(s).map(m=>({...m})));if(h.length>20)h.shift();
+    s.draft.pistas[s.source][s.mode]=next;s.dirty=true;
+    renderMarkers(s);renderKey(s);updateFollow(s);
+  }
+  function addManual(s){
+    if(s.mode!=="acordes"||s.source==="letra")return;
+    s.manual=true;
+    q(s.dialog,"[data-studio-manual-wrap]").hidden=false;q(s.dialog,"[data-studio-manual]").value="";
+    q(s.dialog,"[data-studio-selected]").textContent="Nuevo acorde";
+    q(s.dialog,"[data-studio-prev]").textContent="—";q(s.dialog,"[data-studio-upcoming]").textContent="—";
+    q(s.dialog,"[data-studio-manual]").focus?.();updateMarkButton(s);
+  }
   function updateMarkButton(s){
+    const busy=s.saving||s.analyzing,editing=s.editing&&!s.preview,mode=s.mode||"acordes";
     const detect=q(s.dialog,"[data-studio-detect]");
-    detect.hidden=s.source!=="audio"||!s.editing;
-    detect.disabled=!s.ready||s.saving||s.analyzing;
-    const button=q(s.dialog,"[data-studio-mark]");
-    const available=s.editing && !s.saving && !s.analyzing && s.ready && Number.isFinite(s.time) && s.selected!==null && s.source!=="letra";
+    detect.hidden=s.source!=="audio"||!editing||mode!=="acordes";
+    detect.disabled=!s.ready||busy;
+    const button=q(s.dialog,"[data-studio-mark]"),manual=q(s.dialog,"[data-studio-manual]").value.trim();
+    const available=editing&&!busy&&s.ready&&Number.isFinite(mediaTime(s))&&s.source!=="letra"&&(s.manual?!!manual:!!s.queue?.[s.cursor]);
     button.disabled=!available;
-    const manual=q(s.dialog,"[data-studio-manual]").value.trim();
-    button.textContent=available?(manual?"Marcar acorde en ":"Marcar y avanzar · ")+clock(s.time):"Marcar y avanzar";
+    const label=s.manual?"Marcar acorde":mode==="letra"?"Marcar frase y avanzar":"Marcar acorde y avanzar";if(button.textContent!==label)button.textContent=label;
+    const hint=q(s.dialog,"[data-studio-capture-hint]"),message=mode==="letra"?"Reproduce y marca al comenzar cada frase.":"Reproduce y marca al escuchar cada cambio.";if(hint.textContent!==message)hint.textContent=message;
+    q(s.dialog,"[data-studio-add]").hidden=mode!=="acordes";
+    q(s.dialog,"[data-studio-add]").disabled=busy;
+    q(s.dialog,"[data-studio-back]").disabled=busy||!(s.cursor>0);
+    q(s.dialog,"[data-studio-forward]").disabled=busy||!(s.cursor<(s.queue?.length||0));
+    q(s.dialog,"[data-studio-undo]").disabled=busy||!s.history?.[s.source+":"+mode]?.length;
   }
   function renderMarkers(s){
     const root=q(s.dialog,"[data-studio-marks]");root.replaceChildren();
     const marks=list(s);
-    q(s.dialog,"[data-studio-marks-summary]").textContent="Marcas ("+marks.length+")";
-    if(!marks.length){const p=document.createElement("p");p.textContent="Sin marcas. Reproduce, selecciona una frase y marca su inicio.";root.appendChild(p);}
-    marks.forEach((m,i)=>{
+    q(s.dialog,"[data-studio-marks-summary]").textContent="Corregir marcas ("+marks.length+")";
+    if(!marks.length){const p=document.createElement("p");p.textContent="Reproduce y marca cuando escuches el inicio.";root.appendChild(p);}
+    marks.forEach(m=>{
       const row=document.createElement("div");row.className="st-mark-row";
-      const time=document.createElement("button");time.type="button";time.textContent=clock(m.segundo);time.title="Ir a la marca";time.addEventListener("click",()=>{selection(s,m.linea,m.indice);seek(s,m.segundo);});
-      const label=document.createElement("span");label.textContent=(m.estimada?"≈ ":"")+(markChord(s.blocks,m)?markChord(s.blocks,m)+" · ":"")+describe(s.blocks.find(b=>b.line===m.linea));
-      const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Quitar marca "+clock(m.segundo));remove.addEventListener("click",()=>{
-        if(s.saving||s.analyzing)return;
-        s.draft[s.source]=s.draft[s.source].filter((_,j)=>j!==i);s.dirty=true;renderMarkers(s);renderKey(s);updateFollow(s);
+      const time=document.createElement("button");time.type="button";time.textContent=clock(m.segundo)+"."+Math.round(m.segundo*10)%10;time.title="Escuchar desde aquí";time.addEventListener("click",()=>seek(s,m.segundo));
+      const label=document.createElement("span");label.textContent=(m.estimada?"≈ ":"")+targetLabel(s,m);
+      const edit=document.createElement("button");edit.type="button";edit.textContent="Corregir";edit.addEventListener("click",()=>{
+        if(s.saving||s.analyzing)return;seek(s,m.segundo);correction(s,row,m);
       });
-      row.append(time,label,remove);root.appendChild(row);
+      row.append(time,label,edit);root.appendChild(row);
     });
+    updateMarkButton(s);
+  }
+  function correction(s,row,m){
+    const root=q(s.dialog,"[data-studio-marks]");
+    root.querySelectorAll(".st-correction").forEach(e=>e.remove());
+    const panel=document.createElement("div");panel.className="st-correction";
+    const t=document.createElement("input");t.type="number";t.min="0";t.max=String(s.duration||7200);t.step=".1";t.value=String(m.segundo);t.setAttribute("aria-label","Tiempo en segundos");
+    const lab=document.createElement("label");lab.textContent="Tiempo (segundos)";lab.appendChild(t);panel.appendChild(lab);
+    function btn(label,fn){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",fn);return b;}
+    const step=delta=>{t.value=String(Math.round(Math.max(0,Math.min(s.duration||7200,Number(t.value)+delta))*10)/10);seek(s,Number(t.value));};
+    const controls=document.createElement("div");controls.className="st-guide-tools";controls.append(btn("−0.5 s",()=>step(-.5)),btn("+0.5 s",()=>step(.5)),btn("Usar tiempo actual",()=>{t.value=String(Math.round(mediaTime(s)*10)/10);}));
+    panel.appendChild(controls);
+    const v=document.createElement(s.mode==="acordes"?"input":"select");v.setAttribute("aria-label",s.mode==="acordes"?"Acorde":"Frase");
+    if(s.mode==="acordes"){v.value=markChord(s.blocks,m);v.maxLength=24;}
+    else{for(const b of s.blocks.filter(b=>b.type==="phrase")){const o=document.createElement("option");o.value=String(b.line);o.textContent=describe(b);v.appendChild(o);}v.value=String(m.linea);}
+    panel.appendChild(v);
+    const actions=document.createElement("div");actions.className="st-guide-tools";
+    actions.append(btn("Aplicar",()=>{
+      if(s.saving||s.analyzing)return;
+      try{
+        if(t.value===""||Number(t.value)>s.duration)throw new Error("Indica un tiempo dentro de la grabación.");
+        const token=v.value.trim();
+        if(s.mode==="acordes"&&!acorde(token))throw new Error("Escribe un acorde válido.");
+        const next=s.mode==="acordes"?{...m,acorde:token,segundo:Number(t.value)}:{linea:Number(v.value),segundo:Number(t.value)};
+        changeTrack(s,captureTrack(list(s),next,m.segundo));startQueue(s);setEditStatus(s,"Marca corregida.");
+      }catch(e){setEditStatus(s,e.message);}
+    }),btn("Quitar",()=>{if(!s.saving&&!s.analyzing){changeTrack(s,list(s).filter(x=>x.segundo!==m.segundo));startQueue(s);}}),btn("Cancelar",()=>panel.remove()));
+    panel.appendChild(actions);row.after(panel);
+  }
+  function playbackSpeed(s,value=1){
+    let rate=Number(value)||1;
+    if(s.audio){s.audio.playbackRate=rate;try{s.audio.preservesPitch=true;}catch(_){}}
+    if(s.yt){try{const rates=s.yt.getAvailablePlaybackRates();if(!rates.includes(rate))rate=1;s.yt.setPlaybackRate(rate);}catch(_){rate=1;}}
+    q(s.dialog,"[data-studio-speed]").value=String(rate===1?1:rate===.5?".5":".75");
   }
   async function loadAudio(s){
     const token=s.mediaEpoch,root=q(s.dialog,"[data-studio-media]");
@@ -517,7 +645,8 @@
     qa(s.dialog,"[data-line]").forEach(r=>{r.classList.remove("st-selected-line");qa(r,"[data-chord-index]").forEach(c=>c.classList.remove("st-chord-selected"));});
     renderSources(s);setStatus(s,"");renderKey(s);updateFollow(s);
     q(s.dialog,"[data-studio-mark-box]").hidden=id==="letra";
-    if(s.editing){q(s.dialog,"[data-studio-selected]").textContent="Toca un acorde o una frase.";q(s.dialog,"[data-studio-manual-wrap]").hidden=true;q(s.dialog,"[data-studio-manual]").value="";renderMarkers(s);updateMarkButton(s);}
+    q(s.dialog,"[data-studio-preview]").hidden=id==="letra";
+    if(s.editing){s.mode=s.mode||"acordes";startQueue(s);renderMarkers(s);playbackSpeed(s);}
     if(id==="audio")loadAudio(s);
     else if(id==="youtube")loadVideo(s);
     else if(!s.blocks.some(b=>b.type==="phrase"))setStatus(s,"");
@@ -525,40 +654,41 @@
   function editMode(s,on){
     if(!s.canEdit || s.saving||s.analyzing)return;
     if(on){
-      s.editing=true;s.draft=JSON.parse(JSON.stringify(s.guide));s.dirty=false;s.selected=null;s.selectedChord=undefined;
+      s.editing=true;s.draft=normalizeGuide(s.guide,s.blocks);s.dirty=false;s.history={};s.mode="acordes";s.preview=false;s.shift=0;
       q(s.dialog,"[data-studio-original]").value=s.draft.tonalidad;
-      q(s.dialog,"[data-studio-selected]").textContent="Toca un acorde o una frase.";
-      q(s.dialog,"[data-studio-manual-wrap]").hidden=true;q(s.dialog,"[data-studio-manual]").value="";
-      setEditStatus(s,"");
+      qa(s.dialog,"[data-studio-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.studioMode===s.mode)));
+      startQueue(s);setEditStatus(s,"");q(s.dialog,"[data-studio-details]").open=false;
     }else{
       if(s.dirty&&!confirm("¿Descartar los cambios de la guía?"))return;
-      s.editing=false;s.draft=null;s.dirty=false;s.selected=null;s.selectedChord=undefined;setEditStatus(s,"");
+      s.editing=false;s.draft=null;s.dirty=false;s.preview=false;selection(s,null);playbackSpeed(s);
     }
+    q(s.dialog,"[data-studio-preview]").textContent="Probar guía";
     q(s.dialog,"[data-studio-editor]").hidden=!s.editing;
     q(s.dialog,"[data-studio-edit]").hidden=s.editing;
     q(s.dialog,"[data-studio-mark-box]").hidden=s.source==="letra";
+    q(s.dialog,"[data-studio-preview]").hidden=s.source==="letra";
     s.dialog.classList.toggle("st-is-editing",s.editing);
-    qa(s.dialog,"[data-line]").forEach(r=>{r.classList.remove("st-selected-line");qa(r,"[data-chord-index]").forEach(c=>c.classList.remove("st-chord-selected"));});
+    s.dialog.classList.remove("st-previewing");
     renderKey(s);renderMarkers(s);updateFollow(s);updateMarkButton(s);
   }
   async function saveGuide(s){
     if(!s.editing||s.saving||s.analyzing)return;
-    if(["audio","youtube"].some(m=>s.draft[m].some(x=>x.estimada))&&!confirm("La guía contiene posiciones o tiempos estimados. ¿Guardarla como propuesta visible para los integrantes?"))return;
+    if(["audio","youtube"].some(m=>["letra","acordes"].some(p=>s.draft.pistas[m][p].some(x=>x.estimada)))&&!confirm("La guía contiene posiciones o tiempos estimados. ¿Guardarla como propuesta visible para los integrantes?"))return;
     s.saving=true;
     const controls=qa(q(s.dialog,"[data-studio-editor]"),"button,select,input");
     controls.forEach(x=>x.disabled=true);setEditStatus(s,"Guardando guía…");
     try{
       const result=await api("guardarStudioCantoral",s.canto,{revision:s.revision,guia:s.draft});
       if(!live(s))return;
-      s.guide=result.studio.guia;s.revision=result.studio.revision;s.dirty=false;s.saving=false;
+      s.guide=normalizeGuide(result.studio.guia,s.blocks);s.revision=result.studio.revision;s.dirty=false;s.saving=false;
       editMode(s,false);setStatus(s,"Guía guardada. Está disponible para los integrantes con acceso al canto.");
     }catch(e){if(live(s))setEditStatus(s,e.message||"No se pudo guardar la guía.");}
     finally{if(live(s)){s.saving=false;controls.forEach(x=>x.disabled=false);updateMarkButton(s);}}
   }
   async function proposeAudio(s){
-    if(!s.editing||s.saving||s.analyzing||s.source!=="audio"||!s.ready||!s.url)return;
+    if(!s.editing||s.mode!=="acordes"||s.saving||s.analyzing||s.source!=="audio"||!s.ready||!s.url)return;
     if(!Number.isFinite(s.duration)||s.duration<=0||s.duration>300){setEditStatus(s,"La propuesta funciona con grabaciones de hasta 5 minutos. Usa marcas manuales para este audio.");return;}
-    if(list(s).length&&!confirm("¿Sustituir las marcas de este audio por una nueva propuesta estimada? No se modifica la letra ni el video."))return;
+    if(list(s).length&&!confirm("¿Sustituir únicamente los acordes del audio? Se conservan las marcas de letra y del video."))return;
     const Audio=window.AudioContext||window.webkitAudioContext;
     if(!Audio){setEditStatus(s,"Este navegador no permite analizar audio. Puedes preparar las marcas manualmente.");return;}
     const token=s.mediaEpoch;let audioCtx;
@@ -587,11 +717,11 @@
       }
       const chords=smoothChords(frames);
       if(!chords.length)throw new Error("No se reconocieron acordes con suficiente confianza. Puedes marcarlos manualmente.");
-      const marks=suggestionMarks(s.blocks,s.duration,chords);
+      const marks=proposedChordMarks(s.blocks,s.duration,chords,tracks(s).letra);
       if(!marks.length)throw new Error("Guarda primero la letra del canto.");
       if(!live(s)||token!==s.mediaEpoch)return;
-      s.draft.audio=marks;s.dirty=true;renderMarkers(s);renderKey(s);updateFollow(s);tick(s,s.time||0);
-      setEditStatus(s,"Propuesta lista ("+chords.length+" cambios). Escucha y corrige; la letra y los acordes son estimados.");
+      changeTrack(s,marks);startQueue(s);tick(s,s.time||0);
+      setEditStatus(s,"Propuesta lista ("+chords.length+" cambios). Escucha y corrige los acordes; las marcas de letra no cambiaron.");
     }catch(e){if(live(s)&&token===s.mediaEpoch)setEditStatus(s,e.message||"No se pudo analizar la grabación.");}
     finally{try{await audioCtx?.close();}catch(_){}if(live(s)&&token===s.mediaEpoch){s.analyzing=false;updateMarkButton(s);}}
   }
@@ -609,23 +739,58 @@
     q(d,"[data-studio-cancel]").addEventListener("click",()=>editMode(s,false));
     q(d,"[data-studio-save]").addEventListener("click",()=>saveGuide(s));
     q(d,"[data-studio-detect]").addEventListener("click",()=>proposeAudio(s));
+    qa(d,"[data-studio-mode]").forEach(b=>b.addEventListener("click",()=>{
+      if(s.saving||s.analyzing)return;
+      s.mode=b.dataset.studioMode;
+      qa(d,"[data-studio-mode]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+      q(d,"[data-studio-details]").open=false;startQueue(s);renderMarkers(s);setEditStatus(s,"");
+    }));
+    q(d,"[data-studio-speed]").addEventListener("change",e=>playbackSpeed(s,e.target.value));
+    q(d,"[data-studio-back]").addEventListener("click",()=>guideSelect(s,s.cursor-1));
+    q(d,"[data-studio-forward]").addEventListener("click",()=>guideSelect(s,s.cursor+1));
+    q(d,"[data-studio-add]").addEventListener("click",()=>addManual(s));
+    q(d,"[data-studio-undo]").addEventListener("click",()=>{
+      if(s.saving||s.analyzing)return;
+      const h=s.history?.[s.source+":"+s.mode];if(!h?.length)return;
+      s.draft.pistas[s.source][s.mode]=h.pop();s.dirty=true;startQueue(s);renderMarkers(s);renderKey(s);updateFollow(s);setEditStatus(s,"Último cambio deshecho.");
+    });
+    q(d,"[data-studio-preview]").addEventListener("click",()=>{
+      if(s.saving||s.analyzing)return;
+      s.preview=!s.preview;
+      d.classList.toggle("st-previewing",s.preview);
+      q(d,"[data-studio-preview]").textContent=s.preview?"Volver a editar":"Probar guía";
+      if(s.preview){selection(s,null);playbackSpeed(s);seek(s,0);}else startQueue(s);
+      updateFollow(s);updateMarkButton(s);
+    });
     q(d,"[data-studio-clear]").addEventListener("click",()=>{
       if(!s.editing||s.saving||s.analyzing||s.source==="letra"||!list(s).length)return;
-      if(!confirm("¿Quitar todas las marcas de este medio?"))return;
-      s.draft[s.source]=[];s.dirty=true;renderMarkers(s);renderKey(s);updateFollow(s);
+      if(!confirm("¿Quitar todas las marcas de esta pista?"))return;
+      changeTrack(s,[]);startQueue(s);
     });
     const select=q(d,"[data-studio-original]");const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Sin definir";select.appendChild(placeholder);
     ["C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"].forEach(n=>["","m"].forEach(m=>{const opt=document.createElement("option");opt.value=n+m;opt.textContent=originalLabel(n+m);select.appendChild(opt);}));
     select.addEventListener("change",()=>{if(s.editing&&!s.saving){s.draft.tonalidad=select.value;s.dirty=true;renderKey(s);}});
     q(d,"[data-studio-mark]").addEventListener("click",()=>{
-      if(!s.editing||s.saving||!s.ready||s.selected===null||s.analyzing||!Number.isFinite(s.time)||s.source==="letra")return;
+      if(!s.editing||s.preview||s.saving||!s.ready||s.analyzing||s.source==="letra")return;
       try{
-        const manual=s.selectedChord===undefined?q(d,"[data-studio-manual]").value.trim():"";
-        s.draft[s.source]=markAt(s.draft[s.source],s.selected,s.time,s.selectedChord,manual);s.dirty=true;setEditStatus(s,"Marca añadida en "+clock(s.time)+".");renderMarkers(s);renderKey(s);updateFollow(s);
-        if(manual){q(d,"[data-studio-manual]").value="";updateMarkButton(s);return;}
-        const u=units(s.blocks);const i=u.findIndex(m=>m.linea===s.selected&&m.indice===s.selectedChord);
-        const next=i>=0?u[i+1]:u.find(m=>m.linea>=s.selected);
-        if(next){selection(s,next.linea,next.indice);q(s.dialog,'[data-line="'+next.linea+'"]')?.scrollIntoView({block:"nearest",behavior:"smooth"});}
+        const time=mediaTime(s);if(!Number.isFinite(time)||time<0||time>s.duration)return;
+        const target=s.queue?.[s.cursor],manual=s.manual;
+        let m,old;
+        if(manual){
+          const chord=q(d,"[data-studio-manual]").value.trim();
+          if(!acorde(chord))throw new Error("Escribe un acorde válido, por ejemplo Do, Lam o Sol7.");
+          const l=activeMark(effectiveTracks(s).letra,time);
+          m={linea:l?.linea??s.selected??s.blocks.find(b=>b.type==="phrase")?.line,acorde:chord,segundo:time};
+        }else{
+          if(!target)return;
+          old=matchingMark(s,target);
+          if(target.replace===undefined&&old&&!old.estimada&&Math.abs(old.segundo-time)>.05)old=undefined;
+          m=s.mode==="letra"?{linea:target.linea,segundo:time}:{linea:target.linea,indice:target.indice,acorde:markChord(s.blocks,target),segundo:time};
+        }
+        const index=s.cursor;
+        changeTrack(s,captureTrack(list(s),m,old?.segundo));setEditStatus(s,"Marca guardada en el borrador · "+clock(time)+".");
+        if(manual)startQueue(s);else guideSelect(s,index+1);
+        const next=s.queue?.[s.cursor];if(next)q(d,'[data-line="'+next.linea+'"]')?.scrollIntoView({block:"nearest",behavior:"smooth"});
       }catch(e){setEditStatus(s,e.message);}
     });
   }
@@ -665,9 +830,9 @@
         if(!live(s)||requested!==epoch)return;
         const studio=result.studio;
         s.blocks=parseSong(studio.letra);s.audioMeta=studio.audio||null;s.video=studio.urlVideo||"";
-        s.guide=studio.guia||emptyGuide();s.revision=studio.revision;s.canEdit=!!studio.puedeEditar && s.blocks.some(b=>b.type==="phrase");
+        s.guide=normalizeGuide(studio.guia,s.blocks);s.revision=studio.revision;s.canEdit=!!studio.puedeEditar && s.blocks.some(b=>b.type==="phrase");
         // Si una marca pertenece a una línea que no produce frase, no intentar destacarla.
-        for(const medio of ["audio","youtube"])s.guide[medio]=(s.guide[medio]||[]).filter(m=>validMark(s.blocks,m));
+
         renderSong(s);renderKey(s);
       }catch(e){if(!live(s)||requested!==epoch)return;q(d,"[data-studio-status]").textContent="Guía no disponible. Puedes consultar la letra: "+e.message;}
     }
