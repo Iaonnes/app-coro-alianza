@@ -24633,46 +24633,16 @@ appCorusCantoralRenderLista = function(
 
 
             let acciones = "";
-
-
-            if (puedeGestionar) {
-
-                acciones += `
-                    <button
-                        type="button"
-                        class="v3814-canto-action"
-                        onclick="event.stopPropagation();abrirAdminCantoral('${escaparHtml(canto.codigo)}')">
-                        ✏️ Editar
-                    </button>
-                `;
-
-
-                if (!esHistorico) {
-
-                    acciones += `
-                        <button
-                            type="button"
-                            class="v3814-canto-action danger"
-                            onclick="event.stopPropagation();appCorusCantoralV3811Eliminar('${escaparHtml(canto.codigo)}')">
-                            🗑️ Eliminar
-                        </button>
-                    `;
-
-                } else if (puedeRestaurar) {
-
-                    acciones += `
-                        <button
-                            type="button"
-                            class="v3814-canto-action danger"
-                            onclick="event.stopPropagation();appCorusCantoralV3811Eliminar('${escaparHtml(canto.codigo)}')">
-                            ↩ Restaurar
-                        </button>
-                    `;
-
-                }
-
+            if(typeof window.appCorusStudioAbrir==="function" && window.appCorusStudioDisponible?.(canto)){
+                acciones += `<button type="button" class="v3814-canto-action ac3941-practice" onclick="event.stopPropagation();appCorusStudioAbrir('${escaparHtml(canto.codigo)}')">Practicar</button>`;
             }
-
+            if(window.appCorusPuedeGestionarAudio?.(canto)){
+                acciones += `<button type="button" class="v3814-canto-action ac3941-audio-link" data-audio-shortcut="${escaparHtml(canto.codigo)}" onclick="event.stopPropagation();appCorusGestionarAudio('${escaparHtml(canto.codigo)}')">${canto.audio?"Editar audio":"Agregar audio"}</button>`;
+            }
+            if (puedeGestionar) {
+                acciones += `<button type="button" class="v3814-canto-action" onclick="event.stopPropagation();abrirAdminCantoral('${escaparHtml(canto.codigo)}')">Editar</button>`;
+            }
+            // Restaurar/eliminar siguen en el editor, no se repiten en cada tarjeta.
 
             html += `
                 <div class="v3814-canto-row">
@@ -27582,9 +27552,10 @@ console.log(
         mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>${tiempos.length} tiempo${tiempos.length===1?"":"s"} · ${momentos.length} momento${momentos.length===1?"":"s"}</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3930AgregarAudioGuardado" class="v3811-btn">Gestionar audio</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
       }
       invalidarDatosApp();
-      await obtenerDatosApp(true);
+      const dataGuardada=await obtenerDatosApp(true);
+      appCorusCantoralEnriquecerBase();appCorusCantoralIntegrarDinamicos(dataGuardada || {});
       document.getElementById("v3811VerGuardado")?.addEventListener("click", async () => { await appCorusCantoralV3811IrIndice(); setTimeout(() => appCorusCantoralAbrir(codigoResultado),120); });
-      document.getElementById("v3930AgregarAudioGuardado")?.addEventListener("click", () => window.abrirAdminCantoral(codigoResultado));
+      document.getElementById("v3930AgregarAudioGuardado")?.addEventListener("click", () => window.appCorusGestionarAudio?.(codigoResultado));
       document.getElementById("v3811OtroCanto")?.addEventListener("click", () => window.abrirAdminCantoral());
       document.getElementById("v3811IndiceGuardado")?.addEventListener("click", appCorusCantoralV3811IrIndice);
     } catch(error) {
@@ -27952,20 +27923,61 @@ console.log(
     if(appCorusCantoralV3811EsGeneral(u)) return canto.alcance==="GLOBAL";
     return canto.alcance==="CORO" && String(canto.idCoro || "").toUpperCase()===String(u.idCoro || "").toUpperCase();
   }
-  const formulario=appCorusCantoralV3811Formulario;
-  appCorusCantoralV3811Formulario=function(canto=null){
-    const html=formulario.apply(this,arguments);
-    const bloque=puedeAudio(canto)?`
+  const audioDisponible=canto=>!!(String(canto?.letra||"").trim()||canto?.audio||canto?.urlVideo||(Number(canto?.paginaPdf)>0&&APPCORUS_CANTORAL.filter(c=>Number(c.paginaPdf)===Number(canto.paginaPdf)).length===1));
+  window.appCorusStudioDisponible=audioDisponible;
+  function puedePrepararAudio(canto){
+    return !!(canto&&!canto.alcance&&typeof appCorusCantoralV3813EsHistorico==="function"&&appCorusCantoralV3813EsHistorico(canto)&&typeof appCorusCantoralV3811PuedeGestionar==="function"&&appCorusCantoralV3811PuedeGestionar(canto));
+  }
+  window.appCorusPuedeGestionarAudio=canto=>puedeAudio(canto)||puedePrepararAudio(canto);
+  let audioDialog=null;
+  function editorAudio(canto){return `
       <div class="ac3930-media-editor" data-audio-code="${escaparHtml(canto.codigo)}">
-        <h4>Audio propio</h4>
         <p data-audio-current>${canto.audio ? "Grabación: "+escaparHtml(canto.audio.nombre) : "Este canto aún no tiene una grabación."}</p>
         <label class="v3811-field"><span>Selecciona una grabación</span>
           <input type="file" data-audio-file accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm">
-          <small>MP3, M4A, WAV, OGG o WebM · máximo 8 MB. El archivo se guarda de forma privada y es audible para quienes tienen acceso al canto.</small>
+          <small>MP3, M4A, WAV, OGG o WebM · máximo 8 MB.</small>
         </label>
         <div class="ac3930-media-actions"><button type="button" data-audio-action="guardar" disabled>Subir audio</button><button type="button" data-audio-action="quitar" ${canto.audio?"":"hidden"}>Quitar audio</button></div>
         <p role="status" data-audio-status></p>
-      </div>`:`<div class="ac3930-media-editor"><h4>Audio propio</h4><p>Guarda primero la ficha del canto. Después podrás adjuntar una grabación desde «Gestionar audio».</p></div>`;
+      </div>`;}
+  function cerrarAudio(){
+    if(!audioDialog)return;
+    if(audioDialog.dataset.busy==="1")return;
+    const input=audioDialog.querySelector("[data-audio-file]");
+    descartarArchivo(input);
+    const prev=audioDialog._previous;audioDialog.close?.();audioDialog.remove();audioDialog=null;prev?.focus?.();
+  }
+  function actualizarAtajos(canto){
+    document.querySelectorAll?.("[data-audio-shortcut]").forEach(b=>{
+      if(b.dataset.audioShortcut===canto.codigo)b.textContent=canto.audio?"Editar audio":"Agregar audio";
+    });
+  }
+  function gestionarAudio(codigo){
+    const canto=cantoPorCodigo(codigo);
+    if(!puedeAudio(canto)){
+      if(puedePrepararAudio(canto)){
+        if(confirm("Este canto solo existe en el PDF histórico. Guarda su ficha una vez para adjuntar el audio sin modificar el PDF."))window.abrirAdminCantoral(codigo);
+      }else alert("No tienes permiso para modificar el audio de este canto.");
+      return;
+    }
+    cerrarAudio();if(audioDialog)return;
+    window.appCorusStudioCerrar?.(true);detener();
+    const d=document.createElement("dialog");d.className="ac3941-audio-dialog";
+    d.setAttribute("aria-labelledby","ac3941AudioTitle");
+    d.innerHTML='<div class="ac3941-audio-head"><div><h2 id="ac3941AudioTitle">Gestionar audio</h2><p></p></div><button type="button" data-audio-close aria-label="Cerrar">×</button></div>'+editorAudio(canto);
+    d.querySelector(".ac3941-audio-head p").textContent=canto.titulo;
+    d._previous=document.activeElement;audioDialog=d;
+    d.querySelector("[data-audio-close]").addEventListener("click",cerrarAudio);
+    d.addEventListener("cancel",e=>{e.preventDefault();cerrarAudio();});
+    document.body.appendChild(d);
+    if(typeof d.showModal==="function"){try{d.showModal();}catch(_){d.setAttribute("open","");}}else d.setAttribute("open","");
+  }
+  window.appCorusGestionarAudio=gestionarAudio;
+  const formulario=appCorusCantoralV3811Formulario;
+  appCorusCantoralV3811Formulario=function(canto=null){
+    const html=formulario.apply(this,arguments);
+    const bloque=puedeAudio(canto)?`<div class="ac3941-editor-audio"><button type="button" data-audio-shortcut="${escaparHtml(canto.codigo)}" onclick="appCorusGestionarAudio('${escaparHtml(canto.codigo)}')">${canto.audio?"Editar audio":"Agregar audio"}</button></div>`:
+      '<p class="ac3941-editor-audio">Guarda la ficha para adjuntar audio.</p>';
     return html.replace('<div id="adminCantoMensaje"',bloque+'<div id="adminCantoMensaje"');
   };
   function leerConTiempo(tarea){
@@ -28071,6 +28083,7 @@ console.log(
     if(!quitar && canto.audio && !confirm("¿Reemplazar la grabación actual?"))return;
     const botones=[...panel.querySelectorAll("button")];
     botones.forEach(b=>b.disabled=true); if(input)input.disabled=true;
+    const dialog=panel.closest?.(".ac3941-audio-dialog");if(dialog){dialog.dataset.busy="1";dialog.querySelector("[data-audio-close]").disabled=true;}
     status.textContent=quitar?"Quitando grabación…":"Subiendo grabación… espera a que termine.";
     try{
       const d=await api(quitar?"quitarAudioCantoral":"guardarAudioCantoral",canto,quitar?{}:{nombre:preparado.nombre,base64:preparado.base64});
@@ -28081,9 +28094,9 @@ console.log(
       panel.querySelector('[data-audio-action="quitar"]').hidden=!canto.audio;
       descartarArchivo(input);
       status.textContent=quitar?"Grabación quitada.":"Audio guardado correctamente.";
-      invalidarDatosApp();
+      actualizarAtajos(canto);invalidarDatosApp();
     }catch(e){status.textContent=e.message || "No fue posible guardar la grabación.";}
-    finally{botones.forEach(b=>b.disabled=false);if(input)input.disabled=false;const guardar=panel.querySelector('[data-audio-action="guardar"]');if(guardar)guardar.disabled=!input || !archivosPreparados.get(input)?.base64;}
+    finally{if(dialog){dialog.dataset.busy="0";dialog.querySelector("[data-audio-close]").disabled=false;}botones.forEach(b=>b.disabled=false);if(input)input.disabled=false;const guardar=panel.querySelector('[data-audio-action="guardar"]');if(guardar)guardar.disabled=!input || !archivosPreparados.get(input)?.base64;}
   });
   function detener(){
     epoch++;
@@ -28166,7 +28179,7 @@ console.log(
     acciones.insertAdjacentElement("afterend",player);
     // Unifica los dos accesos multimedia en una única acción de práctica.
     // Si Studio no cargó, conserva los reproductores anteriores.
-    if(typeof window.appCorusStudioAbrir==="function" && (String(canto.letra || "").trim() || canto.audio || canto.urlVideo)){
+    if(typeof window.appCorusStudioAbrir==="function" && audioDisponible(canto)){
       acciones.querySelector(".cantoral-accion-video")?.remove();
       const practicar=document.createElement("button");
       practicar.type="button";practicar.className="cantoral-accion-video ac3940-practicar";
@@ -28178,15 +28191,22 @@ console.log(
       const boton=document.createElement("button");boton.type="button";boton.className="cantoral-accion-video";boton.textContent="♫ Escuchar audio";
       boton.addEventListener("click",()=>escuchar(canto));acciones.prepend(boton);
     }
+    if(puedeAudio(canto)||puedePrepararAudio(canto)){
+      const audio=document.createElement("button");audio.type="button";audio.className="ac3941-audio-link";
+      audio.dataset.audioShortcut=canto.codigo;audio.textContent=canto.audio?"Editar audio":"Agregar audio";
+      audio.addEventListener("click",()=>gestionarAudio(canto.codigo));acciones.appendChild(audio);
+    }
+    acciones.querySelector("#v3811NuevoDesdeVisor")?.remove();
+    acciones.querySelectorAll?.("button.danger").forEach(b=>b.remove());
     return result;
   };
   const cerrar=appCorusCantoralCerrar;
-  appCorusCantoralCerrar=function(){window.appCorusStudioCerrar?.(true);detener();return cerrar.apply(this,arguments);};
+  appCorusCantoralCerrar=function(){cerrarAudio();window.appCorusStudioCerrar?.(true);detener();return cerrar.apply(this,arguments);};
   const seccion=mostrarSeccion;
-  mostrarSeccion=function(id){if(id!=="cantos"){window.appCorusStudioCerrar?.(true);detener();}return seccion.apply(this,arguments);};
+  mostrarSeccion=function(id){if(id!=="cantos"){cerrarAudio();window.appCorusStudioCerrar?.(true);detener();}return seccion.apply(this,arguments);};
   const biblioteca=appCorusBibliotecaMostrar;
-  appCorusBibliotecaMostrar=function(modo){if(modo!=="cantos"){window.appCorusStudioCerrar?.(true);detener();}return biblioteca.apply(this,arguments);};
+  appCorusBibliotecaMostrar=function(modo){if(modo!=="cantos"){cerrarAudio();window.appCorusStudioCerrar?.(true);detener();}return biblioteca.apply(this,arguments);};
   const cambiarCoro=appCorusV38CambiarCoroActivo;
-  appCorusV38CambiarCoroActivo=function(){window.appCorusStudioCerrar?.(true);detener();return cambiarCoro.apply(this,arguments);};
+  appCorusV38CambiarCoroActivo=function(){cerrarAudio();window.appCorusStudioCerrar?.(true);detener();return cambiarCoro.apply(this,arguments);};
   window.appCorusV38CambiarCoroActivo=appCorusV38CambiarCoroActivo;
 })();

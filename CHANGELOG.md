@@ -1,3 +1,11 @@
+## V3.9.4.1 — Studio: acordes y acceso rápido
+- Tarjetas y visor del Cantoral: accesos Practicar y Agregar/Editar audio (solo perfiles autorizados); eliminación/restauración permanecen en Editar. Un único cargador compartido, independiente del formulario de la letra.
+- Studio: tiempo de reproducción visible, frase destacada y desplazamiento automático, acorde actual y siguiente. Tocar frase o acorde marcado permite ir a su tiempo. Guía inicial proporcional a la duración, identificada como estimada.
+- Acordes de la letra y marcas individuales; captura de acordes manuales si no están escritos, transposición visual y posiciones opcionales de guitarra/mandolina reutilizando el diccionario musical.
+- Propuesta experimental de acordes mayores/menores sobre grabaciones propias de hasta cinco minutos mediante análisis local, sin extraer audio de YouTube. La alineación con la letra es estimada; permite revisión antes de guardar y señala las marcas estimadas aun guardadas.
+- Conserva las guías anteriores por frase y los permisos de acceso. Backend amplía el mismo JSON de Studio sin nuevas columnas o autorizaciones.
+- Verificado: clasificación de tríadas sintéticas, silencio, progresión, seguimiento simulado y persistencia de marcas, multimedia móvil simulada, permisos, navegación y Tesorería vigente. Pendiente validación visual y musical con grabaciones reales y navegador de producción.
+
 ## V3.9.4.0 — AppCorus Studio
 - Cantoral: un solo acceso «Practicar» dentro del canto; reemplaza los accesos separados de audio/video. Se conserva consulta, búsqueda, filtros, edición, imprimir y compartir.
 - Una vista de ensayo con letra en texto, acordes reconocidos, transposición visual, grabación propia o video de YouTube, según lo disponible.
