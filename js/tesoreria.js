@@ -6,7 +6,8 @@
 (function(){
 "use strict";
 
-const TES_VERSION=String(window.APPCORUS_REVISION || "3.8.5.2");
+// Versión del contrato financiero, independiente de la versión visual.
+const TES_VERSION="3.9.1.3";
 let tesData=null;
 let tesLoadSeq=0;
 let tesIdCoro="";

@@ -747,8 +747,8 @@ const GOOGLE_CLIENT_ID =
 
 const APPCORUS_VERSION = Object.freeze({
     major: 3,
-    minor: 8,
-    patch: 8,
+    minor: 9,
+    patch: 2,
     build: 0
 });
 
@@ -18580,18 +18580,26 @@ const APPCORUS_ESCALA_INTERVALOS = {
 };
 
 function appCorusBibliotecaMostrar(panel) {
+    const modo = ["cantos","teoria","herramientas"].includes(panel) ? panel : "inicio";
+    const home = document.getElementById("ac3920LibraryHome");
+    const crumb = document.getElementById("ac3920LibraryBreadcrumb");
+    const title = document.getElementById("ac3920LibraryAreaTitle");
     const cantos = document.getElementById("bibliotecaPanelCantos");
     const teoria = document.getElementById("bibliotecaPanelTeoria");
-    const tabCantos = document.getElementById("bibliotecaTabCantos");
-    const tabTeoria = document.getElementById("bibliotecaTabTeoria");
-    const mostrarCantos = panel !== "teoria";
-
-    if (cantos) { cantos.hidden = !mostrarCantos; cantos.classList.toggle("activo", mostrarCantos); }
-    if (teoria) { teoria.hidden = mostrarCantos; teoria.classList.toggle("activo", !mostrarCantos); }
-    if (tabCantos) { tabCantos.classList.toggle("activo", mostrarCantos); tabCantos.setAttribute("aria-selected", String(mostrarCantos)); }
-    if (tabTeoria) { tabTeoria.classList.toggle("activo", !mostrarCantos); tabTeoria.setAttribute("aria-selected", String(!mostrarCantos)); }
-
-    if (!mostrarCantos) appCorusBibliotecaRenderHerramientas();
+    const esFormacion = modo === "teoria" || modo === "herramientas";
+    window.appCorusBibliotecaModo = modo;
+    if (home) home.hidden = modo !== "inicio";
+    if (crumb) crumb.hidden = modo === "inicio";
+    if (title) title.textContent = ({cantos:"Cantoral",teoria:"Formación musical",herramientas:"Herramientas musicales"})[modo] || "";
+    if (cantos) { cantos.hidden = modo !== "cantos"; cantos.classList.toggle("activo", modo === "cantos"); }
+    if (teoria) { teoria.hidden = !esFormacion; teoria.classList.toggle("activo", esFormacion); }
+    if (esFormacion) appCorusBibliotecaRenderHerramientas();
+    else if (typeof window.appCorusLibraryStopTraining === "function") window.appCorusLibraryStopTraining();
+    // Al volver a la portada, ocultar el visor y restaurar el índice con sus filtros.
+    if (modo === "inicio") {
+        const visor = document.getElementById("cantoralVisor");
+        if (visor && !visor.hidden && typeof appCorusCantoralCerrar === "function") appCorusCantoralCerrar();
+    }
 }
 
 function appCorusBibliotecaNombreAcorde(nota, calidad) {
@@ -20099,6 +20107,7 @@ async function appCorusCantoralRenderizarCanto(canto) {
 appCorusCantoralAbrir = function(codigo) {
     const canto = APPCORUS_CANTORAL.find(item => item.codigo === codigo);
     if (!canto) return;
+    if (window.appCorusBibliotecaModo !== "cantos") appCorusBibliotecaMostrar("cantos");
 
     const panel = document.getElementById("cantoralPanelIndice");
     const visor = document.getElementById("cantoralVisor");
@@ -20497,6 +20506,7 @@ const appCorusCantoralAbrirV3795 = appCorusCantoralAbrir;
 appCorusCantoralAbrir = function(codigo) {
     const canto = APPCORUS_CANTORAL.find(item => item.codigo === codigo);
     if (!canto) return;
+    if (window.appCorusBibliotecaModo !== "cantos") appCorusBibliotecaMostrar("cantos");
 
     const panel = document.getElementById("cantoralPanelIndice");
     const visor = document.getElementById("cantoralVisor");
@@ -22202,6 +22212,7 @@ async function appCorusCantoralV3811IrIndice() {
         invalidarDatosApp();
         const data = await obtenerDatosApp(true);
         mostrarSeccion("cantos");
+        appCorusBibliotecaMostrar("cantos");
         renderizarCantos(data || {});
         const panel = document.getElementById("cantoralPanelIndice");
         const visor = document.getElementById("cantoralVisor");
@@ -22211,6 +22222,7 @@ async function appCorusCantoralV3811IrIndice() {
     } catch(error) {
         console.error("No fue posible volver al índice del Cantoral:", error);
         mostrarSeccion("cantos");
+        appCorusBibliotecaMostrar("cantos");
     }
 }
 
@@ -27289,7 +27301,7 @@ console.log(
         if(!esCoordinadorLocal(usuario))return;
         let b=document.getElementById("btnAdminEstructuraV3801");
         if(!b){
-          const cont=document.querySelector("#administracion .v3816-admin-cards")||document.querySelector("#administracion .admin-opciones");
+          const cont=document.getElementById("btnAdminMiembrosV38")?.closest(".v3816-admin-cards")||document.querySelector("#administracion .v3816-admin-cards")||document.querySelector("#administracion .admin-opciones");
           if(!cont)return;
           b=document.createElement("button");
           b.id="btnAdminEstructuraV3801";b.className="admin-card";b.type="button";

@@ -187,16 +187,38 @@
   };
   const chordEs={C:"Do",Cm:"Dom",D:"Re",Dm:"Rem",E:"Mi",Em:"Mim",F:"Fa",Fm:"Fam",G:"Sol",Gm:"Solm",A:"La",Am:"Lam",B:"Si",Bm:"Sim",Bb:"Sib",Bbm:"Sibm",Ab:"Lab",Abm:"Labm",Eb:"Mib",Ebm:"Mibm",Db:"Reb",Dbm:"Rebm","C#":"Do#","C#m":"Do#m","F#":"Fa#","F#m":"Fa#m","G#":"Sol#","G#m":"Sol#m",C7:"Do7",D7:"Re7",E7:"Mi7",F7:"Fa7",G7:"Sol7",A7:"La7",B7:"Si7","F#7":"Fa#7","C#7":"Do#7","G#7":"Sol#7",Bb7:"Sib7",Eb7:"Mib7",Ab7:"Lab7"};
   function chordNameEs(ch){return chordEs[ch]||ch}
+  // Una herramienta a la vez; los accesos directos de Inicio siguen funcionando.
+  const LIB_ITEMS={
+    chords:["♫","Acordes","Guitarra y mandolina"],
+    scales:["♮","Escalas","Mayores y menores"],
+    circles:["↻","Círculos armónicos","Progresiones y diagramas"],
+    theory:["♩","Teoría básica","Figuras, silencios y compases"],
+    training:["♪","Entrenamiento","Voz, ritmo, oído y dicción"]
+  };
   function libraryHub(){
     const c=document.getElementById("bibliotecaMusicalHerramientas");if(!c)return;
+    stopTraining();
+    const tools=window.appCorusBibliotecaModo==="herramientas";
+    const ids=tools?["chords","scales","circles"]:["theory","training"];
     c.dataset.inicializado="3837";
-    c.innerHTML=`<div class="appcorus-library-hub"><div class="appcorus-library-intro"><div><h3>Formación musical</h3><p>Consulta, practica y retoma ejercicios desde un solo lugar.</p></div></div><div class="appcorus-library-grid">${[
-      ["chords","🎸","Acordes","Guitarra y mandolina"],["scales","🎼","Escalas","Mayores y menores visuales"],["circles","⭕","Círculos armónicos","Progresiones para acompañar"],["theory","♩","Teoría básica","Figuras, silencios y compases"],["training","🎤","Entrenamiento","Voz, ritmo, oído y dicción"]
-    ].map(([id,ic,t,s])=>`<button class="appcorus-library-card ${LIB.section===id?'activo':''}" data-lib-section="${id}"><i>${ic}</i><strong>${t}</strong><small>${s}</small></button>`).join("")}</div><div id="appCorusLibraryWorkspace" class="appcorus-library-workspace"></div></div>`;
+    c.innerHTML=`<div class="appcorus-library-hub ac3920-tool-hub"><div class="ac3920-tool-menu"><div class="ac3920-tool-list">${ids.map(id=>{const [ic,t,d]=LIB_ITEMS[id];return `<button type="button" class="ac3920-area" data-lib-section="${id}"><span class="ac3920-area-icon" aria-hidden="true">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="ac3920-chevron" aria-hidden="true">›</span></button>`}).join("")}${tools?'<button type="button" class="ac3920-area" data-library-tuner><span class="ac3920-area-icon" aria-hidden="true">♯</span><span><strong>Afinador</strong><small>Afinación cromática</small></span><span class="ac3920-chevron" aria-hidden="true">›</span></button>':''}</div></div><div class="ac3920-tool-detail" hidden><button type="button" class="ac3920-back" data-library-back>← Volver a ${tools?"herramientas":"formación"}</button><div id="appCorusLibraryWorkspace" class="appcorus-library-workspace"></div></div></div>`;
     c.querySelectorAll("[data-lib-section]").forEach(b=>b.addEventListener("click",()=>selectLibrary(b.dataset.libSection)));
-    renderLibraryWorkspace();
+    c.querySelector("[data-library-tuner]")?.addEventListener("click",()=>{stopTraining();mostrarSeccion("afinador")});
+    c.querySelector("[data-library-back]")?.addEventListener("click",()=>{stopTraining();libraryHub();c.querySelector("[data-lib-section]")?.focus()});
   }
-  function selectLibrary(section){LIB.section=section;document.querySelectorAll("[data-lib-section]").forEach(b=>b.classList.toggle("activo",b.dataset.libSection===section));renderLibraryWorkspace(); const labels={chords:"Acordes",scales:"Escalas",circles:"Círculos armónicos",theory:"Teoría musical",training:"Entrenamiento"};saveActivity("biblioteca",labels[section]||"Biblioteca",`Última actividad en ${labels[section]||"Biblioteca"}.`,section==="training"?"training":"library")}
+  function selectLibrary(section){
+    if(!LIB_ITEMS[section])return;
+    const target=["chords","scales","circles"].includes(section)?"herramientas":"teoria";
+    if(window.appCorusBibliotecaModo!==target)window.appCorusBibliotecaMostrar(target);
+    const c=document.getElementById("bibliotecaMusicalHerramientas");
+    if(!c?.querySelector(".ac3920-tool-detail"))libraryHub();
+    stopTraining();
+    LIB.section=section;
+    c.querySelector(".ac3920-tool-menu").hidden=true;
+    c.querySelector(".ac3920-tool-detail").hidden=false;
+    renderLibraryWorkspace();
+    saveActivity("biblioteca",LIB_ITEMS[section][1],`Última actividad en ${LIB_ITEMS[section][1]}.`,section==="training"?"training":"library");
+  }
   window.appCorusLibrarySelect=selectLibrary;
   function controls(extra="") {return `<div class="appcorus-choice-row"><button data-lib-inst="guitarra" class="${LIB.instrument==='guitarra'?'activo':''}">Guitarra</button><button data-lib-inst="mandolina" class="${LIB.instrument==='mandolina'?'activo':''}">Mandolina</button></div>${extra}`}
   function rootControls(){return `<div class="appcorus-choice-row">${roots.map(r=>`<button data-lib-root="${r}" class="${LIB.root===r?'activo':''}">${r}</button>`).join("")}</div><div class="appcorus-choice-row"><button data-lib-quality="mayor" class="${LIB.quality==='mayor'?'activo':''}">Mayor</button><button data-lib-quality="menor" class="${LIB.quality==='menor'?'activo':''}">Menor</button></div>`}
@@ -236,9 +258,15 @@
     }else{
       const saved=getRoutineState();
       const continueHtml=saved&&saved.routine&&ROUTINES[saved.routine]&&!saved.done?`<article class="appcorus-routine-continue"><div><span>Continuar rutina</span><strong>${esc(ROUTINES[saved.routine].name)}</strong><small>Paso ${Math.min((saved.step||0)+1,ROUTINES[saved.routine].steps.length)} de ${ROUTINES[saved.routine].steps.length}</small></div><button data-resume-routine>Continuar</button></article>`:"";
-      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Entrenamiento</h3><p>Rutinas guiadas y ejercicios individuales para practicar paso a paso.</p></div></div>${continueHtml}<section class="appcorus-routine-zone"><div class="appcorus-routine-zone-head"><div><span class="appcorus-routine-kicker">Rutinas guiadas</span><h4>Elige cuánto tiempo tienes hoy</h4></div><small>Tu progreso se guarda en este dispositivo</small></div><div class="appcorus-routine-grid">${Object.entries(ROUTINES).map(([id,r],i)=>`<article class="appcorus-routine-card ${id==='daily'?'recommended':''}">${id==='daily'?'<span class="appcorus-routine-badge">Recomendada</span>':''}<div class="appcorus-routine-time">${r.minutes}<small>min</small></div><div class="appcorus-routine-info"><strong>${esc(r.name)}</strong><p>${esc(r.subtitle)}</p><span>${r.steps.length} pasos</span></div><button data-routine="${id}">▶ Iniciar</button></article>`).join("")}</div></section><section class="appcorus-individual-zone"><div class="appcorus-individual-head"><div><span class="appcorus-routine-kicker">Práctica libre</span><h4>Ejercicios individuales</h4></div></div><div class="appcorus-training-list">${[
+      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Entrenamiento</h3><p>Rutinas guiadas y ejercicios individuales para practicar paso a paso.</p></div></div>${continueHtml}<div class="ac3920-training-choice" aria-label="Tipo de entrenamiento"><button type="button" data-training-choice="rutinas" aria-pressed="true">Rutinas guiadas</button><button type="button" data-training-choice="libre" aria-pressed="false">Ejercicios individuales</button></div><section class="appcorus-routine-zone"><div class="appcorus-routine-zone-head"><div><span class="appcorus-routine-kicker">Rutinas guiadas</span><h4>Elige cuánto tiempo tienes hoy</h4></div><small>Tu progreso se guarda en este dispositivo</small></div><div class="appcorus-routine-grid">${Object.entries(ROUTINES).map(([id,r],i)=>`<article class="appcorus-routine-card ${id==='daily'?'recommended':''}">${id==='daily'?'<span class="appcorus-routine-badge">Recomendada</span>':''}<div class="appcorus-routine-time">${r.minutes}<small>min</small></div><div class="appcorus-routine-info"><strong>${esc(r.name)}</strong><p>${esc(r.subtitle)}</p><span>${r.steps.length} pasos</span></div><button data-routine="${id}">▶ Iniciar</button></article>`).join("")}</div></section><section class="appcorus-individual-zone" hidden><div class="appcorus-individual-head"><div><span class="appcorus-routine-kicker">Práctica libre</span><h4>Ejercicios individuales</h4></div></div><div class="appcorus-training-list">${[
         ["vocal","🎤","Vocalización · 5 notas","Escala ascendente y descendente · piano"],["vocalArp","🎹","Vocalización · arpegio","Do–Mi–Sol–Mi–Do · piano"],["vowels","🗣️","Vocales","Ma–Me–Mi–Mo–Mu sobre 5 notas"],["rhythm","👏","Ritmo · 4/4 básico","Patrón de palmas con negras y corcheas"],["rhythm68","👏","Ritmo · 6/8","Dos pulsos grandes subdivididos en tres"],["ear","👂","Afinación y oído","Escucha Do–Mi–Sol y repite"],["earStep","👂","Oído · sube o baja","Compara dos notas y reconoce la dirección"],["pulse","⏱️","Pulso · 80 BPM","Palmas regulares manteniendo el tiempo"],["pulseRest","⏱️","Pulso con silencios","Sigue contando aunque no haya palma"],["diction","🗣️","Dicción","Ma–Me–Mi–Mo–Mu con claridad"],["warmup","✨","Calentamiento · 5 min","Respiración + piano + vocalización"],["breath","🫁","Respiración","4 tiempos inhalar · 2 sostener · 6 soltar"]
       ].map(([id,ic,t,s])=>`<article class="appcorus-training-card"><div class="appcorus-training-icon">${ic}</div><div><strong>${t}</strong><small>${s}</small></div><button data-exercise="${id}">Practicar</button></article>`).join("")}</div></section><div id="appCorusExercisePanel"></div>`;
+      w.querySelectorAll("[data-training-choice]").forEach(b=>b.addEventListener("click",()=>{
+        const libre=b.dataset.trainingChoice==="libre";
+        w.querySelectorAll("[data-training-choice]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+        w.querySelector(".appcorus-routine-zone").hidden=libre;
+        w.querySelector(".appcorus-individual-zone").hidden=!libre;
+      }));
       w.querySelectorAll("[data-routine]").forEach(b=>b.addEventListener("click",()=>startRoutine(b.dataset.routine)));
       w.querySelector("[data-resume-routine]")?.addEventListener("click",()=>resumeRoutine());
       w.querySelectorAll("[data-exercise]").forEach(b=>b.addEventListener("click",()=>startExercise(b.dataset.exercise)));
@@ -321,8 +349,19 @@
   }
   const TRAINING_AUDIO="./assets/audio/training/";
   const PIANO={A3:"piano_A3.wav",B3:"piano_B3.wav",C4:"piano_C4.wav",Cs4:"piano_Cs4.wav",D4:"piano_D4.wav",Ds4:"piano_Ds4.wav",E4:"piano_E4.wav",F4:"piano_F4.wav",Fs4:"piano_Fs4.wav",G4:"piano_G4.wav",Gs4:"piano_Gs4.wav",A4:"piano_A4.wav",As4:"piano_As4.wav",B4:"piano_B4.wav",C5:"piano_C5.wav"};
-  function sample(file,volume=.82){const a=new Audio(TRAINING_AUDIO+file);a.preload="auto";a.volume=volume;return a}
-  function playSequence(items,onDone){let max=0;items.forEach((it,i)=>{const delay=it.delay??i*.48;max=Math.max(max,delay+(it.hold||1.0));setTimeout(()=>{try{const a=sample(it.file,it.volume??.82);a.play().catch(()=>{})}catch(e){}},Math.round(delay*1000))});setTimeout(()=>onDone?.(),Math.round((max+.15)*1000))}
+  const trainingTimers=new Set(), trainingAudio=new Set();
+  function stopTraining(){
+    trainingTimers.forEach(clearTimeout);trainingTimers.clear();
+    trainingAudio.forEach(a=>{try{a.pause();a.currentTime=0}catch(_){}});trainingAudio.clear();
+    if(window.__appcorusRoutineTimer){clearInterval(window.__appcorusRoutineTimer);window.__appcorusRoutineTimer=null}
+    try{window.speechSynthesis?.cancel()}catch(_){}
+  }
+  window.appCorusLibraryStopTraining=stopTraining;
+  const showBeforeTraining=window.mostrarSeccion;
+  if(typeof showBeforeTraining==="function")window.mostrarSeccion=function(id){if(id!=="cantos")stopTraining();return showBeforeTraining.apply(this,arguments)};
+  function trainingLater(fn,ms){const id=setTimeout(()=>{trainingTimers.delete(id);fn()},ms);trainingTimers.add(id)}
+  function sample(file,volume=.82){const a=new Audio(TRAINING_AUDIO+file);a.preload="auto";a.volume=volume;trainingAudio.add(a);a.addEventListener("ended",()=>trainingAudio.delete(a),{once:true});a.addEventListener("error",()=>trainingAudio.delete(a),{once:true});return a}
+  function playSequence(items,onDone){let max=0;items.forEach((it,i)=>{const delay=it.delay??i*.48;max=Math.max(max,delay+(it.hold||1.0));trainingLater(()=>{try{const a=sample(it.file,it.volume??.82);a.play().catch(()=>trainingAudio.delete(a))}catch(e){}},Math.round(delay*1000))});trainingLater(()=>onDone?.(),Math.round((max+.15)*1000))}
   function pianoSeq(names,gap=.48){return names.map((n,i)=>({file:PIANO[n],delay:i*gap,volume:.78}))}
   function clapSeq(delays){return delays.map((delay,i)=>({file:`clap_${(i%3)+1}.wav`,delay,volume:.92,hold:.35}))}
   function playRoutineReference(id,button){
@@ -395,7 +434,7 @@
   const baseLib=window.appCorusBibliotecaRenderHerramientas;
   window.appCorusBibliotecaRenderHerramientas=function(){libraryHub()};
   const baseShow=window.appCorusBibliotecaMostrar;
-  if(typeof baseShow==="function")window.appCorusBibliotecaMostrar=function(panel){baseShow(panel);if(panel==="teoria")setTimeout(libraryHub,0)};
+  // appCorusBibliotecaMostrar llama al render una sola vez; conserva el acceso directo.
 
   // Registra actividad útil para poder continuarla desde Inicio.
   document.addEventListener("click",e=>{
