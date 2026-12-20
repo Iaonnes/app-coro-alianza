@@ -748,8 +748,8 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 9,
-    patch: 3,
-    build: 1
+    patch: 4,
+    build: 0
 });
 
 function obtenerVersionAppCorus() {
@@ -28094,6 +28094,7 @@ console.log(
     }
     if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl="";}
   }
+  window.appCorusCantoralDetenerMedia=detener;
   function panel(titulo){
     detener();
     const player=el("ac3930Player");
@@ -28154,6 +28155,7 @@ console.log(
   };
   const abrir=appCorusCantoralAbrir;
   appCorusCantoralAbrir=function(codigo){
+    window.appCorusStudioCerrar?.(true);
     detener();
     const result=abrir.apply(this,arguments);
     const canto=cantoPorCodigo(codigo);
@@ -28162,19 +28164,29 @@ console.log(
     const player=document.createElement("section");
     player.id="ac3930Player";player.className="ac3930-player";player.hidden=true;player.setAttribute("aria-label","Reproducción del canto");
     acciones.insertAdjacentElement("afterend",player);
-    if(canto.audio){
+    // Unifica los dos accesos multimedia en una única acción de práctica.
+    // Si Studio no cargó, conserva los reproductores anteriores.
+    if(typeof window.appCorusStudioAbrir==="function" && (String(canto.letra || "").trim() || canto.audio || canto.urlVideo)){
+      acciones.querySelector(".cantoral-accion-video")?.remove();
+      const practicar=document.createElement("button");
+      practicar.type="button";practicar.className="cantoral-accion-video ac3940-practicar";
+      practicar.textContent="♫ Practicar";
+      practicar.title="Abrir AppCorus Studio";
+      practicar.addEventListener("click",()=>window.appCorusStudioAbrir(canto.codigo));
+      acciones.prepend(practicar);
+    }else if(canto.audio){
       const boton=document.createElement("button");boton.type="button";boton.className="cantoral-accion-video";boton.textContent="♫ Escuchar audio";
       boton.addEventListener("click",()=>escuchar(canto));acciones.prepend(boton);
     }
     return result;
   };
   const cerrar=appCorusCantoralCerrar;
-  appCorusCantoralCerrar=function(){detener();return cerrar.apply(this,arguments);};
+  appCorusCantoralCerrar=function(){window.appCorusStudioCerrar?.(true);detener();return cerrar.apply(this,arguments);};
   const seccion=mostrarSeccion;
-  mostrarSeccion=function(id){if(id!=="cantos")detener();return seccion.apply(this,arguments);};
+  mostrarSeccion=function(id){if(id!=="cantos"){window.appCorusStudioCerrar?.(true);detener();}return seccion.apply(this,arguments);};
   const biblioteca=appCorusBibliotecaMostrar;
-  appCorusBibliotecaMostrar=function(modo){if(modo!=="cantos")detener();return biblioteca.apply(this,arguments);};
+  appCorusBibliotecaMostrar=function(modo){if(modo!=="cantos"){window.appCorusStudioCerrar?.(true);detener();}return biblioteca.apply(this,arguments);};
   const cambiarCoro=appCorusV38CambiarCoroActivo;
-  appCorusV38CambiarCoroActivo=function(){detener();return cambiarCoro.apply(this,arguments);};
+  appCorusV38CambiarCoroActivo=function(){window.appCorusStudioCerrar?.(true);detener();return cambiarCoro.apply(this,arguments);};
   window.appCorusV38CambiarCoroActivo=appCorusV38CambiarCoroActivo;
 })();

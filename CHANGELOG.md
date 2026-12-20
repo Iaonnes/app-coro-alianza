@@ -1,3 +1,12 @@
+## V3.9.4.0 — AppCorus Studio
+- Cantoral: un solo acceso «Practicar» dentro del canto; reemplaza los accesos separados de audio/video. Se conserva consulta, búsqueda, filtros, edición, imprimir y compartir.
+- Una vista de ensayo con letra en texto, acordes reconocidos, transposición visual, grabación propia o video de YouTube, según lo disponible.
+- Guía de reproducción con marcas por frase y medio: los integrantes pueden consultar y seguir las marcas; solo los perfiles que ya pueden editar la ficha pueden prepararlas.
+- Guarda tonalidad y marcas en `studio_appcorus`, columna creada automáticamente al primer guardado. Valida acceso al coro y edición en servidor. Las marcas no se reutilizan si cambia la grabación o la letra.
+- No detecta acordes a partir del audio ni transcribe automáticamente. Cambiar tono modifica la representación, no el audio. Los históricos necesitan letra guardada en texto para sincronizar.
+- Caché y versión actualizadas. No modifica Tesorería, usuarios, biblioteca ni permisos de Drive.
+- Pruebas automatizadas aisladas: transposición, letra, marcas, permisos, conflictos, navegación, carga de audio y contrato vigente de Tesorería. Se mantiene el fallo preexistente de la prueba antigua de Tesorería 3.9.1.1 (harness incompleto); prueba 3.9.1.3 correcta. Falta validar en navegador/móvil publicado y YouTube real.
+
 ## V3.9.3.1 — Corrección incremental de multimedia
 - Lectura del archivo al seleccionarlo; lectura directa con respaldo FileReader y estado de preparación. Reintento sin releer ante un error de subida.
 - Función manual autorizarAudioAppCorus para conceder el permiso de Drive y preparar la carpeta privada. Mensaje claro cuando el almacenamiento carece de autorización.
