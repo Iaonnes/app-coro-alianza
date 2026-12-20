@@ -1,3 +1,12 @@
+## V3.9.4.3 — Studio: captura rápida y seguimiento verificable
+- Paleta de acordes con un toque, basada en la tonalidad, acordes escritos y marcas existentes; conserva orden durante la captura. Entrada manual para otros acordes.
+- Pausa opcional después de marcar y botón Continuar. Retroceso de 2 segundos y ajuste inmediato de la última marca ±0.2 s; no sobrescribe otra marca confirmada.
+- Letra con marcas confirmadas exclusivamente. Las marcas antiguas mixtas se conservan como candidatas de letra estimadas y no se usan para destacar una frase; los acordes mantienen sus tiempos. Los datos de pistas previamente separados se respetan.
+- Preparar letra desde el inicio permite rehacer solo esa pista y deshacer antes de guardar. Sin resaltado durante la introducción antes de la primera marca confirmada.
+- Estado de letra sin sincronizar/parcial/marcada, independiente de acordes; mejora de contraste del acorde actual.
+- Recursos Studio con nombre nuevo para evitar reutilizar el archivo 3940 en caché. Sin cambio del contrato del backend 3.9.4.2.
+- Pruebas de captura, migración, sincronización independiente, pausa, continuación, ajuste, navegación, permisos y multimedia simuladas correctas. Pendiente validación visual y musical con audio real y despliegue.
+
 ## V3.9.4.2 — Studio: guía de ensayo sencilla
 - Edición guiada por Acordes o Letra; se muestra el elemento anterior, actual y siguiente. Captura en el tiempo del reproductor y avance secuencial.
 - Pistas independientes por audio y video, con seguimiento, corrección individual (tiempo, acorde o frase), deshacer por pista, añadir acordes manuales y velocidad de ensayo 50/75/100 % según el reproductor.

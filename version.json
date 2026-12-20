@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.4.2",
-  "revision": "3.9.4.2",
+  "version": "V3.9.4.3",
+  "revision": "3.9.4.3",
   "fecha": "2026-12-20",
-  "descripcion": "Studio: captura guiada de letra y acordes independientes, corrección de marcas, velocidad y vista previa."
+  "descripcion": "Studio: acordes con un toque, ajuste rápido y letra únicamente con marcas confirmadas."
 }
