@@ -21,6 +21,6 @@ assert.match(app,/appCorusCantoralAbrir = function\(codigo\) \{\s*const canto = 
 assert.match(html,/onclick="mostrarSeccion\('cantos'\); appCorusBibliotecaMostrar\('inicio'\)"/);
 assert.match(css,/\.biblioteca-panel\)\[hidden\]\{display:none!important\}/);
 assert.match(fs.readFileSync('js/tesoreria.js','utf8'),/const TES_VERSION="3.9.1.3";/);
-assert.equal(JSON.parse(fs.readFileSync('version.json','utf8')).revision,'3.9.2.0');
+assert.equal(JSON.parse(fs.readFileSync('version.json','utf8')).revision,'3.9.3.0');
 assert.ok(fs.readFileSync('firebase-messaging-sw.js','utf8').includes('navigation-spaces-3920.css'));
 console.log('PASS: inicio de Biblioteca, Cantoral, cierre del visor, formación, herramientas, entradas, regreso, versión y caché; contrato de Tesorería conservado.');

@@ -1,3 +1,12 @@
+## V3.9.3.0 — Multimedia del Cantoral y correcciones visuales
+- Biblioteca: encabezado de sección independiente, sin el fondo rojo global ni texto oscuro sobre rojo.
+- Encabezado general: control «Buscar versión» compacto y adaptable, con etiqueta accesible.
+- Cantoral: grabación propia adjunta a una ficha guardada, reproducción dentro del visor, video de YouTube integrado con alternativa de abrir en YouTube.
+- Audio privado en Drive, asociación en columna `audio_appcorus` (creación automática), validación de tamaño/formato, alcance de coro y permisos de edición en servidor.
+- Audio se carga únicamente al solicitarlo, sin guardarlo en caché; se libera al cerrar/salir/cambiar de coro. Reemplazar o quitar permite retirar el archivo anterior.
+- Límite inicial: 8 MiB (MP3, M4A, WAV, OGG o WebM). No incluye grabación con micrófono dentro de AppCorus, transcripción, acordes automáticos ni sincronización de la letra.
+- Actualizar frontend y Apps Script; contrato de Tesorería 3.9.1.3 intacto. Pruebas simuladas correctas. Validación real de Drive, YouTube, dispositivos y servicios pendiente.
+
 ## V3.9.2.0 — Administración y Biblioteca Musical simplificadas
 - Administración: accesos directos compactos, sin repetir encabezados, con los botones originales y los permisos existentes.
 - Biblioteca: portada con Cantoral, Formación musical y Herramientas musicales; se muestra una herramienta a la vez y se conserva la navegación de enlaces directos.

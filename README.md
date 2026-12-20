@@ -1,6 +1,12 @@
-# AppCorus V3.9.2.0
+# AppCorus V3.9.3.0
 
-**Actualización vigente:** [Simplificación de Administración y Biblioteca Musical](docs/UX_3920.md). Actualizar el frontend completo; el backend permanece en V3.9.1.3 (si ya está instalado, no hay que volver a publicarlo).
+**Actualización vigente:** [Audio propio y video en el Cantoral](docs/MULTIMEDIA_3930.md). Esta versión requiere actualizar y publicar Google Apps Script (backend V3.9.3.0); el contrato de Tesorería sigue siendo 3.9.1.3.
+
+### Actualización desde V3.9.2.0
+1. Conserva un respaldo del archivo Code.gs vigente y la base de datos. Copia el contenido de `backend/Code.gs` al proyecto Apps Script existente. Guarda y edita la implementación actual (nueva versión), conservando su URL. Autoriza Drive si Google lo solicita.
+2. En GitHub, sustituye `index.html`, `actualizar.html`, `version.json` y `firebase-messaging-sw.js` en la raíz; `js/app.js` y `js/boot.js` **dentro de js/**; agrega `css/multimedia-3930.css` **dentro de css/**. Los demás recursos ya existen en 3.9.2.0. No copies estos JS a la raíz.
+3. Espera el despliegue de GitHub Pages y abre `actualizar.html`. Comprueba V3.9.3.0.
+4. Administración → Cantoral → edita o guarda un canto → Audio propio → selecciona y sube la grabación. En el visor, «Escuchar audio» o «Ver video». Prueba roles antes de usarlo ampliamente.
 
 ## Documentación técnica y mantenimiento
 
@@ -28,7 +34,7 @@ Documentos esenciales:
 
 El código de Google Apps Script actualizado se encuentra en [`backend/Code.gs`](backend/Code.gs). Consulta [`backend/README.md`](backend/README.md) antes de cualquier operación de despliegue.
 
-**Versiones vigentes del paquete:** frontend V3.9.2.0; backend V3.9.1.3. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
+**Versiones vigentes del paquete:** frontend y backend V3.9.3.0; contrato de Tesorería V3.9.1.3. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
 
 **Importante:** el XLSX utilizado para el mapa de datos no se incluye en este ZIP para evitar distribuir filas de datos personales o tokens. La documentación registra únicamente nombres de hojas, encabezados, relaciones y conteos estructurales.
 

@@ -748,7 +748,7 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 9,
-    patch: 2,
+    patch: 3,
     build: 0
 });
 
@@ -20335,6 +20335,7 @@ function appCorusCantoralIntegrarDinamicos(data) {
             clasificacion,
             letra: String(item.letra || ""),
             urlVideo: String(item.urlVideo || ""),
+            audio: item.audio && typeof item.audio.nombre === "string" ? item.audio : null,
             alcance: String(item.alcance || ""),
             idCoro: String(item.idCoro || ""),
             origen: "app"
@@ -20787,7 +20788,7 @@ function appCorusAsegurarUIActualizacion() {
     botonBuscar.type = "button";
     botonBuscar.id = "appCorusBtnBuscarActualizacion";
     botonBuscar.className = "appcorus-btn-buscar-actualizacion";
-    botonBuscar.textContent = "↻ Buscar actualización";
+    botonBuscar.textContent = "↻ Buscar versión";
     botonBuscar.setAttribute("aria-label", "Buscar una nueva versión de AppCorus");
     botonBuscar.title = "Buscar una nueva versión de AppCorus";
     botonBuscar.dataset.actualizacionDisponible = "false";
@@ -20824,7 +20825,7 @@ function appCorusMostrarEstadoActualizacion(texto, tipo = "info") {
     if (!boton || boton.dataset.actualizacionDisponible === "true") return;
 
     const mensaje = String(texto || "").trim();
-    let etiqueta = "↻ Buscar actualización";
+    let etiqueta = "↻ Buscar versión";
     if (/ya tienes la última versión/i.test(mensaje)) etiqueta = "✓ AppCorus al día";
     else if (/sin conexión/i.test(mensaje)) etiqueta = "Sin conexión";
     else if (tipo === "error") etiqueta = "↻ Reintentar";
@@ -20838,7 +20839,7 @@ function appCorusMostrarEstadoActualizacion(texto, tipo = "info") {
     window.clearTimeout(boton._appCorusRestaurarEstado);
     boton._appCorusRestaurarEstado = window.setTimeout(() => {
         if (!boton.isConnected || boton.dataset.actualizacionDisponible === "true") return;
-        boton.textContent = "↻ Buscar actualización";
+        boton.textContent = "↻ Buscar versión";
         boton.title = "Buscar una nueva versión de AppCorus";
         boton.setAttribute("aria-label", "Buscar una nueva versión de AppCorus");
         delete boton.dataset.estadoTemporal;
@@ -20876,7 +20877,7 @@ function appCorusRestablecerBotonActualizacion() {
     const boton = document.getElementById("appCorusBtnBuscarActualizacion");
     if (!boton || boton.dataset.actualizacionDisponible === "true") return;
     window.clearTimeout(boton._appCorusRestaurarEstado);
-    boton.textContent = "↻ Buscar actualización";
+    boton.textContent = "↻ Buscar versión";
     boton.title = "Buscar una nueva versión de AppCorus";
     boton.setAttribute("aria-label", "Buscar una nueva versión de AppCorus");
     boton.classList.remove("appcorus-actualizacion-disponible");
@@ -22363,7 +22364,7 @@ async function appCorusCantoralV3811Guardar(event) {
         if (mensaje) {
             mensaje.hidden = false;
             mensaje.className = "admin-canto-mensaje v3811-success";
-            mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>¿Qué quieres hacer ahora?</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
+            mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>¿Qué quieres hacer ahora?</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3930AgregarAudioGuardado" class="v3811-btn">Gestionar audio</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
         }
         invalidarDatosApp();
         await obtenerDatosApp(true);
@@ -22829,7 +22830,7 @@ appCorusCantoralV3811Guardar = async function(event) {
         if (mensaje) {
             mensaje.hidden = false;
             mensaje.className = "admin-canto-mensaje v3811-success";
-            mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>¿Qué quieres hacer ahora?</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
+            mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>¿Qué quieres hacer ahora?</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3930AgregarAudioGuardado" class="v3811-btn">Gestionar audio</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
         }
 
         invalidarDatosApp();
@@ -27578,11 +27579,12 @@ console.log(
       if (mensaje) {
         mensaje.hidden = false;
         mensaje.className = "admin-canto-mensaje v3811-success";
-        mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>${tiempos.length} tiempo${tiempos.length===1?"":"s"} · ${momentos.length} momento${momentos.length===1?"":"s"}</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
+        mensaje.innerHTML = `<strong>✓ ${escaparHtml(codigoResultado)} ${modoEditar ? "actualizado" : "guardado"} correctamente.</strong><span>${tiempos.length} tiempo${tiempos.length===1?"":"s"} · ${momentos.length} momento${momentos.length===1?"":"s"}</span><div class="v3811-canto-admin-tools"><button type="button" id="v3811VerGuardado" class="v3811-btn">Ver canto</button><button type="button" id="v3930AgregarAudioGuardado" class="v3811-btn">Gestionar audio</button><button type="button" id="v3811OtroCanto" class="v3811-btn primary">＋ Agregar otro canto</button><button type="button" id="v3811IndiceGuardado" class="v3811-btn">Ver índice</button></div>`;
       }
       invalidarDatosApp();
       await obtenerDatosApp(true);
       document.getElementById("v3811VerGuardado")?.addEventListener("click", async () => { await appCorusCantoralV3811IrIndice(); setTimeout(() => appCorusCantoralAbrir(codigoResultado),120); });
+      document.getElementById("v3930AgregarAudioGuardado")?.addEventListener("click", () => window.abrirAdminCantoral(codigoResultado));
       document.getElementById("v3811OtroCanto")?.addEventListener("click", () => window.abrirAdminCantoral());
       document.getElementById("v3811IndiceGuardado")?.addEventListener("click", appCorusCantoralV3811IrIndice);
     } catch(error) {
@@ -27915,4 +27917,183 @@ console.log(
   });
 
   console.log("✅ AppCorus V" + VERSION + " · Cantoral escalable y selector inteligente activos");
+})();
+
+// ======================================================
+// V3.9.3.0 · Multimedia de Cantoral.
+// Audio privado bajo demanda; no se conserva en caché ni se inicia solo.
+// ======================================================
+(function appCorusMultimedia3930(){
+  "use strict";
+  const MAX=8*1024*1024;
+  let epoch=0, objectUrl="";
+  const el=id=>document.getElementById(id);
+  const cantoPorCodigo=codigo=>APPCORUS_CANTORAL.find(c=>String(c.codigo)===String(codigo));
+  const contexto=()=>{
+    const sesion=appCorusV38LeerSesion();
+    if (!sesion?.sessionToken) throw new Error("Inicia sesión para utilizar las grabaciones.");
+    return {sessionToken:sesion.sessionToken,idCoro:String(sesion.idCoroActual || sesion.usuario?.idCoro || "").trim().toUpperCase()};
+  };
+  async function api(accion,canto,extras={}){
+    const ctx=contexto();
+    const r=await fetch(URL_API,{method:"POST",cache:"no-store",body:JSON.stringify({accion,...ctx,
+      codigo:canto.codigo,alcance:String(canto.alcance || "").toUpperCase(),idCoroCanto:String(canto.idCoro || "").toUpperCase(),...extras})});
+    const d=await r.json();
+    if(!d.ok) throw new Error(d.error || "No fue posible completar la operación. Comprueba que el backend esté actualizado.");
+    const actual=contexto();
+    if(actual.idCoro!==ctx.idCoro || actual.sessionToken!==ctx.sessionToken) throw new Error("La sesión cambió. Vuelve a abrir el canto.");
+    return d;
+  }
+  function puedeAudio(canto){
+    const u=appCorusV38LeerSesion()?.usuario;
+    if(!canto?.alcance || !u || !appCorusV38EsAdmin(u)) return false;
+    if(appCorusV3801EsSuper(u)) return true;
+    if(appCorusCantoralV3811EsGeneral(u)) return canto.alcance==="GLOBAL";
+    return canto.alcance==="CORO" && String(canto.idCoro || "").toUpperCase()===String(u.idCoro || "").toUpperCase();
+  }
+  const formulario=appCorusCantoralV3811Formulario;
+  appCorusCantoralV3811Formulario=function(canto=null){
+    const html=formulario.apply(this,arguments);
+    const bloque=puedeAudio(canto)?`
+      <div class="ac3930-media-editor" data-audio-code="${escaparHtml(canto.codigo)}">
+        <h4>Audio propio</h4>
+        <p data-audio-current>${canto.audio ? "Grabación: "+escaparHtml(canto.audio.nombre) : "Este canto aún no tiene una grabación."}</p>
+        <label class="v3811-field"><span>Selecciona una grabación</span>
+          <input type="file" data-audio-file accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm">
+          <small>MP3, M4A, WAV, OGG o WebM · máximo 8 MB. El archivo se guarda de forma privada y es audible para quienes tienen acceso al canto.</small>
+        </label>
+        <div class="ac3930-media-actions"><button type="button" data-audio-action="guardar">Subir audio</button><button type="button" data-audio-action="quitar" ${canto.audio?"":"hidden"}>Quitar audio</button></div>
+        <p role="status" data-audio-status></p>
+      </div>`:`<div class="ac3930-media-editor"><h4>Audio propio</h4><p>Guarda primero la ficha del canto. Después podrás adjuntar una grabación desde «Gestionar audio».</p></div>`;
+    return html.replace('<div id="adminCantoMensaje"',bloque+'<div id="adminCantoMensaje"');
+  };
+  function archivoBase64(file){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror=()=>reject(new Error("No se pudo leer la grabación."));
+      reader.readAsDataURL(file);
+    });
+  }
+  document.addEventListener("click",async event=>{
+    const btn=event.target.closest?.("[data-audio-action]");
+    if(!btn || btn.disabled) return;
+    const panel=btn.closest(".ac3930-media-editor");
+    const canto=cantoPorCodigo(panel?.dataset.audioCode);
+    const status=panel?.querySelector("[data-audio-status]");
+    if(!status || !puedeAudio(canto)) return;
+    const input=panel.querySelector("[data-audio-file]");
+    const quitar=btn.dataset.audioAction==="quitar";
+    if(quitar && !confirm("¿Quitar esta grabación del canto? La letra y el video no cambiarán.")) return;
+    const file=input?.files?.[0];
+    if(!quitar && (!file || file.size<16 || file.size>MAX)){status.textContent="Selecciona un archivo de audio válido de hasta 8 MB.";return;}
+    if(!quitar && canto.audio && !confirm("¿Reemplazar la grabación actual?"))return;
+    const botones=[...panel.querySelectorAll("button")];
+    botones.forEach(b=>b.disabled=true); if(input)input.disabled=true;
+    status.textContent=quitar?"Quitando grabación…":"Subiendo grabación… espera a que termine.";
+    try{
+      const d=await api(quitar?"quitarAudioCantoral":"guardarAudioCantoral",canto,quitar?{}:{nombre:file.name,base64:await archivoBase64(file)});
+      canto.audio=d.audio || null;
+      const cache=typeof appDataCache!=="undefined"?appDataCache:null;
+      (cache?.cantoral || []).filter(c=>c.codigo===canto.codigo && c.alcance===canto.alcance && c.idCoro===canto.idCoro).forEach(c=>c.audio=canto.audio);
+      panel.querySelector("[data-audio-current]").textContent=canto.audio?"Grabación: "+canto.audio.nombre:"Este canto aún no tiene una grabación.";
+      panel.querySelector('[data-audio-action="quitar"]').hidden=!canto.audio;
+      if(input)input.value="";
+      status.textContent=quitar?"Grabación quitada.":"Audio guardado correctamente.";
+      invalidarDatosApp();
+    }catch(e){status.textContent=e.message || "No fue posible guardar la grabación.";}
+    finally{botones.forEach(b=>b.disabled=false);if(input)input.disabled=false;}
+  });
+  function detener(){
+    epoch++;
+    const actual=el("ac3930Player");
+    if(actual){
+      actual.querySelector("audio")?.pause();
+      actual.replaceChildren();actual.hidden=true;
+    }
+    if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl="";}
+  }
+  function panel(titulo){
+    detener();
+    const player=el("ac3930Player");
+    if(!player)return null;
+    player.hidden=false;
+    player.innerHTML='<div class="ac3930-media-head"><h4></h4><button type="button">Cerrar reproductor</button></div><p role="status"></p>';
+    player.querySelector("h4").textContent=titulo;
+    player.querySelector("button").addEventListener("click",detener);
+    return player;
+  }
+  async function escuchar(canto){
+    const player=panel("Audio propio");
+    if(!player)return;
+    const solicitado=epoch;
+    const estado=player.querySelector("[role=status]");
+    estado.textContent="Cargando grabación…";
+    try {
+      const d=await api("obtenerAudioCantoral",canto);
+      if(solicitado!==epoch || !player.isConnected)return;
+      if(!d.base64 || !d.audio || d.audio.bytes>MAX)throw new Error("Grabación no disponible.");
+      const decoded=atob(d.base64);
+      if(decoded.length!==d.audio.bytes)throw new Error("La grabación está incompleta.");
+      const bytes=Uint8Array.from(decoded,c=>c.charCodeAt(0));
+      objectUrl=URL.createObjectURL(new Blob([bytes],{type:d.audio.mime}));
+      const audio=document.createElement("audio");
+      audio.controls=true;audio.preload="metadata";audio.src=objectUrl;
+      audio.setAttribute("aria-label","Reproducir "+canto.titulo);
+      audio.addEventListener("error",()=>{estado.textContent="Tu dispositivo no puede reproducir este formato. Prueba otra grabación en MP3 o M4A.";});
+      player.insertBefore(audio,estado);
+      estado.textContent="Pulsa reproducir para escuchar mientras sigues la letra.";
+    }catch(e){if(solicitado===epoch && player.isConnected)estado.textContent=e.message || "No fue posible cargar el audio.";}
+  }
+  function youtubeId(valor){
+    try{
+      const u=new URL(valor);
+      if(u.protocol!=="https:" && u.protocol!=="http:")return "";
+      const host=u.hostname.toLowerCase(), parts=u.pathname.split("/").filter(Boolean);
+      const youtube=host==="youtube.com" || host==="www.youtube.com" || host==="m.youtube.com";
+      const id=host==="youtu.be"?parts[0]:youtube?(u.searchParams.get("v") || (["shorts","live","embed"].includes(parts[0])?parts[1]:"")):"";
+      return /^[\w-]{11}$/.test(id || "")?id:"";
+    }catch(_){return "";}
+  }
+  appCorusCantoralAbrirVideo=function(codigo){
+    const canto=cantoPorCodigo(codigo),id=youtubeId(canto?.urlVideo);
+    if(!id){alert("El enlace de YouTube no es válido.");return;}
+    const player=panel("Video de YouTube");
+    if(!player){window.open("https://youtu.be/"+id,"_blank","noopener,noreferrer");return;}
+    const iframe=document.createElement("iframe");
+    iframe.src="https://www.youtube-nocookie.com/embed/"+id;
+    iframe.title="Video de "+canto.titulo;
+    iframe.referrerPolicy="strict-origin-when-cross-origin";
+    iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen=true;
+    const estado=player.querySelector("[role=status]");
+    estado.textContent="Si el video no permite reproducirse aquí, puedes abrirlo en YouTube.";
+    const enlace=document.createElement("a");enlace.href="https://youtu.be/"+id;enlace.target="_blank";enlace.rel="noopener noreferrer";enlace.textContent="Abrir en YouTube ↗";
+    player.insertBefore(iframe,estado);player.appendChild(enlace);
+  };
+  const abrir=appCorusCantoralAbrir;
+  appCorusCantoralAbrir=function(codigo){
+    detener();
+    const result=abrir.apply(this,arguments);
+    const canto=cantoPorCodigo(codigo);
+    const acciones=document.querySelector("#cantoralVisor .cantoral-acciones-canto");
+    if(!acciones || !canto)return result;
+    const player=document.createElement("section");
+    player.id="ac3930Player";player.className="ac3930-player";player.hidden=true;player.setAttribute("aria-label","Reproducción del canto");
+    acciones.insertAdjacentElement("afterend",player);
+    if(canto.audio){
+      const boton=document.createElement("button");boton.type="button";boton.className="cantoral-accion-video";boton.textContent="♫ Escuchar audio";
+      boton.addEventListener("click",()=>escuchar(canto));acciones.prepend(boton);
+    }
+    return result;
+  };
+  const cerrar=appCorusCantoralCerrar;
+  appCorusCantoralCerrar=function(){detener();return cerrar.apply(this,arguments);};
+  const seccion=mostrarSeccion;
+  mostrarSeccion=function(id){if(id!=="cantos")detener();return seccion.apply(this,arguments);};
+  const biblioteca=appCorusBibliotecaMostrar;
+  appCorusBibliotecaMostrar=function(modo){if(modo!=="cantos")detener();return biblioteca.apply(this,arguments);};
+  const cambiarCoro=appCorusV38CambiarCoroActivo;
+  appCorusV38CambiarCoroActivo=function(){detener();return cambiarCoro.apply(this,arguments);};
+  window.appCorusV38CambiarCoroActivo=appCorusV38CambiarCoroActivo;
 })();
