@@ -1,0 +1,69 @@
+/* 3.9.2.0: espacios de trabajo independientes. No cambia navegación global. */
+#administracion .admin-panel{max-width:860px!important;padding:clamp(12px,3vw,24px)!important;background:transparent!important}
+#administracion .admin-panel .admin-usuario{padding:12px 14px!important;margin-bottom:16px!important;display:flex!important;align-items:center!important;gap:12px!important}
+#administracion .admin-panel .admin-usuario h2{font-size:1.08rem!important;line-height:1.3!important;margin:0 0 3px!important}
+#administracion .admin-panel .admin-usuario p,#administracion .admin-panel .admin-usuario small{font-size:.8rem!important;margin:0!important}
+#administracion .admin-panel .admin-avatar{font-size:1.5rem!important;width:44px!important;height:44px!important;min-width:44px!important}
+#administracion .v3816-admin-intro{padding:0!important;margin:0 0 12px!important}
+#administracion .v3816-admin-intro h3{font-size:1.36rem!important;margin:0 0 4px!important}
+#administracion .v3816-admin-intro p{font-size:.84rem!important;line-height:1.4!important;margin:0!important}
+#administracion .v3816-admin-sections,#administracion .admin-opciones{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#administracion .v3816-admin-sections .v3816-admin-section,#administracion .v3816-admin-sections .v3816-admin-cards{display:contents!important}
+#administracion .v3816-admin-sections .v3816-admin-section-head{display:none!important}
+#administracion .admin-panel :is(.v3816-admin-sections,.admin-opciones) .admin-card{display:grid!important;grid-template-columns:42px minmax(0,1fr) 12px!important;align-items:center!important;gap:9px!important;min-height:80px!important;padding:12px!important;border-radius:15px!important;background:#fff!important;border:1px solid #eadfd9!important;box-shadow:0 2px 8px #401b1007!important;text-align:left!important;width:100%!important;box-sizing:border-box!important}
+#administracion .admin-card-icono{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;border-radius:12px!important;background:#fff0ee!important;color:#b00017!important;font-size:1.3rem!important;filter:none!important;font-variant-emoji:text}
+#administracion .admin-card strong{font-size:.92rem!important;line-height:1.3!important;color:#3b2629!important}
+#administracion .admin-card small{font-size:.74rem!important;line-height:1.35!important;color:#67595b!important}
+#administracion .admin-card>span:last-child{color:#b00017!important;font-size:1.2rem!important}
+#administracion .admin-panel .admin-card:hover{background:#fffaf4!important;border-color:#d4ab73!important}
+#administracion .admin-panel .admin-card:focus-visible,#cantos .ac3920-area:focus-visible,#cantos .ac3920-back:focus-visible,#cantos .ac3920-library-breadcrumb button:focus-visible{outline:3px solid #b00017!important;outline-offset:3px!important}
+#administracion .admin-panel :is(.v3816-admin-sections,.admin-opciones) .admin-card[hidden]{display:none!important}
+#cantos{--ac3920-red:#b00017;--ac3920-paper:#fffdf9;--ac3920-border:#eadfd9;--ac3920-muted:#65565b}
+#cantos .ac3920-library-header{max-width:820px;margin:0 auto 18px;padding:12px 2px 0}
+#cantos .ac3920-library-header h2{font-size:clamp(1.45rem,4vw,1.9rem);margin:0 0 4px;color:#861424;font-weight:850;line-height:1.25}
+#cantos .ac3920-library-header p{font-size:.9rem;color:var(--ac3920-muted);margin:0}
+#cantos .ac3920-library-home,#cantos .ac3920-tool-list{max-width:820px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#cantos .ac3920-area{width:100%;min-width:0;min-height:90px;box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1fr) 14px;align-items:center;gap:12px;text-align:left;padding:14px;background:#fff;border:1px solid var(--ac3920-border);border-radius:17px;box-shadow:0 3px 12px #401b1008;color:#38252a;cursor:pointer;white-space:normal;transition:border-color .15s,background .15s}
+#cantos .ac3920-area:hover{background:#fff9f1;border-color:#d4ab73}
+#cantos .ac3920-area-icon{width:48px;height:48px;display:grid;place-items:center;background:#fff0ee;color:var(--ac3920-red);border:1px solid #ffe2df;border-radius:14px;font-size:1.7rem;font-weight:800}
+#cantos .ac3920-area strong{display:block;font-size:1rem;font-weight:800;color:#64202a;line-height:1.25;overflow-wrap:anywhere}
+#cantos .ac3920-area small{display:block;color:var(--ac3920-muted);font-size:.82rem;line-height:1.4;margin-top:4px}
+#cantos .ac3920-chevron{font-size:1.6rem;color:var(--ac3920-red);line-height:1}
+#cantos .ac3920-library-home .ac3920-cantoral{grid-column:1/-1;background:linear-gradient(105deg,#fff,#fff9f0);border-left:4px solid var(--ac3920-red)}
+#cantos .ac3920-library-breadcrumb{max-width:820px;margin:0 auto 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#cantos .ac3920-library-breadcrumb button,#cantos .ac3920-back{min-height:42px;background:#fff;border:1px solid #eadfd9;border-radius:11px;padding:8px 13px;color:var(--ac3920-red);font-size:.86rem;font-weight:750;cursor:pointer}
+#cantos .ac3920-library-breadcrumb span{font-size:.9rem;color:#64202a;font-weight:700}
+#cantos .ac3920-tool-detail>[data-library-back]{margin-bottom:12px}
+#cantos .ac3920-tool-hub{padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+#cantos #appCorusLibraryWorkspace{margin-top:0!important}
+#cantos .biblioteca-cantos-intro{padding:8px 0!important;margin:0 0 6px!important;background:none!important;border:0!important;box-shadow:none!important}
+#cantos .biblioteca-cantos-intro h3{font-size:1.12rem!important;margin:0!important}
+#cantos .cantoral-busqueda-bloque{padding:10px!important;margin:0 0 10px!important}
+#cantos .cantoral-accesos{margin-bottom:10px!important;gap:8px!important}
+#cantos .cantoral-selector{padding:8px!important;min-height:0!important}
+#cantos .cantoral-selector-texto small{display:none!important}
+#cantos :is(.ac3920-library-home,.ac3920-library-breadcrumb,.ac3920-tool-menu,.ac3920-tool-detail,.biblioteca-panel)[hidden]{display:none!important}
+@media(max-width:600px){
+ #administracion .v3816-admin-sections,#administracion .admin-opciones{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ #administracion .admin-panel :is(.v3816-admin-sections,.admin-opciones) .admin-card{min-height:67px!important;padding:9px 12px!important}
+ #cantos .ac3920-library-home,#cantos .ac3920-tool-list{grid-template-columns:minmax(0,1fr);gap:10px}
+ #cantos .ac3920-area{min-height:78px;padding:12px;grid-template-columns:43px minmax(0,1fr) 12px}
+ #cantos .ac3920-area-icon{width:43px;height:43px}
+ #cantos .ac3920-library-header{margin-bottom:12px;padding-top:4px}
+}
+@media(prefers-reduced-motion:reduce){#cantos .ac3920-area{transition:none}}
+/* Iconografía administrativa monocromática roja; no se sustituyen botones ni eventos. */
+#administracion .admin-panel .admin-card-icono{font-size:0!important}
+#administracion .admin-panel .admin-card-icono::before{content:"›";font-size:1.55rem!important;font-weight:800;line-height:1;color:#b00017}
+#administracion #btnAdminEventos .admin-card-icono::before{content:"▦"}
+#administracion #btnAdminEsquemas .admin-card-icono::before{content:"▤"}
+#administracion #btnAdminCantoral .admin-card-icono::before{content:"♫"}
+#administracion #btnAdminMiembrosV38 .admin-card-icono::before{content:"♙"}
+#administracion #btnAdminEstructuraV3801 .admin-card-icono::before{content:"⚿"}
+#administracion #btnAdminConfigCoroV3816 .admin-card-icono::before{content:"⚙"}
+#administracion #btnAdminTesoreriaV3818 .admin-card-icono::before{content:"$"}
+#cantos .ac3920-training-choice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+#cantos .ac3920-training-choice button{min-height:48px;background:#fff;border:1px solid #eadfd9;color:#64202a;font-size:.85rem;font-weight:750;border-radius:11px;padding:8px;cursor:pointer}
+#cantos .ac3920-training-choice button[aria-pressed="true"]{background:#b00017;border-color:#b00017;color:#fff}
+#cantos .ac3920-training-choice button:focus-visible{outline:3px solid #b00017;outline-offset:2px}
+#cantos :is(.appcorus-routine-zone,.appcorus-individual-zone)[hidden]{display:none!important}

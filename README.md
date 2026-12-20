@@ -1,6 +1,6 @@
-# AppCorus V3.9.1.3
+# AppCorus V3.9.2.0
 
-**Actualización vigente:** [Reactivación y reasignación autorizada de usuarios](docs/TESORERIA_3913.md). Requiere publicar `backend/Code.gs` 3.9.1.3 y actualizar el frontend. El resto de este README conserva el historial documental.
+**Actualización vigente:** [Simplificación de Administración y Biblioteca Musical](docs/UX_3920.md). Actualizar el frontend completo; el backend permanece en V3.9.1.3 (si ya está instalado, no hay que volver a publicarlo).
 
 ## Documentación técnica y mantenimiento
 
@@ -28,7 +28,7 @@ Documentos esenciales:
 
 El código de Google Apps Script actualizado se encuentra en [`backend/Code.gs`](backend/Code.gs). Consulta [`backend/README.md`](backend/README.md) antes de cualquier operación de despliegue.
 
-**Versiones vigentes del paquete:** frontend y backend V3.9.1.3. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
+**Versiones vigentes del paquete:** frontend V3.9.2.0; backend V3.9.1.3. La versión remota del backend debe confirmarse por diagnóstico. La versión desplegada debe confirmarse con el diagnóstico remoto.
 
 **Importante:** el XLSX utilizado para el mapa de datos no se incluye en este ZIP para evitar distribuir filas de datos personales o tokens. La documentación registra únicamente nombres de hojas, encabezados, relaciones y conteos estructurales.
 

@@ -1,3 +1,11 @@
+## V3.9.2.0 — Administración y Biblioteca Musical simplificadas
+- Administración: accesos directos compactos, sin repetir encabezados, con los botones originales y los permisos existentes.
+- Biblioteca: portada con Cantoral, Formación musical y Herramientas musicales; se muestra una herramienta a la vez y se conserva la navegación de enlaces directos.
+- Entrenamiento: rutinas y ejercicios individuales separados; se cancelan muestras de audio al salir. Cantoral conserva búsqueda, filtros, visor y edición.
+- La versión del contrato de Tesorería queda independiente de la versión visual; el backend V3.9.1.3 no cambia.
+- Renovación de versión y caché de la PWA. No se añaden grabaciones ni detección automática en este paquete.
+- Pruebas locales de lógica y estructura; validación visual y sesión publicada pendientes.
+
 ## V3.9.1.3 — Reactivación autorizada y nombramiento de tesoreros
 - Superadministración y Coordinación General reactivan y reasignan cuentas locales inactivas con confirmación. Solo Superadministración administra perfiles globales.
 - Coordinación de coro nombra titular/suplente de su propio coro en Encargados, sin reactivar ni trasladar cuentas.
