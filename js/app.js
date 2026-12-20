@@ -749,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 9,
     patch: 3,
-    build: 0
+    build: 1
 });
 
 function obtenerVersionAppCorus() {
@@ -27920,12 +27920,13 @@ console.log(
 })();
 
 // ======================================================
-// V3.9.3.0 · Multimedia de Cantoral.
+// V3.9.3.1 · Multimedia de Cantoral (lectura móvil anticipada).
 // Audio privado bajo demanda; no se conserva en caché ni se inicia solo.
 // ======================================================
 (function appCorusMultimedia3930(){
   "use strict";
   const MAX=8*1024*1024;
+  const archivosPreparados=new WeakMap();
   let epoch=0, objectUrl="";
   const el=id=>document.getElementById(id);
   const cantoPorCodigo=codigo=>APPCORUS_CANTORAL.find(c=>String(c.codigo)===String(codigo));
@@ -27962,19 +27963,99 @@ console.log(
           <input type="file" data-audio-file accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm">
           <small>MP3, M4A, WAV, OGG o WebM · máximo 8 MB. El archivo se guarda de forma privada y es audible para quienes tienen acceso al canto.</small>
         </label>
-        <div class="ac3930-media-actions"><button type="button" data-audio-action="guardar">Subir audio</button><button type="button" data-audio-action="quitar" ${canto.audio?"":"hidden"}>Quitar audio</button></div>
+        <div class="ac3930-media-actions"><button type="button" data-audio-action="guardar" disabled>Subir audio</button><button type="button" data-audio-action="quitar" ${canto.audio?"":"hidden"}>Quitar audio</button></div>
         <p role="status" data-audio-status></p>
       </div>`:`<div class="ac3930-media-editor"><h4>Audio propio</h4><p>Guarda primero la ficha del canto. Después podrás adjuntar una grabación desde «Gestionar audio».</p></div>`;
     return html.replace('<div id="adminCantoMensaje"',bloque+'<div id="adminCantoMensaje"');
   };
-  function archivoBase64(file){
+  function leerConTiempo(tarea){
     return new Promise((resolve,reject)=>{
-      const reader=new FileReader();
-      reader.onload=()=>resolve(String(reader.result).split(",")[1] || "");
-      reader.onerror=()=>reject(new Error("No se pudo leer la grabación."));
-      reader.readAsDataURL(file);
+      const timer=setTimeout(()=>reject(new Error("La lectura de la grabación tardó demasiado.")),20000);
+      Promise.resolve(tarea).then(v=>{clearTimeout(timer);resolve(v);},e=>{clearTimeout(timer);reject(e);});
     });
   }
+  function leerConFileReader(file){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      const timer=setTimeout(()=>{try{reader.abort();}catch(_){}reject(new Error("La lectura tardó demasiado."));},20000);
+      const error=()=>{clearTimeout(timer);reject(new Error("No se pudo leer la grabación."));};
+      reader.onload=()=>{
+        clearTimeout(timer);
+        const resultado=String(reader.result || "");
+        const base64=resultado.includes(",")?resultado.slice(resultado.indexOf(",")+1):"";
+        if(!base64){reject(new Error("Grabación vacía."));return;}
+        resolve(base64);
+      };
+      reader.onerror=error; reader.onabort=error;
+      try{reader.readAsDataURL(file);}catch(e){clearTimeout(timer);reject(e);}
+    });
+  }
+  function base64Completo(base64,tamano){
+    if(!base64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length%4!==0)return false;
+    const padding=base64.endsWith("==")?2:base64.endsWith("=")?1:0;
+    return base64.length/4*3-padding===tamano;
+  }
+  async function archivoBase64(file){
+    // Los proveedores de archivos móviles pueden perder acceso al archivo
+    // temporal. Se inicia la lectura en el evento de selección, sin deshabilitarlo.
+    try{
+      if(typeof file.arrayBuffer!=="function")throw new Error("Lectura directa no disponible.");
+      const buffer=await leerConTiempo(file.arrayBuffer());
+      const bytes=new Uint8Array(buffer);
+      if(bytes.length!==file.size)throw new Error("Lectura incompleta.");
+      let binario="";
+      for(let i=0;i<bytes.length;i+=32768)binario+=String.fromCharCode(...bytes.subarray(i,i+32768));
+      const b64=btoa(binario);
+      if(!base64Completo(b64,file.size))throw new Error("Lectura incompleta.");
+      return b64;
+    }catch(_){
+      try{
+        const b64=await leerConFileReader(file);
+        if(base64Completo(b64,file.size))return b64;
+      }catch(_){}
+      throw new Error("No se pudo leer este archivo. Guárdalo o descárgalo primero en Archivos del teléfono y vuelve a seleccionarlo.");
+    }
+  }
+  function descartarArchivo(input){
+    if(!input)return;
+    archivosPreparados.delete(input);
+    input.value="";
+  }
+  document.addEventListener("change",async event=>{
+    const input=event.target.closest?.("[data-audio-file]");
+    if(!input)return;
+    const panel=input.closest(".ac3930-media-editor");
+    const status=panel?.querySelector("[data-audio-status]");
+    const boton=panel?.querySelector('[data-audio-action="guardar"]');
+    const quitar=panel?.querySelector('[data-audio-action="quitar"]');
+    if(!status || !boton)return;
+    archivosPreparados.delete(input);
+    boton.disabled=true;
+    if(quitar)quitar.disabled=false;
+    const file=input.files?.[0];
+    if(!file){status.textContent="";return;}
+    if(file.size<16 || file.size>MAX){
+      status.textContent="Selecciona un archivo de audio válido de hasta 8 MB.";
+      descartarArchivo(input);return;
+    }
+    const preparado={file,nombre:file.name,base64:""};
+    archivosPreparados.set(input,preparado);
+    status.textContent="Preparando grabación…";
+    if(quitar)quitar.disabled=true;
+    try{
+      const base64=await archivoBase64(file);
+      if(archivosPreparados.get(input)!==preparado || !input.isConnected)return;
+      preparado.base64=base64;
+      status.textContent="Grabación lista. Pulsa Subir audio.";
+      boton.disabled=false;
+    }catch(e){
+      if(archivosPreparados.get(input)!==preparado || !input.isConnected)return;
+      descartarArchivo(input);
+      status.textContent=e.message || "No se pudo preparar la grabación.";
+    }finally{
+      if(input.isConnected && (!archivosPreparados.has(input) || archivosPreparados.get(input)===preparado) && quitar)quitar.disabled=false;
+    }
+  });
   document.addEventListener("click",async event=>{
     const btn=event.target.closest?.("[data-audio-action]");
     if(!btn || btn.disabled) return;
@@ -27985,24 +28066,24 @@ console.log(
     const input=panel.querySelector("[data-audio-file]");
     const quitar=btn.dataset.audioAction==="quitar";
     if(quitar && !confirm("¿Quitar esta grabación del canto? La letra y el video no cambiarán.")) return;
-    const file=input?.files?.[0];
-    if(!quitar && (!file || file.size<16 || file.size>MAX)){status.textContent="Selecciona un archivo de audio válido de hasta 8 MB.";return;}
+    const preparado=input?archivosPreparados.get(input):null;
+    if(!quitar && (!preparado?.base64)){status.textContent="Selecciona una grabación y espera a que esté lista.";return;}
     if(!quitar && canto.audio && !confirm("¿Reemplazar la grabación actual?"))return;
     const botones=[...panel.querySelectorAll("button")];
     botones.forEach(b=>b.disabled=true); if(input)input.disabled=true;
     status.textContent=quitar?"Quitando grabación…":"Subiendo grabación… espera a que termine.";
     try{
-      const d=await api(quitar?"quitarAudioCantoral":"guardarAudioCantoral",canto,quitar?{}:{nombre:file.name,base64:await archivoBase64(file)});
+      const d=await api(quitar?"quitarAudioCantoral":"guardarAudioCantoral",canto,quitar?{}:{nombre:preparado.nombre,base64:preparado.base64});
       canto.audio=d.audio || null;
       const cache=typeof appDataCache!=="undefined"?appDataCache:null;
       (cache?.cantoral || []).filter(c=>c.codigo===canto.codigo && c.alcance===canto.alcance && c.idCoro===canto.idCoro).forEach(c=>c.audio=canto.audio);
       panel.querySelector("[data-audio-current]").textContent=canto.audio?"Grabación: "+canto.audio.nombre:"Este canto aún no tiene una grabación.";
       panel.querySelector('[data-audio-action="quitar"]').hidden=!canto.audio;
-      if(input)input.value="";
+      descartarArchivo(input);
       status.textContent=quitar?"Grabación quitada.":"Audio guardado correctamente.";
       invalidarDatosApp();
     }catch(e){status.textContent=e.message || "No fue posible guardar la grabación.";}
-    finally{botones.forEach(b=>b.disabled=false);if(input)input.disabled=false;}
+    finally{botones.forEach(b=>b.disabled=false);if(input)input.disabled=false;const guardar=panel.querySelector('[data-audio-action="guardar"]');if(guardar)guardar.disabled=!input || !archivosPreparados.get(input)?.base64;}
   });
   function detener(){
     epoch++;

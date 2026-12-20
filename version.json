@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.3.0",
-  "revision": "3.9.3.0",
+  "version": "V3.9.3.1",
+  "revision": "3.9.3.1",
   "fecha": "2026-12-19",
-  "descripcion": "Multimedia del Cantoral: audio propio, video integrado y correcciones visuales."
+  "descripcion": "Corrección de lectura de audio móvil y autorización de Google Drive."
 }

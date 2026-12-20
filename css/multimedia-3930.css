@@ -36,3 +36,10 @@ header.app-header #appCorusBtnBuscarActualizacion{
 .ac3930-player [role=status],.ac3930-media-editor [role=status]{overflow-wrap:anywhere}
 .ac3930-player [role=status]:empty,.ac3930-media-editor [role=status]:empty{display:none}
 .ac3930-player[hidden]{display:none!important}
+
+/* V3.9.3.1: espacio de desplazamiento tras las acciones del editor móvil. */
+@media(max-width:768px){
+  #formAdminCanto{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+  #formAdminCanto .v3811-form-actions{scroll-margin-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+}
+#formAdminCanto .ac3930-media-editor input[type=file]{overflow:hidden!important}

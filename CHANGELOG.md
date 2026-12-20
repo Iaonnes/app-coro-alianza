@@ -1,3 +1,9 @@
+## V3.9.3.1 — Corrección incremental de multimedia
+- Lectura del archivo al seleccionarlo; lectura directa con respaldo FileReader y estado de preparación. Reintento sin releer ante un error de subida.
+- Función manual autorizarAudioAppCorus para conceder el permiso de Drive y preparar la carpeta privada. Mensaje claro cuando el almacenamiento carece de autorización.
+- Espacio adicional al final del editor móvil.
+- No se ajustan permisos de usuarios ni lógica de Tesorería. Pruebas simuladas satisfactorias; autorización/despliegue y prueba en teléfono reales pendientes.
+
 ## V3.9.3.0 — Multimedia del Cantoral y correcciones visuales
 - Biblioteca: encabezado de sección independiente, sin el fondo rojo global ni texto oscuro sobre rojo.
 - Encabezado general: control «Buscar versión» compacto y adaptable, con etiqueta accesible.
