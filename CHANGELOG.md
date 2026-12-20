@@ -1,3 +1,10 @@
+## V3.9.4.4 — Studio: acordes libres y modulaciones
+- Nuevas opciones de edición bajo demanda: + Otro acorde permite construir notas cromáticas con extensiones, inversiones o escritura libre; añadir a la paleta no crea una marca. Conserva la captura rápida de un toque.
+- Cambiar tono permite elegir la nueva tonalidad mayor o menor, desplazarse +½ o +1 tono y marcar el instante del cambio. Se pueden ajustar, quitar o deshacer cambios; las sugerencias y la tonalidad actual siguen las marcas al reproducir o retroceder.
+- Tres pistas independientes por medio (letra, acordes y cambios de tonalidad). La reproducción conserva el audio original; las marcas de modulación no transpongan acordes ni alteran la grabación.
+- Guías v4 en el mismo campo studio_appcorus, preservando lectura de v2/v3 y evitando que un cliente anterior sobrescriba cambios de tonalidad. Permisos, revisión y caducidad por sustitución de fuente conservados.
+- Pruebas simuladas de Studio, backend, multimedia, navegación y Tesorería vigente correctas. El test histórico de Tesorería 3.9.1.1 ya fallaba en la versión anterior por faltarle una función de contexto de 3.9.1.3; no se modificó ese módulo. Pendiente prueba visual y musical en dispositivo real.
+
 ## V3.9.4.3 — Studio: captura rápida y seguimiento verificable
 - Paleta de acordes con un toque, basada en la tonalidad, acordes escritos y marcas existentes; conserva orden durante la captura. Entrada manual para otros acordes.
 - Pausa opcional después de marcar y botón Continuar. Retroceso de 2 segundos y ajuste inmediato de la última marca ±0.2 s; no sobrescribe otra marca confirmada.

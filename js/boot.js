@@ -1,12 +1,12 @@
 // ======================================================
-// APPCORUS BOOT · V3.9.4.3
+// APPCORUS BOOT · V3.9.4.4
 // Carga versionada de recursos para evitar mezclas de caché.
 // ======================================================
 
 (function iniciarAppCorus() {
     "use strict";
 
-    const revision = "3.9.4.3";
+    const revision = "3.9.4.4";
     window.APPCORUS_REVISION = revision;
 
     function asegurarCss(id, ruta) {
@@ -43,7 +43,7 @@
 
     script.onload = () => {
         const studio = document.createElement("script");
-        studio.src = "./js/studio-3943.js?v=" + encodeURIComponent(revision + "-integral");
+        studio.src = "./js/studio-3944.js?v=" + encodeURIComponent(revision + "-integral");
         studio.onerror = () => console.error("No se pudo cargar AppCorus Studio.");
         document.body.appendChild(studio);
         const tesoreria = document.createElement("script");
@@ -58,13 +58,13 @@
                     const tema = document.createElement("script");
                     tema.src = "./js/theme-liturgico-3860.js?v=" + encodeURIComponent(revision + "-integral");
                     tema.onload = () => console.log("✅ AppCorus V" + revision + " cargado");
-                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.9.4.3.");
+                    tema.onerror = () => console.error("❌ No se pudo cargar el tema litúrgico 3.9.4.4.");
                     document.body.appendChild(tema);
                 };
-                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.9.4.3.");
+                experience.onerror = () => console.error("❌ No se pudo cargar la experiencia 3.9.4.4.");
                 document.body.appendChild(experience);
             };
-            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.9.4.3.");
+            ux.onerror = () => console.error("❌ No se pudo cargar la capa UX 3.9.4.4.");
             document.body.appendChild(ux);
         };
         tesoreria.onerror = () => {
