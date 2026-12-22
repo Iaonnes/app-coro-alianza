@@ -749,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 9,
     patch: 4,
-    build: 5
+    build: 6
 });
 
 function obtenerVersionAppCorus() {
@@ -2644,7 +2644,7 @@ function appCorusMomentoClave(valor) {
     return aliases[k] || k;
 }
 const APPCORUS_ORDEN_TIEMPOS_3945 = ["Adviento","Navidad","Cuaresma","Semana Santa / Triduo","Pascua","Espíritu Santo / Pentecostés","Tiempo Ordinario","Cristo Rey","Fiestas marianas","Gaudete / Laetare","Celebraciones especiales","Según la celebración","Todo el año","Sin tiempo específico","No aplica"];
-const APPCORUS_ORDEN_MOMENTOS_3945 = ["Entrada","Aspersión de agua","Señor ten piedad","Gloria","Salmo responsorial","Aleluya / Aclamación","Ofertorio","Santo","Padre nuestro","Cordero de Dios","Comunión","Acción de gracias","Salida","Otro / No aplica","Adoración","Alabanza","Mariano","Espíritu Santo","Cristo Rey","Devocional","Celebración especial","Villancicos"];
+const APPCORUS_ORDEN_MOMENTOS_3945 = ["Entrada","Aspersión de agua","Señor ten piedad","Gloria","Salmo responsorial","Aleluya / Aclamación","Ofertorio","Santo","Padre nuestro","Cordero de Dios","Comunión","Acción de gracias","Salida","Canto adicional","Otro / No aplica","Adoración","Alabanza","Mariano","Espíritu Santo","Cristo Rey","Devocional","Celebración especial","Villancicos"];
 function appCorusCatalogoOrdenado(valores, tipo = "", preferidos = []) {
     const clave = tipo === "tiempo" ? appCorusTiempoClave : tipo === "momento" ? appCorusMomentoClave : appCorusClaveCatalogo;
     const orden = tipo === "tiempo" ? APPCORUS_ORDEN_TIEMPOS_3945 : tipo === "momento" ? APPCORUS_ORDEN_MOMENTOS_3945 : [];
@@ -2721,20 +2721,40 @@ function appCorusBuscarCantos3945(cantos,{tiempo="",momento="",consulta="",todos
     return {exactos:[...exactos.sort(ordenar),...generales.sort(ordenar)],otros:otros.sort((a,b)=>{const universal=c=>appCorusMetaSeleccionCanto(c).tiempos.some(t=>appCorusTiempoClave(t)==="todo el ano")?0:1;return universal(a)-universal(b)||ordenar(a,b);})};
 }
 
-// Las filas adicionales son detalles normales del esquema, ordenados al final.
-// Un identificador de momento distinto conserva varios cantos y permite editarlos.
+// V3.9.4.6: un momento de catálogo, tantos detalles como canciones.
+// La numeración de la interfaz no se envía como momento al servidor.
 function appCorusNumeroCantoAdicional(valor) {
-    const m=/^canto adicional\s+(\d+)$/i.exec(String(valor||"").trim());
-    return m?Number(m[1]):0;
+    const m=/^canto adicional(?:\s+([1-9]\d*))?$/i.exec(String(valor||"").trim());
+    return m?Number(m[1]||1):0;
+}
+function appCorusOrdenarExtras3946(detalles) {
+    const extras=(Array.isArray(detalles)?detalles:[]).filter(d=>appCorusNumeroCantoAdicional(d.momento));
+    if(extras.every(d=>Number.isFinite(Number(d.orden))&&Number(d.orden)>0)){
+        return extras.sort((a,b)=>Number(a.orden)-Number(b.orden));
+    }
+    // Los registros de la versión anterior llevan el número en el momento.
+    // Si ya son canónicos y el backend no entrega orden, respetar el array.
+    if(extras.every(d=>/^canto adicional\s+\d+$/i.test(String(d.momento).trim()))){
+        return extras.sort((a,b)=>appCorusNumeroCantoAdicional(a.momento)-appCorusNumeroCantoAdicional(b.momento));
+    }
+    return extras;
 }
 function appCorusNumerarDetalles3945(detalles){
     const normales=[],extras=[];
     for(const d of detalles||[]){
         if(appCorusNumeroCantoAdicional(d.momento)){
-            if(String(d.canto||"").trim())extras.push({...d,momento:"Canto adicional "+(extras.length+1)});
+            if(String(d.canto||"").trim())extras.push({...d,momento:"Canto adicional"});
         }else normales.push(d);
     }
-    return [...normales,...extras];
+    // El orden de los detalles es independiente del nombre del momento.
+    return [...normales,...extras].map((d,i)=>({...d,orden:i+1}));
+}
+async function appCorusVerificarCatalogoExtras3946(detalles){
+    if(!detalles.some(d=>appCorusNumeroCantoAdicional(d.momento)))return;
+    const datos=await obtenerDatosAdminEsquemas(true);
+    if(!Array.isArray(datos?.catalogos?.momentosMisa)||!datos.catalogos.momentosMisa.some(v=>appCorusClaveCatalogo(v)==="canto adicional")){
+        throw new Error("Falta habilitar Canto adicional en el catálogo MOMENTO_MISA. Ejecuta habilitarCantoAdicionalAppCorus en Apps Script y vuelve a guardar.");
+    }
 }
 function appCorusMomentosEsquema3945(valores,detalles=[]) {
     const existentes=detalles.map(d=>String(d.momento||"").trim()).filter(v=>v&&!appCorusNumeroCantoAdicional(v));
@@ -2758,9 +2778,9 @@ function appCorusExtraClases3945(form) {
 function appCorusExtraNumerar3945(form) {
     const lista=form.querySelector(".ac3945-extra-list");if(!lista)return;
     [...lista.children].forEach((fila,i)=>{
-        const momento="Canto adicional "+(i+1);
+        const momento="Canto adicional";
         fila.dataset.momento=momento;
-        fila.querySelector(".ac3945-extra-name").textContent=momento;
+        fila.querySelector(".ac3945-extra-name").textContent=momento+" "+(i+1);
         fila.querySelectorAll("input").forEach(x=>x.dataset.momento=momento);
         fila.querySelector("[data-extra-up]").disabled=i===0;
         fila.querySelector("[data-extra-down]").disabled=i===lista.children.length-1;
@@ -2794,7 +2814,7 @@ function appCorusExtrasInicializar3945(form,detalles=[]) {
         // Abrir directamente el mismo selector, sin obligar a pulsar dos veces.
         if(input&&typeof window.appCorusElegirCanto3945==="function")window.appCorusElegirCanto3945(input);
     });
-    [...detalles].filter(d=>appCorusNumeroCantoAdicional(d.momento)).sort((a,b)=>appCorusNumeroCantoAdicional(a.momento)-appCorusNumeroCantoAdicional(b.momento)).forEach(d=>appCorusExtraFila3945(form,d));
+    appCorusOrdenarExtras3946(detalles).forEach(d=>appCorusExtraFila3945(form,d));
 }
 function appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEvento,descripcion,idEsquema="") {
     const esperados=detalles.filter(d=>appCorusNumeroCantoAdicional(d.momento));
@@ -2804,10 +2824,10 @@ function appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEvento,desc
         String(e.celebracion?.idEvento||e.celebracion?.evento?.idEvento||e.idEventoCelebracion||e.idEvento||"")===String(idEvento)&&
         appCorusClaveCatalogo(e.descripcion)===appCorusClaveCatalogo(descripcion));
     if(encontrados.length!==1)return false;
-    const actuales=(encontrados[0].detalles||[]).filter(d=>appCorusNumeroCantoAdicional(d.momento));
+    const actuales=appCorusOrdenarExtras3946(encontrados[0].detalles||[]);
     return actuales.length===esperados.length&&esperados.every((d,i)=>{
         const r=actuales[i];
-        return r&&appCorusNumeroCantoAdicional(r.momento)===appCorusNumeroCantoAdicional(d.momento)&&
+        return r&&appCorusNumeroCantoAdicional(r.momento)&&
             String(r.canto||"").trim()===String(d.canto||"").trim()&&
             String(r.idArchivo||r.id_archivo||"").trim()===String(d.idArchivo||"").trim();
     });
@@ -3555,6 +3575,8 @@ async function guardarNuevaActividadUX() {
     let actividadCreada = null;
 
     try {
+        const detallesPrevios=appCorusActividadEsquemaAhoraUX()?appCorusActividadDetallesEsquemaUX():[];
+        await appCorusVerificarCatalogoExtras3946(detallesPrevios);
         const conEnsayos = !!document.getElementById("actividadConEnsayos")?.checked;
         const actividad = {
             modo: "CELEBRACION",
@@ -3600,13 +3622,13 @@ async function guardarNuevaActividadUX() {
                         observaciones: document.getElementById("actividadObservacionesEsquema")?.value.trim() || "",
                         idEventoCelebracion: actividadCreada.idEventoCelebracion || "",
                         idsEventosEnsayo: actividadCreada.idsEnsayos || [],
-                        detalles: appCorusActividadDetallesEsquemaUX()
+                        detalles: detallesPrevios
                     }
                 })
             });
             esquemaCreado = await respuestaEsquema.json();
             if (!esquemaCreado.ok) throw new Error(esquemaCreado.error || "La actividad se creó, pero no fue posible crear el esquema.");
-            const detallesGuardados=appCorusActividadDetallesEsquemaUX();
+            const detallesGuardados=detallesPrevios;
             if(detallesGuardados.some(d=>appCorusNumeroCantoAdicional(d.momento))){
                 try {
                     const reales=await obtenerDatosAdminEsquemas(true);
@@ -13366,6 +13388,7 @@ guardarNuevoEsquema =
 
 
         try {
+            await appCorusVerificarCatalogoExtras3946(detalles);
 
             const respuesta =
                 await fetch(
@@ -13693,6 +13716,7 @@ guardarCambiosEsquema =
 
 
         try {
+            await appCorusVerificarCatalogoExtras3946(detalles);
 
             const respuesta =
                 await fetch(
@@ -19118,6 +19142,7 @@ const APPCORUS_CANTORAL_MOMENTOS = [
     "Comunión",
     "Acción de gracias",
     "Salida",
+    "Canto adicional",
     "Adoración",
     "Alabanza",
     "Mariano",
@@ -20432,6 +20457,7 @@ const APPCORUS_CANTORAL_MOMENTOS_ALTA = [
     "Comunión",
     "Acción de gracias",
     "Salida",
+    "Canto adicional",
     "Otro / No aplica"
 ];
 
