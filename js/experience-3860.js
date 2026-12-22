@@ -155,9 +155,15 @@
     }else{
       const base=(typeof appCorusCalendarioDiaSeleccionado!=="undefined"&&appCorusCalendarioDiaSeleccionado)?new Date(appCorusCalendarioDiaSeleccionado+"T12:00:00"):new Date(); const day=base.getDay();const monday=new Date(base);monday.setDate(base.getDate()-((day+6)%7));
       const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
-      alt.innerHTML=`<div class="appcorus-calendar-week">${days.map(d=>{const key=isoLocal(d);const ev=all.filter(e=>String(e.fechaISO||e.fecha||"")===key);return `<article class="appcorus-week-day ${key===isoLocal(new Date())?'hoy':''}"><div class="appcorus-week-date"><span>${esc(d.toLocaleDateString("es-MX",{weekday:"short"}))}</span><strong>${d.getDate()}</strong><span>${esc(d.toLocaleDateString("es-MX",{month:"short"}))}</span></div><div class="appcorus-week-events">${ev.length?ev.map(e=>`<div class="appcorus-week-event" data-agenda-id="${esc(e.idEvento||"")}"><strong>${esc(String(e.hora||"—").slice(0,5))} · ${esc(e.titulo||e.tipo||"Actividad")}</strong><small>${esc(e.tipo||"")}${e.lugar?` · ${esc(e.lugar)}`:""}</small></div>`).join(""):'<small>Sin actividades</small>'}</div></article>`}).join("")}</div>`;
+      alt.innerHTML=`<div class="appcorus-calendar-week">${days.map(d=>{const key=isoLocal(d);const ev=all.filter(e=>isoLocal(e._date)===key);return `<article class="appcorus-week-day ${key===isoLocal(new Date())?'hoy':''}"><button type="button" class="appcorus-week-date" data-cal-day="${key}" aria-pressed="${key===appCorusCalendarioDiaSeleccionado}"><span>${esc(d.toLocaleDateString("es-MX",{weekday:"short"}))}</span><strong>${d.getDate()}</strong><span>${esc(d.toLocaleDateString("es-MX",{month:"short"}))}</span></button><div class="appcorus-week-events">${ev.length?ev.map(e=>`<div class="appcorus-week-event" data-agenda-id="${esc(e.idEvento||"")}"><strong>${esc(String(e.hora||"—").slice(0,5))} · ${esc(e.titulo||e.tipo||"Actividad")}</strong><small>${esc(e.tipo||"")}${e.lugar?` · ${esc(e.lugar)}`:""}</small></div>`).join(""):'<small>Sin actividades</small>'}</div></article>`}).join("")}</div>`;
     }
-    alt.querySelectorAll("[data-agenda-id]").forEach(el=>el.addEventListener("click",()=>{const e=all.find(x=>String(x.idEvento||"")===el.dataset.agendaId);saveActivity("calendario",e?.titulo||"Calendario",`Revisaste ${e?.tipo||"una actividad"}.`,"calendar"); if(e?._date){ mesActual=e._date.getMonth(); añoActual=e._date.getFullYear(); appCorusCalendarioDiaSeleccionado=String(e.fechaISO||e.fecha||''); renderizarCalendario(appDataCache||data); setTimeout(()=>mostrarEventosDia(e._date.getDate(),true),0) }}));
+    alt.querySelectorAll("[data-cal-day]").forEach(el=>el.addEventListener("click",()=>{
+      const d=new Date(el.dataset.calDay+"T12:00:00");
+      mesActual=d.getMonth();añoActual=d.getFullYear();appCorusCalendarioDiaSeleccionado=el.dataset.calDay;
+      mostrarEventosDia(d.getDate(),true);
+      alt.querySelectorAll("[data-cal-day]").forEach(b=>b.setAttribute("aria-pressed",String(b===el)));
+    }));
+    alt.querySelectorAll("[data-agenda-id]").forEach(el=>el.addEventListener("click",()=>{const e=all.find(x=>String(x.idEvento||"")===el.dataset.agendaId);saveActivity("calendario",e?.titulo||"Calendario",`Revisaste ${e?.tipo||"una actividad"}.`,"calendar"); if(e?._date){ mesActual=e._date.getMonth(); añoActual=e._date.getFullYear(); appCorusCalendarioDiaSeleccionado=isoLocal(e._date); renderizarCalendario(appDataCache||data); setTimeout(()=>mostrarEventosDia(e._date.getDate(),true),0) }}));
   }
   const baseCal=window.renderizarCalendario;
   if(typeof baseCal==="function")window.renderizarCalendario=function(data){baseCal(data);setTimeout(()=>addCalendarControls(data),0)};
@@ -468,6 +474,22 @@
   let renderPdfToken = 0;
   let navegacion = {items:[], indice:-1, claveEsquema:""};
   let touchInicio = null;
+  let tamanoLetra3945 = 20, soloLetra3945 = false;
+  try {
+    const n = Number(localStorage.getItem("appcorus.lector.tamano"));
+    if(n >= 16 && n <= 36) tamanoLetra3945 = n;
+    soloLetra3945 = localStorage.getItem("appcorus.lector.soloLetra") === "1";
+  } catch (_) {}
+  function actualizarLectura3945(visor){
+    visor.style.setProperty("--ac3945-font", tamanoLetra3945 + "px");
+    visor.style.setProperty("--ac3945-pdf-scale", String(tamanoLetra3945 / 20));
+    visor.classList.toggle("ac3945-solo-letra", soloLetra3945);
+    visor.querySelector("[data-lector-menos]").disabled = tamanoLetra3945 <= 16;
+    visor.querySelector("[data-lector-mas]").disabled = tamanoLetra3945 >= 36;
+    const btn = visor.querySelector("[data-lector-solo]");
+    btn.setAttribute("aria-pressed", String(soloLetra3945));
+    btn.textContent = soloLetra3945 ? "Ver acordes" : "Solo letra";
+  }
   const cacheDrive = new Map();
   const promesasDrive = new Map();
 
@@ -547,13 +569,18 @@
       <section class="appcorus-esquema-visor-dialog" role="dialog" aria-modal="true" aria-labelledby="appCorusEsquemaVisorTitulo">
         <header class="appcorus-esquema-visor-header">
           <div class="appcorus-esquema-visor-heading">
-            <span class="appcorus-esquema-visor-contexto">Esquema · letra rápida</span>
             <h2 id="appCorusEsquemaVisorTitulo">Canto</h2>
             <p id="appCorusEsquemaVisorMeta"></p>
             <small id="appCorusEsquemaVisorPosicion" class="appcorus-esquema-visor-posicion"></small>
           </div>
           <button type="button" class="appcorus-esquema-visor-cerrar" data-cerrar-visor aria-label="Cerrar letra">×</button>
         </header>
+        <div class="ac3945-reader-tools" aria-label="Controles de lectura">
+          <button type="button" data-lector-menos aria-label="Reducir tamaño">A−</button>
+          <button type="button" data-lector-mas aria-label="Aumentar tamaño">A+</button>
+          <button type="button" data-lector-solo aria-pressed="false">Solo letra</button>
+          <span class="ac3945-reader-hint">Toca una frase para marcarla</span>
+        </div>
         <div id="appCorusEsquemaVisorContenido" class="appcorus-esquema-visor-contenido"></div>
         <footer class="appcorus-esquema-visor-footer">
           <button type="button" class="appcorus-esquema-visor-nav" data-canto-anterior>← Anterior</button>
@@ -563,6 +590,20 @@
       </section>`;
 
     visor.addEventListener("click", (event)=>{
+      if(event.target.closest("[data-lector-menos],[data-lector-mas],[data-lector-solo]")){
+        if(event.target.closest("[data-lector-menos]"))tamanoLetra3945=Math.max(16,tamanoLetra3945-2);
+        if(event.target.closest("[data-lector-mas]"))tamanoLetra3945=Math.min(36,tamanoLetra3945+2);
+        if(event.target.closest("[data-lector-solo]"))soloLetra3945=!soloLetra3945;
+        try {localStorage.setItem("appcorus.lector.tamano",String(tamanoLetra3945));localStorage.setItem("appcorus.lector.soloLetra",soloLetra3945?"1":"0");}catch(_){}
+        actualizarLectura3945(visor);
+        return;
+      }
+      const frase=event.target.closest(".ac3945-lyric-line");
+      if(frase && !window.getSelection?.()?.toString()){
+        const marcada=frase.classList.contains("ac3945-marked");
+        visor.querySelectorAll(".ac3945-marked").forEach(el=>el.classList.remove("ac3945-marked"));
+        if(!marcada)frase.classList.add("ac3945-marked");
+      }
       if (event.target.closest("[data-cerrar-visor]")) cerrar();
       if (event.target.closest("[data-canto-anterior]")) navegar(-1);
       if (event.target.closest("[data-canto-siguiente]")) navegar(1);
@@ -571,7 +612,9 @@
     const dialogo = visor.querySelector(".appcorus-esquema-visor-dialog");
     dialogo?.addEventListener("touchstart", event=>{
       const toque = event.touches?.[0];
-      touchInicio = toque ? {x:toque.clientX,y:toque.clientY} : null;
+      // Los deslizamientos sobre la letra son para leer líneas largas, no para
+      // cambiar accidentalmente de canto en medio de la celebración.
+      touchInicio = toque && !event.target.closest(".appcorus-esquema-visor-contenido,.ac3945-reader-tools") ? {x:toque.clientX,y:toque.clientY} : null;
     }, {passive:true});
     dialogo?.addEventListener("touchend", event=>{
       if (!touchInicio) return;
@@ -586,6 +629,7 @@
     }, {passive:true});
 
     document.body.appendChild(visor);
+    actualizarLectura3945(visor);
     return visor;
   }
 
@@ -625,13 +669,26 @@
     return String(valor ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#039;"}[c]));
   }
 
+  // Conservador: no confundir una palabra de la letra (p. ej. "La" o "Si")
+  // con un acorde. Los espacios originales de las filas con acordes se conservan.
+  function esFilaAcordes3945(linea){
+    const tokens=String(linea||"").trim().split(/\s+/);
+    const re=/^(?:[A-G](?:[#b♯♭])?|(?:Do|Re|Mi|Fa|Sol|La|Si)(?:[#b♯♭])?)(?:(?:maj|min|dim|aug|sus|add|m|M|°|ø|\+|-)?\d*(?:[#b]\d+)*)(?:\/(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)[#b♯♭]?)?$/;
+    return tokens.length>0 && tokens.every(t=>re.test(t)) &&
+      (tokens.length>1 || /^[A-G]$/.test(tokens[0]) || /[#♯♭0-9/+°ø]|(?:m|dim|aug|sus|b)$/.test(tokens[0]));
+  }
+
   function renderLetra(canto){
     const letra = String(canto?.letra || "");
     if (!letra.trim()) return "";
-    return `
-      <article class="appcorus-esquema-letra-hoja" aria-label="Letra de ${escapeSeguro(canto.titulo || "canto")}">
-        <pre>${escapeSeguro(letra)}</pre>
-      </article>`;
+    const lineas=letra.replace(/\r\n?/g,"\n").split("\n");
+    const tipos=lineas.map(esFilaAcordes3945);
+    const tieneAcordes=tipos.some(Boolean);
+    const contenido=lineas.map((linea,i)=>{
+      const tipo=tipos[i]?"ac3945-chord-line":linea.trim()?"ac3945-lyric-line":"ac3945-blank-line";
+      return '<span class="'+tipo+'">'+(linea?escapeSeguro(linea):"&#8203;")+'</span>';
+    }).join("");
+    return '<article class="appcorus-esquema-letra-hoja '+(tieneAcordes?"ac3945-with-chords":"ac3945-no-chords")+'" aria-label="Letra de '+escapeSeguro(canto.titulo||"canto")+'"><pre>'+contenido+'</pre></article>';
   }
 
   let textoCantoralCache = null;

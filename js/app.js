@@ -749,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 9,
     patch: 4,
-    build: 4
+    build: 5
 });
 
 function obtenerVersionAppCorus() {
@@ -2617,36 +2617,247 @@ function escaparHtml(
 // APPCORUS V3.7.9.8 - CALENDARIO LITÚRGICO
 // ======================================================
 
+// V3.9.4.5 · Catálogos de captura. Se conservan los valores del servidor.
+function appCorusClaveCatalogo(valor) {
+    return String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+}
+function appCorusTiempoClave(valor) {
+    const k = appCorusClaveCatalogo(valor).replace(/^tiempo liturgico\s*[:·-]?\s*/,"").replace(/^tiempo (?:de )?/,"").replace(/\s*\/\s*/g," / ");
+    const aliases = {
+        "ordinario":"ordinario","adviento":"adviento","navidad":"navidad","cuaresma":"cuaresma",
+        "semana santa":"semana santa / triduo","triduo":"semana santa / triduo","triduo pascual":"semana santa / triduo","semana santa / triduo":"semana santa / triduo",
+        "pascual":"pascua","pascua":"pascua","pentecostes":"pentecostes","espiritu santo / pentecostes":"pentecostes",
+        "fiestas marianas / devocion":"fiestas marianas","mariano":"fiestas marianas","fiestas marianas":"fiestas marianas",
+        "todos los tiempos":"todo el ano","todos los tiempos liturgicos":"todo el ano","todo el ano":"todo el ano","sin tiempo liturgico especifico":"sin tiempo especifico",
+        "gaudete":"gaudete / laetare","laetare":"gaudete / laetare","gaudete / laetare":"gaudete / laetare"
+    };
+    return aliases[k] || k;
+}
+function appCorusMomentoClave(valor) {
+    const k = appCorusClaveCatalogo(valor).replace(/\s*\/\s*/g," / ");
+    const aliases = {
+        "kyrie":"senor ten piedad","senor":"senor ten piedad","acto penitencial":"senor ten piedad",
+        "salmo":"salmo responsorial","aleluya":"aleluya / aclamacion","aclamacion":"aleluya / aclamacion","aclamacion al evangelio":"aleluya / aclamacion",
+        "cordero":"cordero de dios","postcomunion":"accion de gracias","post comunion":"accion de gracias",
+        "villancico":"villancicos"
+    };
+    return aliases[k] || k;
+}
+const APPCORUS_ORDEN_TIEMPOS_3945 = ["Adviento","Navidad","Cuaresma","Semana Santa / Triduo","Pascua","Espíritu Santo / Pentecostés","Tiempo Ordinario","Cristo Rey","Fiestas marianas","Gaudete / Laetare","Celebraciones especiales","Según la celebración","Todo el año","Sin tiempo específico","No aplica"];
+const APPCORUS_ORDEN_MOMENTOS_3945 = ["Entrada","Aspersión de agua","Señor ten piedad","Gloria","Salmo responsorial","Aleluya / Aclamación","Ofertorio","Santo","Padre nuestro","Cordero de Dios","Comunión","Acción de gracias","Salida","Otro / No aplica","Adoración","Alabanza","Mariano","Espíritu Santo","Cristo Rey","Devocional","Celebración especial","Villancicos"];
+function appCorusCatalogoOrdenado(valores, tipo = "", preferidos = []) {
+    const clave = tipo === "tiempo" ? appCorusTiempoClave : tipo === "momento" ? appCorusMomentoClave : appCorusClaveCatalogo;
+    const orden = tipo === "tiempo" ? APPCORUS_ORDEN_TIEMPOS_3945 : tipo === "momento" ? APPCORUS_ORDEN_MOMENTOS_3945 : [];
+    const rank = v => {const i=orden.findIndex(x=>clave(x)===clave(v));return i<0?orden.length:i;};
+    const prefer = new Set((Array.isArray(preferidos)?preferidos:[preferidos]).map(v=>String(v??"").trim()));
+    const unicos = new Map();
+    for(const valor of [...(Array.isArray(valores)?valores:[]),...prefer]){
+        const v=String(valor??"").trim(), k=clave(v);
+        if(!k)continue;
+        if(!unicos.has(k)||prefer.has(v))unicos.set(k,v);
+    }
+    return [...unicos.values()].sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b,"es",{sensitivity:"base",numeric:true}));
+}
+function appCorusTiempoEtiqueta(valor) {
+    const k=appCorusTiempoClave(valor);
+    return APPCORUS_ORDEN_TIEMPOS_3945.find(v=>appCorusTiempoClave(v)===k)||String(valor||"").trim();
+}
+function appCorusMomentoEtiqueta(valor) {
+    const k=appCorusMomentoClave(valor);
+    return APPCORUS_ORDEN_MOMENTOS_3945.find(v=>appCorusMomentoClave(v)===k)||String(valor||"").trim();
+}
+function appCorusFechaCapturaISO(valor, hoy=new Date()) {
+    const v=String(valor||"").trim();
+    const a=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if(a){const f=new Date(+a[1],+a[2]-1,+a[3],12);if(f.getFullYear()===+a[1]&&f.getMonth()===+a[2]-1&&f.getDate()===+a[3])return v;}
+    return [hoy.getFullYear(),String(hoy.getMonth()+1).padStart(2,"0"),String(hoy.getDate()).padStart(2,"0")].join("-");
+}
+function appCorusValoresCanto(valor) {
+    return Array.isArray(valor)?valor:String(valor||"").split(/\s*\|\s*|\s*;\s*|\s*,\s*/);
+}
+function appCorusMetaSeleccionCanto(canto) {
+    const tiempos=appCorusCatalogoOrdenado(appCorusValoresCanto(canto?.tiempos?.length?canto.tiempos:canto?.tiempo).map(appCorusTiempoEtiqueta),"tiempo");
+    const momentos=appCorusCatalogoOrdenado(appCorusValoresCanto(canto?.momentos?.length?canto.momentos:(canto?.momento||canto?.uso)).map(appCorusMomentoEtiqueta),"momento");
+    const categoria=String(canto?.clasificacion||"").trim();
+    return {tiempos,momentos,categoria:appCorusClaveCatalogo(categoria)==="ninguna"?"":appCorusMomentoEtiqueta(categoria)};
+}
+function appCorusCoincideTiempoCanto(canto, tiempo) {
+    const k=appCorusTiempoClave(tiempo);
+    return !k||appCorusMetaSeleccionCanto(canto).tiempos.some(v=>appCorusTiempoClave(v)===k);
+}
+function appCorusCoincideMomentoCanto(canto, momento) {
+    const k=appCorusMomentoClave(momento), meta=appCorusMetaSeleccionCanto(canto);
+    return !k||[...meta.momentos,meta.categoria].some(v=>appCorusMomentoClave(v)===k);
+}
+function appCorusTipoOrdinario3945(momento) {
+    const k=appCorusMomentoClave(momento);
+    return {"senor ten piedad":"senor","aleluya / aclamacion":"aleluya","santo":"santo","cordero de dios":"cordero"}[k]||"";
+}
+function appCorusCantoOrdinario3945(canto,momento) {
+    const tipo=appCorusTipoOrdinario3945(momento);
+    if(!tipo)return false;
+    if(appCorusCoincideMomentoCanto(canto,momento))return true;
+    const t=appCorusClaveCatalogo(canto?.titulo);
+    return ({senor:/\b(senor ten piedad|ten piedad|kyrie)\b/,aleluya:/\baleluya\b/,santo:/^santo\b/,cordero:/\bcordero de dios\b/})[tipo].test(t);
+}
+function appCorusBuscarCantos3945(cantos,{tiempo="",momento="",consulta="",todos=false,alternativas=true}={}) {
+    const q=appCorusClaveCatalogo(consulta), vistos=new Set(), exactos=[], generales=[], otros=[];
+    for(const canto of cantos||[]){
+        const codigo=String(canto.codigo||canto.titulo||"").toUpperCase();
+        if(!codigo||vistos.has(codigo))continue;vistos.add(codigo);
+        const meta=appCorusMetaSeleccionCanto(canto);
+        const normal=appCorusClaveCatalogo([canto.codigo,canto.titulo,canto.uso,...meta.tiempos,...meta.momentos,meta.categoria].join(" "));
+        if(q&&!q.split(/\s+/).every(p=>normal.includes(p))&&!(appCorusTipoOrdinario3945(q)&&appCorusCantoOrdinario3945(canto,q)))continue;
+        if(todos){exactos.push(canto);continue;}
+        const cm=appCorusCoincideMomentoCanto(canto,momento)||appCorusCantoOrdinario3945(canto,momento);
+        const ct=appCorusCoincideTiempoCanto(canto,tiempo);
+        // El ordinario y las etiquetas de uso general no se eliminan; las
+        // alternativas de otros tiempos se muestran por separado, nunca otro momento.
+        if(cm&&ct)exactos.push(canto);
+        else if(cm&&appCorusCantoOrdinario3945(canto,momento))generales.push(canto);
+        else if(cm&&tiempo&&momento&&alternativas)otros.push(canto);
+    }
+    const ordenar=(a,b)=>String(a.titulo||"").localeCompare(String(b.titulo||""),"es",{sensitivity:"base",numeric:true});
+    return {exactos:[...exactos.sort(ordenar),...generales.sort(ordenar)],otros:otros.sort((a,b)=>{const universal=c=>appCorusMetaSeleccionCanto(c).tiempos.some(t=>appCorusTiempoClave(t)==="todo el ano")?0:1;return universal(a)-universal(b)||ordenar(a,b);})};
+}
+
+// Las filas adicionales son detalles normales del esquema, ordenados al final.
+// Un identificador de momento distinto conserva varios cantos y permite editarlos.
+function appCorusNumeroCantoAdicional(valor) {
+    const m=/^canto adicional\s+(\d+)$/i.exec(String(valor||"").trim());
+    return m?Number(m[1]):0;
+}
+function appCorusNumerarDetalles3945(detalles){
+    const normales=[],extras=[];
+    for(const d of detalles||[]){
+        if(appCorusNumeroCantoAdicional(d.momento)){
+            if(String(d.canto||"").trim())extras.push({...d,momento:"Canto adicional "+(extras.length+1)});
+        }else normales.push(d);
+    }
+    return [...normales,...extras];
+}
+function appCorusMomentosEsquema3945(valores,detalles=[]) {
+    const existentes=detalles.map(d=>String(d.momento||"").trim()).filter(v=>v&&!appCorusNumeroCantoAdicional(v));
+    const base=appCorusCatalogoOrdenado((Array.isArray(valores)?valores:[]).filter(v=>!appCorusNumeroCantoAdicional(v)),"momento",existentes);
+    // Si un esquema antiguo tiene dos variantes con cantos distintos, conservar
+    // ambas en edición; nunca eliminar un detalle guardado solo por deduplicar.
+    for(const v of existentes)if(!base.some(x=>appCorusClaveCatalogo(x)===appCorusClaveCatalogo(v)))base.push(v);
+    return base.sort((a,b)=>{
+        const idx=v=>{const n=APPCORUS_ORDEN_MOMENTOS_3945.findIndex(x=>appCorusMomentoClave(x)===appCorusMomentoClave(v));return n<0?999:n;};
+        return idx(a)-idx(b)||a.localeCompare(b,"es");
+    });
+}
+function appCorusExtrasMarkup3945() {
+    return `<section class="ac3945-extra"><div class="ac3945-extra-head"><div><h4>Cantos adicionales <small>Opcional</small></h4><p>Villancicos, marianos, adoración o repertorio libre.</p></div></div><div class="ac3945-extra-list"></div><button type="button" class="ac3945-extra-add">＋ Agregar canto adicional</button></section>`;
+}
+function appCorusExtraClases3945(form) {
+    if(form.id==="formNuevaActividadUX")return {fila:"appcorus-actividad-momento",canto:"appcorus-actividad-canto-input",nota:"appcorus-actividad-canto-obs"};
+    if(form.id==="formEditarEsquema")return {fila:"admin-esquema-momento",canto:"editar-esquema-canto-input",nota:"editar-esquema-canto-observaciones"};
+    return {fila:"admin-esquema-momento",canto:"esquema-canto-input",nota:"esquema-canto-observaciones"};
+}
+function appCorusExtraNumerar3945(form) {
+    const lista=form.querySelector(".ac3945-extra-list");if(!lista)return;
+    [...lista.children].forEach((fila,i)=>{
+        const momento="Canto adicional "+(i+1);
+        fila.dataset.momento=momento;
+        fila.querySelector(".ac3945-extra-name").textContent=momento;
+        fila.querySelectorAll("input").forEach(x=>x.dataset.momento=momento);
+        fila.querySelector("[data-extra-up]").disabled=i===0;
+        fila.querySelector("[data-extra-down]").disabled=i===lista.children.length-1;
+    });
+    const btn=form.querySelector(".ac3945-extra-add");if(btn)btn.disabled=lista.children.length>=50;
+    if(form.id==="formNuevaActividadUX")appCorusActividadActualizarUX();
+}
+function appCorusExtraFila3945(form,detalle={}) {
+    const lista=form.querySelector(".ac3945-extra-list");
+    if(!lista||lista.children.length>=50)return null;
+    const c=appCorusExtraClases3945(form),fila=document.createElement("div");
+    fila.className=c.fila+" ac3945-extra-row";
+    fila.dataset.extraCanto="1";
+    fila.innerHTML=`<div class="ac3945-extra-row-head"><strong class="ac3945-extra-name">Canto adicional</strong><div><button type="button" data-extra-up aria-label="Subir canto">↑</button><button type="button" data-extra-down aria-label="Bajar canto">↓</button><button type="button" data-extra-remove aria-label="Quitar canto">×</button></div></div><input type="text" class="${c.canto}" readonly aria-label="Canto adicional" placeholder="Toca Elegir canto"><input type="text" class="${c.nota}" maxlength="200" placeholder="Nota opcional" aria-label="Nota del canto adicional">`;
+    const input=fila.querySelector("."+c.canto);
+    input.value=String(detalle.canto||"");input.dataset.cantoActual=input.value;input.dataset.idArchivoActual=String(detalle.idArchivo||detalle.id_archivo||"");
+    fila.querySelector("."+c.nota).value=String(detalle.observaciones||"");
+    fila.querySelector("[data-extra-up]").addEventListener("click",()=>{if(fila.previousElementSibling)lista.insertBefore(fila,fila.previousElementSibling);appCorusExtraNumerar3945(form);});
+    fila.querySelector("[data-extra-down]").addEventListener("click",()=>{if(fila.nextElementSibling)lista.insertBefore(fila.nextElementSibling,fila);appCorusExtraNumerar3945(form);});
+    fila.querySelector("[data-extra-remove]").addEventListener("click",()=>{fila.remove();appCorusExtraNumerar3945(form);});
+    input.addEventListener("change",()=>{if(form.id==="formNuevaActividadUX")appCorusActividadActualizarUX();});
+    lista.appendChild(fila);appCorusExtraNumerar3945(form);
+    return input;
+}
+function appCorusExtrasInicializar3945(form,detalles=[]) {
+    if(!form)return;
+    const btn=form.querySelector(".ac3945-extra-add");if(!btn||btn.dataset.bound==="1")return;
+    form.querySelector(".ac3945-extra-list").dataset.hadExtras=detalles.some(d=>appCorusNumeroCantoAdicional(d.momento))?"1":"0";
+    btn.dataset.bound="1";btn.addEventListener("click",()=>{
+        const input=appCorusExtraFila3945(form);
+        // Abrir directamente el mismo selector, sin obligar a pulsar dos veces.
+        if(input&&typeof window.appCorusElegirCanto3945==="function")window.appCorusElegirCanto3945(input);
+    });
+    [...detalles].filter(d=>appCorusNumeroCantoAdicional(d.momento)).sort((a,b)=>appCorusNumeroCantoAdicional(a.momento)-appCorusNumeroCantoAdicional(b.momento)).forEach(d=>appCorusExtraFila3945(form,d));
+}
+function appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEvento,descripcion,idEsquema="") {
+    const esperados=detalles.filter(d=>appCorusNumeroCantoAdicional(d.momento));
+    const lista=datosAdmin?.esquemas||[];
+    const id=String(idEsquema||resultado?.idEsquema||resultado?.id_esquema||"");
+    const encontrados=id?lista.filter(e=>String(e.idEsquema||e.id_esquema||"")===id):lista.filter(e=>
+        String(e.celebracion?.idEvento||e.celebracion?.evento?.idEvento||e.idEventoCelebracion||e.idEvento||"")===String(idEvento)&&
+        appCorusClaveCatalogo(e.descripcion)===appCorusClaveCatalogo(descripcion));
+    if(encontrados.length!==1)return false;
+    const actuales=(encontrados[0].detalles||[]).filter(d=>appCorusNumeroCantoAdicional(d.momento));
+    return actuales.length===esperados.length&&esperados.every((d,i)=>{
+        const r=actuales[i];
+        return r&&appCorusNumeroCantoAdicional(r.momento)===appCorusNumeroCantoAdicional(d.momento)&&
+            String(r.canto||"").trim()===String(d.canto||"").trim()&&
+            String(r.idArchivo||r.id_archivo||"").trim()===String(d.idArchivo||"").trim();
+    });
+}
+function appCorusTiempoFormulario3945(input) {
+    const form=input?.closest("form");
+    if(!form)return "";
+    if(form.id==="formNuevaActividadUX"){const t=appCorusTiempoEtiqueta(form.querySelector("#actividadTiempoLiturgico")?.value);return t==="No aplica"?"":t;}
+    const el=form.querySelector("#nuevoEsquemaCelebracion,#editarEsquemaCelebracion");
+    if(!el?.value)return "";
+    const op=el.options[el.selectedIndex];
+    const id=String(el.value);
+    const eventos=[...(typeof adminEsquemasCache!=="undefined"?adminEsquemasCache?.eventos||[]:[]),...(typeof appDataCache!=="undefined"?appDataCache?.eventos||[]:[])];
+    const candidatos=eventos.filter(e=>String(e.idEvento||e.id_evento||"")===id);
+    const explicito=[op?.dataset?.tiempo,...candidatos.map(e=>e.tiempoLiturgico||e.tiempo_liturgico)].find(v=>String(v||"").trim());
+    if(explicito){const t=appCorusTiempoEtiqueta(explicito);return t==="No aplica"?"":t;}
+    for(const e of candidatos){const t=appCorusTiempoLiturgicoEvento({...e,titulo:e.titulo||e.descripcion});if(t)return appCorusTiempoEtiqueta(t);}
+    return "";
+}
+
 const APPCORUS_TIEMPOS_LITURGICOS_EVENTO = [
-    { valor: "Tiempo Ordinario", etiqueta: "Tiempo Ordinario", color: "Verde" },
     { valor: "Adviento", etiqueta: "Adviento", color: "Morado" },
     { valor: "Navidad", etiqueta: "Navidad", color: "Blanco" },
     { valor: "Cuaresma", etiqueta: "Cuaresma", color: "Morado" },
     { valor: "Pascua", etiqueta: "Pascua", color: "Blanco" },
     { valor: "Pentecostés", etiqueta: "Pentecostés", color: "Rojo" },
+    { valor: "Tiempo Ordinario", etiqueta: "Tiempo Ordinario", color: "Verde" },
     { valor: "Gaudete / Laetare", etiqueta: "Gaudete / Laetare", color: "Rosa" },
     { valor: "No aplica", etiqueta: "No aplica / evento no litúrgico", color: "Neutro" }
 ];
 
+
 function appCorusOpcionesTiempoLiturgicoEvento(seleccionado = "") {
-    const actual = String(seleccionado || "").trim();
-    return `
-        <option value="">Selecciona el tiempo litúrgico</option>
-        ${APPCORUS_TIEMPOS_LITURGICOS_EVENTO.map(item => `
-            <option value="${escaparHtml(item.valor)}" ${item.valor === actual ? "selected" : ""}>
-                ${escaparHtml(item.etiqueta)} · ${escaparHtml(item.color)}
-            </option>
-        `).join("")}
-    `;
+    const actual=String(seleccionado||"").trim();
+    const valores=appCorusCatalogoOrdenado(APPCORUS_TIEMPOS_LITURGICOS_EVENTO.map(t=>t.valor),"tiempo",[actual]);
+    return '<option value="">Selecciona el tiempo litúrgico</option>'+valores.map(v=>{
+        const item=APPCORUS_TIEMPOS_LITURGICOS_EVENTO.find(t=>appCorusTiempoClave(t.valor)===appCorusTiempoClave(v));
+        return '<option value="'+escaparHtml(v)+'" '+(v===actual?"selected":"")+'>'+escaparHtml(item?item.etiqueta+" · "+item.color:v)+'</option>';
+    }).join("");
 }
 
 function appCorusOpcionesCoroAsignadoEvento(coros = [], seleccionado = "UNIVERSAL") {
     const actual = String(seleccionado || "UNIVERSAL").trim().toUpperCase();
-    const opciones = (Array.isArray(coros) ? coros : [])
+    const vistos = new Set(["UNIVERSAL"]);
+    const opciones = (Array.isArray(coros) ? [...coros] : []).sort((a,b)=>String(a.nombreCoro||a.idCoro).localeCompare(String(b.nombreCoro||b.idCoro),"es",{sensitivity:"base"}))
         .map(coro => {
             const id = String(coro.idCoro || "").trim().toUpperCase();
             const nombre = String(coro.nombreCoro || id).trim();
-            if (!id) return "";
+            if (!id || vistos.has(id)) return "";
+            vistos.add(id);
             return `<option value="${escaparHtml(id)}" ${id === actual ? "selected" : ""}>${escaparHtml(nombre)}</option>`;
         })
         .filter(Boolean)
@@ -2763,7 +2974,7 @@ function appCorusCatalogoConRespaldoUX(valorBackend, respaldo = [], permitirFuer
     return [];
 }
 
-async function abrirFormularioNuevaActividad() {
+async function abrirFormularioNuevaActividad(fechaInicial = "") {
 
     if (!adminUsuario || !adminCredential) {
         abrirAccesoAdministracion();
@@ -2830,7 +3041,7 @@ async function abrirFormularioNuevaActividad() {
 
         appCorusActividadDatos = datos;
         appCorusActividadArchivos = archivos;
-        renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles);
+        renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles, fechaInicial);
 
     } catch(error) {
         console.error("Error cargando Nueva actividad:", error);
@@ -2841,32 +3052,30 @@ async function abrirFormularioNuevaActividad() {
     }
 }
 
-function renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles = []) {
+function renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles = [], fechaInicial = "") {
 
     const contenido = document.getElementById("appCorusActividadContenido");
     if (!contenido) return;
 
     const catalogos = datos && datos.catalogos || {};
 
-    const tiposEvento = appCorusCatalogoConRespaldoUX(
+    const tiposEvento = appCorusCatalogoOrdenado(appCorusCatalogoConRespaldoUX(
         catalogos.tiposEvento,
         APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO.tiposEvento
-    ).filter(tipo => !normalizarTextoEsquema(tipo).includes("ensayo"));
+    )).filter(tipo => !normalizarTextoEsquema(tipo).includes("ensayo"));
 
-    const lugares = appCorusCatalogoConRespaldoUX(
+    const lugares = appCorusCatalogoOrdenado(appCorusCatalogoConRespaldoUX(
         catalogos.lugares,
         APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO.lugares
-    );
+    ));
 
-    const tiposEsquema = Array.isArray(catalogos.tiposEsquema)
-        ? catalogos.tiposEsquema.map(item => String(item || "").trim()).filter(Boolean)
-        : [];
+    const tiposEsquema = appCorusCatalogoOrdenado(catalogos.tiposEsquema);
 
-    const momentos = appCorusCatalogoConRespaldoUX(
+    const momentos = appCorusMomentosEsquema3945(appCorusCatalogoConRespaldoUX(
         catalogos.momentosMisa,
         APPCORUS_ACTIVIDAD_CATALOGOS_RESPALDO.momentosMisa,
         true
-    );
+    ));
 
     const opcionesTipo = tiposEvento.map(tipo => `<option value="${escaparHtml(tipo)}">${escaparHtml(tipo)}</option>`).join("");
     const opcionesLugar = lugares.map(lugar => `<option value="${escaparHtml(lugar)}">${escaparHtml(lugar)}</option>`).join("");
@@ -3045,7 +3254,8 @@ function renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles 
                         <strong>Cantos por momento</strong>
                         <small>${Array.isArray(archivos && archivos.archivos) ? archivos.archivos.length : 0} archivo(s) disponibles</small>
                     </div>
-                    <div class="appcorus-actividad-momentos">${camposMomentos}</div>
+                    <details class="ac3945-mass-moments" open><summary>Momentos de la misa (opcional)</summary><div class="appcorus-actividad-momentos">${camposMomentos}</div></details>
+                    ${appCorusExtrasMarkup3945()}
                 </div>
             </section>
 
@@ -3096,14 +3306,11 @@ function renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles 
     appCorusActividadEnsayoSecuencia = 0;
     appCorusActividadAgregarEnsayoUX(lugares);
 
-    const hoy = new Date();
-    const yyyy = hoy.getFullYear();
-    const mm = String(hoy.getMonth()+1).padStart(2,"0");
-    const dd = String(hoy.getDate()).padStart(2,"0");
     const fechaInput = document.getElementById("actividadFecha");
-    if (fechaInput) fechaInput.value = `${yyyy}-${mm}-${dd}`;
+    if (fechaInput) fechaInput.value = appCorusFechaCapturaISO(fechaInicial);
+    appCorusExtrasInicializar3945(document.getElementById("formNuevaActividadUX"));
 
-    document.getElementById("btnActividadAgregarEnsayo")?.addEventListener("click", () => appCorusActividadAgregarEnsayoUX(lugares));
+    document.getElementById("btnActividadAgregarEnsayo")?.addEventListener("click", () => appCorusActividadAgregarEnsayoUX(appCorusCatalogoOrdenado(appCorusActividadDatos?.catalogos?.lugares || lugares)));
     document.getElementById("btnCancelarNuevaActividad")?.addEventListener("click", () => abrirAdminEventos());
     document.getElementById("formNuevaActividadUX")?.addEventListener("submit", event => {
         event.preventDefault();
@@ -3135,7 +3342,7 @@ function appCorusActividadAgregarEnsayoUX(lugares = []) {
 
     appCorusActividadEnsayoSecuencia++;
     const id = appCorusActividadEnsayoSecuencia;
-    const opcionesLugar = (Array.isArray(lugares) ? lugares : []).map(lugar => `<option value="${escaparHtml(lugar)}">${escaparHtml(lugar)}</option>`).join("");
+    const opcionesLugar = appCorusCatalogoOrdenado(lugares).map(lugar => `<option value="${escaparHtml(lugar)}">${escaparHtml(lugar)}</option>`).join("");
 
     const card = document.createElement("div");
     card.className = "appcorus-actividad-ensayo-card";
@@ -3214,7 +3421,7 @@ function appCorusActividadDetallesEsquemaUX() {
             idArchivo: String(input?.dataset?.idArchivoActual || "").trim()
         });
     });
-    return detalles;
+    return appCorusNumerarDetalles3945(detalles);
 }
 
 function appCorusActividadEsquemaAhoraUX() {
@@ -3300,7 +3507,7 @@ function appCorusActividadActualizarUX() {
     if (boton && !boton.dataset.guardando) {
         // UX: nunca dejamos el botón gris sin explicar el motivo.
         // El usuario puede intentar crear y AppCorus le indica exactamente qué falta.
-        boton.disabled = false;
+        boton.disabled = boton.dataset.actividadCreada==="1";
     }
 
     const tipoEsquemaControl = document.getElementById("actividadTipoEsquema");
@@ -3337,6 +3544,7 @@ async function guardarNuevaActividadUX() {
 
     const boton = document.getElementById("btnGuardarNuevaActividad");
     const mensaje = document.getElementById("actividadMensaje");
+    if(boton?.dataset.actividadCreada==="1")return;
     if (boton) {
         boton.dataset.guardando = "1";
         boton.disabled = true;
@@ -3376,6 +3584,7 @@ async function guardarNuevaActividadUX() {
         });
         actividadCreada = await respuestaActividad.json();
         if (!actividadCreada.ok) throw new Error(actividadCreada.error || "No fue posible crear la actividad.");
+        if(boton)boton.dataset.actividadCreada="1";
 
         let esquemaCreado = null;
         if (appCorusActividadEsquemaAhoraUX()) {
@@ -3397,11 +3606,23 @@ async function guardarNuevaActividadUX() {
             });
             esquemaCreado = await respuestaEsquema.json();
             if (!esquemaCreado.ok) throw new Error(esquemaCreado.error || "La actividad se creó, pero no fue posible crear el esquema.");
+            const detallesGuardados=appCorusActividadDetallesEsquemaUX();
+            if(detallesGuardados.some(d=>appCorusNumeroCantoAdicional(d.momento))){
+                try {
+                    const reales=await obtenerDatosAdminEsquemas(true);
+                    esquemaCreado.extrasNoConfirmados=!appCorusConfirmarExtras3945(reales,esquemaCreado,detallesGuardados,actividadCreada.idEventoCelebracion,document.getElementById("actividadDescripcionEsquema")?.value.trim());
+                } catch(_) {esquemaCreado.extrasNoConfirmados=true;}
+            }
         }
 
         invalidarDatosApp();
         invalidarDatosAdminEsquemas();
 
+        if (esquemaCreado?.extrasNoConfirmados) {
+            if(mensaje)mensaje.innerHTML='<div class="admin-error">Actividad guardada. No se confirmó el repertorio adicional; revisa el esquema en Eventos antes de repetir la operación.</div>';
+            if(boton){boton.textContent="Actividad creada";boton.disabled=true;}
+            return;
+        }
         if (mensaje) {
             mensaje.innerHTML = `<div class="admin-exito">✅ Actividad creada correctamente.${esquemaCreado ? " El esquema quedó asociado automáticamente." : " El esquema quedó pendiente."}</div>`;
         }
@@ -3419,8 +3640,8 @@ async function guardarNuevaActividadUX() {
             mensaje.innerHTML = `<div class="admin-error">${escaparHtml(textoError)}${actividadCreada && actividadCreada.ok ? "<br><small>La celebración sí alcanzó a guardarse. Revisa Eventos antes de volver a intentar.</small>" : ""}</div>`;
         }
         if (boton) {
-            boton.textContent = "Crear actividad";
-            boton.disabled = false;
+            boton.textContent = actividadCreada?.ok?"Actividad creada":"Crear actividad";
+            boton.disabled = !!actividadCreada?.ok;
         }
     } finally {
         if (boton) delete boton.dataset.guardando;
@@ -3555,19 +3776,11 @@ async function abrirFormularioNuevoEvento(
 
 
         const tiposEvento =
-            Array.isArray(
-                catalogos.tiposEvento
-            )
-                ? catalogos.tiposEvento
-                : [];
+            appCorusCatalogoOrdenado(catalogos.tiposEvento);
 
 
         const lugares =
-            Array.isArray(
-                catalogos.lugares
-            )
-                ? catalogos.lugares
-                : [];
+            appCorusCatalogoOrdenado(catalogos.lugares);
 
 
         if (
@@ -4714,6 +4927,18 @@ async function guardarNuevoEvento() {
         }
 
 
+
+        if(resultado.idEvento && !normalizarTextoEsquema(tipo).includes("ensayo") && pantalla){
+            const btn=document.createElement("button");
+            btn.type="button";btn.className="ac3945-extra-add";btn.textContent="＋ Agregar cantos al evento";
+            pantalla.querySelector(".admin-exito")?.appendChild(btn);
+            btn.addEventListener("click",async()=>{
+                await appCorusCalendarioCrearEsquema(String(resultado.idEvento));
+                const grupo=document.querySelector("#formNuevoEsquema .ac3945-mass-moments");
+                if(grupo&&!normalizarTextoEsquema(tipo).includes("misa"))grupo.open=false;
+            });
+        }
+
     } catch(error) {
 
         console.error(
@@ -5185,19 +5410,11 @@ function abrirFormularioEditarEvento(
 
 
     const tiposEvento =
-        Array.isArray(
-            catalogos.tiposEvento
-        )
-            ? catalogos.tiposEvento
-            : [];
+        appCorusCatalogoOrdenado(catalogos.tiposEvento, "", [evento.tipo]);
 
 
     const lugares =
-        Array.isArray(
-            catalogos.lugares
-        )
-            ? catalogos.lugares
-            : [];
+        appCorusCatalogoOrdenado(catalogos.lugares, "", [evento.lugar]);
 
 
     const opcionesTipo =
@@ -7513,19 +7730,11 @@ function renderizarFormularioNuevoEsquema(
 
 
     const tiposEsquema =
-        Array.isArray(
-            catalogos.tiposEsquema
-        )
-            ? catalogos.tiposEsquema
-            : [];
+        appCorusCatalogoOrdenado(catalogos.tiposEsquema, "");
 
 
     const momentos =
-        Array.isArray(
-            catalogos.momentosMisa
-        )
-            ? catalogos.momentosMisa
-            : [];
+        appCorusMomentosEsquema3945(catalogos.momentosMisa);
 
 
     const eventos =
@@ -7586,7 +7795,7 @@ function renderizarFormularioNuevoEsquema(
                     <option
                         value="${escaparHtml(
                             evento.idEvento
-                        )}">
+                        )}" data-tiempo="${escaparHtml(evento.tiempoLiturgico||evento.tiempo_liturgico||appCorusTiempoLiturgicoEvento({...evento,titulo:evento.titulo||evento.descripcion})||"")}">
 
                         ${escaparHtml(
                             obtenerTextoEventoEsquema(
@@ -7797,11 +8006,8 @@ function renderizarFormularioNuevoEsquema(
                 </p>
 
 
-                <div class="admin-esquema-momentos">
-
-                    ${camposMomentos}
-
-                </div>
+                <details class="ac3945-mass-moments" open><summary>Momentos de la misa (opcional)</summary><div class="admin-esquema-momentos">${camposMomentos}</div></details>
+                ${appCorusExtrasMarkup3945()}
 
             </div>
 
@@ -7845,6 +8051,8 @@ function renderizarFormularioNuevoEsquema(
     // ==================================================
     // CANCELAR
     // ==================================================
+
+    appCorusExtrasInicializar3945(document.getElementById("formNuevoEsquema"));
 
     document
         .getElementById(
@@ -8442,19 +8650,11 @@ function abrirFormularioEditarEsquema(
 
 
     const tiposEsquema =
-        Array.isArray(
-            catalogos.tiposEsquema
-        )
-            ? catalogos.tiposEsquema
-            : [];
+        appCorusCatalogoOrdenado(catalogos.tiposEsquema, "", [esquema.tipoEsquema]);
 
 
     const momentos =
-        Array.isArray(
-            catalogos.momentosMisa
-        )
-            ? catalogos.momentosMisa
-            : [];
+        appCorusMomentosEsquema3945(catalogos.momentosMisa, Array.isArray(esquema.detalles)?esquema.detalles:[]);
 
 
     const eventosActivos =
@@ -8583,7 +8783,7 @@ function abrirFormularioEditarEsquema(
                     return `
 
                         <option
-                            value="${escaparHtml(idEvento)}"
+                            value="${escaparHtml(idEvento)}" data-tiempo="${escaparHtml(evento.tiempoLiturgico||evento.tiempo_liturgico||appCorusTiempoLiturgicoEvento({...evento,titulo:evento.titulo||evento.descripcion})||"")}"
                             ${seleccionado}>
 
                             ${escaparHtml(
@@ -8884,11 +9084,8 @@ function abrirFormularioEditarEsquema(
                     </p>
 
 
-                    <div class="admin-esquema-momentos">
-
-                        ${camposMomentos}
-
-                    </div>
+                    <details class="ac3945-mass-moments" open><summary>Momentos de la misa (opcional)</summary><div class="admin-esquema-momentos">${camposMomentos}</div></details>
+                ${appCorusExtrasMarkup3945()}
 
                 </div>
 
@@ -8930,6 +9127,8 @@ function abrirFormularioEditarEsquema(
 
     `;
 
+
+    appCorusExtrasInicializar3945(document.getElementById("formEditarEsquema"), detalles);
 
     document
         .getElementById(
@@ -12863,6 +13062,7 @@ async function v35ConvertirFormularioEditar(
     inputs.forEach(
         input => {
 
+            if (appCorusNumeroCantoAdicional(input.dataset.momento)) return;
             if (
                 !document.body.contains(
                     input
@@ -13119,7 +13319,7 @@ guardarNuevoEsquema =
         }
 
 
-        const detalles =
+        let detalles =
             [];
 
 
@@ -13143,6 +13343,7 @@ guardarNuevoEsquema =
                     idArchivo
                 });
             });
+        detalles = appCorusNumerarDetalles3945(detalles);
 
         if (boton) {
 
@@ -13292,6 +13493,7 @@ guardarNuevoEsquema =
                 );
 
 
+            const extrasNoConfirmados = detalles.some(d=>appCorusNumeroCantoAdicional(d.momento)) && !appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEventoCelebracion,descripcion);
             await abrirAdminEsquemas(
                 datosAdmin
             );
@@ -13314,9 +13516,9 @@ guardarNuevoEsquema =
 
                     `
 
-                        <div class="admin-exito">
+                        <div class="${extrasNoConfirmados?"admin-error":"admin-exito"}">
 
-                            ✅ Esquema creado correctamente.
+                            ${extrasNoConfirmados?"El esquema se guardó, pero no se confirmó el repertorio adicional. Revisa sus cantos antes de volver a guardar.":"✅ Esquema creado correctamente."}
 
                         </div>
 
@@ -13444,7 +13646,7 @@ guardarCambiosEsquema =
         }
 
 
-        const detalles =
+        let detalles =
             [];
 
 
@@ -13468,6 +13670,7 @@ guardarCambiosEsquema =
                     idArchivo
                 });
             });
+        detalles = appCorusNumerarDetalles3945(detalles);
 
         if (boton) {
 
@@ -13617,6 +13820,7 @@ guardarCambiosEsquema =
                 );
 
 
+            const extrasNoConfirmados = (detalles.some(d=>appCorusNumeroCantoAdicional(d.momento))||document.querySelector(".ac3945-extra-list")?.dataset.hadExtras==="1") && !appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEventoCelebracion,descripcion,idEsquema);
             await abrirAdminEsquemas(
                 datosAdmin
             );
@@ -13639,9 +13843,9 @@ guardarCambiosEsquema =
 
                     `
 
-                        <div class="admin-exito">
+                        <div class="${extrasNoConfirmados?"admin-error":"admin-exito"}">
 
-                            ✅ Esquema actualizado correctamente.
+                            ${extrasNoConfirmados?"El esquema se guardó, pero no se confirmó el repertorio adicional. Revisa sus cantos antes de volver a guardar.":"✅ Esquema actualizado correctamente."}
 
                         </div>
 
@@ -18028,19 +18232,15 @@ async function appCorusActividadRefrescarCatalogosRealesUX() {
 
         appCorusActividadDatos = datos;
         const catalogos = datos.catalogos || {};
-        const tipos = Array.isArray(catalogos.tiposEvento)
-            ? catalogos.tiposEvento.map(x => String(x || "").trim()).filter(Boolean).filter(x => !normalizarTextoEsquema(x).includes("ensayo"))
-            : [];
-        const lugares = Array.isArray(catalogos.lugares)
-            ? catalogos.lugares.map(x => String(x || "").trim()).filter(Boolean)
-            : [];
+        const tipos = appCorusCatalogoOrdenado(catalogos.tiposEvento).filter(x=>!normalizarTextoEsquema(x).includes("ensayo"));
+        const lugares = appCorusCatalogoOrdenado(catalogos.lugares);
 
         const repoblar = (select, valores, placeholder) => {
             if (!select) return;
             const anterior = String(select.value || "").trim();
             select.innerHTML = `<option value="">${escaparHtml(placeholder)}</option>` +
                 valores.map(valor => `<option value="${escaparHtml(valor)}">${escaparHtml(valor)}</option>`).join("");
-            select.value = valores.includes(anterior) ? anterior : "";
+            select.value = valores.find(v=>appCorusClaveCatalogo(v)===appCorusClaveCatalogo(anterior)) || "";
         };
 
         repoblar(document.getElementById("actividadTipo"), tipos, tipos.length ? "Selecciona un tipo" : "No hay tipos disponibles");
@@ -18280,16 +18480,11 @@ async function appCorusCalendarioNuevaActividad(fechaISO = "") {
         abrirAccesoAdministracion();
         return;
     }
+    // Capturar antes de cambiar de pantalla; la selección del calendario no
+    // debe perderse durante las peticiones asíncronas de los catálogos.
+    const fecha = appCorusFechaCapturaISO(fechaISO || appCorusCalendarioDiaSeleccionado);
     mostrarSeccion("administracion");
-    await abrirFormularioNuevaActividad();
-    if (fechaISO) {
-        const input = document.getElementById("actividadFecha");
-        if (input) {
-            input.value = fechaISO;
-            input.dispatchEvent(new Event("change", { bubbles: true }));
-            input.focus();
-        }
-    }
+    await abrirFormularioNuevaActividad(fecha);
 }
 
 async function appCorusCalendarioEditarEvento(idEvento) {
@@ -18366,7 +18561,7 @@ renderizarCalendario = function(data) {
                         <strong>Administración desde calendario</strong>
                         <span>Crea la celebración, sus ensayos y el esquema en un solo flujo.</span>
                     </div>
-                    <button type="button" onclick="appCorusCalendarioNuevaActividad()">＋ Nueva actividad</button>
+                    <button type="button" id="appCorusCalendarioCrearSeleccion" onclick="appCorusCalendarioNuevaActividad()">＋ Nueva actividad</button>
                 </div>
             ` : ""}
 
@@ -18451,6 +18646,8 @@ mostrarEventosDia = function(dia, conservarSeleccion = false) {
     appCorusCalendarioDiaSeleccionado = fechaISO;
 
     const fecha = new Date(añoActual, mesActual, dia);
+    const crear=document.getElementById("appCorusCalendarioCrearSeleccion");
+    if(crear)crear.textContent="＋ Nueva actividad · "+fecha.toLocaleDateString("es-MX",{day:"numeric",month:"short"});
     const fechaVisible = fecha.toLocaleDateString("es-MX", {
         weekday: "long", day: "numeric", month: "long", year: "numeric"
     });
@@ -18925,25 +19122,14 @@ const APPCORUS_CANTORAL_MOMENTOS = [
     "Alabanza",
     "Mariano",
     "Espíritu Santo",
-    "Cristo Rey"
+    "Cristo Rey",
+    "Devocional",
+    "Celebración especial",
+    "Villancicos",
+    "Otro / No aplica"
 ];
 
-const APPCORUS_CANTORAL_TIEMPOS = [
-    "Adviento",
-    "Navidad",
-    "Cuaresma",
-    "Semana Santa / Triduo",
-    "Pascua",
-    "Tiempo Ordinario",
-    "Fiestas marianas",
-    "Espíritu Santo / Pentecostés",
-    "Cristo Rey",
-    "Celebraciones especiales",
-    "Según la celebración",
-    "Todo el año",
-    "Todos los tiempos",
-    "Sin tiempo específico"
-];
+const APPCORUS_CANTORAL_TIEMPOS = APPCORUS_ORDEN_TIEMPOS_3945.filter(v=>!["No aplica","Gaudete / Laetare"].includes(v));
 
 let appCorusCantoralModoTodos = false;
 
@@ -18963,7 +19149,7 @@ function appCorusCantoralInicializar() {
         momento.dataset.inicializado = "1";
         momento.insertAdjacentHTML(
             "beforeend",
-            APPCORUS_CANTORAL_MOMENTOS
+            appCorusCatalogoOrdenado(APPCORUS_CANTORAL_MOMENTOS,"momento")
                 .map(valor => `<option value="${escaparHtml(valor)}">${escaparHtml(valor)}</option>`)
                 .join("")
         );
@@ -19873,41 +20059,8 @@ appCorusCantoralAplicarFiltros = function() {
         return;
     }
 
-    const candidatos = APPCORUS_CANTORAL.filter(canto => {
-        if (!busqueda) return true;
-        const texto = appCorusCantoralNormalizar(
-            `${canto.codigo} ${canto.titulo} ${canto.uso} ${canto.tiempo} ${(canto.momentos || []).join(" ")} ${(canto.tiempos || []).join(" ")}`
-        );
-        // Búsqueda por palabras, independiente del orden y de espacios repetidos.
-        return busqueda.split(/\s+/).every(palabra => texto.includes(palabra));
-    });
-
-    const normalizarLista = valores => (Array.isArray(valores) ? valores : [valores])
-        .map(appCorusCantoralNormalizar);
-    const coincideEtiqueta = (valores, etiqueta) =>
-        normalizarLista(valores).includes(appCorusCantoralNormalizar(etiqueta));
-
-    let lista;
-    if (momento && tiempo) {
-        // Orden de relevancia compartido con el selector de esquemas:
-        // 1) tiempo + momento, 2) mismo momento.
-        const exactos = [];
-        const mismoMomento = [];
-        candidatos.forEach(canto => {
-            const cm = coincideEtiqueta(canto.momentos, momento);
-            const ct = coincideEtiqueta(canto.tiempos, tiempo);
-            if (cm && ct) exactos.push(canto);
-            else if (cm) mismoMomento.push(canto);
-            // Con momento explícito, no ofrecer cantos de otro momento.
-        });
-        lista = [...exactos, ...mismoMomento];
-    } else if (momento) {
-        lista = candidatos.filter(canto => coincideEtiqueta(canto.momentos, momento));
-    } else if (tiempo) {
-        lista = candidatos.filter(canto => coincideEtiqueta(canto.tiempos, tiempo));
-    } else {
-        lista = candidatos;
-    }
+    const grupos=appCorusBuscarCantos3945(APPCORUS_CANTORAL,{tiempo,momento,consulta:busquedaVisible,alternativas:true});
+    const lista=[...grupos.exactos,...grupos.otros];
 
     const partesContexto = [];
 
@@ -20290,7 +20443,8 @@ const APPCORUS_CANTORAL_CLASIFICACIONES = [
     "Espíritu Santo",
     "Cristo Rey",
     "Devocional",
-    "Celebración especial"
+    "Celebración especial",
+    "Villancicos"
 ];
 
 let appCorusCantoralDinamicos = new Set();
@@ -20577,7 +20731,11 @@ appCorusCantoralCerrar = function() {
 };
 
 function appCorusCantoralOpciones(valores, seleccionado = "") {
-    return valores.map(valor => `<option value="${escaparHtml(valor)}" ${valor === seleccionado ? "selected" : ""}>${escaparHtml(valor)}</option>`).join("");
+    const tiempo = valores === APPCORUS_CANTORAL_TIEMPOS;
+    const momento = valores === APPCORUS_CANTORAL_MOMENTOS_ALTA;
+    const actual = tiempo ? appCorusTiempoEtiqueta(seleccionado) : momento ? appCorusMomentoEtiqueta(seleccionado) : seleccionado;
+    const opciones = tiempo || momento ? appCorusCatalogoOrdenado(valores, tiempo?"tiempo":"momento",[actual]) : valores === APPCORUS_CANTORAL_CLASIFICACIONES ? ["Ninguna",...appCorusCatalogoOrdenado(valores.filter(v=>v!=="Ninguna"),"",actual&&actual!=="Ninguna"?[actual]:[])] : valores;
+    return opciones.map(valor => `<option value="${escaparHtml(valor)}" ${valor === actual ? "selected" : ""}>${escaparHtml(valor)}</option>`).join("");
 }
 
 function appCorusCantoralYoutubeValido(url) {
@@ -27408,14 +27566,14 @@ console.log(
   function leerValoresControl(select) {
     try {
       const guardados = JSON.parse(select?.dataset?.multivalues || "[]");
-      if (Array.isArray(guardados) && guardados.length) return listaMultiple(guardados);
+      if (select?.dataset?.multivalues!==undefined && Array.isArray(guardados)) return select.id==="adminCantoTiempo" ? appCorusCatalogoOrdenado(guardados.map(appCorusTiempoEtiqueta),"tiempo") : appCorusCatalogoOrdenado(guardados.map(appCorusMomentoEtiqueta),"momento");
     } catch (_) {}
     return listaMultiple(select?.value || "");
   }
 
   function guardarValoresControl(select, valores) {
-    const lista = listaMultiple(valores);
     if (!select) return;
+    const lista = select.id==="adminCantoTiempo" ? appCorusCatalogoOrdenado(valores.map(appCorusTiempoEtiqueta),"tiempo") : appCorusCatalogoOrdenado(valores.map(appCorusMomentoEtiqueta),"momento");
     select.dataset.multivalues = JSON.stringify(lista);
     select.value = lista[0] || "";
     renderMultiControl(select);
@@ -27442,22 +27600,24 @@ console.log(
     const opciones = tipo === "tiempo"
       ? (typeof APPCORUS_CANTORAL_TIEMPOS !== "undefined" ? APPCORUS_CANTORAL_TIEMPOS : [])
       : (typeof APPCORUS_CANTORAL_MOMENTOS_ALTA !== "undefined" ? APPCORUS_CANTORAL_MOMENTOS_ALTA : []);
+    const clave=tipo==="tiempo"?appCorusTiempoClave:appCorusMomentoClave;
     let seleccion = leerValoresControl(select);
+    const tiene=op=>seleccion.some(v=>clave(v)===clave(op));
     const modal = abrirModal({
       titulo: tipo === "tiempo" ? "Agregar tiempo litúrgico" : "Agregar momento de la celebración",
       subtitulo: "Puedes elegir uno o varios. Los ya agregados permanecen seleccionados.",
       contenido: `
         <div class="v3829-option-grid">
-          ${opciones.map(op => `<button type="button" class="v3829-option ${coincide(seleccion, op) ? "selected" : ""}" data-value="${escaparHtml(op)}"><span>${escaparHtml(op)}</span><b>✓</b></button>`).join("")}
+          ${appCorusCatalogoOrdenado([...opciones,...seleccion],tipo).map(op => `<button type="button" class="v3829-option ${tiene(op) ? "selected" : ""}" data-value="${escaparHtml(op)}"><span>${escaparHtml(op)}</span><b>✓</b></button>`).join("")}
         </div>
         <div class="v3829-modal-actions"><button type="button" class="v3829-secondary" data-v3829-close>Cancelar</button><button type="button" class="v3829-primary" id="v3829GuardarMulti">Agregar selección</button></div>`
     });
 
     modal.querySelectorAll(".v3829-option").forEach(btn => btn.addEventListener("click", () => {
       const valor = btn.dataset.value || "";
-      if (coincide(seleccion, valor)) seleccion = seleccion.filter(x => normalizar(x) !== normalizar(valor));
+      if (tiene(valor)) seleccion = seleccion.filter(x => clave(x) !== clave(valor));
       else seleccion.push(valor);
-      btn.classList.toggle("selected", coincide(seleccion, valor));
+      btn.classList.toggle("selected", tiene(valor));
     }));
     modal.querySelector("#v3829GuardarMulti")?.addEventListener("click", () => {
       guardarValoresControl(select, seleccion);
@@ -27480,7 +27640,7 @@ console.log(
       const inicial = id === "adminCantoTiempo"
         ? listaMultiple(canto?.tiempos?.length ? canto.tiempos : (canto?.tiempo || select.value))
         : listaMultiple(canto?.momentos?.length ? canto.momentos : (canto?.momento || select.value));
-      select.dataset.multivalues = JSON.stringify(inicial);
+      select.dataset.multivalues = JSON.stringify(id==="adminCantoTiempo"?appCorusCatalogoOrdenado(inicial.map(appCorusTiempoEtiqueta),"tiempo"):appCorusCatalogoOrdenado(inicial.map(appCorusMomentoEtiqueta),"momento"));
       select.classList.add("v3829-native-hidden");
       const host = document.createElement("div");
       host.className = "v3829-multi-host";
@@ -27576,186 +27736,41 @@ console.log(
     return typeof APPCORUS_CANTORAL !== "undefined" && Array.isArray(APPCORUS_CANTORAL) ? APPCORUS_CANTORAL : [];
   }
 
-  function tiempoEventoActual() {
-    const ids = ["nuevoEsquemaCelebracion","editarEsquemaCelebracion","actividadEvento","actividadCelebracion"];
-    let idEvento = "";
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el?.value) { idEvento = el.value; break; }
-    }
-    if (!idEvento) return "";
-    const eventos = typeof appDataCache !== "undefined" && Array.isArray(appDataCache?.eventos) ? appDataCache.eventos : [];
-    const evento = eventos.find(e => String(e.idEvento || "") === String(idEvento));
-    if (!evento) return "";
-    try { return String(window.appCorusTiempoLiturgicoEvento?.(evento) || evento.tiempoLiturgico || "").trim(); }
-    catch (_) { return String(evento.tiempoLiturgico || "").trim(); }
-  }
-
-  function metadatosCanto(canto) {
-    return {
-      tiempos: listaMultiple(canto?.tiempos?.length ? canto.tiempos : canto?.tiempo),
-      momentos: listaMultiple(canto?.momentos?.length ? canto.momentos : canto?.momento || canto?.uso),
-    };
-  }
-
   function abrirSelectorCantoEsquema(input) {
-    const momento = String(input?.dataset?.momento || "").trim();
-    const tiempo = tiempoEventoActual();
-    const cantos = prepararCantoral();
-    let modoTodos = false;
-
+    const destino=String(input?.dataset?.momento||"").trim();
+    const extra=!!appCorusNumeroCantoAdicional(destino);
+    const momento=extra?"":appCorusMomentoEtiqueta(destino);
+    const tiempo=appCorusTiempoFormulario3945(input);
+    const cantos=prepararCantoral();
+    let modoTodos=false;
+    const opts=(valores,actual,tipo)=>{
+      const key=tipo==="tiempo"?appCorusTiempoClave:appCorusMomentoClave;
+      return appCorusCatalogoOrdenado([...valores,...(actual?[actual]:[])],tipo).map(v=>`<option value="${escaparHtml(v)}" ${key(v)===key(actual)?"selected":""}>${escaparHtml(v)}</option>`).join("");
+    };
     const modal = abrirModal({
-      titulo: `Elegir canto · ${momento || "Momento"}`,
-      subtitulo: tiempo ? `Sugerencias para ${tiempo}. Puedes buscar cualquier canto del Cantoral.` : "Puedes buscar cualquier canto del Cantoral.",
+      titulo: `Elegir canto · ${destino || "Repertorio"}`,
+      subtitulo: extra ? "Busca un canto para el repertorio adicional." : "Elige el canto para este momento; puedes cambiar los filtros.",
       contenido: `
-        <div class="v3829-song-search"><span>🔎</span><input id="v3829BuscarCanto" type="search" autocomplete="off" placeholder="Buscar cualquier canto por nombre o código..."></div>
-        <div class="v3829-song-context"><div><span>Tiempo</span><strong>${escaparHtml(tiempo || "Sin especificar")}</strong></div><div><span>Momento</span><strong>${escaparHtml(momento || "Sin especificar")}</strong></div><button type="button" id="v3829VerTodos">Ver todo el cantoral</button></div>
-        <div id="v3829SongResumen" class="v3829-song-resumen"></div>
+        <div class="v3829-song-search"><span aria-hidden="true">🔎</span><input id="v3829BuscarCanto" type="search" autocomplete="off" placeholder="Nombre o código del canto" aria-label="Buscar canto"></div>
+        <div class="v3829-song-context ac3945-song-filters">
+          <label><span>Tiempo litúrgico</span><select id="v3945FiltroTiempo"><option value="">Cualquier tiempo</option>${opts(APPCORUS_CANTORAL_TIEMPOS,tiempo,"tiempo")}</select></label>
+          <label><span>Momento o categoría</span><select id="v3945FiltroMomento"><option value="">Cualquier momento</option>${opts(APPCORUS_CANTORAL_MOMENTOS,momento,"momento")}</select></label>
+          <button type="button" id="v3829VerTodos" aria-pressed="false">Ver todo el cantoral</button>
+        </div>
+        <div id="v3829SongResumen" class="v3829-song-resumen" role="status"></div>
         <div id="v3829SongList" class="v3829-song-list"></div>`
     });
-
-    const buscar = modal.querySelector("#v3829BuscarCanto");
-    const lista = modal.querySelector("#v3829SongList");
-    const resumen = modal.querySelector("#v3829SongResumen");
-    const btnTodos = modal.querySelector("#v3829VerTodos");
-
-    // Clasificación semántica del ordinario: permite encontrar los cantos
-    // aunque el registro histórico no tenga etiquetas de momento/tiempo.
-    function tipoOrdinario(valor) {
-      const v = normalizar(valor || "");
-      if (/\b(senor|kyrie|acto penitencial|ten piedad)\b/.test(v)) return "senor";
-      if (/\b(aleluya|aclamacion al evangelio|aclamacion del evangelio)\b/.test(v)) return "aleluya";
-      if (/\b(santo|aclamacion eucaristica|prefacio)\b/.test(v)) return "santo";
-      if (/\b(cordero|fraccion del pan)\b/.test(v)) return "cordero";
-      return "";
-    }
-    function cantoDelOrdinario(canto, tipo) {
-      if (!tipo) return false;
-      const titulo = normalizar(`${canto?.titulo || ""} ${canto?.uso || ""}`);
-      if (tipo === "senor") return /\b(senor ten piedad|ten piedad|kyrie)\b/.test(titulo);
-      if (tipo === "aleluya") return /\b(aleluya)\b/.test(titulo);
-      if (tipo === "santo") return /\b(santo)\b/.test(titulo);
-      if (tipo === "cordero") return /\b(cordero)\b/.test(titulo);
-      return false;
-    }
-    function coincideBusqueda(canto, consulta) {
-      const base = normalizar(`${canto.codigo || ""} ${canto.titulo || ""} ${canto.uso || ""} ${(canto.tiempos || []).join(" ")} ${(canto.momentos || []).join(" ")}`);
-      if (base.includes(consulta)) return true;
-      const tipo = tipoOrdinario(consulta);
-      if (tipo && cantoDelOrdinario(canto, tipo)) return true;
-      // Sinónimos habituales usados al buscar el momento litúrgico.
-      const sinonimos = {
-        senor: ["senor ten piedad", "ten piedad", "kyrie", "acto penitencial"],
-        aleluya: ["aleluya", "aclamacion al evangelio", "aclamacion del evangelio"],
-        santo: ["santo", "aclamacion eucaristica"],
-        cordero: ["cordero", "fraccion del pan"]
+    const buscar=modal.querySelector("#v3829BuscarCanto"),lista=modal.querySelector("#v3829SongList"),resumen=modal.querySelector("#v3829SongResumen"),btnTodos=modal.querySelector("#v3829VerTodos");
+    const selTiempo=modal.querySelector("#v3945FiltroTiempo"),selMomento=modal.querySelector("#v3945FiltroMomento");
+    function render(){
+      const filtros={tiempo:selTiempo.value,momento:selMomento.value,consulta:buscar.value,todos:modoTodos};
+      const {exactos,otros}=appCorusBuscarCantos3945(cantos,filtros);
+      resumen.textContent=modoTodos?`Todo el Cantoral · ${exactos.length} cantos`:`${[filtros.tiempo,filtros.momento].filter(Boolean).join(" · ")||"Todos los cantos"} · ${exactos.length} coincidencias`;
+      const row=c=>{
+        const meta=appCorusMetaSeleccionCanto(c);
+        return `<button type="button" class="v3829-song-row" data-code="${escaparHtml(c.codigo||"")}"><div><strong>${escaparHtml(c.titulo||"Sin título")}</strong><span>${escaparHtml(c.codigo||"")} · ${escaparHtml(meta.tiempos.join(", ")||"Sin tiempo")}</span><small>${escaparHtml([...new Set([...meta.momentos,meta.categoria].filter(Boolean))].join(" · ")||"Sin momento")}</small></div><b>Agregar</b></button>`;
       };
-      return Object.entries(sinonimos).some(([clave, palabras]) =>
-        palabras.some(p => consulta === normalizar(p) || normalizar(p).includes(consulta)) && cantoDelOrdinario(canto, clave)
-      );
-    }
-
-    function render() {
-      const q = normalizar(buscar?.value || "");
-      let resultados;
-      if (q) {
-        // Búsqueda global con sinónimos del ordinario, independiente de las
-        // etiquetas históricas que falten en algunas fichas.
-        resultados = cantos.filter(c => coincideBusqueda(c, q));
-        // La búsqueda sigue siendo global, pero respeta el contexto elegido:
-        // primero tiempo + momento, después mismo momento, luego mismo tiempo.
-        const prioridad = c => {
-          const meta = metadatosCanto(c);
-          const ct = !tiempo || coincide(meta.tiempos, tiempo);
-          const cm = !momento || coincide(meta.momentos, momento);
-          const tm = tipoOrdinario(momento);
-          const co = Boolean(tm && cantoDelOrdinario(c, tm));
-          if (tiempo && momento && ct && (cm || co)) return 0;
-          if (momento && (cm || co)) return 1;
-          if (tiempo && ct) return 2;
-          return 3;
-        };
-        resultados.sort((a,b) => prioridad(a) - prioridad(b) || String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"}));
-        resumen.textContent = `Resultados en todo el Cantoral para “${buscar.value.trim()}”, priorizados por ${momento || "momento"}${tiempo ? ` · ${tiempo}` : ""}`;
-      } else if (modoTodos) {
-        resultados = [...cantos];
-        resumen.textContent = "Todo el Cantoral";
-      } else {
-        // V3.8.6.1 · PRIORIDAD ESTRICTA TIEMPO + MOMENTO
-        // Primero aparecen exclusivamente las coincidencias de ambos
-        // criterios. Después, como alternativas, el mismo tiempo y luego
-        // el mismo momento. La búsqueda escrita continúa siendo global.
-        // La búsqueda escrita sigue siendo GLOBAL y "Ver todo" muestra todo el Cantoral.
-        const exactos = [];
-        const mismoMomento = [];
-        const mismoTiempo = [];
-
-        // Señor/Kyrie, Aleluya, Santo y Cordero de Dios pertenecen
-        // al ordinario de la misa: no se restringen por tiempo litúrgico.
-        // La excepción solo se activa cuando el MOMENTO elegido corresponde
-        // a uno de esos cuatro ritos; no mezcla estos cantos en Entrada,
-        // Ofertorio, Comunión o Salida.
-        const momentoClave = claveEtiqueta(momento);
-        const tipoMomento = tipoOrdinario(momentoClave);
-        const momentoUniversal = Boolean(tipoMomento);
-
-        cantos.forEach(c => {
-          const meta = metadatosCanto(c);
-          const coincideTiempo = !tiempo || coincide(meta.tiempos, tiempo);
-          const coincideMomento = !momento || coincide(meta.momentos, momento);
-          const coincideOrdinario = momentoUniversal && cantoDelOrdinario(c, tipoMomento);
-
-          if ((coincideTiempo && coincideMomento) || coincideOrdinario) {
-            exactos.push(c);
-          } else if (momento && (coincideMomento || coincideOrdinario)) {
-            // Primero priorizamos SIEMPRE el momento elegido, aunque el canto
-            // pertenezca a otro tiempo litúrgico.
-            mismoMomento.push(c);
-          } else if (tiempo && coincideTiempo) {
-            // Solo después mostramos alternativas del mismo tiempo, dejando
-            // claro que pueden corresponder a otro momento de la misa.
-            mismoTiempo.push(c);
-          }
-        });
-
-        const ordenar = lista => lista.sort((a,b) =>
-          String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"})
-        );
-
-        const vistos = new Set();
-        resultados = [
-          ...ordenar(exactos),
-          ...ordenar(mismoMomento),
-          ...ordenar(mismoTiempo)
-        ].filter(c => {
-          const clave = String(c.codigo || c.titulo || "");
-          if (vistos.has(clave)) return false;
-          vistos.add(clave);
-          return true;
-        });
-
-        if (tiempo && momento) {
-          resumen.textContent = exactos.length
-            ? `Coincidencia prioritaria: ${tiempo} · ${momento} (${exactos.length} cantos). También se incluyen los cantos del ordinario que corresponden a este momento, sin restringirlos por tiempo litúrgico.`
-            : `No hay cantos etiquetados con ${tiempo} · ${momento}. Primero te muestro los cantos propios de este momento (incluidos los del ordinario), después otras alternativas de ${tiempo}.`;
-        } else if (tiempo) {
-          resumen.textContent = `Sugeridos para ${tiempo}`;
-        } else {
-          resumen.textContent = `Sugeridos para ${momento || "este momento"}`;
-        }
-      }
-
-      if (modoTodos) {
-        resultados.sort((a,b) => String(a.titulo || "").localeCompare(String(b.titulo || ""), "es", {sensitivity:"base"}));
-      }
-      if (!resultados.length) {
-        lista.innerHTML = `<div class="v3829-song-empty"><span>🎵</span><strong>No encontré coincidencias aquí.</strong><small>Escribe el nombre arriba: la búsqueda revisa todo tu Cantoral.</small></div>`;
-        return;
-      }
-      lista.innerHTML = resultados.slice(0,150).map(c => {
-        const meta = metadatosCanto(c);
-        return `<button type="button" class="v3829-song-row" data-code="${escaparHtml(c.codigo || "")}"><div><strong>${escaparHtml(c.titulo || "Sin título")}</strong><span>${escaparHtml(c.codigo || "")} · ${escaparHtml(meta.tiempos.join(", ") || "Sin tiempo")}</span><small>${escaparHtml(meta.momentos.join(" · ") || "Sin momento")}</small></div><b>Agregar</b></button>`;
-      }).join("");
+      lista.innerHTML=(exactos.length?exactos.map(row).join(""):`<div class="v3829-song-empty"><strong>No hay coincidencias con esos filtros.</strong><small>Cambia un filtro o consulta todo el cantoral.</small></div>`)+(otros.length?`<details class="ac3945-other-times"><summary>Otros tiempos · mismo momento (${otros.length})</summary><div class="v3829-song-list">${otros.map(row).join("")}</div></details>`:"");
       lista.querySelectorAll(".v3829-song-row").forEach(btn => btn.addEventListener("click", () => {
         const canto = cantos.find(c => String(c.codigo || "") === String(btn.dataset.code || ""));
         if (!canto) return;
@@ -27797,11 +27812,12 @@ console.log(
     }
 
     buscar?.addEventListener("input", render);
-    btnTodos?.addEventListener("click", () => { modoTodos = !modoTodos; btnTodos.textContent = modoTodos ? "Volver a sugeridos" : "Ver todo el cantoral"; if (buscar) buscar.value=""; render(); });
+    selTiempo.addEventListener("change",render);selMomento.addEventListener("change",render);
+    btnTodos?.addEventListener("click", () => { modoTodos = !modoTodos; btnTodos.textContent = modoTodos ? "Volver a filtros" : "Ver todo el cantoral"; btnTodos.setAttribute("aria-pressed",String(modoTodos));selTiempo.disabled=selMomento.disabled=modoTodos;render(); });
     render();
-    setTimeout(() => buscar?.focus(), 50);
   }
 
+  window.appCorusElegirCanto3945=abrirSelectorCantoEsquema;
   function mejorarCamposEsquema() {
     // Si una capa antigua alcanzó a crear un SELECT de canto, lo sustituimos
     // por un campo de sólo lectura antes de que el usuario lo vea.
@@ -27854,7 +27870,7 @@ console.log(
       }
       acciones.innerHTML = `
         <button type="button" class="v3829-pick-song">＋ Elegir canto</button>
-        <button type="button" class="v3843-clear-song" ${input.value ? "" : "hidden"}>Quitar</button>`;
+        ${appCorusNumeroCantoAdicional(input.dataset.momento)?"":'<button type="button" class="v3843-clear-song" '+(input.value?"":"hidden")+'>Quitar</button>'}`;
 
       acciones.querySelector(".v3829-pick-song")?.addEventListener("click", () => abrirSelectorCantoEsquema(input));
       acciones.querySelector(".v3843-clear-song")?.addEventListener("click", () => {
