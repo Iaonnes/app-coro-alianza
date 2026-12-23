@@ -749,7 +749,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 9,
     patch: 4,
-    build: 6
+    build: 7
 });
 
 function obtenerVersionAppCorus() {
@@ -2818,10 +2818,21 @@ function appCorusExtrasInicializar3945(form,detalles=[]) {
 }
 function appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEvento,descripcion,idEsquema="") {
     const esperados=detalles.filter(d=>appCorusNumeroCantoAdicional(d.momento));
+    // V3.9.4.7: el servidor comprueba directamente Esquema Detalle.
+    const confirmacion=resultado?.confirmacionCantosAdicionales;
+    if(confirmacion){
+        const actuales=Array.isArray(confirmacion.detalles)?confirmacion.detalles:[];
+        return confirmacion.confirmado===true&&actuales.length===esperados.length&&esperados.every((d,i)=>{
+            const r=actuales[i];
+            return r&&String(r.canto||"").trim()===String(d.canto||"").trim()&&
+                String(r.idArchivo||"").trim()===String(d.idArchivo||"").trim()&&
+                String(r.observaciones||"").trim()===String(d.observaciones||"").trim();
+        });
+    }
     const lista=datosAdmin?.esquemas||[];
     const id=String(idEsquema||resultado?.idEsquema||resultado?.id_esquema||"");
     const encontrados=id?lista.filter(e=>String(e.idEsquema||e.id_esquema||"")===id):lista.filter(e=>
-        String(e.celebracion?.idEvento||e.celebracion?.evento?.idEvento||e.idEventoCelebracion||e.idEvento||"")===String(idEvento)&&
+        String(e.celebracion?.idEvento||e.celebracion?.evento?.idEvento||e.celebracion?.evento?.id_evento||e.celebracion?.id_evento||e.idEventoCelebracion||e.idEvento||"")===String(idEvento)&&
         appCorusClaveCatalogo(e.descripcion)===appCorusClaveCatalogo(descripcion));
     if(encontrados.length!==1)return false;
     const actuales=appCorusOrdenarExtras3946(encontrados[0].detalles||[]);
@@ -2831,6 +2842,13 @@ function appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEvento,desc
             String(r.canto||"").trim()===String(d.canto||"").trim()&&
             String(r.idArchivo||r.id_archivo||"").trim()===String(d.idArchivo||"").trim();
     });
+}
+function appCorusMensajeExtras3947(resultado,detalles,ok) {
+    const total=detalles.filter(d=>appCorusNumeroCantoAdicional(d.momento)).length;
+    if(ok)return total? " · "+total+" canto"+(total===1?"":"s")+" adicional"+(total===1?"":"es")+" guardado"+(total===1?"":"s")+".":"";
+    const c=resultado?.confirmacionCantosAdicionales;
+    if(c&&Number.isInteger(c.guardados))return "El esquema se guardó. Se verificaron "+c.guardados+" de "+total+" cantos adicionales. Abre el mismo esquema y revisa el repertorio.";
+    return "El esquema se guardó, pero no se pudo verificar el repertorio adicional. Abre el mismo esquema y revisa sus cantos; no crees otro.";
 }
 function appCorusTiempoFormulario3945(input) {
     const form=input?.closest("form");
@@ -3631,7 +3649,7 @@ async function guardarNuevaActividadUX() {
             const detallesGuardados=detallesPrevios;
             if(detallesGuardados.some(d=>appCorusNumeroCantoAdicional(d.momento))){
                 try {
-                    const reales=await obtenerDatosAdminEsquemas(true);
+                    const reales=esquemaCreado.confirmacionCantosAdicionales?null:await obtenerDatosAdminEsquemas(true);
                     esquemaCreado.extrasNoConfirmados=!appCorusConfirmarExtras3945(reales,esquemaCreado,detallesGuardados,actividadCreada.idEventoCelebracion,document.getElementById("actividadDescripcionEsquema")?.value.trim());
                 } catch(_) {esquemaCreado.extrasNoConfirmados=true;}
             }
@@ -3641,12 +3659,12 @@ async function guardarNuevaActividadUX() {
         invalidarDatosAdminEsquemas();
 
         if (esquemaCreado?.extrasNoConfirmados) {
-            if(mensaje)mensaje.innerHTML='<div class="admin-error">Actividad guardada. No se confirmó el repertorio adicional; revisa el esquema en Eventos antes de repetir la operación.</div>';
+            if(mensaje)mensaje.innerHTML='<div class="admin-error">Actividad guardada. '+appCorusMensajeExtras3947(esquemaCreado,detallesPrevios,false)+'</div>';
             if(boton){boton.textContent="Actividad creada";boton.disabled=true;}
             return;
         }
         if (mensaje) {
-            mensaje.innerHTML = `<div class="admin-exito">✅ Actividad creada correctamente.${esquemaCreado ? " El esquema quedó asociado automáticamente." : " El esquema quedó pendiente."}</div>`;
+            mensaje.innerHTML = `<div class="admin-exito">✅ Actividad creada correctamente.${esquemaCreado ? " El esquema quedó asociado automáticamente."+appCorusMensajeExtras3947(esquemaCreado,detallesPrevios,true) : " El esquema quedó pendiente."}</div>`;
         }
         if (boton) boton.textContent = "Actividad creada ✓";
 
@@ -13541,7 +13559,7 @@ guardarNuevoEsquema =
 
                         <div class="${extrasNoConfirmados?"admin-error":"admin-exito"}">
 
-                            ${extrasNoConfirmados?"El esquema se guardó, pero no se confirmó el repertorio adicional. Revisa sus cantos antes de volver a guardar.":"✅ Esquema creado correctamente."}
+                            ${extrasNoConfirmados?appCorusMensajeExtras3947(resultado,detalles,false):"✅ Esquema creado correctamente."+appCorusMensajeExtras3947(resultado,detalles,true)}
 
                         </div>
 
@@ -13869,7 +13887,7 @@ guardarCambiosEsquema =
 
                         <div class="${extrasNoConfirmados?"admin-error":"admin-exito"}">
 
-                            ${extrasNoConfirmados?"El esquema se guardó, pero no se confirmó el repertorio adicional. Revisa sus cantos antes de volver a guardar.":"✅ Esquema actualizado correctamente."}
+                            ${extrasNoConfirmados?appCorusMensajeExtras3947(resultado,detalles,false):"✅ Esquema actualizado correctamente."+appCorusMensajeExtras3947(resultado,detalles,true)}
 
                         </div>
 

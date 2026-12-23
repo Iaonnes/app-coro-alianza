@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.4.6",
-  "revision": "3.9.4.6",
+  "version": "V3.9.4.7",
+  "revision": "3.9.4.7",
   "fecha": "2026-12-22",
-  "descripcion": "Canto adicional como momento de misa único, repertorio múltiple y validación de catálogo."
+  "descripcion": "Guardado de múltiples cantos adicionales con orden independiente y confirmación real de la base de datos."
 }
