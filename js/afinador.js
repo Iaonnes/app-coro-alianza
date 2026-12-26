@@ -1,10 +1,8 @@
-// ======================================================
-// APPCORUS
-// AFINADOR CROMÁTICO V1
-// ======================================================
-
+// AppCorus V3.9.4.8 — Afinador cromático.
+// Rediseño visual y estados de interfaz; detector V1 conservado.
 let afinadorActivo = false;
-
+let afinadorIniciando = false;
+let afinadorGeneracion = 0;
 let afinadorStream = null;
 let afinadorAudioContext = null;
 let afinadorAnalizador = null;
@@ -14,513 +12,187 @@ let afinadorBuffer = null;
 let historialFrecuencias = [];
 let ultimaDeteccionAfinador = 0;
 
+const btnAfinador = document.getElementById("btnAfinador");
+const elementoNota = document.getElementById("afinadorNota");
+const elementoFrecuencia = document.getElementById("afinadorFrecuencia");
+const elementoCents = document.getElementById("afinadorCents");
+const elementoEstado = document.getElementById("afinadorEstado");
+const elementoAguja = document.getElementById("afinadorAguja");
+const panelAfinador = document.getElementById("afinadorPanel");
+const elementoNotaAmericana = document.getElementById("afinadorNotaAmericana");
+const elementoIndicacion = document.getElementById("afinadorIndicacion");
 
-// ======================================================
-// ELEMENTOS
-// ======================================================
+const NOMBRES_NOTAS = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const NOMBRES_NOTAS_ES = ["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
 
-const btnAfinador =
-    document.getElementById(
-        "btnAfinador"
-    );
+function textoAfinador(elemento, texto) {
+    // Evita volver a anunciar el mismo estado en cada cuadro.
+    if (elemento && elemento.textContent !== texto) elemento.textContent = texto;
+}
 
-const elementoNota =
-    document.getElementById(
-        "afinadorNota"
-    );
+function estadoVisualAfinador(tono, estado, indicacion) {
+    if (panelAfinador && panelAfinador.dataset.tone !== tono) panelAfinador.dataset.tone = tono;
+    textoAfinador(elementoEstado, estado);
+    textoAfinador(elementoIndicacion, indicacion);
+}
 
-const elementoFrecuencia =
-    document.getElementById(
-        "afinadorFrecuencia"
-    );
-
-const elementoCents =
-    document.getElementById(
-        "afinadorCents"
-    );
-
-const elementoEstado =
-    document.getElementById(
-        "afinadorEstado"
-    );
-
-const elementoAguja =
-    document.getElementById(
-        "afinadorAguja"
-    );
-
-
-// ======================================================
-// NOTAS
-// ======================================================
-
-const NOMBRES_NOTAS = [
-    "C",
-    "C♯",
-    "D",
-    "D♯",
-    "E",
-    "F",
-    "F♯",
-    "G",
-    "G♯",
-    "A",
-    "A♯",
-    "B"
-];
-
-
-// ======================================================
-// BOTÓN
-// ======================================================
+function actualizarBotonAfinador() {
+    if (!btnAfinador) return;
+    btnAfinador.disabled = afinadorIniciando;
+    btnAfinador.setAttribute("aria-pressed", String(afinadorActivo));
+    textoAfinador(btnAfinador, afinadorIniciando ? "Activando micrófono…" :
+        afinadorActivo ? "Detener afinador" : "Activar micrófono");
+}
 
 if (btnAfinador) {
-
-    btnAfinador.addEventListener(
-        "click",
-        async () => {
-
-            if (afinadorActivo) {
-
-                detenerAfinador();
-
-            }
-            else {
-
-                await iniciarAfinador();
-
-            }
-
-        }
-    );
-
+    btnAfinador.addEventListener("click", async () => {
+        if (afinadorActivo) detenerAfinador();
+        else if (!afinadorIniciando) await iniciarAfinador();
+    });
 }
-
-
-// ======================================================
-// INICIAR
-// ======================================================
 
 async function iniciarAfinador() {
-
+    if (afinadorActivo || afinadorIniciando) return;
+    const generacion = ++afinadorGeneracion;
+    afinadorIniciando = true;
+    actualizarBotonAfinador();
+    estadoVisualAfinador("request","Solicitando permiso","Permite el acceso al micrófono para empezar.");
     try {
-
-        if (
-            !navigator.mediaDevices ||
-            !navigator.mediaDevices.getUserMedia
-        ) {
-
-            throw new Error(
-                "Este navegador no permite utilizar el micrófono."
-            );
-
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("MIC_NO_DISPONIBLE");
         }
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) throw new Error("MIC_NO_DISPONIBLE");
 
-
-        elementoEstado.textContent =
-            "Solicitando acceso al micrófono...";
-
-
-        elementoEstado.style.color =
-            "#766B6B";
-
-
-        afinadorStream =
-            await navigator.mediaDevices.getUserMedia({
-
-                audio: {
-
-                    echoCancellation:
-                        false,
-
-                    noiseSuppression:
-                        false,
-
-                    autoGainControl:
-                        false
-
-                }
-
-            });
-
-
-        const AudioContext =
-            window.AudioContext ||
-            window.webkitAudioContext;
-
-
-        afinadorAudioContext =
-            new AudioContext();
-
-
-        if (
-            afinadorAudioContext.state ===
-            "suspended"
-        ) {
-
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {echoCancellation:false, noiseSuppression:false, autoGainControl:false}
+        });
+        // Si el usuario salió de la sección mientras daba permiso, no abrir
+        // una sesión de audio ni dejar el micrófono encendido al regresar.
+        if (generacion !== afinadorGeneracion) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
+        afinadorStream = stream;
+        afinadorAudioContext = new AudioContext();
+        if (afinadorAudioContext.state === "suspended") {
             await afinadorAudioContext.resume();
-
         }
+        if (generacion !== afinadorGeneracion) return;
 
+        afinadorFuente = afinadorAudioContext.createMediaStreamSource(afinadorStream);
+        afinadorAnalizador = afinadorAudioContext.createAnalyser();
+        afinadorAnalizador.fftSize = 4096;
+        afinadorAnalizador.smoothingTimeConstant = 0;
+        afinadorBuffer = new Float32Array(afinadorAnalizador.fftSize);
+        afinadorFuente.connect(afinadorAnalizador);
 
-        afinadorFuente =
-            afinadorAudioContext
-                .createMediaStreamSource(
-                    afinadorStream
-                );
-
-
-        afinadorAnalizador =
-            afinadorAudioContext
-                .createAnalyser();
-
-
-        afinadorAnalizador.fftSize =
-            4096;
-
-
-        afinadorAnalizador.smoothingTimeConstant =
-            0;
-
-
-        afinadorBuffer =
-            new Float32Array(
-                afinadorAnalizador.fftSize
-            );
-
-
-        afinadorFuente.connect(
-            afinadorAnalizador
-        );
-
-
-        afinadorActivo =
-            true;
-
-
-        historialFrecuencias =
-            [];
-
-
-        ultimaDeteccionAfinador =
-            0;
-
-
-        btnAfinador.textContent =
-            "■ Detener afinador";
-
-
-        elementoEstado.textContent =
-            "Escuchando...";
-
-
+        afinadorStream.getTracks().forEach(track => {
+            track.addEventListener?.("ended", () => {
+                if (generacion !== afinadorGeneracion) return;
+                detenerAfinador();
+                estadoVisualAfinador("error","Micrófono desconectado","Activa el micrófono para volver a afinar.");
+            }, {once:true});
+        });
+        afinadorActivo = true;
+        afinadorIniciando = false;
+        historialFrecuencias = [];
+        ultimaDeteccionAfinador = 0;
+        actualizarBotonAfinador();
+        mostrarEsperandoNota();
         procesarAfinador();
-
+    } catch (error) {
+        if (generacion !== afinadorGeneracion) return;
+        console.error("Error iniciando afinador:",error);
+        detenerAfinador();
+        if (error?.name === "NotAllowedError" || error?.name === "PermissionDeniedError") {
+            estadoVisualAfinador("error","Permiso de micrófono necesario","Habilita el micrófono en los permisos del navegador e inténtalo de nuevo.");
+        } else if (error?.name === "NotFoundError" || error?.message === "MIC_NO_DISPONIBLE") {
+            estadoVisualAfinador("error","Micrófono no disponible","Abre AppCorus en un navegador compatible con acceso al micrófono.");
+        } else {
+            estadoVisualAfinador("error","No se pudo activar el micrófono","Revisa que no esté ocupado por otra aplicación y vuelve a intentarlo.");
+        }
     }
-    catch(error) {
-
-        console.error(
-            "Error iniciando afinador:",
-            error
-        );
-
-
-        afinadorActivo =
-            false;
-
-
-        btnAfinador.textContent =
-            "🎤 Iniciar afinador";
-
-
-        elementoEstado.textContent =
-            "No fue posible acceder al micrófono";
-
-
-        elementoEstado.style.color =
-            "#c62828";
-
-
-        alert(
-            "No fue posible utilizar el micrófono.\n\n" +
-            "Verifica que el navegador tenga permiso para usarlo."
-        );
-
-    }
-
 }
-
-
-// ======================================================
-// DETENER
-// ======================================================
 
 function detenerAfinador() {
-
-    afinadorActivo =
-        false;
-
-
-    if (afinadorAnimacion) {
-
-        cancelAnimationFrame(
-            afinadorAnimacion
-        );
-
-        afinadorAnimacion =
-            null;
-
+    ++afinadorGeneracion;
+    afinadorActivo = false;
+    afinadorIniciando = false;
+    if (afinadorAnimacion !== null) {
+        cancelAnimationFrame(afinadorAnimacion);
+        afinadorAnimacion = null;
     }
-
-
     if (afinadorStream) {
-
-        afinadorStream
-            .getTracks()
-            .forEach(
-                track => track.stop()
-            );
-
-
-        afinadorStream =
-            null;
-
+        afinadorStream.getTracks().forEach(track => track.stop());
+        afinadorStream = null;
     }
-
-
     if (afinadorFuente) {
-
-        try {
-
-            afinadorFuente.disconnect();
-
-        }
-        catch(error) {
-
-            // Sin acción.
-
-        }
-
-        afinadorFuente =
-            null;
-
+        try { afinadorFuente.disconnect(); } catch (_) {}
+        afinadorFuente = null;
     }
-
-
     if (afinadorAudioContext) {
-
-        afinadorAudioContext
-            .close()
-            .catch(
-                () => {}
-            );
-
-
-        afinadorAudioContext =
-            null;
-
+        try { afinadorAudioContext.close().catch(()=>{}); } catch (_) {}
+        afinadorAudioContext = null;
     }
-
-
-    afinadorAnalizador =
-        null;
-
-
-    afinadorBuffer =
-        null;
-
-
-    historialFrecuencias =
-        [];
-
-
-    ultimaDeteccionAfinador =
-        0;
-
-
-    if (btnAfinador) {
-
-        btnAfinador.textContent =
-            "🎤 Iniciar afinador";
-
-    }
-
-
+    afinadorAnalizador = null;
+    afinadorBuffer = null;
+    historialFrecuencias = [];
+    ultimaDeteccionAfinador = 0;
+    actualizarBotonAfinador();
     reiniciarPantallaAfinador();
-
 }
 
+function posicionAgujaAfinador(cents) {
+    if (!elementoAguja) return;
+    const limite = Math.max(-50, Math.min(50, cents));
+    if (panelAfinador) {
+        // El rango lineal es -50 a +50 cents; el centro representa afinación.
+        const posicion = 50 + limite;
+        if (elementoAguja.style.getPropertyValue("--ac3948-position") !== posicion+"%") {
+            elementoAguja.style.setProperty("--ac3948-position", posicion+"%");
+        }
+    } else {
+        // Compatibilidad transitoria con el HTML anterior si el PWA aún lo conserva.
+        elementoAguja.style.transform = `translateX(-50%) rotate(${limite/50*45}deg)`;
+    }
+}
 
-// ======================================================
-// REINICIAR PANTALLA
-// ======================================================
+function limpiarNotaAfinador() {
+    textoAfinador(elementoNota, "—");
+    textoAfinador(elementoFrecuencia, "— Hz");
+    textoAfinador(elementoCents, "— cents");
+    if (elementoNotaAmericana) {
+        elementoNotaAmericana.hidden = true;
+        textoAfinador(elementoNotaAmericana,"");
+    }
+    posicionAgujaAfinador(0);
+}
 
 function reiniciarPantallaAfinador() {
-
-    if (elementoNota) {
-
-        elementoNota.textContent =
-            "—";
-
-        elementoNota.style.color =
-            "#34282B";
-
-    }
-
-
-    if (elementoFrecuencia) {
-
-        elementoFrecuencia.textContent =
-            "-- Hz";
-
-    }
-
-
-    if (elementoCents) {
-
-        elementoCents.textContent =
-            "0 cents";
-
-    }
-
-
-    if (elementoAguja) {
-
-    elementoAguja.style.transform =
-        "translateX(-50%) rotate(0deg)";
-
-    }
-
-
-    if (elementoEstado) {
-
-        elementoEstado.textContent =
-            "Afinador detenido";
-
-        elementoEstado.style.color =
-            "#766B6B";
-
-    }
-
+    limpiarNotaAfinador();
+    estadoVisualAfinador("idle","Listo para afinar","Toca o canta una nota cerca del micrófono.");
 }
 
-
-// ======================================================
-// PROCESAR AUDIO
-// ======================================================
-
+// Lectura de audio original: mismo tamaño de buffer, rango y estabilización.
 function procesarAfinador() {
-
-    if (
-        !afinadorActivo ||
-        !afinadorAnalizador ||
-        !afinadorAudioContext ||
-        !afinadorBuffer
-    ) {
-
-        return;
-
+    if (!afinadorActivo || !afinadorAnalizador || !afinadorAudioContext || !afinadorBuffer) return;
+    afinadorAnalizador.getFloatTimeDomainData(afinadorBuffer);
+    const frecuencia = detectarFrecuencia(afinadorBuffer,afinadorAudioContext.sampleRate);
+    if (frecuencia && frecuencia >= 45 && frecuencia <= 2000) {
+        ultimaDeteccionAfinador = Date.now();
+        mostrarFrecuencia(estabilizarFrecuencia(frecuencia));
+    } else if (ultimaDeteccionAfinador === 0 || Date.now()-ultimaDeteccionAfinador>700) {
+        mostrarEsperandoNota();
     }
-
-
-    afinadorAnalizador
-        .getFloatTimeDomainData(
-            afinadorBuffer
-        );
-
-
-    const frecuencia =
-        detectarFrecuencia(
-            afinadorBuffer,
-            afinadorAudioContext.sampleRate
-        );
-
-
-    if (
-        frecuencia &&
-        frecuencia >= 45 &&
-        frecuencia <= 2000
-    ) {
-
-        ultimaDeteccionAfinador =
-            Date.now();
-
-
-        const frecuenciaEstable =
-            estabilizarFrecuencia(
-                frecuencia
-            );
-
-
-        mostrarFrecuencia(
-            frecuenciaEstable
-        );
-
-    }
-    else {
-
-        if (
-            ultimaDeteccionAfinador === 0 ||
-            Date.now() -
-            ultimaDeteccionAfinador >
-            700
-        ) {
-
-            mostrarEsperandoNota();
-
-        }
-
-    }
-
-
-    afinadorAnimacion =
-        requestAnimationFrame(
-            procesarAfinador
-        );
-
+    afinadorAnimacion = requestAnimationFrame(procesarAfinador);
 }
-
-
-// ======================================================
-// SIN SEÑAL
-// ======================================================
 
 function mostrarEsperandoNota() {
-
-    elementoNota.textContent =
-        "—";
-
-
-    elementoFrecuencia.textContent =
-        "-- Hz";
-
-
-    elementoCents.textContent =
-        "0 cents";
-
-
-    elementoAguja.style.left =
-        "50%";
-
-
-    elementoNota.style.color =
-        "#34282B";
-
-
-    elementoEstado.style.color =
-        "#766B6B";
-
-
-    elementoEstado.textContent =
-        "Escuchando...";
-
+    limpiarNotaAfinador();
+    historialFrecuencias = [];
+    estadoVisualAfinador("listening","Escuchando…","Toca o canta una nota sostenida.");
 }
-
-
-// ======================================================
-// DETECTOR DE FRECUENCIA
-// AUTOCORRELACIÓN
-// ======================================================
 
 function detectarFrecuencia(
     buffer,
@@ -826,268 +498,52 @@ function estabilizarFrecuencia(
 }
 
 
-// ======================================================
-// MOSTRAR FRECUENCIA
-// ======================================================
-
-function mostrarFrecuencia(
-    frecuencia
-) {
-
-    const midi =
-        Math.round(
-
-            69 +
-            12 *
-            Math.log2(
-                frecuencia /
-                440
-            )
-
-        );
-
-
-    const indiceNota =
-        (
-            midi % 12 +
-            12
-        ) % 12;
-
-
-    const octava =
-        Math.floor(
-            midi /
-            12
-        ) - 1;
-
-
-    const nota =
-        NOMBRES_NOTAS[
-            indiceNota
-        ];
-
-
-    const frecuenciaObjetivo =
-        440 *
-        Math.pow(
-
-            2,
-
-            (
-                midi -
-                69
-            ) /
-            12
-
-        );
-
-
-    const cents =
-        1200 *
-        Math.log2(
-            frecuencia /
-            frecuenciaObjetivo
-        );
-
-
-    const centsRedondeados =
-        Math.round(
-            cents
-        );
-
-
-    elementoNota.textContent =
-        nota + octava;
-
-
-    elementoFrecuencia.textContent =
-        frecuencia.toFixed(
-            1
-        ) +
-        " Hz";
-
-
-    elementoCents.textContent =
-        (
-            centsRedondeados > 0
-                ? "+"
-                : ""
-        ) +
-        centsRedondeados +
-        " cents";
-
-
-    const centsLimitados =
-        Math.max(
-            -50,
-            Math.min(
-                50,
-                cents
-            )
-        );
-
-
-    const anguloAguja =
-        (
-            centsLimitados /
-            50
-        ) *
-        45;
-
-
-    elementoAguja.style.transform =
-        `translateX(-50%) rotate(${anguloAguja}deg)`;
-
-
-    actualizarEstadoAfinacion(
-        cents
-    );
-
+// Presentación de nota y desviación. Conserva A4 = 440 Hz y ±5 cents.
+function mostrarFrecuencia(frecuencia) {
+    if (!Number.isFinite(frecuencia) || frecuencia <= 0) return;
+    const midi = Math.round(69 + 12*Math.log2(frecuencia/440));
+    const indiceNota = (midi%12+12)%12;
+    const octava = Math.floor(midi/12)-1;
+    const objetivo = 440*Math.pow(2,(midi-69)/12);
+    const cents = 1200*Math.log2(frecuencia/objetivo);
+    const redondeados = Math.round(cents);
+    if (elementoNotaAmericana) {
+        textoAfinador(elementoNota,NOMBRES_NOTAS_ES[indiceNota]);
+        textoAfinador(elementoNotaAmericana,NOMBRES_NOTAS[indiceNota]+octava);
+        elementoNotaAmericana.hidden = false;
+    } else {
+        textoAfinador(elementoNota,NOMBRES_NOTAS[indiceNota]+octava);
+    }
+    textoAfinador(elementoFrecuencia,frecuencia.toFixed(1)+" Hz");
+    textoAfinador(elementoCents,(redondeados>0?"+":"")+redondeados+" cents");
+    posicionAgujaAfinador(cents);
+    actualizarEstadoAfinacion(cents);
 }
 
-
-// ======================================================
-// ESTADO
-// ======================================================
-
-function actualizarEstadoAfinacion(
-    cents
-) {
-
-    const desviacion =
-        Math.abs(
-            cents
-        );
-
-
-    if (
-        desviacion <= 5
-    ) {
-
-        elementoEstado.textContent =
-            "✓ Afinado";
-
-
-        elementoEstado.style.color =
-            "#2e7d32";
-
-
-        elementoNota.style.color =
-            "#2e7d32";
-
-
+function actualizarEstadoAfinacion(cents) {
+    const desviacion = Math.abs(cents);
+    if (desviacion<=5) {
+        estadoVisualAfinador("tuned","✓ Afinado","La nota está en el centro. Mantén la afinación.");
         return;
-
     }
-
-
-    elementoNota.style.color =
-        "#34282B";
-
-
-    elementoEstado.style.color =
-        "#ef6c00";
-
-
-    if (
-        cents < 0
-    ) {
-
-        elementoEstado.textContent =
-            desviacion <= 15
-                ? "Un poco grave"
-                : "♭ Demasiado grave";
-
+    if (cents<0) {
+        estadoVisualAfinador("flat", desviacion<=15?"Un poco grave":"Demasiado grave",
+            "Sube "+(desviacion<=15?"un poco ":"")+"la afinación.");
+    } else {
+        estadoVisualAfinador("sharp", desviacion<=15?"Un poco agudo":"Demasiado agudo",
+            "Baja "+(desviacion<=15?"un poco ":"")+"la afinación.");
     }
-    else {
-
-        elementoEstado.textContent =
-            desviacion <= 15
-                ? "Un poco agudo"
-                : "Demasiado agudo ♯";
-
-    }
-
 }
 
-
-// ======================================================
-// APAGAR MICRÓFONO AL CAMBIAR DE SECCIÓN
-// ======================================================
-
-document
-    .querySelectorAll(
-        ".bottom-nav .nav-item"
-    )
-    .forEach(
-        boton => {
-
-            boton.addEventListener(
-                "click",
-                () => {
-
-                    const destino =
-                        boton.dataset.seccion;
-
-
-                    if (
-                        destino !== "afinador" &&
-                        afinadorActivo
-                    ) {
-
-                        detenerAfinador();
-
-                    }
-
-                }
-            );
-
-        }
-    );
-
-
-// ======================================================
-// CERRAR / OCULTAR PÁGINA
-// ======================================================
-
-window.addEventListener(
-    "beforeunload",
-    () => {
-
-        if (
-            afinadorActivo
-        ) {
-
-            detenerAfinador();
-
-        }
-
-    }
-);
-
-
-document.addEventListener(
-    "visibilitychange",
-    () => {
-
-        if (
-            document.hidden &&
-            afinadorActivo
-        ) {
-
-            detenerAfinador();
-
-        }
-
-    }
-);
-
-
-// Disponible también para app.js
-window.detenerAfinador =
-    detenerAfinador;
-
-
-console.log(
-    "🎵 Afinador cromático AppCorus V1 listo"
-);
+// Conservar la integración con la navegación y detener también solicitudes pendientes.
+document.querySelectorAll(".bottom-nav .nav-item").forEach(boton => {
+    boton.addEventListener("click", () => {
+        if (boton.dataset.seccion !== "afinador" && (afinadorActivo || afinadorIniciando)) detenerAfinador();
+    });
+});
+window.addEventListener("beforeunload",()=>{if(afinadorActivo||afinadorIniciando)detenerAfinador();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&(afinadorActivo||afinadorIniciando))detenerAfinador();});
+window.detenerAfinador = detenerAfinador;
+actualizarBotonAfinador();
+reiniciarPantallaAfinador();
+console.log("Afinador cromático AppCorus V3.9.4.8 listo");

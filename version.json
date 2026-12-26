@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.4.7",
-  "revision": "3.9.4.7",
-  "fecha": "2026-12-22",
-  "descripcion": "Guardado de múltiples cantos adicionales con orden independiente y confirmación real de la base de datos."
+  "version": "V3.9.4.8",
+  "revision": "3.9.4.8",
+  "fecha": "2026-12-25",
+  "descripcion": "Rediseño visual del afinador cromático: lectura de notas, medidor, aguja, estados de afinación y controles de micrófono."
 }
