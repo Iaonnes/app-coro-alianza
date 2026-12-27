@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.5.0",
-  "revision": "3.9.5.0",
-  "fecha": "2026-12-26",
-  "descripcion": "Cantoral: búsqueda inclusiva y administración propia; actividades y esquemas vinculados; Inicio y Biblioteca simplificados."
+  "version": "V3.9.5.1",
+  "revision": "3.9.5.1",
+  "fecha": "2026-12-27",
+  "descripcion": "Recuperación de módulos de Inicio y afinador cromático estable con confirmación de nota y nuevo contraste."
 }

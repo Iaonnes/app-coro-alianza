@@ -1,11 +1,11 @@
-/* AppCorus 3.9.4.8 — afinador cromático.
+/* AppCorus 3.9.5.1 — afinador cromático estable.
    Todas las reglas están limitadas a #afinador: no afectan otras secciones. */
 #afinador .ac3948-tuner {
     --ac-tuner-red: #b80000;
     --ac-tuner-ink: #332426;
     --ac-tuner-muted: #65595a;
     --ac-tuner-gold: #b88c30;
-    --ac-tuner-green: #176b3b;
+    --ac-tuner-green: #087d36;
     --ac-tuner-state: #74686a;
     --ac-tuner-state-bg: #f3efed;
     --ac-tuner-needle: #86797a;
@@ -210,7 +210,7 @@
     background: var(--ac-tuner-needle);
     box-shadow: 0 0 0 1px rgba(255, 255, 255, .85);
     transform: translateX(-50%);
-    transition: left .10s linear, background-color .14s ease;
+    transition: left .18s ease-out, background-color .18s ease, opacity .18s ease;
 }
 #afinador .ac3948-needle::before {
     content: "";
@@ -304,14 +304,16 @@
     text-align: center;
 }
 #afinador .ac3948-tuner[data-tone="listening"],
-#afinador .ac3948-tuner[data-tone="request"] {
+#afinador .ac3948-tuner[data-tone="request"],
+#afinador .ac3948-tuner[data-tone="detecting"],
+#afinador .ac3948-tuner[data-tone="holding"] {
     --ac-tuner-state: #745414;
     --ac-tuner-state-bg: #fcf0d4;
 }
 #afinador .ac3948-tuner[data-tone="tuned"] {
-    --ac-tuner-state: #176b3b;
-    --ac-tuner-state-bg: #e3f4e9;
-    --ac-tuner-needle: #176b3b;
+    --ac-tuner-state: #08732f;
+    --ac-tuner-state-bg: #d7f6e1;
+    --ac-tuner-needle: #139947;
 }
 #afinador .ac3948-tuner[data-tone="flat"],
 #afinador .ac3948-tuner[data-tone="sharp"] {
@@ -330,7 +332,24 @@
 #afinador .ac3948-tuner[data-tone="idle"] .ac3948-needle,
 #afinador .ac3948-tuner[data-tone="listening"] .ac3948-needle,
 #afinador .ac3948-tuner[data-tone="request"] .ac3948-needle,
-#afinador .ac3948-tuner[data-tone="error"] .ac3948-needle { opacity: .58; }
+#afinador .ac3948-tuner[data-tone="error"] .ac3948-needle,
+#afinador .ac3948-tuner[data-tone="detecting"] .ac3948-needle,
+#afinador .ac3948-tuner[data-tone="holding"] .ac3948-needle { opacity: .58; }
+#afinador .ac3948-tuner[data-tone="tuned"] .ac3948-status {
+    border:1px solid #84d6a2;
+}
+#afinador .ac3948-tuner[data-tone="tuned"] .ac3948-status-dot {
+    background:#139947;
+    box-shadow:0 0 0 3px #13994722;
+}
+#afinador .ac3948-tuner[data-tone="tuned"] .ac3948-track::before {
+    background:#b6efc5!important;
+    border-color:#68ce8b!important;
+}
+#afinador .ac3948-tuner[data-tone="holding"] .ac3948-note,
+#afinador .ac3948-tuner[data-tone="holding"] #afinadorCents {
+    color:#756c65;
+}
 
 @media (max-width: 360px) {
     #afinador .ac3948-tuner { padding: 12px; border-radius: 19px; }
