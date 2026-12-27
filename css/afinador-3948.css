@@ -1,4 +1,4 @@
-/* AppCorus 3.9.5.2 — afinador cromático estable.
+/* AppCorus 3.9.5.3 — afinador cromático estable.
    Todas las reglas están limitadas a #afinador: no afectan otras secciones. */
 #afinador .ac3948-tuner {
     --ac-tuner-red: #b80000;
@@ -387,3 +387,15 @@
 @media (prefers-reduced-motion: reduce) {
     #afinador .ac3948-needle { transition: none; }
 }
+
+
+/* Selección opcional y diagnóstico compacto, sin duplicar el afinador. */
+#afinador .ac3953-select {display:flex;align-items:center;gap:10px;margin:0 0 13px;color:var(--ac-tuner-muted);font-size:.82rem;font-weight:700}
+#afinador .ac3953-select select {flex:1;min-width:0;max-width:100%;border:1px solid #e5dad4;border-radius:12px;background:#fff;color:var(--ac-tuner-ink);padding:8px;font:inherit;min-height:42px}
+#afinador .ac3953-last {display:block;color:#6d6260;font-size:.73rem;font-weight:650;margin:3px 0 0}
+#afinador .ac3953-last[hidden],#afinador .ac3953-input[hidden],#afinador .ac3953-retry[hidden] {display:none!important}
+#afinador .ac3953-input {margin:13px 0 0;padding:10px 0 0;border-top:1px solid #eee7e2}
+#afinador .ac3953-input-label {display:flex;justify-content:space-between;gap:8px;color:var(--ac-tuner-muted);font-size:.75rem;font-weight:650}
+#afinador .ac3953-level {--ac3953-level:0%;height:7px;margin-top:6px;border-radius:10px;background:#eee8e4;overflow:hidden}
+#afinador .ac3953-level::before {content:"";display:block;width:var(--ac3953-level);height:100%;background:#139947;border-radius:inherit}
+#afinador .ac3953-retry {width:100%;border:1px solid #d6c5bc;border-radius:10px;background:#fff;color:#b80000;font:inherit;font-size:.8rem;font-weight:750;padding:8px;margin-top:8px;min-height:42px}

@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.5.2",
-  "revision": "3.9.5.2",
+  "version": "V3.9.5.3",
+  "revision": "3.9.5.3",
   "fecha": "2026-12-27",
-  "descripcion": "Afinador: captura de micrófono compatible con móviles, detección de señales débiles, aguja fluida y colores por tensión de cuerda."
+  "descripcion": "Afinador: captura PCM alternativa, seguimiento de cuerdas graves, selector opcional de guitarra e indicador de entrada."
 }

@@ -1,7 +1,7 @@
 // ======================================================
 // APPCORUS - SERVICE WORKER
 // Firebase Cloud Messaging + caché PWA actualizable
-// AppCorus 3.9.5.2 - corrección de sonido móvil y movimiento del afinador
+// AppCorus 3.9.5.3 - corrección de sonido móvil y movimiento del afinador
 // ======================================================
 
 let messaging = null;
@@ -74,7 +74,7 @@ try {
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.9.5.2";
+    "appcorus-shell-v3.9.5.3";
 
 
 const APPCORUS_SHELL = [
@@ -117,6 +117,7 @@ const APPCORUS_SHELL = [
     "./js/experience-3860.js",
     "./js/theme-liturgico-3860.js",
     "./js/afinador.js",
+    "./js/afinador-captura.js",
     "./assets/logoAppCorusSimbolo.png",
     "./assets/favicon-64.png",
     "./assets/apple-touch-icon.png",
