@@ -1,4 +1,4 @@
-// AppCorus V3.9.5.3 — Afinador cromático estable.
+// AppCorus V3.9.5.4 — Afinador cromático estable.
 // Correlación normalizada, captura PCM y seguimiento de cuerdas.
 let afinadorActivo = false;
 let afinadorIniciando = false;
@@ -18,6 +18,8 @@ let afinadorPCMCount = 0;
 let afinadorPCMIntentado = false;
 let afinadorUltimaSenal = 0;
 let afinadorModo = null;
+let afinadorPerfilCompatible = false;
+let afinadorInicioModo = 0;
 let inicioAudioAfinador = 0;
 let rmsEntradaAfinador = 0;
 let visualAfinador = crearVisualAfinador();
@@ -44,10 +46,12 @@ const elementoNivel = document.getElementById("afinadorNivel");
 const elementoReintentar = document.getElementById("afinadorReintentar");
 const elementoUltima = document.getElementById("afinadorUltima");
 const elementoEntrada = document.getElementById("afinadorEntrada");
+const elementoPerfil = document.getElementById("afinadorPerfil");
 const CUERDAS_AFINADOR = {40:"6ª · Mi2",45:"5ª · La2",50:"4ª · Re3",55:"3ª · Sol3",59:"2ª · Si3",64:"1ª · Mi4"};
 function seleccionarCuerdaAfinador(valor) {
     const midi=Number(valor);
-    afinadorModo=valor!==""&&Object.prototype.hasOwnProperty.call(CUERDAS_AFINADOR,midi)?midi:null;
+    afinadorModo=valor==="guitarra"?"guitarra":valor!==""&&Object.prototype.hasOwnProperty.call(CUERDAS_AFINADOR,midi)?midi:null;
+    afinadorInicioModo=performance.now();
     seguimientoAfinador=crearSeguimientoAfinador();
     limpiarNotaAfinador();
     if(afinadorActivo)mostrarEsperandoNota();
@@ -55,8 +59,9 @@ function seleccionarCuerdaAfinador(valor) {
 }
 elementoModo?.addEventListener("change",()=>seleccionarCuerdaAfinador(elementoModo.value));
 elementoReintentar?.addEventListener("click",()=>{
+    const compatible=!afinadorPerfilCompatible;
     detenerAfinador();
-    iniciarAfinador(true);
+    iniciarAfinador(compatible);
 });
 
 const NOMBRES_NOTAS = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
@@ -109,15 +114,19 @@ async function iniciarAfinador(alternativo=false) {
             try { Promise.resolve(contexto.resume()).catch(()=>{}); } catch (_) {}
         }
 
-        // Apertura estándar para maximizar la compatibilidad con Android/PWA.
-        // El reintento explícito usa una configuración musical alternativa.
+        // Pedir audio para instrumento: los procesadores de voz pueden
+        // atenuar una cuerda sostenida o sus frecuencias graves.
+        // La captura compatible sigue disponible si el dispositivo no admite
+        // esta configuración o no entrega una señal tonal útil.
         let stream;
+        afinadorPerfilCompatible=alternativo;
         try {
-            stream = await navigator.mediaDevices.getUserMedia({audio:alternativo?
-                {echoCancellation:{ideal:false},noiseSuppression:{ideal:false},autoGainControl:{ideal:false}}:true});
+            stream = await navigator.mediaDevices.getUserMedia({audio:alternativo?true:
+                {echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
         } catch (error) {
             if (generacion !== afinadorGeneracion) return;
-            if (!alternativo||!["OverconstrainedError","ConstraintNotSatisfiedError","NotSupportedError","TypeError"].includes(error?.name)) throw error;
+            if (alternativo||!["OverconstrainedError","ConstraintNotSatisfiedError","NotSupportedError","TypeError","NotReadableError"].includes(error?.name)) throw error;
+            afinadorPerfilCompatible=true;
             stream = await navigator.mediaDevices.getUserMedia({audio:true});
         }
         if (generacion !== afinadorGeneracion || document.hidden) {
@@ -170,7 +179,10 @@ async function iniciarAfinador(alternativo=false) {
         seguimientoAfinador = crearSeguimientoAfinador();
         ultimoAnalisisAfinador = -Infinity;
         inicioAudioAfinador = performance.now();
+        afinadorInicioModo=inicioAudioAfinador;
         rmsEntradaAfinador = 0;
+        if(elementoModo)seleccionarCuerdaAfinador(elementoModo.value);
+        textoAfinador(elementoPerfil,afinadorPerfilCompatible?"Micrófono · compatible":"Micrófono · instrumento");
         actualizarBotonAfinador();
         mostrarEsperandoNota();
         procesarAfinador();
@@ -209,7 +221,7 @@ async function activarCapturaPCMAfinador(ctx,generacion) {
     const vigente=()=>afinadorActivo&&generacion===afinadorGeneracion&&ctx===afinadorAudioContext;
     try {
         if(ctx.audioWorklet&&typeof window.AudioWorkletNode==="function"){
-            await ctx.audioWorklet.addModule("./js/afinador-captura.js?v=3.9.5.3");
+            await ctx.audioWorklet.addModule("./js/afinador-captura.js?v=3.9.5.4");
             if(!vigente())return;
             const captura=new window.AudioWorkletNode(ctx,"appcorus-captura-afinador",{
                 numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],
@@ -253,7 +265,12 @@ function actualizarNivelAfinador(rms,ahora) {
     const nivel= Math.round(Math.max(0,Math.min(100,(20*Math.log10(Math.max(rms,1e-7))+76)/50*100)));
     if(elementoNivel){elementoNivel.style.setProperty("--ac3953-level",nivel+"%");elementoNivel.setAttribute("aria-valuenow",String(nivel));}
     textoAfinador(elementoSeñal,rms>=RMS_MIN_AFINADOR?"Señal recibida":"Sin entrada");
-    if(elementoReintentar)elementoReintentar.hidden=!afinadorActivo||ahora-afinadorUltimaSenal<2200;
+    // El botón también se ofrece cuando HAY audio pero no una nota clara.
+    const sinNota=ahora-Math.max(afinadorInicioModo,seguimientoAfinador.ultimoValido??0)>=2200;
+    if(elementoReintentar){
+        elementoReintentar.hidden=!afinadorActivo||(!sinNota&&ahora-afinadorUltimaSenal<2200);
+        textoAfinador(elementoReintentar,afinadorPerfilCompatible?"Probar modo instrumento":"Probar modo compatible");
+    }
 }
 function detenerAfinador() {
     ++afinadorGeneracion;
@@ -393,14 +410,51 @@ function procesarAfinador() {
 function mostrarEsperandoNota() {
     limpiarNotaAfinador();
     const tiempo=performance.now()-inicioAudioAfinador;
-    if(tiempo<800)estadoVisualAfinador("listening","Toca una cuerda",afinadorModo===null?"Toca una sola cuerda.":CUERDAS_AFINADOR[afinadorModo]);
-    else if(rmsEntradaAfinador<RMS_MIN_AFINADOR)estadoVisualAfinador("listening","Sin señal de audio","Si no se mueve la señal del micrófono, revisa el acceso al micrófono y Bluetooth.");
-    else estadoVisualAfinador("listening","Toca una cuerda",afinadorModo===null?"Toca una sola cuerda cerca del micrófono.":"Toca la cuerda "+CUERDAS_AFINADOR[afinadorModo]+".");
+    const manual=Number.isFinite(afinadorModo);
+    const instruccion=manual?"Toca la cuerda "+CUERDAS_AFINADOR[afinadorModo]+".":"Toca una sola cuerda cerca del micrófono.";
+    if(tiempo<800)estadoVisualAfinador("listening","Toca una cuerda",instruccion);
+    else if(rmsEntradaAfinador<RMS_MIN_AFINADOR)estadoVisualAfinador("listening","Sin señal de audio","Revisa el micrófono y cierra otras apps que lo estén utilizando.");
+    else if(performance.now()-afinadorInicioModo>2200)estadoVisualAfinador("listening","Audio sin nota clara","Toca una cuerda sola. Si sigue igual, prueba otro modo de micrófono.");
+    else estadoVisualAfinador("listening","Toca una cuerda",instruccion);
 }
 
 // Correlación normalizada por energía: tolera el decaimiento de una cuerda,
 // con ventana extensa y búsqueda de fundamentales aun con armónicos fuertes.
+function notaGuitarraAfinador(frecuencia) {
+    const midi=69+12*Math.log2(frecuencia/440);
+    const notas=[40,45,50,55,59,64];
+    const cercana=notas.reduce((a,b)=>Math.abs(b-midi)<Math.abs(a-midi)?b:a);
+    return Math.abs(cercana-midi)<=2.05?cercana:null;
+}
+function filtrarAfinador(datos,sr,frecuenciaObjetivo) {
+    // Banda suficientemente ancha para preservar varios armónicos.
+    // NO desplazar la frecuencia ni filtrar solo la nota esperada.
+    const corte=Math.min(1800,Math.max(850,frecuenciaObjetivo?frecuenciaObjetivo*5:1450));
+    const w=2*Math.PI*corte/sr,cos=Math.cos(w),sin=Math.sin(w),alpha=sin/(2*Math.SQRT1_2),a0=1+alpha;
+    const b0=(1-cos)/2/a0,b1=(1-cos)/a0,b2=b0,a1=-2*cos/a0,a2=(1-alpha)/a0;
+    const hp=Math.exp(-2*Math.PI*35/sr);
+    let anterior=0,yhp=0,x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<datos.length;i++){
+        const x=datos[i];yhp=hp*(yhp+x-anterior);anterior=x;
+        const y=b0*yhp+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=yhp;y2=y1;y1=y;
+        datos[i]=y;
+    }
+}
 function detectarLecturaAfinador(buffer,sampleRate,objetivo=null) {
+    const guitarra=objetivo==="guitarra";
+    const fija=Number.isFinite(objetivo)?objetivo:null;
+    let r=detectarPeriodoAfinador(buffer,sampleRate,fija,false);
+    if(guitarra&&r&&notaGuitarraAfinador(r.frecuencia)===null)r=null;
+    // Segundo análisis cuando el sonido útil está oculto por ruido agudo.
+    // La banda amplia no permite inventar la frecuencia seleccionada.
+    if(!r&&(guitarra||fija!==null)) {
+        r=detectarPeriodoAfinador(buffer,sampleRate,fija,true);
+        if(guitarra&&r&&notaGuitarraAfinador(r.frecuencia)===null)r=null;
+    }
+    if(r&&(guitarra||fija!==null))r.notaObjetivo=fija??notaGuitarraAfinador(r.frecuencia);
+    return r;
+}
+function detectarPeriodoAfinador(buffer,sampleRate,objetivo=null,filtrado=false) {
     if(!buffer||buffer.length<256||!Number.isFinite(sampleRate)||sampleRate<8000)return null;
     const paso=Math.max(1,Math.floor(sampleRate/16000));
     const sr=sampleRate/paso,n=Math.floor(buffer.length/paso);
@@ -408,7 +462,9 @@ function detectarLecturaAfinador(buffer,sampleRate,objetivo=null) {
     let media=0;
     for(let i=0;i<n;i++){let x=0;for(let j=0;j<paso;j++)x+=buffer[i*paso+j];datos[i]=x/paso;media+=datos[i];}
     media/=n;
-    for(let i=0;i<n;i++){datos[i]-=media;energia[i+1]=energia[i]+datos[i]*datos[i];}
+    for(let i=0;i<n;i++)datos[i]-=media;
+    if(filtrado)filtrarAfinador(datos,sr,Number.isFinite(objetivo)?440*2**((objetivo-69)/12):null);
+    for(let i=0;i<n;i++)energia[i+1]=energia[i]+datos[i]*datos[i];
     const rms=Math.sqrt(energia[n]/n),mitad=Math.floor(n/2);
     const rmsActual=Math.sqrt((energia[n]-energia[mitad])/(n-mitad));
     if(rms<RMS_MIN_AFINADOR||rmsActual<RMS_RECIENTE_MIN_AFINADOR)return null;
@@ -424,7 +480,7 @@ function detectarLecturaAfinador(buffer,sampleRate,objetivo=null) {
         let ab=0;for(let i=inicio;i<inicio+ventana;i++)ab+=datos[i]*datos[i+tau];
         c[tau]=bb>1e-12?ab/Math.sqrt(aa*bb):0;
     }
-    const umbral=rms<0.0018?0.90:0.82;
+    const umbral=rms<0.0018?0.90:filtrado?0.86:0.82;
     const picos=[];
     for(let tau=minTau;tau<=maxTau;tau++)if(c[tau]>=umbral&&c[tau]>=c[tau-1]&&c[tau]>=c[tau+1])picos.push(tau);
     if(!picos.length)return null;
@@ -452,7 +508,17 @@ function detectarLecturaAfinador(buffer,sampleRate,objetivo=null) {
     }
     const frecuencia=sr/mejor.tau;
     if(!Number.isFinite(frecuencia)||frecuencia<40||frecuencia>2000)return null;
-    return {frecuencia,confianza:mejor.calidad,rms:rmsActual};
+    // No aceptar una correlación producida por un fragmento breve de ruido.
+    // La periodicidad debe existir tanto al principio como al final de la
+    // ventana analizada. Se interpola el período, no la frecuencia objetivo.
+    const k=Math.floor(mejor.tau),frac=mejor.tau-k;
+    for(let parte=0;parte<2;parte++){
+        const a=inicio+Math.floor(ventana*parte/2),b=inicio+Math.floor(ventana*(parte+1)/2);
+        let aa=0,bb=0,ab=0;
+        for(let i=a;i<b;i++){const x=datos[i],y=datos[i+k]*(1-frac)+datos[i+k+1]*frac;aa+=x*x;bb+=y*y;ab+=x*y;}
+        if(aa<=1e-12||bb<=1e-12||ab/Math.sqrt(aa*bb)<(filtrado?0.74:0.68))return null;
+    }
+    return {frecuencia,confianza:mejor.calidad,rms:rmsActual,filtrado};
 }
 function detectarFrecuencia(buffer,sampleRate) {
     return detectarLecturaAfinador(buffer,sampleRate)?.frecuencia ?? null;
@@ -481,10 +547,10 @@ function seguirLecturaAfinador(s,lectura,ahora) {
         return retenerAfinador(s,ahora);
     }
     const pitch=6900+1200*Math.log2(lectura.frecuencia/440),rms=lectura.rms;
-    const nota=afinadorModo!==null?afinadorModo:Math.round(pitch/100);
+    const nota=lectura.notaObjetivo??(Number.isFinite(afinadorModo)?afinadorModo:Math.round(pitch/100));
     const ataque=rms>Math.max(0.00065,s.rmsPrevio*1.75)&&rms-s.rmsPrevio>0.00023;
     s.rmsPrevio=rms;
-    const misma=s.nota!==null&&(afinadorModo!==null?Math.abs(pitch-s.nota*100)<=205:Math.abs(pitch-s.nota*100)<=58);
+    const misma=s.nota!==null&&(afinadorModo!==null?nota===s.nota&&Math.abs(pitch-s.nota*100)<=205:Math.abs(pitch-s.nota*100)<=58);
     if(ataque&&misma&&s.ultimoValido!==null&&ahora>=s.atacandoHasta+75){
         s.atacandoHasta=ahora+40;s.muestras=[];s.pico=rms;
     }
@@ -501,7 +567,7 @@ function seguirLecturaAfinador(s,lectura,ahora) {
         const c=s.candidato;
         const armonico=s.filtrada!==null&&[2,3,4].some(k=>Math.abs(Math.abs(pitch-s.filtrada)-1200*Math.log2(k))<35);
         const cola=armonico&&!c.ataque&&rms<s.pico*0.30&&s.ultimoValido!==null&&ahora-s.ultimoValido<480;
-        if(cola||c.valores.length<(armonico&&!c.ataque?3:2))return retenerAfinador(s,ahora);
+        if(cola||c.valores.length<(lectura.frecuencia>650||lectura.filtrado||armonico&&!c.ataque?3:2))return retenerAfinador(s,ahora);
         s.nota=c.nota;s.muestras=c.valores.slice(-3);s.filtrada=medianaAfinador(s.muestras);
         s.pico=rms;s.ultimoValido=ahora;s.candidato=null;s.atacandoHasta=0;s.fuera=0;
         s.afinada=Math.abs(s.filtrada-100*s.nota)<=4.5&&s.muestras.every(v=>Math.abs(v-100*s.nota)<=7);
@@ -576,4 +642,4 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&afinadorAc
 window.detenerAfinador = detenerAfinador;
 actualizarBotonAfinador();
 reiniciarPantallaAfinador();
-console.log("Afinador cromático AppCorus V3.9.5.3 listo");
+console.log("Afinador cromático AppCorus V3.9.5.4 listo");

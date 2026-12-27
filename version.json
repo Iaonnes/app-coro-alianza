@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.5.3",
-  "revision": "3.9.5.3",
+  "version": "V3.9.5.4",
+  "revision": "3.9.5.4",
   "fecha": "2026-12-27",
-  "descripcion": "Afinador: captura PCM alternativa, seguimiento de cuerdas graves, selector opcional de guitarra e indicador de entrada."
+  "descripcion": "Afinador: entrada para instrumentos, modo compatible alternativo, guitarra automática y rechazo de ruido."
 }

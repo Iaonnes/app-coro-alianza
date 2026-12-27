@@ -1,4 +1,4 @@
-// AppCorus V3.9.5.3: captura PCM local en el hilo de audio.
+// AppCorus V3.9.5.4: captura PCM local en el hilo de audio.
 class CapturaAfinadorAppCorus extends AudioWorkletProcessor {
     constructor(options){
         super();
