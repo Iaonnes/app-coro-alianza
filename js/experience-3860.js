@@ -67,36 +67,28 @@
   function enhanceHome(data){
     const c=document.getElementById("inicioEventos"); if(!c) return;
     c.querySelectorAll(".appcorus-home-today,.appcorus-home-foryou").forEach(n=>n.remove());
-    // Inicio no repite el Calendario como menú: deja solo el próximo evento y contexto útil.
+    // Inicio: próximos compromisos, sin menú duplicado ni recomendaciones genéricas.
     c.querySelector(".inicio-proximamente")?.remove();
     c.querySelector(".inicio-acciones")?.remove();
-    const now=new Date(), today=isoLocal(now);
-    const all=events(data).map(e=>({...e,_date:eventDate(e)})).filter(e=>e._date).sort((a,b)=>a._date-b._date);
-    const todayEvents=all.filter(e=>String(e.fechaISO||e.fecha||"")===today);
-
-    if(todayEvents.length){
-      const block=document.createElement("section");block.className="appcorus-home-today";
-      block.innerHTML=`<div class="appcorus-home-section-head"><h3>Hoy en el coro</h3><span>${todayEvents.length} ${todayEvents.length===1?"actividad":"actividades"}</span></div><div class="appcorus-today-list">${todayEvents.map(e=>`<article class="appcorus-today-card"><div class="appcorus-today-time">${esc(String(e.hora||"—").slice(0,5))}</div><div class="appcorus-today-info"><strong>${esc(e.titulo||e.tipo||"Actividad")}</strong><small>${esc(e.lugar||e.tipo||"")}</small></div><button class="appcorus-mini-go" data-home-event="${esc(e.idEvento||"")}">Ver</button></article>`).join("")}</div>`;
+    c.querySelector(".ac3950-home-next")?.remove();
+    const now=new Date();
+    const all=events(data).map(e=>({...e,_date:eventDate(e)})).filter(e=>e._date && e._date>=now && !/cancelad[oa]/i.test(String(e.estado||""))).sort((a,b)=>a._date-b._date);
+    const ensayo=e=>String(e.rolEvento||"").toUpperCase()==="ENSAYO"||/ensayo/i.test(e.tipo||"");
+    const principal=all[0], proximaCelebracion=all.find(e=>!ensayo(e)), proximoEnsayo=all.find(ensayo);
+    const secundarios=[proximaCelebracion,proximoEnsayo].filter(e=>e&&e!==principal);
+    if(secundarios.length){
+      const block=document.createElement("section");block.className="appcorus-home-today ac3950-home-next";
+      block.innerHTML=secundarios.map(e=>`<div class="appcorus-home-section-head"><h3>${ensayo(e)?"Próximo ensayo":"Próxima celebración"}</h3></div><article class="appcorus-today-card"><div class="appcorus-today-time">${esc(e._date.toLocaleDateString("es-MX",{day:"numeric",month:"short"}))}</div><div class="appcorus-today-info"><strong>${esc(e.titulo||e.tipo||"Actividad")}</strong><small>${esc(String(e.hora||"").slice(0,5))}${e.lugar?" · "+esc(e.lugar):""}</small></div></article>`).join("");
       c.appendChild(block);
-      block.querySelectorAll("[data-home-event]").forEach(b=>b.addEventListener("click",()=>{
-        saveActivity("calendario","Evento del día","Revisaste "+(todayEvents.find(e=>String(e.idEvento||"")===b.dataset.homeEvent)?.titulo||"un evento"),"calendar");
-        if(typeof mostrarSeccion==="function") mostrarSeccion("ensayos");
-      }));
     }
-
-    const last=getActivity();
-    const future=all.filter(e=>e._date>=now); const next=future[0]||null;
-    let suggestion={title:"Vocalización de 5 minutos",detail:"Una rutina corta para activar respiración, resonancia y afinación.",action:"training"};
-    if(next){
-      const sch=schemeForEvent(data,next);
-      if(sch) suggestion={title:"Practica el próximo esquema",detail:`${next.titulo||next.tipo||"Próximo evento"} ya tiene esquema. Repasa sus cantos antes de la celebración.`,action:"schemes"};
-      else if(!/ensayo/i.test(next.tipo||"")) suggestion={title:"Completa el próximo evento",detail:`${next.titulo||next.tipo||"La próxima celebración"} todavía puede necesitar su esquema.`,action:"calendar"};
+    const relacionado=principal&&ensayo(principal)?all.find(e=>e.idActividad&&e.idActividad===principal.idActividad&&!ensayo(e)):null;
+    const destino=relacionado||proximaCelebracion;
+    const tieneEsquema=destino&&(schemes(data).some(e=>String(e.idEvento||"")===String(destino.idEvento||""))||schemeForEvent(data,destino));
+    if(tieneEsquema){
+      const btn=document.createElement("button");btn.type="button";btn.className="ac3950-home-scheme";btn.textContent="Ver esquema de "+(destino.titulo||"la celebración");
+      btn.addEventListener("click",()=>{if(typeof window.appCorusCalendarioAbrirEsquema==="function")window.appCorusCalendarioAbrirEsquema(destino.idEvento);else mostrarSeccion?.("esquemas");});
+      c.appendChild(btn);
     }
-    const block=document.createElement("section");block.className="appcorus-home-foryou";
-    const lastCard=last?`<article class="appcorus-smart-card continue"><span class="appcorus-smart-kicker">Continuar</span><h4>${esc(last.title||"Última actividad")}</h4><p>${esc(last.detail||"Retoma donde te quedaste.")}</p><button data-smart-action="${esc(last.action||"library")}">Continuar</button></article>`:`<article class="appcorus-smart-card continue"><span class="appcorus-smart-kicker">Continuar</span><h4>Explora la Biblioteca</h4><p>Tu última actividad aparecerá aquí para que puedas retomarla con un toque.</p><button data-smart-action="library">Abrir Biblioteca</button></article>`;
-    block.innerHTML=`<div class="appcorus-home-section-head"><h3>Para ti</h3><span>✨ Sugerencias</span></div><div class="appcorus-foryou-grid">${lastCard}<article class="appcorus-smart-card suggestion"><span class="appcorus-smart-spark">✨</span><span class="appcorus-smart-kicker">Sugerencia para hoy</span><h4>${esc(suggestion.title)}</h4><p>${esc(suggestion.detail)}</p><button data-smart-action="${suggestion.action}">Ver sugerencia</button></article></div>`;
-    c.appendChild(block);
-    block.querySelectorAll("[data-smart-action]").forEach(b=>b.addEventListener("click",()=>openSmartAction(b.dataset.smartAction)));
   }
   function openSmartAction(action){
     if(action==="calendar"){mostrarSeccion?.("ensayos");return}
@@ -1323,7 +1315,10 @@
   // El botón de alta del índice no debe volver a llamar abrirAdminCantoral() sin contexto,
   // porque ahora esa ruta abre el índice por diseño.
   window.appCorusCantoralBotonAdmin = function(){
-    if (!esAdminCantoral()) return;
+    if (!esAdminCantoral()) {
+      document.getElementById('appCorusCantoralAgregar')?.remove();
+      return;
+    }
     try { window.appCorusCantoralV3811InyectarEstilos?.(); } catch (_) {}
 
     const acciones = document.querySelector('#cantoralPanelIndice .cantoral-acciones-indice');

@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.4.8",
-  "revision": "3.9.4.8",
-  "fecha": "2026-12-25",
-  "descripcion": "Rediseño visual del afinador cromático: lectura de notas, medidor, aguja, estados de afinación y controles de micrófono."
+  "version": "V3.9.5.0",
+  "revision": "3.9.5.0",
+  "fecha": "2026-12-26",
+  "descripcion": "Cantoral: búsqueda inclusiva y administración propia; actividades y esquemas vinculados; Inicio y Biblioteca simplificados."
 }

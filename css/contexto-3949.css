@@ -1,0 +1,103 @@
+/* AppCorus · Acciones contextuales de Calendario y Esquemas. */
+#ensayos .ac3949-calendario-acciones,
+#esquemas .ac3949-esquema-acciones {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center !important;
+    gap:8px;
+    margin:0 0 12px;
+    padding:0 !important;
+    border:0 !important;
+    border-radius:0 !important;
+    background:transparent !important;
+    box-shadow:none !important;
+}
+#esquemas .ac3949-esquema-acciones {
+    margin:10px 0 12px;
+}
+#esquemas .ac3949-esquema-acciones:not(:has(.ac3949-edit)) {
+    grid-template-columns:1fr;
+    justify-items:end;
+}
+#ensayos .ac3949-calendario-acciones > button,
+#esquemas .ac3949-esquema-acciones > .ac3949-edit {
+    display:flex;justify-content:center;align-items:center;
+    min-height:46px;width:100%;min-width:0;padding:10px 11px;
+    border:1px solid #b80000 !important;
+    border-radius:12px !important;
+    background:#c90000 !important;color:#fff !important;
+    font:inherit;font-size:.88rem;font-weight:800;
+    white-space:normal !important;line-height:1.25;text-align:center;
+    box-shadow:none !important;cursor:pointer;
+}
+#ensayos .ac3949-opciones,
+#esquemas .ac3949-opciones {
+    position:relative;
+    min-width:0;
+}
+#ensayos .ac3949-opciones > summary,
+#esquemas .ac3949-opciones > summary {
+    display:flex;align-items:center;justify-content:center;
+    min-height:46px;padding:9px 11px;gap:6px;
+    border:1px solid #e4d6cf;border-radius:12px;
+    background:#fffdf8;color:#a90000;box-sizing:border-box;
+    font-size:.82rem;font-weight:750;white-space:nowrap;
+    cursor:pointer;list-style:none;
+}
+.ac3949-opciones > summary::-webkit-details-marker {display:none}
+.ac3949-opciones > summary::after {content:"▾";font-size:.72em}
+.ac3949-opciones[open] > summary::after {content:"▴"}
+#ensayos .ac3949-opciones-lista,
+#esquemas .ac3949-opciones-lista {
+    position:absolute;z-index:15;inset:calc(100% + 5px) 0 auto auto;
+    display:grid;gap:5px;width:max-content;min-width:190px;max-width:calc(100vw - 48px);
+    border:1px solid #eadfd7;border-radius:14px;
+    padding:6px;background:#fff;box-shadow:0 7px 20px #48230d22;
+}
+#ensayos .ac3949-opciones:not([open]) > .ac3949-opciones-lista,
+#esquemas .ac3949-opciones:not([open]) > .ac3949-opciones-lista {display:none !important}
+#ensayos .ac3949-opciones-lista > button,
+#esquemas .ac3949-opciones-lista > button {
+    display:block;width:100%;min-height:44px;padding:9px 11px;
+    border:0 !important;border-radius:9px !important;
+    background:#fff !important;color:#7a1720 !important;
+    font:inherit;font-size:.86rem;font-weight:700;line-height:1.3;
+    text-align:left;cursor:pointer;white-space:normal !important;box-shadow:none !important;
+}
+#ensayos .ac3949-opciones-lista > button:hover,
+#esquemas .ac3949-opciones-lista > button:hover {background:#fff2ef !important}
+#ensayos .ac3949-calendario-acciones :is(button,summary):focus-visible,
+#esquemas .ac3949-esquema-acciones :is(button,summary):focus-visible {
+    outline:3px solid #b58a27 !important;outline-offset:2px;
+}
+#ensayos .ac3949-aviso,#esquemas .ac3949-aviso {margin:0 0 12px;padding:12px 14px;border-radius:12px;line-height:1.4}
+@media(max-width:340px) {
+    #ensayos .ac3949-opciones > summary,#esquemas .ac3949-opciones > summary {padding:8px;font-size:.75rem}
+}
+
+/* V3.9.5.0 · Biblioteca y resultados del Cantoral. */
+#cantos .ac3920-library-header[hidden] {display:none!important}
+#cantos .ac3920-library-header {
+    background:#fffdf8!important;
+    border:1px solid #e9ddd5!important;
+    color:#9b0014!important;
+    padding:14px 16px!important;
+    border-radius:16px!important;
+    box-shadow:none!important;
+}
+#cantos .ac3920-library-header h2 {color:#950014!important;margin:0!important}
+#cantos .ac3920-library-header p {color:#625653!important;margin:5px 0 0!important}
+#cantos .ac3920-library-home {display:grid;gap:11px}
+#cantos .ac3920-library-home[hidden] {display:none!important}
+#cantoralIndice .ac3950-result-group,#v3829SongList .ac3950-result-group {
+    color:#791526!important;
+    font-size:.88rem!important;font-weight:800!important;line-height:1.3!important;
+    margin:14px 0 4px!important;padding:8px 2px 5px!important;
+    border-bottom:1px solid #e8d9d4!important;
+    background:transparent!important;
+    text-align:left!important;
+}
+#cantoralIndice[hidden],#bibliotecaPanelCantos[hidden],#bibliotecaPanelTeoria[hidden] {display:none!important}
+#v3829SongList .ac3950-selected {border:2px solid #b3892c!important;background:#fffbef!important}
+#v3829SongList .ac3950-selected b {color:#7f570b!important}
+#inicio .ac3950-home-scheme {display:block;width:100%;margin:12px 0;padding:13px;min-height:44px;border:1px solid #c50016;border-radius:14px;color:#a40012;background:#fff6f5;font-weight:800;white-space:normal}

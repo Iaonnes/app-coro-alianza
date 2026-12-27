@@ -280,6 +280,7 @@ const CORO_PREDETERMINADO =
 const APPCORUS_V38_SESION_LOCAL = "appcorus_v38_sesion_local";
 const APPCORUS_V38_SESION_TEMP = "appcorus_v38_sesion_temp";
 let appCorusUsuarioActual = null;
+let appCorus3949Contexto = null;
 
 function appCorusV38LeerSesion() {
     const leer = storage => {
@@ -346,6 +347,7 @@ async function appCorusV38CambiarCoroActivo(idCoroNuevo, opciones = {}) {
         throw new Error("El coro seleccionado no está disponible.");
     }
 
+    appCorus3949Contexto = null;
     sesion.idCoroActual = idCoro;
     sesion.usuario = {
         ...(sesion.usuario || {}),
@@ -377,6 +379,7 @@ async function appCorusV38CambiarCoroActivo(idCoroNuevo, opciones = {}) {
 window.appCorusV38CambiarCoroActivo = appCorusV38CambiarCoroActivo;
 
 function appCorusV38CerrarSesion() {
+    appCorus3949Contexto = null;
     localStorage.removeItem(APPCORUS_V38_SESION_LOCAL);
     sessionStorage.removeItem(APPCORUS_V38_SESION_TEMP);
     sessionStorage.removeItem("appcorus_acceso_coro_sesion");
@@ -748,8 +751,8 @@ const GOOGLE_CLIENT_ID =
 const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 9,
-    patch: 4,
-    build: 7
+    patch: 5,
+    build: 0
 });
 
 function obtenerVersionAppCorus() {
@@ -1034,6 +1037,7 @@ appCorusV38SincronizarGlobals();
 // ======================================================
 
 function abrirAccesoAdministracion() {
+    appCorus3949Contexto = null;
     mostrarSeccion("administracion");
     appCorusV38SincronizarGlobals();
     const seccion = document.getElementById("administracion");
@@ -1616,66 +1620,6 @@ function mostrarPanelAdministracion(
 
 
                 <button
-                    id="btnAdminEventos"
-                    class="admin-card"
-                    type="button">
-
-                    <span class="admin-card-icono">
-                        📅
-                    </span>
-
-
-                    <div>
-
-                        <strong>
-                            Actividades
-                        </strong>
-
-                        <small>
-                            Celebraciones, ensayos y eventos
-                        </small>
-
-                    </div>
-
-
-                    <span>
-                        ›
-                    </span>
-
-                </button>
-
-
-                <button
-                    id="btnAdminEsquemas"
-                    class="admin-card"
-                    type="button">
-
-                    <span class="admin-card-icono">
-                        📖
-                    </span>
-
-
-                    <div>
-
-                        <strong>
-                            Esquemas
-                        </strong>
-
-                        <small>
-                            Preparar y administrar repertorios
-                        </small>
-
-                    </div>
-
-
-                    <span>
-                        ›
-                    </span>
-
-                </button>
-
-
-                <button
                     id="btnAdminMiembrosV38"
                     class="admin-card"
                     type="button">
@@ -1685,24 +1629,7 @@ function mostrarPanelAdministracion(
                 </button>
 
 
-                <button
-                    id="btnAdminCantoral"
-                    class="admin-card"
-                    type="button"
-                    onclick="abrirAdminCantoral()">
 
-                    <span class="admin-card-icono">
-                        🎵
-                    </span>
-
-                    <div>
-                        <strong>Cantoral</strong>
-                        <small>Agregar cantos, letra, clasificación y video</small>
-                    </div>
-
-                    <span>›</span>
-
-                </button>
 
 
             </div>
@@ -1710,34 +1637,6 @@ function mostrarPanelAdministracion(
         </div>
 
     `;
-
-
-    document
-        .getElementById(
-            "btnAdminEventos"
-        )
-        ?.addEventListener(
-
-            "click",
-
-            () =>
-                abrirAdminEventos()
-
-        );
-
-
-    document
-        .getElementById(
-            "btnAdminEsquemas"
-        )
-        ?.addEventListener(
-
-            "click",
-
-            () =>
-                abrirAdminEsquemas()
-
-        );
 
 }
 
@@ -1796,7 +1695,7 @@ async function abrirAdminEventos(
                         class="admin-volver"
                         type="button">
 
-                        ← Administración
+                        ${appCorus3949EtiquetaLista("ensayos")}
 
                     </button>
 
@@ -1879,9 +1778,7 @@ async function abrirAdminEventos(
 
             () => {
 
-                mostrarPanelAdministracion(
-                    adminUsuario
-                );
+                appCorus3949VolverLista("ensayos");
 
             }
 
@@ -2629,19 +2526,19 @@ function appCorusTiempoClave(valor) {
         "pascual":"pascua","pascua":"pascua","pentecostes":"pentecostes","espiritu santo / pentecostes":"pentecostes",
         "fiestas marianas / devocion":"fiestas marianas","mariano":"fiestas marianas","fiestas marianas":"fiestas marianas",
         "todos los tiempos":"todo el ano","todos los tiempos liturgicos":"todo el ano","todo el ano":"todo el ano","sin tiempo liturgico especifico":"sin tiempo especifico",
-        "gaudete":"gaudete / laetare","laetare":"gaudete / laetare","gaudete / laetare":"gaudete / laetare"
+        "todos los tiempos liturgico":"todo el ano","todo el ano excepto cuaresma":"todo el ano","todo el ano, excepto cuaresma":"todo el ano","espiritu santo":"pentecostes","gaudete":"gaudete / laetare","laetare":"gaudete / laetare","gaudete / laetare":"gaudete / laetare"
     };
     return aliases[k] || k;
 }
 function appCorusMomentoClave(valor) {
-    const k = appCorusClaveCatalogo(valor).replace(/\s*\/\s*/g," / ");
+    const k = appCorusClaveCatalogo(valor).replace(/^momento(?: de la misa)?\s*[:·-]\s*/,"").replace(/\s*\/\s*/g," / ");
     const aliases = {
         "kyrie":"senor ten piedad","senor":"senor ten piedad","acto penitencial":"senor ten piedad",
         "salmo":"salmo responsorial","aleluya":"aleluya / aclamacion","aclamacion":"aleluya / aclamacion","aclamacion al evangelio":"aleluya / aclamacion",
         "cordero":"cordero de dios","postcomunion":"accion de gracias","post comunion":"accion de gracias",
-        "villancico":"villancicos"
+        "villancico":"villancicos","marianos":"mariano","adoracion eucaristica":"adoracion","ofertorio (presentacion de dones)":"ofertorio","presentacion de dones":"ofertorio","aclamacion antes del evangelio":"aleluya / aclamacion","accion de gracias / poscomunion":"accion de gracias","poscomunion":"accion de gracias","accion de gracias / postcomunion":"accion de gracias","cantos adicionales":"canto adicional"
     };
-    return aliases[k] || k;
+    return aliases[k] || (/^canto adicional \d+$/.test(k) ? "canto adicional" : k);
 }
 const APPCORUS_ORDEN_TIEMPOS_3945 = ["Adviento","Navidad","Cuaresma","Semana Santa / Triduo","Pascua","Espíritu Santo / Pentecostés","Tiempo Ordinario","Cristo Rey","Fiestas marianas","Gaudete / Laetare","Celebraciones especiales","Según la celebración","Todo el año","Sin tiempo específico","No aplica"];
 const APPCORUS_ORDEN_MOMENTOS_3945 = ["Entrada","Aspersión de agua","Señor ten piedad","Gloria","Salmo responsorial","Aleluya / Aclamación","Ofertorio","Santo","Padre nuestro","Cordero de Dios","Comunión","Acción de gracias","Salida","Canto adicional","Otro / No aplica","Adoración","Alabanza","Mariano","Espíritu Santo","Cristo Rey","Devocional","Celebración especial","Villancicos"];
@@ -2672,53 +2569,104 @@ function appCorusFechaCapturaISO(valor, hoy=new Date()) {
     if(a){const f=new Date(+a[1],+a[2]-1,+a[3],12);if(f.getFullYear()===+a[1]&&f.getMonth()===+a[2]-1&&f.getDate()===+a[3])return v;}
     return [hoy.getFullYear(),String(hoy.getMonth()+1).padStart(2,"0"),String(hoy.getDate()).padStart(2,"0")].join("-");
 }
-function appCorusValoresCanto(valor) {
-    return Array.isArray(valor)?valor:String(valor||"").split(/\s*\|\s*|\s*;\s*|\s*,\s*/);
+// V3.9.5.0: los catálogos históricos y los nuevos pueden contener
+// arreglos, JSON o etiquetas múltiples delimitadas. No perder ninguna categoría.
+const APPCORUS_ETIQUETAS_3950 = {
+    tiempo:new Set(APPCORUS_ORDEN_TIEMPOS_3945.map(appCorusTiempoClave)),
+    momento:new Set(APPCORUS_ORDEN_MOMENTOS_3945.map(appCorusMomentoClave))
+};
+function appCorusValoresCanto(valor, tipo = "") {
+    const clave = tipo === "tiempo" ? appCorusTiempoClave : appCorusMomentoClave;
+    const conocidas = APPCORUS_ETIQUETAS_3950[tipo==="tiempo"?"tiempo":"momento"];
+    const leer = v => {
+        if (Array.isArray(v)) return v.flatMap(leer);
+        const t = String(v ?? "").trim();
+        if (!t) return [];
+        if (t.startsWith("[")) {
+            try { const j = JSON.parse(t); if (Array.isArray(j)) return j.flatMap(leer); } catch (_) {}
+        }
+        // Las aclaraciones negativas no se convierten en categorías.
+        const limpio = t.replace(/^(?:tambi[eé]n|momento)\s*:\s*/i,"").replace(/(?:[,;·]\s*|\s+)excepto\b.*$/i,"").trim();
+        if (conocidas.has(clave(limpio))) return [limpio];
+        const partes = limpio.split(/\s*(?:\||;|,|·)\s*/).filter(Boolean);
+        if (partes.length > 1) return partes.flatMap(leer);
+        // Preservar etiquetas canónicas con barra (Semana Santa / Triduo,
+        // Aleluya / Aclamación). Dividir sólo si todas las partes son etiquetas.
+        const barra = limpio.split(/\s*\/\s*/).filter(Boolean);
+        if (barra.length > 1 && barra.every(x => conocidas.has(clave(x)))) return barra.flatMap(leer);
+        return limpio ? [limpio] : [];
+    };
+    return appCorusCatalogoOrdenado(leer(valor).map(tipo==="tiempo"?appCorusTiempoEtiqueta:appCorusMomentoEtiqueta),tipo);
 }
 function appCorusMetaSeleccionCanto(canto) {
-    const tiempos=appCorusCatalogoOrdenado(appCorusValoresCanto(canto?.tiempos?.length?canto.tiempos:canto?.tiempo).map(appCorusTiempoEtiqueta),"tiempo");
-    const momentos=appCorusCatalogoOrdenado(appCorusValoresCanto(canto?.momentos?.length?canto.momentos:(canto?.momento||canto?.uso)).map(appCorusMomentoEtiqueta),"momento");
-    const categoria=String(canto?.clasificacion||"").trim();
-    return {tiempos,momentos,categoria:appCorusClaveCatalogo(categoria)==="ninguna"?"":appCorusMomentoEtiqueta(categoria)};
+    const combinar=(multiple,simple,tipo)=>{
+        const valores=appCorusValoresCanto(multiple,tipo);
+        const clave=tipo==="tiempo"?appCorusTiempoClave:appCorusMomentoClave;
+        const conocidas=APPCORUS_ETIQUETAS_3950[tipo==="tiempo"?"tiempo":"momento"];
+        // Completar etiquetas canónicas que también lleguen en la columna simple,
+        // pero no volver a clasificar textos descriptivos de registros históricos.
+        const extra=appCorusValoresCanto(simple,tipo);
+        return appCorusCatalogoOrdenado([...valores,...(valores.length?extra.filter(x=>conocidas.has(clave(x))):extra)],tipo);
+    };
+    const tiempos=combinar(canto?.tiempos,canto?.tiempo,"tiempo");
+    const momentos=combinar(canto?.momentos,canto?.momento||canto?.uso,"momento");
+    const categorias=appCorusValoresCanto(canto?.clasificacion,"momento").filter(v=>appCorusClaveCatalogo(v)!=="ninguna");
+    return {tiempos,momentos,categorias,categoria:categorias.join(" · ")};
 }
-function appCorusCoincideTiempoCanto(canto, tiempo) {
+function appCorusCoincideTiempoCanto(canto, tiempo, meta=appCorusMetaSeleccionCanto(canto)) {
     const k=appCorusTiempoClave(tiempo);
-    return !k||appCorusMetaSeleccionCanto(canto).tiempos.some(v=>appCorusTiempoClave(v)===k);
+    return !k||meta.tiempos.some(v=>appCorusTiempoClave(v)===k);
 }
-function appCorusCoincideMomentoCanto(canto, momento) {
-    const k=appCorusMomentoClave(momento), meta=appCorusMetaSeleccionCanto(canto);
-    return !k||[...meta.momentos,meta.categoria].some(v=>appCorusMomentoClave(v)===k);
+function appCorusCoincideMomentoCanto(canto, momento, meta=appCorusMetaSeleccionCanto(canto)) {
+    const k=appCorusMomentoClave(momento);
+    return !k||[...meta.momentos,...meta.categorias].some(v=>appCorusMomentoClave(v)===k);
+}
+function appCorusTiempoGeneral3950(canto, tiempo, meta=appCorusMetaSeleccionCanto(canto)) {
+    const k=appCorusTiempoClave(tiempo);
+    if (!k) return false;
+    const claves=meta.tiempos.map(appCorusTiempoClave);
+    const texto=appCorusClaveCatalogo([canto.tiempo,...(Array.isArray(canto.tiempos)?canto.tiempos:[]),canto.restriccionTiempo].join(" "));
+    // No presentar una excepción explícita como recomendación de ese tiempo.
+    if (texto.includes("excepto") && texto.split("excepto").slice(1).join(" ").includes(k)) return false;
+    return claves.includes("todo el ano")||claves.includes("segun la celebracion")||claves.includes("sin tiempo especifico");
+}
+function appCorusCatalogoCantos3950(cantos,tipo,base=[]) {
+    return appCorusCatalogoOrdenado([...base,...(cantos||[]).flatMap(c=>{
+        const m=appCorusMetaSeleccionCanto(c);
+        return tipo==="tiempo"?m.tiempos:[...m.momentos,...m.categorias];
+    })],tipo);
 }
 function appCorusTipoOrdinario3945(momento) {
     const k=appCorusMomentoClave(momento);
     return {"senor ten piedad":"senor","aleluya / aclamacion":"aleluya","santo":"santo","cordero de dios":"cordero"}[k]||"";
 }
-function appCorusCantoOrdinario3945(canto,momento) {
+function appCorusCantoOrdinario3945(canto,momento,meta=appCorusMetaSeleccionCanto(canto)) {
     const tipo=appCorusTipoOrdinario3945(momento);
     if(!tipo)return false;
-    if(appCorusCoincideMomentoCanto(canto,momento))return true;
+    if(appCorusCoincideMomentoCanto(canto,momento,meta))return true;
     const t=appCorusClaveCatalogo(canto?.titulo);
     return ({senor:/\b(senor ten piedad|ten piedad|kyrie)\b/,aleluya:/\baleluya\b/,santo:/^santo\b/,cordero:/\bcordero de dios\b/})[tipo].test(t);
 }
 function appCorusBuscarCantos3945(cantos,{tiempo="",momento="",consulta="",todos=false,alternativas=true}={}) {
-    const q=appCorusClaveCatalogo(consulta), vistos=new Set(), exactos=[], generales=[], otros=[];
+    const q=appCorusClaveCatalogo(consulta), vistos=new Set(), prioritarios=[], generales=[], otros=[], fuera=[];
     for(const canto of cantos||[]){
-        const codigo=String(canto.codigo||canto.titulo||"").toUpperCase();
+        const codigo=String(canto.codigo||canto.titulo||"").trim().toUpperCase();
         if(!codigo||vistos.has(codigo))continue;vistos.add(codigo);
         const meta=appCorusMetaSeleccionCanto(canto);
-        const normal=appCorusClaveCatalogo([canto.codigo,canto.titulo,canto.uso,...meta.tiempos,...meta.momentos,meta.categoria].join(" "));
-        if(q&&!q.split(/\s+/).every(p=>normal.includes(p))&&!(appCorusTipoOrdinario3945(q)&&appCorusCantoOrdinario3945(canto,q)))continue;
-        if(todos){exactos.push(canto);continue;}
-        const cm=appCorusCoincideMomentoCanto(canto,momento)||appCorusCantoOrdinario3945(canto,momento);
-        const ct=appCorusCoincideTiempoCanto(canto,tiempo);
-        // El ordinario y las etiquetas de uso general no se eliminan; las
-        // alternativas de otros tiempos se muestran por separado, nunca otro momento.
-        if(cm&&ct)exactos.push(canto);
-        else if(cm&&appCorusCantoOrdinario3945(canto,momento))generales.push(canto);
-        else if(cm&&tiempo&&momento&&alternativas)otros.push(canto);
+        const normal=appCorusClaveCatalogo([canto.codigo,canto.titulo,canto.uso,canto.tiempo,...meta.tiempos,...meta.momentos,...meta.categorias].join(" "));
+        if(q&&!q.split(/\s+/).every(p=>normal.includes(p))&&!(appCorusTipoOrdinario3945(q)&&appCorusCantoOrdinario3945(canto,q,meta)))continue;
+        if(todos){prioritarios.push(canto);continue;}
+        const cm=appCorusCoincideMomentoCanto(canto,momento,meta)||appCorusCantoOrdinario3945(canto,momento,meta);
+        const ct=appCorusCoincideTiempoCanto(canto,tiempo,meta);
+        if(cm&&ct)prioritarios.push(canto);
+        else if(cm&&tiempo&&appCorusTiempoGeneral3950(canto,tiempo,meta))generales.push(canto);
+        else if(cm&&tiempo&&((momento&&alternativas)||appCorusCantoOrdinario3945(canto,momento,meta)))otros.push(canto);
+        // La búsqueda escrita no está limitada por los filtros sugeridos.
+        else if(q)fuera.push(canto);
     }
     const ordenar=(a,b)=>String(a.titulo||"").localeCompare(String(b.titulo||""),"es",{sensitivity:"base",numeric:true});
-    return {exactos:[...exactos.sort(ordenar),...generales.sort(ordenar)],otros:otros.sort((a,b)=>{const universal=c=>appCorusMetaSeleccionCanto(c).tiempos.some(t=>appCorusTiempoClave(t)==="todo el ano")?0:1;return universal(a)-universal(b)||ordenar(a,b);})};
+    [prioritarios,generales,otros,fuera].forEach(x=>x.sort(ordenar));
+    return {exactos:[...prioritarios,...generales],prioritarios,generales,otros,fuera};
 }
 
 // V3.9.4.6: un momento de catálogo, tantos detalles como canciones.
@@ -3013,6 +2961,8 @@ function appCorusCatalogoConRespaldoUX(valorBackend, respaldo = [], permitirFuer
 }
 
 async function abrirFormularioNuevaActividad(fechaInicial = "") {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permisos de edición."); return; }
+    const rutaCaptura = appCorus3949Contexto;
 
     if (!adminUsuario || !adminCredential) {
         abrirAccesoAdministracion();
@@ -3024,7 +2974,7 @@ async function abrirFormularioNuevaActividad(fechaInicial = "") {
 
     seccion.innerHTML = `
         <div class="admin-formulario-evento appcorus-actividad-pantalla">
-            <button id="btnVolverActividades" class="admin-volver" type="button">← Actividades</button>
+            <button id="btnVolverActividades" class="admin-volver" type="button">${appCorus3949EtiquetaVolver("ensayos", "← Actividades")}</button>
 
             <div class="admin-formulario-encabezado">
                 <div class="admin-formulario-icono">🗓️</div>
@@ -3044,7 +2994,7 @@ async function abrirFormularioNuevaActividad(fechaInicial = "") {
         </div>
     `;
 
-    document.getElementById("btnVolverActividades")?.addEventListener("click", () => abrirAdminEventos());
+    document.getElementById("btnVolverActividades")?.addEventListener("click", () => appCorus3949Cancelar("ensayos"));
 
     try {
         // Nueva actividad necesita dos catálogos distintos:
@@ -3077,6 +3027,7 @@ async function abrirFormularioNuevaActividad(fechaInicial = "") {
             }
         };
 
+        if (rutaCaptura && !appCorus3949Vigente(rutaCaptura)) return;
         appCorusActividadDatos = datos;
         appCorusActividadArchivos = archivos;
         renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles, fechaInicial);
@@ -3349,7 +3300,7 @@ function renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles 
     appCorusExtrasInicializar3945(document.getElementById("formNuevaActividadUX"));
 
     document.getElementById("btnActividadAgregarEnsayo")?.addEventListener("click", () => appCorusActividadAgregarEnsayoUX(appCorusCatalogoOrdenado(appCorusActividadDatos?.catalogos?.lugares || lugares)));
-    document.getElementById("btnCancelarNuevaActividad")?.addEventListener("click", () => abrirAdminEventos());
+    document.getElementById("btnCancelarNuevaActividad")?.addEventListener("click", () => appCorus3949Cancelar("ensayos"));
     document.getElementById("formNuevaActividadUX")?.addEventListener("submit", event => {
         event.preventDefault();
         guardarNuevaActividadUX();
@@ -3569,6 +3520,10 @@ function appCorusFechaVisualUX(fecha) {
 }
 
 async function guardarNuevaActividadUX() {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permiso para guardar cambios."); return; }
+    const contextoCaptura = appCorus3949Contexto;
+    if (contextoCaptura && !appCorus3949Vigente(contextoCaptura)) return;
+
     if (!appCorusActividadFormularioValidoUX()) {
         const formulario = document.getElementById("formNuevaActividadUX");
         if (formulario && typeof appCorusUXValidarFormularioIntuitivo === "function") {
@@ -3668,6 +3623,7 @@ async function guardarNuevaActividadUX() {
         }
         if (boton) boton.textContent = "Actividad creada ✓";
 
+        if (await appCorus3949Finalizar(contextoCaptura, {fecha:actividad.celebracion.fecha, mensaje:"Actividad creada correctamente."+(esquemaCreado ? " Esquema asociado." : " Esquema pendiente.")})) return;
         setTimeout(() => abrirAdminEventos(), 900);
 
     } catch(error) {
@@ -3697,6 +3653,7 @@ async function guardarNuevaActividadUX() {
 async function abrirFormularioNuevoEvento(
     datosPrecargados = null
 ) {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permisos de edición."); return; }
 
     if (
         !adminUsuario ||
@@ -3735,7 +3692,7 @@ async function abrirFormularioNuevoEvento(
                 class="admin-volver"
                 type="button">
 
-                ← Eventos
+                ${appCorus3949EtiquetaVolver("ensayos", "← Eventos")}
 
             </button>
 
@@ -3794,7 +3751,7 @@ async function abrirFormularioNuevoEvento(
             "click",
 
             () =>
-                abrirAdminEventos()
+                appCorus3949Cancelar("ensayos")
 
         );
 
@@ -4246,7 +4203,7 @@ function renderizarFormularioNuevoEvento(
             "click",
 
             () =>
-                abrirAdminEventos()
+                appCorus3949Cancelar("ensayos")
 
         );
 
@@ -4640,6 +4597,10 @@ async function guardarNuevaUbicacion() {
 // ======================================================
 
 async function guardarNuevoEvento() {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permiso para guardar cambios."); return; }
+    const contextoCaptura = appCorus3949Contexto;
+    if (contextoCaptura && !appCorus3949Vigente(contextoCaptura)) return;
+
 
     const fecha =
         document
@@ -4919,6 +4880,7 @@ async function guardarNuevoEvento() {
         );
 
 
+        if (await appCorus3949Finalizar(contextoCaptura, {data,fecha,mensaje:"Evento creado correctamente."})) return;
         await abrirAdminEventos(
             data
         );
@@ -5084,6 +5046,8 @@ function mostrarMensajeFormulario(
 async function editarEventoAdmin(
     idEvento
 ) {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permisos de edición."); return; }
+    const rutaCaptura = appCorus3949Contexto;
 
     if (
         !adminUsuario ||
@@ -5139,6 +5103,7 @@ async function editarEventoAdmin(
                 ? await obtenerCorosDisponibles().catch(() => [])
                 : [];
 
+        if (rutaCaptura && !appCorus3949Vigente(rutaCaptura)) return;
         abrirFormularioEditarEvento(
             evento,
             { ...data, corosDisponibles }
@@ -5540,7 +5505,7 @@ function abrirFormularioEditarEvento(
                 class="admin-volver"
                 type="button">
 
-                ← Eventos
+                ${appCorus3949EtiquetaVolver("ensayos", "← Eventos")}
 
             </button>
 
@@ -5854,7 +5819,7 @@ function abrirFormularioEditarEvento(
             "click",
 
             () =>
-                abrirAdminEventos()
+                appCorus3949Cancelar("ensayos")
 
         );
 
@@ -5868,7 +5833,7 @@ function abrirFormularioEditarEvento(
             "click",
 
             () =>
-                abrirAdminEventos()
+                appCorus3949Cancelar("ensayos")
 
         );
 
@@ -6239,6 +6204,10 @@ async function guardarNuevaUbicacionEdicion() {
 async function guardarCambiosEvento(
     idEvento
 ) {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permiso para guardar cambios."); return; }
+    const contextoCaptura = appCorus3949Contexto;
+    if (contextoCaptura && !appCorus3949Vigente(contextoCaptura)) return;
+
 
     const fecha =
         document
@@ -6500,6 +6469,7 @@ async function guardarCambiosEvento(
         );
 
 
+        if (await appCorus3949Finalizar(contextoCaptura, {data,fecha,mensaje:"Evento actualizado correctamente."})) return;
         await abrirAdminEventos(
             data
         );
@@ -6811,7 +6781,7 @@ async function abrirAdminEsquemas(
                         class="admin-volver"
                         type="button">
 
-                        ← Administración
+                        ${appCorus3949EtiquetaLista("esquemas")}
 
                     </button>
 
@@ -6841,14 +6811,7 @@ async function abrirAdminEsquemas(
                 </div>
 
 
-                <button
-                    id="btnNuevoEsquema"
-                    class="admin-nuevo-evento"
-                    type="button">
-
-                    + Nuevo esquema
-
-                </button>
+                <button class="admin-nuevo-evento" type="button" onclick="mostrarSeccion('ensayos')">Ir a Calendario</button>
 
             </div>
 
@@ -6882,9 +6845,7 @@ async function abrirAdminEsquemas(
             "click",
             () => {
 
-                mostrarPanelAdministracion(
-                    adminUsuario
-                );
+                appCorus3949VolverLista("esquemas");
 
             }
         );
@@ -7593,6 +7554,8 @@ function obtenerFechaVisualEsquema(
 // ======================================================
 
 async function abrirFormularioNuevoEsquema() {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permisos de edición."); return; }
+    const rutaCaptura = appCorus3949Contexto;
 
     if (
         !adminUsuario ||
@@ -7632,7 +7595,7 @@ async function abrirFormularioNuevoEsquema() {
                 class="admin-volver"
                 type="button">
 
-                ← Esquemas
+                ${appCorus3949EtiquetaVolver("esquemas", "← Esquemas")}
 
             </button>
 
@@ -7684,7 +7647,7 @@ async function abrirFormularioNuevoEsquema() {
         ?.addEventListener(
             "click",
             () =>
-                abrirAdminEsquemas()
+                appCorus3949Cancelar("esquemas")
         );
 
 
@@ -7698,6 +7661,7 @@ async function abrirFormularioNuevoEsquema() {
             await obtenerDatosAdminEsquemas();
 
 
+        if (rutaCaptura && !appCorus3949Vigente(rutaCaptura)) return;
         renderizarFormularioNuevoEsquema(
             datos
         );
@@ -8101,9 +8065,7 @@ function renderizarFormularioNuevoEsquema(
         ?.addEventListener(
             "click",
             () =>
-                abrirAdminEsquemas(
-                    datos
-                )
+                appCorus3949Cancelar("esquemas", datos)
         );
 
 
@@ -8589,6 +8551,8 @@ function normalizarTextoEsquema(
 async function editarEsquemaAdmin(
     idEsquema
 ) {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permisos de edición."); return; }
+    const rutaCaptura = appCorus3949Contexto;
 
     if (
         !adminUsuario ||
@@ -8639,6 +8603,7 @@ async function editarEsquemaAdmin(
         }
 
 
+        if (rutaCaptura && !appCorus3949Vigente(rutaCaptura)) return;
         abrirFormularioEditarEsquema(
             esquema,
             datos
@@ -8733,6 +8698,8 @@ function abrirFormularioEditarEsquema(
                 ?.idEvento ||
             eventoActual
                 ?.idEvento ||
+            esquema.idEvento ||
+            esquema.idEventoCelebracion ||
             ""
         );
 
@@ -8794,6 +8761,10 @@ function abrirFormularioEditarEsquema(
             )
             .join("");
 
+
+    if(idEventoActual&&!eventosSelect.some(e=>String(e.idEvento||"")===idEventoActual)){
+        eventosSelect.unshift({idEvento:idEventoActual,titulo:"Actividad vinculada",descripcion:"Actividad vinculada (histórica)",fechaISO:esquema.fechaISO||esquema.fecha||"",hora:esquema.hora||""});
+    }
 
     const opcionesCelebracion =
         eventosSelect
@@ -8967,7 +8938,7 @@ function abrirFormularioEditarEsquema(
                 class="admin-volver"
                 type="button">
 
-                ← Esquemas
+                ${appCorus3949EtiquetaVolver("esquemas", "← Esquemas")}
 
             </button>
 
@@ -9086,7 +9057,7 @@ function abrirFormularioEditarEsquema(
                     </h3>
 
                     <p class="admin-esquema-ayuda">
-                        Cambia el evento donde se utilizará este esquema.
+                        ${idEventoActual?"El esquema conserva su actividad vinculada. Edita sus datos desde Calendario.":"Selecciona la actividad correspondiente al esquema histórico."}
                     </p>
 
 
@@ -9098,6 +9069,8 @@ function abrirFormularioEditarEsquema(
 
                         <select
                             id="editarEsquemaCelebracion"
+                            data-evento-vinculado="${escaparHtml(idEventoActual)}"
+                            ${idEventoActual?"disabled":""}
                             required>
 
                             <option value="">
@@ -9177,9 +9150,7 @@ function abrirFormularioEditarEsquema(
         ?.addEventListener(
             "click",
             () =>
-                abrirAdminEsquemas(
-                    datos
-                )
+                appCorus3949Cancelar("esquemas", datos)
         );
 
 
@@ -9190,9 +9161,7 @@ function abrirFormularioEditarEsquema(
         ?.addEventListener(
             "click",
             () =>
-                abrirAdminEsquemas(
-                    datos
-                )
+                appCorus3949Cancelar("esquemas", datos)
         );
 
 
@@ -9776,6 +9745,8 @@ async function eliminarEsquemaAdmin(
 // ======================================================
 
 function mostrarSeccion(id) {
+    if (id !== "administracion") appCorus3949Contexto = null;
+    const idNavegacion = id === "administracion" && appCorus3949Contexto ? appCorus3949Contexto.origen : id;
 
     /*
        Al salir de Administración restauramos la identidad
@@ -9864,7 +9835,7 @@ function mostrarSeccion(id) {
 
     const botonActivo =
         document.querySelector(
-            `.bottom-nav .nav-item[data-seccion="${id}"]`
+            `.bottom-nav .nav-item[data-seccion="${idNavegacion}"]`
         );
 
 
@@ -9919,8 +9890,9 @@ function mostrarSeccion(id) {
 
 
     const nombreSeccion =
-        nombresSeccion[id] ||
-        "AppCorus";
+        id === "administracion" && appCorus3949Contexto?.editor === "cantoral"
+            ? "Cantoral"
+            : nombresSeccion[idNavegacion] || "AppCorus";
 
 
     document.title =
@@ -13284,6 +13256,10 @@ editarEsquemaAdmin =
 
 guardarNuevoEsquema =
     async function() {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permiso para guardar cambios."); return; }
+    const contextoCaptura = appCorus3949Contexto;
+    if (contextoCaptura && !appCorus3949Vigente(contextoCaptura)) return;
+
 
         const tipoEsquema =
             document
@@ -13529,12 +13505,18 @@ guardarNuevoEsquema =
 
 
             const datosAdmin =
-                await obtenerDatosAdminEsquemas(
-                    true
-                );
-
+                await obtenerDatosAdminEsquemas(true).catch(error => {
+                    console.warn("No fue posible confirmar el esquema desde el catálogo:", error);
+                    return null;
+                });
 
             const extrasNoConfirmados = detalles.some(d=>appCorusNumeroCantoAdicional(d.momento)) && !appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEventoCelebracion,descripcion);
+            if (await appCorus3949Finalizar(contextoCaptura, {
+                data:contextoCaptura?.modo === "directo" ? await promesaPublica : null,
+                idEsquema:resultado.idEsquema || resultado.id_esquema || "", idEvento:idEventoCelebracion,
+                mensaje:extrasNoConfirmados ? appCorusMensajeExtras3947(resultado,detalles,false) : "Esquema creado correctamente."+appCorusMensajeExtras3947(resultado,detalles,true),
+                error:extrasNoConfirmados
+            })) return;
             await abrirAdminEsquemas(
                 datosAdmin
             );
@@ -13612,6 +13594,10 @@ guardarCambiosEsquema =
     async function(
         idEsquema
     ) {
+    if (!appCorus3949EsAdmin()) { alert("Tu sesión no tiene permiso para guardar cambios."); return; }
+    const contextoCaptura = appCorus3949Contexto;
+    if (contextoCaptura && !appCorus3949Vigente(contextoCaptura)) return;
+
 
         const tipoEsquema =
             document
@@ -13642,6 +13628,7 @@ guardarCambiosEsquema =
 
 
         const idEventoCelebracion =
+            document.getElementById("editarEsquemaCelebracion")?.dataset.eventoVinculado ||
             document
                 .getElementById(
                     "editarEsquemaCelebracion"
@@ -13857,12 +13844,18 @@ guardarCambiosEsquema =
 
 
             const datosAdmin =
-                await obtenerDatosAdminEsquemas(
-                    true
-                );
-
+                await obtenerDatosAdminEsquemas(true).catch(error => {
+                    console.warn("No fue posible confirmar el esquema desde el catálogo:", error);
+                    return null;
+                });
 
             const extrasNoConfirmados = (detalles.some(d=>appCorusNumeroCantoAdicional(d.momento))||document.querySelector(".ac3945-extra-list")?.dataset.hadExtras==="1") && !appCorusConfirmarExtras3945(datosAdmin,resultado,detalles,idEventoCelebracion,descripcion,idEsquema);
+            if (await appCorus3949Finalizar(contextoCaptura, {
+                data:contextoCaptura?.modo === "directo" ? await promesaPublica : null,
+                idEsquema:idEsquema, idEvento:idEventoCelebracion,
+                mensaje:extrasNoConfirmados ? appCorusMensajeExtras3947(resultado,detalles,false) : "Esquema actualizado correctamente."+appCorusMensajeExtras3947(resultado,detalles,true),
+                error:extrasNoConfirmados
+            })) return;
             await abrirAdminEsquemas(
                 datosAdmin
             );
@@ -14117,6 +14110,7 @@ renderizarEsquemas =
                     No hay esquemas disponibles.
 
                 </div>
+                ${appCorus3949AccionesEsquema(null,data)}
 
             `;
 
@@ -14140,7 +14134,7 @@ renderizarEsquemas =
                 item => {
 
                     const clave =
-                        `${item.fecha}-${item.hora}-${item.descripcion}`;
+                        appCorus3949ClaveGrupo(item);
 
 
                     if (
@@ -14516,6 +14510,8 @@ renderizarEsquemas =
 
             </p>
 
+
+            ${appCorus3949AccionesEsquema(grupoActual,data)}
 
             <div
                 class="card"
@@ -18451,8 +18447,7 @@ function appCorusCalendarioFechaISO(dia) {
  * La misma comprobacion protege el renderizado y las acciones del calendario.
  */
 function appCorusCalendarioEsAdmin() {
-    const sesion = appCorusV38LeerSesion();
-    return Boolean(sesion?.sessionToken && appCorusV38EsAdmin(sesion.usuario));
+    return appCorus3949EsAdmin();
 }
 
 function appCorusCalendarioEsEnsayo(evento) {
@@ -18488,68 +18483,54 @@ function appCorusCalendarioEsquemaParaEvento(evento) {
     ) || null;
 }
 
-function appCorusCalendarioIndiceEsquema(idEvento) {
-    const esquemas = Array.isArray(appDataCache && appDataCache.esquemas)
-        ? appDataCache.esquemas
-        : [];
-    const grupos = [];
-    esquemas.forEach(item => {
-        const clave = `${item.fecha}-${item.hora}-${item.descripcion}`;
-        if (!grupos.some(grupo => grupo.clave === clave)) {
-            grupos.push({ clave, idEvento: String(item.idEvento || "").trim() });
-        }
-    });
-    return grupos.findIndex(grupo => grupo.idEvento === String(idEvento || "").trim());
+function appCorusCalendarioIndiceEsquema(idEvento, idEsquema = "") {
+    const grupos = v35EsquemasAgrupadosCache || [];
+    return grupos.findIndex(grupo => grupo.items.some(i =>
+        String(i.idEvento || "").trim() === String(idEvento || "").trim() &&
+        (!idEsquema || appCorus3949IdEsquema(i) === String(idEsquema))
+    ));
 }
 
 function appCorusCalendarioAbrirEsquema(idEvento) {
-    const evento = eventosCalendario.find(item =>
-        String(item.idEvento || "").trim() === String(idEvento || "").trim()
-    );
+    const evento = (appDataCache?.eventos || eventosCalendario).find(item => String(item.idEvento || "") === String(idEvento || ""));
     const esquema = appCorusCalendarioEsquemaParaEvento(evento);
     if (!esquema) return;
-
-    const indice = appCorusCalendarioIndiceEsquema(esquema.idEvento);
-    if (indice >= 0) indiceEsquema = indice;
-
     mostrarSeccion("esquemas");
     renderizarEsquemas(appDataCache);
-    document.getElementById("listaEsquemas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const indice = appCorusCalendarioIndiceEsquema(esquema.idEvento,appCorus3949IdEsquema(esquema));
+    if (indice >= 0) indiceEsquema = indice;
+    renderizarEsquemas(appDataCache);
+    document.getElementById("listaEsquemas")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 async function appCorusCalendarioNuevaActividad(fechaISO = "") {
-    if (!appCorusCalendarioEsAdmin()) {
-        abrirAccesoAdministracion();
-        return;
-    }
-    // Capturar antes de cambiar de pantalla; la selección del calendario no
-    // debe perderse durante las peticiones asíncronas de los catálogos.
     const fecha = appCorusFechaCapturaISO(fechaISO || appCorusCalendarioDiaSeleccionado);
-    mostrarSeccion("administracion");
+    const ctx = appCorus3949AbrirContexto("ensayos","ensayos","directo");
+    if (!ctx) return;
+    ctx.fecha = fecha;
     await abrirFormularioNuevaActividad(fecha);
 }
 
 async function appCorusCalendarioEditarEvento(idEvento) {
-    if (!appCorusCalendarioEsAdmin()) return abrirAccesoAdministracion();
-    mostrarSeccion("administracion");
+    const evento = eventosCalendario.find(e=>String(e.idEvento||"")===String(idEvento||""));
+    if (!appCorus3949PuedeEditarRegistro(evento)) { alert("No tienes permiso para editar esta actividad."); return; }
+    const ctx = appCorus3949AbrirContexto("ensayos","ensayos","directo",{idEvento});
+    if (!ctx) return;
     await editarEventoAdmin(idEvento);
+    if (appCorus3949Vigente(ctx) && !document.getElementById("formEditarEvento")) {
+        await appCorus3949Regresar(ctx,{mensaje:"No fue posible abrir la actividad.",error:true});
+    }
 }
 
-async function appCorusCalendarioEditarEsquema(idEsquema) {
-    if (!appCorusCalendarioEsAdmin()) return abrirAccesoAdministracion();
-    mostrarSeccion("administracion");
-    await editarEsquemaAdmin(idEsquema);
+async function appCorusCalendarioEditarEsquema(idEsquema,idEvento = "") {
+    // La edición se inicia en Esquemas, a partir del esquema vinculado.
+    return appCorusCalendarioAbrirEsquema(idEvento);
 }
 
 async function appCorusCalendarioCrearEsquema(idEvento) {
-    if (!appCorusCalendarioEsAdmin()) return abrirAccesoAdministracion();
-    mostrarSeccion("administracion");
-    await abrirFormularioNuevoEsquema();
-    const select = document.getElementById("nuevoEsquemaCelebracion");
-    if (select && Array.from(select.options).some(op => String(op.value) === String(idEvento))) {
-        select.value = String(idEvento);
-        select.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    const evento = eventosCalendario.find(e=>String(e.idEvento||"")===String(idEvento||""));
+    if (!appCorus3949PuedeEditarRegistro(evento)) { alert("No tienes permiso para crear el esquema de esta actividad."); return; }
+    return appCorus3949AbrirEsquema("ensayos","",idEvento);
 }
 
 renderizarCalendario = function(data) {
@@ -18598,12 +18579,12 @@ renderizarCalendario = function(data) {
             </div>
 
             ${esAdmin ? `
-                <div class="appcorus-calendario-adminbar">
-                    <div>
-                        <strong>Administración desde calendario</strong>
-                        <span>Crea la celebración, sus ensayos y el esquema en un solo flujo.</span>
-                    </div>
+                <div class="appcorus-calendario-adminbar ac3949-calendario-acciones">
                     <button type="button" id="appCorusCalendarioCrearSeleccion" onclick="appCorusCalendarioNuevaActividad()">＋ Nueva actividad</button>
+                    <details class="ac3949-opciones"><summary>Más opciones</summary><div class="ac3949-opciones-lista">
+                        <button type="button" data-ac3949-accion="nuevo-evento">Evento independiente</button>
+                        <button type="button" data-ac3949-accion="lista-eventos">Todas las actividades</button>
+                    </div></details>
                 </div>
             ` : ""}
 
@@ -18726,21 +18707,20 @@ mostrarEventosDia = function(dia, conservarSeleccion = false) {
         const tiempoLiturgico = appCorusTiempoLiturgicoEvento(evento);
         const coroAsignado = appCorusNombreCoroAsignadoEvento(evento);
 
-        const accionesAdmin = appCorusCalendarioEsAdmin() ? `
+        const puedeEditarEvento = appCorus3949PuedeEditarRegistro(evento);
+        const accionesAdmin = puedeEditarEvento ? `
             <div class="appcorus-calendario-adminacciones" onclick="event.stopPropagation()">
-                <button type="button" onclick="appCorusCalendarioEditarEvento('${escaparHtml(evento.idEvento || "")}')">Editar evento</button>
-                ${esquema
-                    ? `<button type="button" onclick="appCorusCalendarioEditarEsquema('${escaparHtml(esquema.idEsquema || "")}')">Editar esquema</button>`
-                    : (!esEnsayo
-                        ? `<button type="button" onclick="appCorusCalendarioCrearEsquema('${escaparHtml(evento.idEvento || "")}')">Crear esquema</button>`
-                        : "")}
+                ${puedeEditarEvento ? `<button type="button" onclick="appCorusCalendarioEditarEvento('${escaparHtml(evento.idEvento || "")}')">Editar actividad</button>` : ""}
+                ${!esquema && !esEnsayo && puedeEditarEvento
+                        ? `<button type="button" onclick="appCorusCalendarioCrearEsquema('${escaparHtml(evento.idEvento || "")}')">Agregar cantos a la actividad</button>`
+                        : ""}
             </div>
         ` : "";
 
         contenedor.insertAdjacentHTML("beforeend", `
             <article
                 class="appcorus-calendario-evento ${claseLiturgica} ${puedeAbrir ? "con-esquema" : ""}"
-                ${puedeAbrir ? `role="button" tabindex="0" onclick="appCorusCalendarioAbrirEsquema('${escaparHtml(evento.idEvento || "")}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();appCorusCalendarioAbrirEsquema('${escaparHtml(evento.idEvento || "")}')}"` : ""}>
+                ${puedeAbrir ? `role="button" tabindex="0" onclick="appCorusCalendarioAbrirEsquema('${escaparHtml(evento.idEvento || "")}')" onkeydown="if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();appCorusCalendarioAbrirEsquema('${escaparHtml(evento.idEvento || "")}')}"` : ""}>
                 <div class="appcorus-calendario-evento-hora">${escaparHtml(evento.hora || "—")}</div>
                 <div class="appcorus-calendario-evento-contenido">
                     <div class="appcorus-calendario-evento-tipo">${esEnsayo ? "🎤" : "📅"} ${tipo}${alcance}</div>
@@ -18827,6 +18807,9 @@ function appCorusBibliotecaMostrar(panel) {
     const teoria = document.getElementById("bibliotecaPanelTeoria");
     const esFormacion = modo === "teoria" || modo === "herramientas";
     window.appCorusBibliotecaModo = modo;
+    const cabecera=document.querySelector("#cantos .ac3920-library-header");
+    if(cabecera)cabecera.hidden=modo!=="inicio";
+    if(document.getElementById("cantos")?.classList.contains("activa"))document.title=({cantos:"Cantoral",teoria:"Formación musical",herramientas:"Herramientas musicales"})[modo]||"Biblioteca musical";
     if (home) home.hidden = modo !== "inicio";
     if (crumb) crumb.hidden = modo === "inicio";
     if (title) title.textContent = ({cantos:"Cantoral",teoria:"Formación musical",herramientas:"Herramientas musicales"})[modo] || "";
@@ -19185,29 +19168,23 @@ function appCorusCantoralNormalizar(texto) {
 }
 
 function appCorusCantoralInicializar() {
-    const momento = document.getElementById("cantoralMomento");
-    const tiempo = document.getElementById("cantoralTiempo");
-
-    if (momento && momento.dataset.inicializado !== "1") {
-        momento.dataset.inicializado = "1";
-        momento.insertAdjacentHTML(
-            "beforeend",
-            appCorusCatalogoOrdenado(APPCORUS_CANTORAL_MOMENTOS,"momento")
-                .map(valor => `<option value="${escaparHtml(valor)}">${escaparHtml(valor)}</option>`)
-                .join("")
-        );
+    for(const [id,tipo,base,placeholder] of [
+        ["cantoralMomento","momento",APPCORUS_CANTORAL_MOMENTOS,"Todos los momentos"],
+        ["cantoralTiempo","tiempo",APPCORUS_CANTORAL_TIEMPOS,"Cualquier tiempo"]
+    ]){
+        const control=document.getElementById(id);
+        if(!control)continue;
+        const clave=tipo==="tiempo"?appCorusTiempoClave:appCorusMomentoClave;
+        const actual=control.value;
+        const valores=appCorusCatalogoCantos3950(APPCORUS_CANTORAL,tipo,base);
+        const firma=JSON.stringify(valores);
+        if(control.dataset.catalogo3950!==firma){
+            control.innerHTML=`<option value="">${placeholder}</option>`+valores.map(v=>`<option value="${escaparHtml(v)}">${escaparHtml(v)}</option>`).join("");
+            control.dataset.catalogo3950=firma;
+            control.dataset.inicializado="1";
+            control.value=valores.find(v=>clave(v)===clave(actual))||"";
+        }
     }
-
-    if (tiempo && tiempo.dataset.inicializado !== "1") {
-        tiempo.dataset.inicializado = "1";
-        tiempo.insertAdjacentHTML(
-            "beforeend",
-            APPCORUS_CANTORAL_TIEMPOS
-                .map(valor => `<option value="${escaparHtml(valor)}">${escaparHtml(valor)}</option>`)
-                .join("")
-        );
-    }
-
     appCorusCantoralAplicarFiltros();
 }
 
@@ -20103,7 +20080,13 @@ appCorusCantoralAplicarFiltros = function() {
     }
 
     const grupos=appCorusBuscarCantos3945(APPCORUS_CANTORAL,{tiempo,momento,consulta:busquedaVisible,alternativas:true});
-    const lista=[...grupos.exactos,...grupos.otros];
+    const lista=[...grupos.exactos,...grupos.otros,...grupos.fuera];
+    const encabezados=new Map();
+    if(grupos.generales.length||grupos.otros.length||grupos.fuera.length){
+        for(const [items,etiqueta] of [[grupos.prioritarios,"Coincidencias con tus filtros"],[grupos.generales,"Uso general · revisar celebración"],[grupos.otros,"Mismo momento · otros tiempos"],[grupos.fuera,"Otros resultados de tu búsqueda"]]){
+            if(items.length)encabezados.set(items[0],etiqueta);
+        }
+    }
 
     const partesContexto = [];
 
@@ -20113,7 +20096,7 @@ appCorusCantoralAplicarFiltros = function() {
 
     const contexto =
         partesContexto.length
-            ? partesContexto.join(" · ") + (momento && tiempo ? " · primero coincidencias exactas, luego mismo momento" : "")
+            ? partesContexto.join(" · ")
             : "Índice A–Z";
 
     resumen.innerHTML = `
@@ -20144,7 +20127,8 @@ appCorusCantoralAplicarFiltros = function() {
             !busqueda &&
             !momento &&
             !tiempo
-        )
+        ),
+        encabezados
     );
 };
 
@@ -22172,7 +22156,7 @@ async function appCorusCantoralV3808RefrescarVista() {
         // creados aparezcan aunque la pantalla tenga datos cacheados.
         const data = await obtenerDatosApp(true);
         appCorusCantoralIntegrarDinamicos(data || {});
-        appCorusCantoralAplicarFiltros();
+        appCorusCantoralInicializar();
     } catch (error) {
         console.warn("No fue posible actualizar el Cantoral dinámico:", error);
     }
@@ -22625,7 +22609,7 @@ appCorusCantoralAbrir = function(codigo) {
 // V3.8.1.3: el estado administrativo del Cantoral usa siempre la sesión vigente.
 appCorusCantoralEsAdminActivo = function() {
     const { usuario, credential } = appCorusCantoralV3812ContextoAdmin();
-    return Boolean(usuario && credential && appCorusV38EsAdmin(usuario));
+    return Boolean(usuario && credential && appCorus3949EsAdmin());
 };
 
 console.log("✅ AppCorus V3.8.1.3 - permisos Cantoral sincronizados para Coordinador, General y Superadmin");
@@ -22712,7 +22696,7 @@ appCorusCantoralV3811PuedeGestionar = function(canto) {
     if (!canto) return false;
 
     const { usuario, credential } = appCorusCantoralV3812ContextoAdmin();
-    if (!usuario || !credential || !appCorusV38EsAdmin(usuario)) return false;
+    if (!usuario || !credential || !appCorus3949EsAdmin()) return false;
 
     if (appCorusCantoralV3813EsHistorico(canto)) {
         return true;
@@ -22741,7 +22725,7 @@ function appCorusCantoralV3813PuedeRestaurarHistorico(canto) {
     }
 
     const { usuario } = appCorusCantoralV3812ContextoAdmin();
-    if (!usuario) return false;
+    if (!usuario || !appCorus3949EsAdmin()) return false;
 
     const alcance = String(canto.alcance || "").trim().toUpperCase();
     const idCoroCanto = String(canto.idCoro || "").trim().toUpperCase();
@@ -22887,11 +22871,12 @@ appCorusCantoralV3811Formulario = function(canto = null) {
 abrirAdminCantoral = async function(codigoEditar = "") {
     const contexto = appCorusCantoralV3812ContextoAdmin();
 
-    if (!contexto.usuario || !contexto.credential || !appCorusV38EsAdmin(contexto.usuario)) {
+    if (!contexto.usuario || !contexto.credential || !appCorus3949EsAdmin()) {
         abrirAccesoAdministracion();
         return;
     }
 
+    const sesionInicio=appCorusV38LeerSesion();
     let canto = null;
     const codigo = String(codigoEditar || "").trim().toUpperCase();
 
@@ -22914,7 +22899,9 @@ abrirAdminCantoral = async function(codigoEditar = "") {
         }
     }
 
-    mostrarSeccion("administracion");
+    const sesionActual=appCorusV38LeerSesion();
+    if(!appCorus3949EsAdmin(sesionActual)||sesionInicio.sessionToken!==sesionActual.sessionToken||appCorus3949Coro(sesionInicio)!==appCorus3949Coro(sesionActual))return;
+    if(!appCorus3949AbrirContexto("cantos","cantoral","directo"))return;
 
     const seccion = document.getElementById("administracion");
     if (!seccion) return;
@@ -24761,7 +24748,8 @@ abrirAdminCantoral = async function(
 
 appCorusCantoralRenderLista = function(
     lista,
-    agruparAZ = false
+    agruparAZ = false,
+    encabezados = new Map()
 ) {
 
     appCorusCantoralV3814InyectarEstilos();
@@ -24787,6 +24775,7 @@ appCorusCantoralRenderLista = function(
     lista.forEach(
         canto => {
 
+            if(encabezados.has(canto)) html += `<h4 class="ac3950-result-group">${escaparHtml(encabezados.get(canto))}</h4>`;
             if (agruparAZ) {
 
                 const letra =
@@ -26172,24 +26161,6 @@ mostrarPanelAdministracion = function(
     );
 
 
-    const eventos =
-        document.getElementById(
-            "btnAdminEventos"
-        );
-
-
-    const esquemas =
-        document.getElementById(
-            "btnAdminEsquemas"
-        );
-
-
-    const cantoral =
-        document.getElementById(
-            "btnAdminCantoral"
-        );
-
-
     const miembros =
         document.getElementById(
             "btnAdminMiembrosV38"
@@ -26213,16 +26184,6 @@ mostrarPanelAdministracion = function(
 
 
     [
-        appCorusV3816CrearSeccionAdmin(
-            "Trabajo del coro",
-            "Organiza celebraciones, repertorios y biblioteca de cantos.",
-            "🎼",
-            [
-                eventos,
-                esquemas,
-                cantoral
-            ]
-        ),
         appCorusV3816CrearSeccionAdmin(
             "Personas y acceso",
             "Miembros y acceso de consulta del coro.",
@@ -26931,54 +26892,9 @@ const appCorusCantoralBotonIdentidadV3816Base =
     appCorusCantoralV3814BotonIdentidad;
 
 
-appCorusCantoralV3814BotonIdentidad =
-    function() {
-
-        appCorusCantoralBotonIdentidadV3816Base();
-
-
-        const boton =
-            document.getElementById(
-                "appCorusCantoralIdentidadBtnV3814"
-            );
-
-
-        if (!boton) {
-
-            return;
-
-        }
-
-
-        boton.textContent =
-            "⚙️ Configurar cantoral";
-
-
-        const limpio =
-            boton.cloneNode(
-                true
-            );
-
-
-        boton.replaceWith(
-            limpio
-        );
-
-
-        limpio.addEventListener(
-            "click",
-            () => {
-
-                appCorusAdminOrigenConfiguracionV3816 =
-                    "cantoral";
-
-
-                appCorusCantoralV3814AbrirIdentidad();
-
-            }
-        );
-
-    };
+appCorusCantoralV3814BotonIdentidad = function() {
+    document.getElementById("appCorusCantoralIdentidadBtnV3814")?.remove();
+};
 
 
 console.log(
@@ -27558,12 +27474,14 @@ console.log(
         const codigo = String(item.codigo || "").trim().toUpperCase();
         const canto = ((typeof APPCORUS_CANTORAL !== "undefined" ? APPCORUS_CANTORAL : [])).find(x => String(x.codigo || "").trim().toUpperCase() === codigo);
         if (!canto) return;
-        const tiempos = listaMultiple(item.tiempos?.length ? item.tiempos : item.tiempo);
-        const momentos = listaMultiple(item.momentos?.length ? item.momentos : item.momento);
+        const meta = appCorusMetaSeleccionCanto(item);
+        const tiempos = meta.tiempos.length?meta.tiempos:appCorusValoresCanto(canto.tiempos,"tiempo");
+        const momentos = meta.momentos.length?meta.momentos:appCorusValoresCanto(canto.momentos,"momento");
         canto.tiempos = tiempos;
         canto.momentos = momentos;
-        canto.tiempo = tiempos[0] || "";
-        canto.momento = momentos[0] || "";
+        canto.restriccionTiempo = [item.tiempo, ...(Array.isArray(item.tiempos)?item.tiempos:[item.tiempos])].filter(Boolean).join(" | ");
+        canto.tiempo = tiempos.join(" | ");
+        canto.momento = momentos.join(" | ");
         canto.uso = [momentos.join(" · "), canto.clasificacion && canto.clasificacion !== "Ninguna" ? canto.clasificacion : ""]
           .filter(Boolean).join(" · ");
       });
@@ -27797,8 +27715,8 @@ console.log(
       contenido: `
         <div class="v3829-song-search"><span aria-hidden="true">🔎</span><input id="v3829BuscarCanto" type="search" autocomplete="off" placeholder="Nombre o código del canto" aria-label="Buscar canto"></div>
         <div class="v3829-song-context ac3945-song-filters">
-          <label><span>Tiempo litúrgico</span><select id="v3945FiltroTiempo"><option value="">Cualquier tiempo</option>${opts(APPCORUS_CANTORAL_TIEMPOS,tiempo,"tiempo")}</select></label>
-          <label><span>Momento o categoría</span><select id="v3945FiltroMomento"><option value="">Cualquier momento</option>${opts(APPCORUS_CANTORAL_MOMENTOS,momento,"momento")}</select></label>
+          <label><span>Tiempo litúrgico</span><select id="v3945FiltroTiempo"><option value="">Cualquier tiempo</option>${opts(appCorusCatalogoCantos3950(cantos,"tiempo",APPCORUS_CANTORAL_TIEMPOS),tiempo,"tiempo")}</select></label>
+          <label><span>Momento o categoría</span><select id="v3945FiltroMomento"><option value="">Cualquier momento</option>${opts(appCorusCatalogoCantos3950(cantos,"momento",APPCORUS_CANTORAL_MOMENTOS),momento,"momento")}</select></label>
           <button type="button" id="v3829VerTodos" aria-pressed="false">Ver todo el cantoral</button>
         </div>
         <div id="v3829SongResumen" class="v3829-song-resumen" role="status"></div>
@@ -27808,13 +27726,26 @@ console.log(
     const selTiempo=modal.querySelector("#v3945FiltroTiempo"),selMomento=modal.querySelector("#v3945FiltroMomento");
     function render(){
       const filtros={tiempo:selTiempo.value,momento:selMomento.value,consulta:buscar.value,todos:modoTodos};
-      const {exactos,otros}=appCorusBuscarCantos3945(cantos,filtros);
-      resumen.textContent=modoTodos?`Todo el Cantoral · ${exactos.length} cantos`:`${[filtros.tiempo,filtros.momento].filter(Boolean).join(" · ")||"Todos los cantos"} · ${exactos.length} coincidencias`;
+      const {prioritarios,generales,otros,fuera}=appCorusBuscarCantos3945(cantos,filtros);
+      const resultados=[...prioritarios,...generales,...otros,...fuera];
+      const codigoActual=String(input.dataset.idArchivoActual||"").replace(/^cantoral:/i,"").trim().toUpperCase();
+      const tituloActual=normalizar(input.dataset.cantoActual||input.value);
+      const porCodigo=codigoActual&&cantos.find(c=>String(c.codigo||"").trim().toUpperCase()===codigoActual);
+      const porTitulo=tituloActual?cantos.filter(c=>normalizar(c.titulo)===tituloActual):[];
+      const actual=!filtros.consulta.trim()?(porCodigo||(porTitulo.length===1?porTitulo[0]:null)):null;
+      if(actual&&!resultados.includes(actual)) resultados.unshift(actual);
+      resumen.textContent=modoTodos?`Todo el Cantoral · ${resultados.length} cantos`:`${[filtros.tiempo,filtros.momento].filter(Boolean).join(" · ")||"Todos los cantos"} · ${resultados.length} cantos`;
       const row=c=>{
         const meta=appCorusMetaSeleccionCanto(c);
-        return `<button type="button" class="v3829-song-row" data-code="${escaparHtml(c.codigo||"")}"><div><strong>${escaparHtml(c.titulo||"Sin título")}</strong><span>${escaparHtml(c.codigo||"")} · ${escaparHtml(meta.tiempos.join(", ")||"Sin tiempo")}</span><small>${escaparHtml([...new Set([...meta.momentos,meta.categoria].filter(Boolean))].join(" · ")||"Sin momento")}</small></div><b>Agregar</b></button>`;
+        const seleccionado=actual===c || (codigoActual&&String(c.codigo||"").toUpperCase()===codigoActual);
+        return `<button type="button" class="v3829-song-row${seleccionado?" ac3950-selected":""}" data-code="${escaparHtml(c.codigo||"")}"><div><strong>${escaparHtml(c.titulo||"Sin título")}</strong><span>${escaparHtml(c.codigo||"")} · ${escaparHtml(meta.tiempos.join(", ")||"Sin tiempo")}</span><small>${escaparHtml([...new Set([...meta.momentos,...meta.categorias].filter(Boolean))].join(" · ")||"Sin momento")}</small></div><b>${seleccionado?"Actual":"Agregar"}</b></button>`;
       };
-      lista.innerHTML=(exactos.length?exactos.map(row).join(""):`<div class="v3829-song-empty"><strong>No hay coincidencias con esos filtros.</strong><small>Cambia un filtro o consulta todo el cantoral.</small></div>`)+(otros.length?`<details class="ac3945-other-times"><summary>Otros tiempos · mismo momento (${otros.length})</summary><div class="v3829-song-list">${otros.map(row).join("")}</div></details>`:"");
+      const grupo=(etiqueta,cantos)=>cantos.length?`<h4 class="ac3950-result-group">${etiqueta}</h4>${cantos.map(row).join("")}`:"";
+      const fijado=actual&&![...prioritarios,...generales,...otros,...fuera].includes(actual)?[actual]:[];
+      lista.innerHTML=grupo("Canto seleccionado",fijado)+
+        (generales.length||otros.length||fuera.length?grupo("Coincidencias con tus filtros",prioritarios):prioritarios.map(row).join(""))+
+        grupo("Uso general · revisar celebración",generales)+grupo("Mismo momento · otros tiempos",otros)+grupo("Otros resultados de tu búsqueda",fuera);
+      if(!resultados.length)lista.innerHTML='<div class="v3829-song-empty"><strong>No hay coincidencias.</strong><small>Cambia un filtro o consulta todo el cantoral.</small></div>';
       lista.querySelectorAll(".v3829-song-row").forEach(btn => btn.addEventListener("click", () => {
         const canto = cantos.find(c => String(c.codigo || "") === String(btn.dataset.code || ""));
         if (!canto) return;
@@ -28270,3 +28201,237 @@ console.log(
   appCorusV38CambiarCoroActivo=function(){cerrarAudio();window.appCorusStudioCerrar?.(true);detener();return cambiarCoro.apply(this,arguments);};
   window.appCorusV38CambiarCoroActivo=appCorusV38CambiarCoroActivo;
 })();
+
+// ======================================================
+// Edición contextual: Calendario y Esquemas (V3.9.4.9 / V3.9.5.0).
+// Los formularios existentes conservan sus validaciones y API.
+// El contenedor técnico sigue siendo Administración; la navegación
+// y el regreso corresponden al módulo que inició la operación.
+// ======================================================
+function appCorus3949EsAdmin(sesion = appCorusV38LeerSesion()) {
+    if (!sesion?.sessionToken || !sesion.usuario) return false;
+    const perfil = String(sesion.usuario.perfil || "").trim().toUpperCase();
+    // Un perfil explícitamente de consulta/tesorería nunca obtiene edición.
+    if (["INTEGRANTE","TESORERO","CONSULTA","INVITADO","MIEMBRO"].includes(perfil)) return false;
+    return appCorusV38EsAdmin(sesion.usuario);
+}
+function appCorus3949Coro(sesion) {
+    return String(sesion?.idCoroActual || sesion?.usuario?.idCoro || "").trim().toUpperCase();
+}
+function appCorus3949PuedeEditarRegistro(registro, sesion = appCorusV38LeerSesion()) {
+    if (!appCorus3949EsAdmin(sesion) || !registro) return false;
+    const alcance = String(registro.alcance || "").trim().toUpperCase();
+    const idCoro = String(registro.idCoro || registro.id_coro || "").trim().toUpperCase();
+    const usuario = sesion.usuario;
+    if (appCorusV3801EsSuper(usuario)) return true;
+    if (alcance === "GLOBAL") return esAdministradorGeneral(usuario);
+    if (alcance === "CORO") return !esAdministradorGeneral(usuario) && idCoro === appCorus3949Coro(sesion);
+    // Los datos históricos pueden no tener alcance. El endpoint de edición
+    // existente vuelve a comprobar permiso/alcance antes de modificar nada.
+    if (idCoro && idCoro !== appCorus3949Coro(sesion)) return false;
+    return true;
+}
+function appCorus3949IdEsquema(registro) {
+    return String(registro?.idEsquema || registro?.id_esquema || "").trim();
+}
+function appCorus3949ClaveGrupo(item) {
+    // No mezclar dos esquemas diferentes aunque compartan título, día y hora.
+    return JSON.stringify([appCorus3949IdEsquema(item), String(item.fecha||""), String(item.hora||""), String(item.descripcion||"")]);
+}
+function appCorus3949IdGrupo(grupo) {
+    const ids = [...new Set((grupo?.items || []).map(appCorus3949IdEsquema).filter(Boolean))];
+    return ids.length === 1 ? ids[0] : "";
+}
+function appCorus3949EventoGrupo(grupo) {
+    return String(grupo?.items?.find(i => i.idEvento)?.idEvento || "").trim();
+}
+function appCorus3949PuedeEditarGrupo(grupo, data) {
+    if (!appCorus3949EsAdmin() || !appCorus3949IdGrupo(grupo)) return false;
+    const item = grupo.items.find(i => appCorus3949IdEsquema(i));
+    const evento = data?.eventos?.find?.(e => String(e.idEvento || "") === appCorus3949EventoGrupo(grupo));
+    // Si el esquema trae alcance propio, prevalece éste.
+    return appCorus3949PuedeEditarRegistro(item?.alcance ? item : (evento || item));
+}
+function appCorus3949AccionesEsquema(grupo, data) {
+    if (!appCorus3949EsAdmin()) return "";
+    const editar = appCorus3949PuedeEditarGrupo(grupo, data);
+    const id = appCorus3949IdGrupo(grupo);
+    const evento = appCorus3949EventoGrupo(grupo);
+    return `<div class="ac3949-esquema-acciones" aria-label="Acciones de esquemas">
+        ${editar ? `<button class="ac3949-edit" type="button" data-ac3949-accion="editar-esquema" data-id-esquema="${escaparHtml(id)}" data-id-evento="${escaparHtml(evento)}">✎ Editar esquema</button>` : ""}
+        <details class="ac3949-opciones"><summary>Más opciones</summary><div class="ac3949-opciones-lista">
+            <button type="button" data-ac3949-accion="lista-esquemas">Todos los esquemas</button>
+        </div></details>
+    </div>`;
+}
+function appCorus3949Vigente(ctx) {
+    const sesion = appCorusV38LeerSesion();
+    return Boolean(ctx && appCorus3949Contexto === ctx && appCorus3949EsAdmin(sesion) &&
+        ctx.coro === appCorus3949Coro(sesion) && ctx.token === sesion.sessionToken &&
+        document.getElementById("administracion")?.classList.contains("activa"));
+}
+function appCorus3949EtiquetaVolver(editor, defecto) {
+    const ctx = appCorus3949Contexto;
+    if (!ctx || ctx.editor !== editor) return defecto;
+    if (ctx.modo === "lista") return defecto;
+    return ctx.origen === "ensayos" ? "← Calendario" : "← Esquemas";
+}
+function appCorus3949EtiquetaLista(origen) {
+    const ctx = appCorus3949Contexto;
+    return ctx?.origen === origen ? (origen === "ensayos" ? "← Calendario" : "← Esquemas") : "← Administración";
+}
+function appCorus3949AbrirContexto(origen, editor, modo, info = {}) {
+    const sesion = appCorusV38SincronizarGlobals();
+    if (!appCorus3949EsAdmin(sesion)) { alert("Solo coordinadores y superadministradores pueden realizar esta acción."); return null; }
+    appCorus3949Contexto = {
+        origen, editor, modo, coro: appCorus3949Coro(sesion), token: sesion.sessionToken,
+        fecha: appCorusCalendarioDiaSeleccionado, indice: indiceEsquema,
+        idEsquema: info.idEsquema || "", idEvento: info.idEvento || ""
+    };
+    mostrarSeccion("administracion");
+    const sec = document.getElementById("administracion");
+    if (sec) sec.innerHTML = '<div class="admin-validando">Preparando formulario…</div>';
+    return appCorus3949Contexto;
+}
+function appCorus3949SeleccionarFecha(fecha) {
+    if (!fecha) return;
+    const normal = appCorusFechaCapturaISO(fecha);
+    const [y,m] = normal.split("-").map(Number);
+    añoActual = y; mesActual = m - 1;
+    appCorusCalendarioDiaSeleccionado = normal;
+    appCorusCalendarioInicioEnHoyRealizado = true;
+}
+function appCorus3949Aviso(origen, mensaje, error = false) {
+    if (!mensaje) return;
+    const contenedor = document.getElementById(origen === "ensayos" ? "calendarioEventos" : "listaEsquemas");
+    if (!contenedor) return;
+    contenedor.querySelector(".ac3949-aviso")?.remove();
+    const aviso = document.createElement("div");
+    aviso.className = "ac3949-aviso " + (error ? "admin-error" : "admin-exito");
+    aviso.setAttribute("role", error ? "alert" : "status");
+    aviso.textContent = mensaje;
+    contenedor.prepend(aviso);
+}
+async function appCorus3949Regresar(ctx, opciones = {}) {
+    if (!appCorus3949Vigente(ctx)) return;
+    // La API pública ya se actualiza en los guardados existentes. Si no
+    // tenemos datos, hacemos una consulta del coro activo, nunca de otro.
+    let data = opciones.data || appDataCache;
+    let falloCarga = false;
+    let recargado = false;
+    if (!data) {
+        try { data = await obtenerDatosApp(true); recargado = true; }
+        catch (_) { falloCarga = true; }
+    }
+    if (!appCorus3949Vigente(ctx)) return;
+    if (recargado && data) {
+        renderizarInicio(data);
+        renderizarCantos(data);
+        if (ctx.origen === "ensayos") renderizarEsquemas(data);
+        else renderizarCalendario(data);
+    }
+    if (ctx.origen === "ensayos") {
+        appCorus3949SeleccionarFecha(opciones.fecha || ctx.fecha);
+        mostrarSeccion("ensayos");
+        if (data) renderizarCalendario(data);
+    } else {
+        mostrarSeccion("esquemas");
+        if (data) {
+            renderizarEsquemas(data);
+            const id = String(opciones.idEsquema || ctx.idEsquema || "");
+            const evento = String(opciones.idEvento || ctx.idEvento || "");
+            const grupos = v35EsquemasAgrupadosCache || [];
+            let i = -1;
+            if (id) {
+                i = grupos.findIndex(g => appCorus3949IdGrupo(g) === id &&
+                    (!evento || appCorus3949EventoGrupo(g) === evento));
+                if (i < 0) i = grupos.findIndex(g => appCorus3949IdGrupo(g) === id);
+            } else if (evento) i = grupos.findIndex(g => appCorus3949EventoGrupo(g) === evento);
+            if (i >= 0) indiceEsquema = i;
+            else if (!opciones.guardado && grupos.length) indiceEsquema = Math.min(ctx.indice, grupos.length - 1);
+            renderizarEsquemas(data);
+            if (i < 0 && opciones.guardado && id) {
+                opciones.mensaje = (opciones.mensaje || "") + " Si no aparece en este coro, búscalo en Más opciones → Todos los esquemas.";
+            }
+        }
+    }
+    const mensaje = (opciones.mensaje || "") + (falloCarga ? " No fue posible actualizar la vista. Vuelve a abrir la aplicación para consultar los datos." : "");
+    appCorus3949Aviso(ctx.origen, mensaje.trim(), Boolean(opciones.error || falloCarga));
+}
+function appCorus3949Cancelar(editor, datos) {
+    const ctx = appCorus3949Contexto;
+    if (ctx?.editor === editor && ctx.modo === "directo") return appCorus3949Regresar(ctx);
+    return editor === "ensayos" ? abrirAdminEventos(datos) : abrirAdminEsquemas(datos);
+}
+function appCorus3949VolverLista(origen) {
+    const ctx = appCorus3949Contexto;
+    if (ctx?.origen === origen) return appCorus3949Regresar(ctx);
+    return mostrarPanelAdministracion(adminUsuario);
+}
+async function appCorus3949Finalizar(ctx, opciones = {}) {
+    if (!ctx || ctx.modo !== "directo") return false;
+    // La persona pudo salir o cambiar de coro mientras se guardaba.
+    // No devolverla a un editor antiguo ni pintar datos de otra sesión.
+    if (appCorus3949Vigente(ctx)) await appCorus3949Regresar(ctx, {...opciones, guardado:true});
+    return true;
+}
+async function appCorus3949AbrirEsquema(origen, idEsquema = "", idEvento = "") {
+    if (!appCorus3949EsAdmin()) return;
+    if (!idEsquema && (origen!=="ensayos" || !idEvento)) return;
+    if (!idEsquema && (appDataCache?.esquemas||[]).some(i=>String(i.idEvento||"")===String(idEvento))) {
+        alert("Esta actividad ya tiene esquema. Ábrelo desde Esquemas para editarlo."); return;
+    }
+    if (idEsquema) {
+        const item = (appDataCache?.esquemas || []).find(i => appCorus3949IdEsquema(i) === String(idEsquema));
+        const e = (appDataCache?.eventos || []).find(i => String(i.idEvento || "") === String(idEvento || item?.idEvento || ""));
+        if (!item || !appCorus3949PuedeEditarRegistro(item.alcance ? item : (e || item))) {
+            alert("No tienes permiso para editar este esquema."); return;
+        }
+    }
+    const ctx = appCorus3949AbrirContexto(origen, "esquemas", "directo", {idEsquema,idEvento});
+    if (!ctx) return;
+    try {
+        if (idEsquema) await editarEsquemaAdmin(idEsquema);
+        else await abrirFormularioNuevoEsquema();
+        if (!appCorus3949Vigente(ctx)) return;
+        if (idEsquema && !document.getElementById("formEditarEsquema")) {
+            await appCorus3949Regresar(ctx,{mensaje:"No fue posible abrir el esquema para editarlo.",error:true});
+            return;
+        }
+        const select = document.getElementById("nuevoEsquemaCelebracion");
+        if (!idEsquema && idEvento && select && [...select.options].some(op=>String(op.value)===String(idEvento))) {
+            select.value = String(idEvento);
+            select.dispatchEvent(new Event("change",{bubbles:true}));
+        }
+    } catch(error) {
+        await appCorus3949Regresar(ctx,{mensaje:error.message || "No fue posible abrir el esquema.",error:true});
+    }
+}
+async function appCorus3949NuevoEvento() {
+    const ctx = appCorus3949AbrirContexto("ensayos","ensayos","directo");
+    if (!ctx) return;
+    await abrirFormularioNuevoEvento();
+    if (!appCorus3949Vigente(ctx)) return;
+    const fecha = document.getElementById("eventoFecha");
+    if (fecha && !fecha.value) {
+        fecha.value = appCorusFechaCapturaISO(ctx.fecha);
+        fecha.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+}
+function appCorus3949AbrirLista(origen) {
+    if (!appCorus3949AbrirContexto(origen,origen,"lista")) return;
+    return origen === "ensayos" ? abrirAdminEventos() : abrirAdminEsquemas();
+}
+document.addEventListener("click", event => {
+    const boton = event.target.closest?.("[data-ac3949-accion]");
+    if (!boton) return;
+    event.preventDefault();
+    boton.closest("details")?.removeAttribute("open");
+    if (!appCorus3949EsAdmin()) return;
+    switch (boton.dataset.ac3949Accion) {
+        case "editar-esquema": return appCorus3949AbrirEsquema("esquemas", boton.dataset.idEsquema, boton.dataset.idEvento);
+        case "lista-esquemas": return appCorus3949AbrirLista("esquemas");
+        case "nuevo-evento": return appCorus3949NuevoEvento();
+        case "lista-eventos": return appCorus3949AbrirLista("ensayos");
+    }
+});
