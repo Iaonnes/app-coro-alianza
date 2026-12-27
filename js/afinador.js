@@ -1,4 +1,4 @@
-// AppCorus V3.9.5.1 — Afinador cromático estable.
+// AppCorus V3.9.5.2 — Afinador cromático estable.
 // Detección por diferencia normalizada (YIN), seguimiento y confirmación temporal.
 let afinadorActivo = false;
 let afinadorIniciando = false;
@@ -7,11 +7,18 @@ let afinadorStream = null;
 let afinadorAudioContext = null;
 let afinadorAnalizador = null;
 let afinadorFuente = null;
+let afinadorSalidaSilenciosa = null;
+let afinadorBufferBytes = null;
+let inicioAudioAfinador = 0;
+let rmsEntradaAfinador = 0;
+let visualAfinador = crearVisualAfinador();
+const RMS_MIN_AFINADOR = 0.0006;
+const RMS_RECIENTE_MIN_AFINADOR = 0.00045;
 let afinadorAnimacion = null;
 let afinadorBuffer = null;
 let seguimientoAfinador = crearSeguimientoAfinador();
 let ultimoAnalisisAfinador = -Infinity;
-const INTERVALO_AFINADOR_MS = 60;
+const INTERVALO_AFINADOR_MS = 50;
 
 const btnAfinador = document.getElementById("btnAfinador");
 const elementoNota = document.getElementById("afinadorNota");
@@ -65,28 +72,59 @@ async function iniciarAfinador() {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) throw new Error("MIC_NO_DISPONIBLE");
 
-        const stream = await navigator.mediaDevices.getUserMedia({
-            audio: {echoCancellation:false, noiseSuppression:false, autoGainControl:false}
-        });
-        // Si el usuario salió de la sección mientras daba permiso, no abrir
-        // una sesión de audio ni dejar el micrófono encendido al regresar.
-        if (generacion !== afinadorGeneracion) {
+        // Desbloquear Web Audio DENTRO del toque del usuario (Safari/PWA).
+        // No esperar primero el diálogo de permiso: se puede perder el gesto.
+        const contexto = new AudioContext();
+        afinadorAudioContext = contexto;
+        if (contexto.state !== "running") {
+            try { Promise.resolve(contexto.resume()).catch(()=>{}); } catch (_) {}
+        }
+
+        let stream;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                audio: {channelCount:{ideal:1},echoCancellation:false,noiseSuppression:false,autoGainControl:false}
+            });
+        } catch (error) {
+            if (generacion !== afinadorGeneracion) return;
+            // Algunos navegadores/controladores no admiten estos ajustes.
+            if (!["OverconstrainedError","ConstraintNotSatisfiedError","NotSupportedError","TypeError"].includes(error?.name)) throw error;
+            stream = await navigator.mediaDevices.getUserMedia({audio:true});
+        }
+        if (generacion !== afinadorGeneracion || document.hidden) {
             stream.getTracks().forEach(track => track.stop());
+            if (generacion === afinadorGeneracion) detenerAfinador();
             return;
         }
         afinadorStream = stream;
-        afinadorAudioContext = new AudioContext();
-        if (afinadorAudioContext.state === "suspended") {
-            await afinadorAudioContext.resume();
-        }
-        if (generacion !== afinadorGeneracion) return;
-
-        afinadorFuente = afinadorAudioContext.createMediaStreamSource(afinadorStream);
-        afinadorAnalizador = afinadorAudioContext.createAnalyser();
-        afinadorAnalizador.fftSize = afinadorAudioContext.sampleRate > 64000 ? 8192 : 4096;
+        afinadorFuente = contexto.createMediaStreamSource(stream);
+        afinadorAnalizador = contexto.createAnalyser();
+        // ~85 ms de señal; suficiente para las cuerdas graves y rápido en móvil.
+        const sr=contexto.sampleRate;
+        afinadorAnalizador.fftSize = sr>64000 ? 8192 : sr>32000 ? 4096 : sr>16000 ? 2048 : 1024;
         afinadorAnalizador.smoothingTimeConstant = 0;
         afinadorBuffer = new Float32Array(afinadorAnalizador.fftSize);
+        afinadorBufferBytes = typeof afinadorAnalizador.getFloatTimeDomainData !== "function"
+            ? new Uint8Array(afinadorAnalizador.fftSize) : null;
         afinadorFuente.connect(afinadorAnalizador);
+        // Mantener el grafo activo también en motores móviles que no
+        // procesan analizadores sin salida. Ganancia cero: sin eco ni sonido.
+        afinadorSalidaSilenciosa = contexto.createGain();
+        afinadorSalidaSilenciosa.gain.value = 0;
+        afinadorAnalizador.connect(afinadorSalidaSilenciosa);
+        afinadorSalidaSilenciosa.connect(contexto.destination);
+        if (contexto.state !== "running") {
+            let timer;
+            try {
+                await Promise.race([
+                    contexto.resume(),
+                    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("AUDIO_SUSPENDIDO")),1500);})
+                ]);
+            } finally { clearTimeout(timer); }
+        }
+        if (generacion !== afinadorGeneracion) return;
+        if (document.hidden) { detenerAfinador(); return; }
+        if (contexto.state !== "running") throw new Error("AUDIO_SUSPENDIDO");
 
         afinadorStream.getTracks().forEach(track => {
             track.addEventListener?.("ended", () => {
@@ -99,6 +137,8 @@ async function iniciarAfinador() {
         afinadorIniciando = false;
         seguimientoAfinador = crearSeguimientoAfinador();
         ultimoAnalisisAfinador = -Infinity;
+        inicioAudioAfinador = performance.now();
+        rmsEntradaAfinador = 0;
         actualizarBotonAfinador();
         mostrarEsperandoNota();
         procesarAfinador();
@@ -110,6 +150,8 @@ async function iniciarAfinador() {
             estadoVisualAfinador("error","Permiso de micrófono necesario","Habilita el micrófono en los permisos del navegador e inténtalo de nuevo.");
         } else if (error?.name === "NotFoundError" || error?.message === "MIC_NO_DISPONIBLE") {
             estadoVisualAfinador("error","Micrófono no disponible","Abre AppCorus en un navegador compatible con acceso al micrófono.");
+        } else if (error?.message === "AUDIO_SUSPENDIDO") {
+            estadoVisualAfinador("error","Audio en pausa","Pulsa Activar micrófono para iniciar el audio de nuevo.");
         } else {
             estadoVisualAfinador("error","No se pudo activar el micrófono","Revisa que no esté ocupado por otra aplicación y vuelve a intentarlo.");
         }
@@ -132,32 +174,55 @@ function detenerAfinador() {
         try { afinadorFuente.disconnect(); } catch (_) {}
         afinadorFuente = null;
     }
+    if (afinadorAnalizador) {
+        try { afinadorAnalizador.disconnect(); } catch (_) {}
+    }
+    if (afinadorSalidaSilenciosa) {
+        try { afinadorSalidaSilenciosa.disconnect(); } catch (_) {}
+        afinadorSalidaSilenciosa = null;
+    }
     if (afinadorAudioContext) {
         try { afinadorAudioContext.close().catch(()=>{}); } catch (_) {}
         afinadorAudioContext = null;
     }
     afinadorAnalizador = null;
     afinadorBuffer = null;
+    afinadorBufferBytes = null;
+    rmsEntradaAfinador = 0;
     seguimientoAfinador = crearSeguimientoAfinador();
     ultimoAnalisisAfinador = -Infinity;
     actualizarBotonAfinador();
     reiniciarPantallaAfinador();
 }
 
-function posicionAgujaAfinador(cents, forzar = false) {
+// La aguja es un instrumento de medición, no una animación decorativa.
+// Interpolación temporal independiente de CSS y de los cuadros de análisis.
+function crearVisualAfinador() {
+    return {cents:0, objetivo:0, midi:null, ultimo:null, afinada:false, actualizarEstado:false};
+}
+function posicionAgujaAfinador(cents) {
     if (!elementoAguja) return;
     const limite = Math.max(-50, Math.min(50, cents));
     if (panelAfinador) {
-        // El rango lineal es -50 a +50 cents; el centro representa afinación.
-        const posicion = 50 + limite;
-        const anterior = parseFloat(elementoAguja.style.getPropertyValue("--ac3948-position"));
-        if (forzar || !Number.isFinite(anterior) || Math.abs(anterior-posicion)>=1.0) {
-            elementoAguja.style.setProperty("--ac3948-position", posicion.toFixed(2).replace(/\.?0+$/,"")+"%");
-        }
+        elementoAguja.style.setProperty("--ac3948-position",(50+limite).toFixed(3)+"%");
     } else {
-        // Compatibilidad transitoria con el HTML anterior si el PWA aún lo conserva.
         elementoAguja.style.transform = `translateX(-50%) rotate(${limite/50*45}deg)`;
     }
+}
+function animarAgujaAfinador(ahora) {
+    const v=visualAfinador;
+    if(v.midi===null)return;
+    const dt=v.ultimo===null?16:Math.max(0,Math.min(50,ahora-v.ultimo));
+    v.ultimo=ahora;
+    // Responde al movimiento en cada cuadro; no salta de un valor al otro.
+    const delta=v.objetivo-v.cents;
+    v.cents=Math.abs(delta)<0.04?v.objetivo:v.cents+delta*(1-Math.exp(-dt/85));
+    posicionAgujaAfinador(v.cents);
+    const f=440*Math.pow(2,(v.midi-69+v.cents/100)/12);
+    const cents=Math.round(v.cents);
+    textoAfinador(elementoFrecuencia,f.toFixed(1)+" Hz");
+    textoAfinador(elementoCents,(cents>0?"+":"")+cents+" cents");
+    if(v.actualizarEstado)actualizarEstadoAfinacion(v.cents,v.afinada&&Math.abs(v.objetivo)<=7);
 }
 
 function limpiarNotaAfinador() {
@@ -168,7 +233,8 @@ function limpiarNotaAfinador() {
         elementoNotaAmericana.hidden = true;
         textoAfinador(elementoNotaAmericana,"");
     }
-    posicionAgujaAfinador(0,true);
+    visualAfinador=crearVisualAfinador();
+    posicionAgujaAfinador(0);
 }
 
 function reiniciarPantallaAfinador() {
@@ -176,22 +242,51 @@ function reiniciarPantallaAfinador() {
     estadoVisualAfinador("idle","Listo para afinar","Toca o canta una nota cerca del micrófono.");
 }
 
-// El análisis se realiza a ~17 Hz. El render no decide la nota por sí solo.
+// Analizar a 20 Hz y dibujar a la tasa de refresco de la pantalla.
 function procesarAfinador() {
     if (!afinadorActivo || !afinadorAnalizador || !afinadorAudioContext || !afinadorBuffer) return;
     const ahora = performance.now();
-    if (ahora-ultimoAnalisisAfinador >= INTERVALO_AFINADOR_MS) {
+    if (afinadorAudioContext.state !== "running") {
+        if (ahora-inicioAudioAfinador>700) {
+            detenerAfinador();
+            estadoVisualAfinador("error","Audio en pausa","Pulsa Activar micrófono para reanudar.");
+            return;
+        }
+    } else if (ahora-ultimoAnalisisAfinador >= INTERVALO_AFINADOR_MS) {
         ultimoAnalisisAfinador = ahora;
-        afinadorAnalizador.getFloatTimeDomainData(afinadorBuffer);
+        try {
+            if(!afinadorBufferBytes){
+                try { afinadorAnalizador.getFloatTimeDomainData(afinadorBuffer); }
+                catch (_) { afinadorBufferBytes=new Uint8Array(afinadorBuffer.length); }
+            }
+            if(afinadorBufferBytes){
+                afinadorAnalizador.getByteTimeDomainData(afinadorBufferBytes);
+                for(let i=0;i<afinadorBuffer.length;i++)afinadorBuffer[i]=(afinadorBufferBytes[i]-128)/128;
+            }
+        } catch (error) {
+            console.error("Error leyendo micrófono:",error);
+            detenerAfinador();
+            estadoVisualAfinador("error","No se pudo leer el audio","Vuelve a activar el micrófono.");
+            return;
+        }
+        // RMS sin continua para distinguir silencio, una señal débil y ruido.
+        let suma=0,cuadrados=0;
+        for(const x of afinadorBuffer){suma+=x;cuadrados+=x*x;}
+        const n=afinadorBuffer.length;
+        rmsEntradaAfinador=Math.sqrt(Math.max(0,cuadrados/n-Math.pow(suma/n,2)));
         const lectura = detectarLecturaAfinador(afinadorBuffer,afinadorAudioContext.sampleRate);
         mostrarSeguimientoAfinador(seguirLecturaAfinador(seguimientoAfinador,lectura,ahora));
     }
+    animarAgujaAfinador(ahora);
     if(afinadorActivo)afinadorAnimacion = requestAnimationFrame(procesarAfinador);
 }
 
 function mostrarEsperandoNota() {
     limpiarNotaAfinador();
-    estadoVisualAfinador("listening","Escuchando…","Toca una sola cuerda y deja que suene.");
+    const tiempo=performance.now()-inicioAudioAfinador;
+    if(tiempo<800)estadoVisualAfinador("listening","Escuchando…","Toca una sola cuerda y deja que suene.");
+    else if(rmsEntradaAfinador<RMS_MIN_AFINADOR)estadoVisualAfinador("listening","Sin señal de audio","Acerca el instrumento. Si no capta sonido, revisa el micrófono.");
+    else estadoVisualAfinador("listening","Escuchando…","Toca una sola cuerda cerca del micrófono.");
 }
 
 // Detector monofónico: diferencia cuadrática normalizada (YIN).
@@ -214,11 +309,14 @@ function detectarLecturaAfinador(buffer, sampleRate) {
         potencia+=x*x;if(i>=n/2)potenciaFinal+=x*x;
     }
     const rms=Math.sqrt(potencia/n), rmsActual=Math.sqrt(potenciaFinal/(n-Math.floor(n/2)));
-    if(!Number.isFinite(rms)||rms<0.005||rmsActual<0.0035)return null;
+    if(!Number.isFinite(rms)||rms<RMS_MIN_AFINADOR||rmsActual<RMS_RECIENTE_MIN_AFINADOR)return null;
+    // En móvil la señal puede llegar a volumen bajo. Exigir más periodicidad,
+    // no más volumen, evita rechazar cuerdas suaves o confundirlas con ruido.
+    const umbral=rms<0.0025?0.10:0.16;
     const minTau=Math.max(2,Math.floor(sr/2100));
     const maxTau=Math.min(Math.ceil(sr/44),Math.floor(n/2)-2);
     if(maxTau<=minTau+2)return null;
-    const ventana=n-maxTau-1, d=new Float32Array(maxTau+2);
+    const ventana=n-maxTau-1, d=new Float32Array(maxTau+2), diferencias=new Float32Array(maxTau+2);
     d[0]=1;
     let acumulada=0;
     for(let tau=1;tau<=maxTau+1;tau++){
@@ -226,11 +324,11 @@ function detectarLecturaAfinador(buffer, sampleRate) {
         for(let i=0;i<ventana;i++){
             const delta=datos[i]-datos[i+tau];suma+=delta*delta;
         }
-        acumulada+=suma;d[tau]=acumulada>1e-12?suma*tau/acumulada:1;
+        diferencias[tau]=suma;acumulada+=suma;d[tau]=acumulada>1e-12?suma*tau/acumulada:1;
     }
     let tauElegida=-1;
     for(let tau=minTau;tau<maxTau;tau++){
-        if(d[tau]<0.16&&d[tau]<=d[tau-1]&&d[tau]<=d[tau+1]){tauElegida=tau;break;}
+        if(d[tau]<umbral&&d[tau]<=d[tau-1]&&d[tau]<=d[tau+1]){tauElegida=tau;break;}
     }
     if(tauElegida<0)return null;
     // Si el primer valle es un armónico y el período completo encaja mucho
@@ -246,10 +344,10 @@ function detectarLecturaAfinador(buffer, sampleRate) {
         for(let j=Math.max(minTau,centro-margen);j<=Math.min(maxTau,centro+margen);j++)if(d[j]<d[mejor])mejor=j;
         if(valorValle(tauElegida)-valorValle(mejor)>0.026&&valorValle(mejor)<0.48*valorValle(tauElegida))tauElegida=mejor;
     }
-    const l=d[tauElegida-1], c=d[tauElegida], r=d[tauElegida+1], denom=l-2*c+r;
-    const ajuste=Math.abs(denom)>1e-9?Math.max(-0.5,Math.min(0.5,0.5*(l-r)/denom)):0;
-    const frecuencia=sr/(tauElegida+ajuste), confianza=1-c;
-    if(!Number.isFinite(frecuencia)||frecuencia<45||frecuencia>2000||confianza<0.84)return null;
+    const l=diferencias[tauElegida-1], c=diferencias[tauElegida], r=diferencias[tauElegida+1], denom=l-2*c+r;
+    const ajuste=denom>1e-12?Math.max(-0.65,Math.min(0.65,0.5*(l-r)/denom)):0;
+    const frecuencia=sr/(tauElegida+ajuste), confianza=1-d[tauElegida];
+    if(!Number.isFinite(frecuencia)||frecuencia<45||frecuencia>2000||confianza<1-umbral)return null;
     return {frecuencia,confianza,rms:rmsActual};
 }
 function detectarFrecuencia(buffer,sampleRate) {
@@ -291,7 +389,7 @@ function esArmonicoAfinador(pitch, base) {
 }
 function seguirLecturaAfinador(s, lectura, ahora) {
     const valida=lectura&&Number.isFinite(lectura.frecuencia)&&lectura.frecuencia>=45&&lectura.frecuencia<=2000&&
-        lectura.confianza>=0.84&&lectura.rms>=0.0035;
+        lectura.confianza>=(lectura.rms<0.0025?0.90:0.84)&&lectura.rms>=RMS_RECIENTE_MIN_AFINADOR;
     if(!valida){
         if(s.silencioDesde===null)s.silencioDesde=ahora;
         const silencio=ahora-s.silencioDesde;
@@ -309,7 +407,7 @@ function seguirLecturaAfinador(s, lectura, ahora) {
     // No se impone su volumen a la cuerda que se toque a continuación.
     if(s.silencioDesde!==null&&ahora-s.silencioDesde>=330)reiniciarSeguimientoNota(s);
     s.silencioDesde=null;
-    const ataque=rms>=0.007 && rms-s.rmsPrevio>=0.003 && rms>1.55*s.rmsPrevio;
+    const ataque=rms>=0.00085 && rms-s.rmsPrevio>=Math.max(0.00025,s.rmsPrevio*0.30) && rms>1.55*s.rmsPrevio;
     s.rmsPrevio=rms;
 
     // Histeresis de nota: no cambiar por cruzar momentáneamente ±50 cents.
@@ -318,7 +416,7 @@ function seguirLecturaAfinador(s, lectura, ahora) {
         // Nueva pulsación de ESTA cuerda: descartar el ataque y tomar una
         // lectura nueva, no arrastrar el historial de una pulsación anterior.
         if(ataque){
-            s.pico=0;s.reteniendoCola=false;s.reataque={hasta:ahora+90,valores:[]};
+            s.pico=0;s.reteniendoCola=false;s.reataque={hasta:ahora+70,valores:[]};
             s.afinada=false;s.centro=0;s.fuera=0;
             s.ultimoValido=ahora;
             return {tipo:"detectando"};
@@ -335,15 +433,15 @@ function seguirLecturaAfinador(s, lectura, ahora) {
             const v=s.reataque.valores;
             if(v.length&&Math.abs(medianaAfinador(v)-pitch)>18)v.length=0;
             v.push(pitch);
-            if(v.length<3)return {tipo:"detectando"};
+            if(v.length<2)return {tipo:"detectando"};
             s.muestras=v.slice(-5);s.reataque=null;s.pico=rms;
         }else{
             s.pico=Math.max(s.pico,rms);
             s.muestras.push(pitch);if(s.muestras.length>5)s.muestras.shift();
         }
-        const mediana=medianaAfinador(s.muestras);
+        const mediana=medianaAfinador(s.muestras.slice(-3));
         const delta=mediana-s.filtrada;
-        s.filtrada+=delta*(Math.abs(delta)>16?0.48:0.30);
+        s.filtrada+=delta*(Math.abs(delta)>16?0.68:0.48);
         const d=Math.abs(s.filtrada-100*s.nota), dm=Math.abs(mediana-100*s.nota);
         const recientes=s.muestras.slice(-4);
         const dentro=recientes.length>=4&&recientes.every(v=>Math.abs(v-100*s.nota)<=5);
@@ -374,7 +472,7 @@ function seguirLecturaAfinador(s, lectura, ahora) {
     }
     const c=s.candidato;
     if(s.nota===null){
-        if(c.valores.length>=3&&ahora-c.desde>=115)return confirmarNotaAfinador(s,c,ahora,rms);
+        if(c.valores.length>=3&&ahora-c.desde>=95)return confirmarNotaAfinador(s,c,ahora,rms);
         return {tipo:"detectando"};
     }
     const armonico=esArmonicoAfinador(pitch,s.filtrada);
@@ -386,7 +484,7 @@ function seguirLecturaAfinador(s, lectura, ahora) {
         return {tipo:"mantener"};
     }
     const minimo=armonico&&!c.ataque?6:4;
-    if(c.valores.length>=minimo&&ahora-c.desde>=(minimo-1)*55){
+    if(c.valores.length>=minimo&&ahora-c.desde>=(minimo-1)*45){
         return confirmarNotaAfinador(s,c,ahora,rms);
     }
     if(ahora-s.ultimoValido>=120)return retenerLecturaAfinador(s);
@@ -397,41 +495,50 @@ function mostrarSeguimientoAfinador(resultado) {
     if(resultado.tipo==="mantener")return;
     if(resultado.tipo==="esperando"){mostrarEsperandoNota();return;}
     if(resultado.tipo==="detectando"){
+        visualAfinador.actualizarEstado=false;
         estadoVisualAfinador("detecting","Detectando nota…","Deja que la cuerda suene un momento.");return;
     }
     if(resultado.tipo==="retenida"){
+        visualAfinador.actualizarEstado=false;
         estadoVisualAfinador("holding",resultado.confirmada?"Última lectura: afinado":"Última lectura estable","Toca de nuevo o cambia de cuerda.");return;
     }
-    mostrarFrecuencia(resultado.frecuencia,resultado.nota,resultado.afinada,resultado.nueva);
+    mostrarFrecuencia(resultado.frecuencia,resultado.nota,resultado.afinada);
 }
 
-function mostrarFrecuencia(frecuencia, midi, afinada = false, nueva = false) {
+function mostrarFrecuencia(frecuencia, midi, afinada = false) {
     if(!Number.isFinite(frecuencia)||frecuencia<=0)return;
     const nota=Number.isFinite(midi)?midi:Math.round(69+12*Math.log2(frecuencia/440));
     const indiceNota=(nota%12+12)%12, octava=Math.floor(nota/12)-1;
     const objetivo=440*Math.pow(2,(nota-69)/12);
     const cents=1200*Math.log2(frecuencia/objetivo);
-    const redondeados=Math.round(cents);
+    const v=visualAfinador;
+    v.midi=nota;
+    v.objetivo=Math.max(-57,Math.min(57,cents));
+    v.afinada=afinada;
+    v.actualizarEstado=true;
     if(elementoNotaAmericana){
         textoAfinador(elementoNota,NOMBRES_NOTAS_ES[indiceNota]);
         textoAfinador(elementoNotaAmericana,NOMBRES_NOTAS[indiceNota]+octava);
         elementoNotaAmericana.hidden=false;
     }else textoAfinador(elementoNota,NOMBRES_NOTAS[indiceNota]+octava);
-    textoAfinador(elementoFrecuencia,frecuencia.toFixed(1)+" Hz");
-    textoAfinador(elementoCents,(redondeados>0?"+":"")+redondeados+" cents");
-    posicionAgujaAfinador(cents,nueva);
-    actualizarEstadoAfinacion(cents,afinada);
+    // Frecuencia, cents y aguja comparten la lectura visual interpolada.
+    // No reiniciar el movimiento al confirmar una nueva pulsación.
 }
 function actualizarEstadoAfinacion(cents, afinada = false) {
     const desviacion=Math.abs(cents);
-    if(afinada&&desviacion<=9){
+    if(afinada&&desviacion<=5){
         estadoVisualAfinador("tuned","✓ Afinado","Afinación estable. Puedes pasar a la siguiente cuerda.");return;
     }
-    if(desviacion<=5){
+    if(desviacion<=2){
         estadoVisualAfinador("detecting","Casi afinado","Sostén la nota para confirmar la afinación.");return;
     }
-    if(cents<0)estadoVisualAfinador("flat",desviacion<=15?"Un poco grave":"Demasiado grave","Sube "+(desviacion<=15?"un poco ":"")+"la afinación.");
-    else estadoVisualAfinador("sharp",desviacion<=15?"Un poco agudo":"Demasiado agudo","Baja "+(desviacion<=15?"un poco ":"")+"la afinación.");
+    if(desviacion<=5){
+        if(cents<0)estadoVisualAfinador("flat","Casi afinado · grave","Sube un poco la afinación o sostén la nota para confirmar.");
+        else estadoVisualAfinador("sharp","Casi afinado · agudo","Baja un poco la afinación o sostén la nota para confirmar.");
+        return;
+    }
+    if(cents<0)estadoVisualAfinador("flat",desviacion<=15?"Un poco grave":"Demasiado grave","Sube la afinación: aprieta la cuerda poco a poco.");
+    else estadoVisualAfinador("sharp",desviacion<=15?"Un poco agudo":"Demasiado agudo","Baja la afinación: afloja la cuerda poco a poco.");
 }
 
 // Conservar la integración con la navegación y detener también solicitudes pendientes.
@@ -441,8 +548,8 @@ document.querySelectorAll(".bottom-nav .nav-item").forEach(boton => {
     });
 });
 window.addEventListener("beforeunload",()=>{if(afinadorActivo||afinadorIniciando)detenerAfinador();});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&(afinadorActivo||afinadorIniciando))detenerAfinador();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&afinadorActivo)detenerAfinador();});
 window.detenerAfinador = detenerAfinador;
 actualizarBotonAfinador();
 reiniciarPantallaAfinador();
-console.log("Afinador cromático AppCorus V3.9.5.1 listo");
+console.log("Afinador cromático AppCorus V3.9.5.2 listo");

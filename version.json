@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.5.1",
-  "revision": "3.9.5.1",
+  "version": "V3.9.5.2",
+  "revision": "3.9.5.2",
   "fecha": "2026-12-27",
-  "descripcion": "Recuperación de módulos de Inicio y afinador cromático estable con confirmación de nota y nuevo contraste."
+  "descripcion": "Afinador: captura de micrófono compatible con móviles, detección de señales débiles, aguja fluida y colores por tensión de cuerda."
 }
