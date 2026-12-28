@@ -752,7 +752,7 @@ const APPCORUS_VERSION = Object.freeze({
     major: 3,
     minor: 9,
     patch: 5,
-    build: 5
+    build: 6
 });
 
 function obtenerVersionAppCorus() {
@@ -2532,6 +2532,10 @@ function appCorusTiempoClave(valor) {
 }
 function appCorusMomentoClave(valor) {
     const k = appCorusClaveCatalogo(valor).replace(/^momento(?: de la misa)?\s*[:·-]\s*/,"").replace(/\s*\/\s*/g," / ");
+    // V3.9.5.6: el catálogo histórico usa también "Post-Comunion".
+    // Normalizar únicamente para comparar/ordenar; conservar el valor de origen.
+    const poscomunion=k.replace(/\b(?:post|pos)[\s\-‐‑‒–—−]*comunion\b/g,"postcomunion");
+    if(/^(?:postcomunion|accion de gracias \/ postcomunion|postcomunion \/ accion de gracias)$/.test(poscomunion))return "accion de gracias";
     const aliases = {
         "kyrie":"senor ten piedad","senor":"senor ten piedad","acto penitencial":"senor ten piedad",
         "salmo":"salmo responsorial","aleluya":"aleluya / aclamacion","aclamacion":"aleluya / aclamacion","aclamacion al evangelio":"aleluya / aclamacion",
@@ -2687,6 +2691,27 @@ function appCorusOrdenarExtras3946(detalles) {
     }
     return extras;
 }
+// V3.9.5.6: aplicar la secuencia final de la misa incluso a registros
+// históricos cuyos números de orden lleguen invertidos. No borrar, renombrar
+// ni reordenar los demás momentos; los adicionales permanecen al final.
+function appCorusOrdenarRepertorio3956(detalles) {
+    const normales=[],extras=[];
+    for(const d of Array.isArray(detalles)?detalles:[]){
+        if(appCorusNumeroCantoAdicional(d?.momento))extras.push(d);
+        else normales.push(d);
+    }
+    const final=["comunion","accion de gracias","salida"];
+    const posiciones=[],cantos=[];
+    normales.forEach((d,i)=>{
+        const rango=final.indexOf(appCorusMomentoClave(d?.momento));
+        if(rango>=0){posiciones.push(i);cantos.push({d,rango,i});}
+    });
+    // Orden estable entre momentos equivalentes: mantiene ambos cantos si
+    // un esquema antiguo tiene más de un Post-Comunión/Acción de gracias.
+    cantos.sort((a,b)=>a.rango-b.rango||a.i-b.i);
+    posiciones.forEach((p,i)=>{normales[p]=cantos[i].d;});
+    return [...normales,...extras];
+}
 function appCorusNumerarDetalles3945(detalles){
     const normales=[],extras=[];
     for(const d of detalles||[]){
@@ -2695,7 +2720,7 @@ function appCorusNumerarDetalles3945(detalles){
         }else normales.push(d);
     }
     // El orden de los detalles es independiente del nombre del momento.
-    return [...normales,...extras].map((d,i)=>({...d,orden:i+1}));
+    return appCorusOrdenarRepertorio3956([...normales,...extras]).map((d,i)=>({...d,orden:i+1}));
 }
 async function appCorusVerificarCatalogoExtras3946(detalles){
     if(!detalles.some(d=>appCorusNumeroCantoAdicional(d.momento)))return;
@@ -14197,6 +14222,7 @@ renderizarEsquemas =
                 Array.from(
                     mapa.values()
                 )
+                .map(grupo=>({...grupo,items:appCorusOrdenarRepertorio3956(grupo.items)}))
                 .sort(
                     (a, b) => {
 
