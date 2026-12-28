@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#a60018">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Instala AppCorus y lleva tu cantoral, esquemas, ensayos y afinador siempre contigo.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Instala AppCorus">
+  <meta property="og:description" content="Tu coro, siempre contigo. Abre el enlace e instala la app.">
+  <meta property="og:image" content="https://iaonnes.github.io/app-coro-alianza/assets/app-icon-512.png">
+  <meta property="og:url" content="https://iaonnes.github.io/app-coro-alianza/instalar.html">
+  <title>Instala AppCorus</title>
+  <link rel="manifest" href="./Manifest.json">
+  <link rel="icon" href="./assets/favicon-64.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <script>
+    // Escuchar antes de que se cargue la página: Chrome puede anunciar la
+    // instalación en cualquier momento. Nunca mostrar el prompt sin un toque.
+    window.appCorusInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      window.appCorusInstallPrompt = event;
+      window.dispatchEvent(new Event("appcorus-install-ready"));
+    });
+    window.addEventListener("appinstalled", () => {
+      window.appCorusInstallPrompt = null;
+      window.appCorusInstalledNow = true;
+      window.dispatchEvent(new Event("appcorus-installed"));
+    });
+    if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) {
+      // Quien ya abre la webapp instalada va directo al inicio.
+      location.replace("./");
+    }
+  </script>
+  <style>
+    :root{color-scheme:light;--red:#ab001c;--dark:#390d19;--gold:#bf9745;--muted:#73686a;--paper:#fdfbf6}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html{min-height:100%;background:var(--paper)}
+    body{margin:0;color:var(--dark);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45;min-height:100dvh}
+    .hero{min-height:245px;padding:27px 20px 56px;position:relative;text-align:center;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 95% 8%,#dc413b 0,transparent 63%),linear-gradient(124deg,#87001b,#b90020 82%);border-bottom:4px solid var(--gold);border-radius:0 0 42px 42px}
+    .hero::before,.hero::after{content:"";position:absolute;pointer-events:none;border:1px solid #f9d3a229;border-radius:50%;width:380px;height:380px}
+    .hero::before{top:-284px;left:-98px}.hero::after{right:-172px;bottom:-176px}
+    .logo{display:block;width:101px;height:101px;object-fit:contain;margin:0 auto 10px;filter:drop-shadow(0 5px 12px #40000c40)}
+    .hero h1{font-size:clamp(34px,9vw,44px);letter-spacing:-1.5px;margin:0;font-weight:800;line-height:1.05}
+    .hero p{margin:9px 0 0;color:#fff2e4;font-weight:500;font-size:16px}
+    main{width:min(100%,480px);margin:-33px auto 0;padding:0 16px max(24px,env(safe-area-inset-bottom));position:relative;z-index:1}
+    .card{background:#fff;border:1px solid #ece1d4;box-shadow:0 12px 32px #57202b12;border-radius:26px;padding:24px 20px 21px;text-align:center}
+    .card h2{font-size:24px;line-height:1.17;letter-spacing:-.5px;margin:0 0 8px;font-weight:800}
+    .subtitle{margin:0 auto 20px;color:var(--muted);font-size:15px;max-width:310px}
+    .button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:13px 15px;border-radius:15px;font:inherit;font-size:17px;font-weight:750;cursor:pointer;line-height:1.25;text-decoration:none;touch-action:manipulation}
+    .button svg{width:24px;height:24px;flex:none}
+    .primary{color:white;border:1px solid #a60018;background:linear-gradient(120deg,#ba001c,#a5001a);box-shadow:0 5px 12px #ad002321}
+    .primary:active{transform:translateY(1px)}
+    .primary:disabled{opacity:.7;cursor:wait}
+    .secondary{border:1px solid #ded2c7;background:#fffdf8;color:var(--red);margin-top:12px}
+    .text-link{display:inline-flex;min-height:44px;align-items:center;justify-content:center;font-size:15px;color:var(--red);font-weight:650;text-underline-offset:3px;margin-top:8px}
+    :focus-visible{outline:3px solid #cbad62;outline-offset:4px}
+    .guide{margin:18px 0 0;padding:15px;border-radius:17px;background:#fbf8f0;border:1px solid #ece0cc;text-align:left}
+    .guide h3{font-size:16px;line-height:1.3;margin:0 0 10px;color:var(--dark)}
+    .steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+    .steps li{display:flex;align-items:flex-start;gap:9px;font-size:14px;color:#4b4042}
+    .steps .number{flex:none;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#fae7e7;color:var(--red);font-weight:800;font-size:13px}
+    .guide p{font-size:13px;margin:10px 0 0;color:#756968}
+    .status{margin:13px 0 0;color:#28633b;font-size:14px;font-weight:650}
+    .foot{text-align:center;font-size:13px;color:var(--muted);margin:19px 0 0}
+    @media(min-width:680px){.hero{min-height:259px;padding-top:36px}main{margin-top:-36px}}
+    @media(max-width:350px){.hero{padding-top:20px;min-height:220px}.logo{width:85px;height:85px}.card{padding:20px 15px}.card h2{font-size:22px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <img class="logo" src="./assets/logoAppCorusSimbolo.png" alt="" width="101" height="101">
+    <h1>AppCorus</h1>
+    <p>Tu coro, siempre contigo.</p>
+  </header>
+  <main>
+    <section class="card" aria-labelledby="titulo">
+      <h2 id="titulo">Lleva AppCorus en tu celular</h2>
+      <p class="subtitle">Cantoral, esquemas, ensayos y afinador en un solo lugar.</p>
+      <button class="button primary" type="button" id="install" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span id="button-label">Instalar AppCorus</span>
+      </button>
+      <div class="guide" id="guide" hidden tabindex="-1">
+        <h3 id="guide-title"></h3>
+        <ol class="steps" id="steps"></ol>
+        <p id="guide-note" hidden></p>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+      <a href="./" id="open" class="button secondary">Entrar a AppCorus</a>
+      <noscript><p>Abre el enlace en Safari o Chrome y utiliza la opción del navegador para agregar AppCorus a Inicio.</p></noscript>
+    </section>
+    <p class="foot">Sin tienda de aplicaciones · Android y iPhone</p>
+  </main>
+  <script>
+    (() => {
+      const ua = navigator.userAgent || "";
+      const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const inApp = /FBAN|FBAV|Instagram|WhatsApp|; wv\)|Line\//i.test(ua);
+      const android = /Android/i.test(ua);
+      const button = document.getElementById("install"), label = document.getElementById("button-label");
+      const guide = document.getElementById("guide"), guideTitle = document.getElementById("guide-title"), steps = document.getElementById("steps");
+      const note = document.getElementById("guide-note"), status = document.getElementById("status"), open = document.getElementById("open");
+      let busy = false, guideRequested = false;
+
+      function showGuide(focus = false) {
+        const items = ios
+          ? ["Abre este enlace en Safari.", "Toca Compartir y elige Agregar a Inicio.", "Si aparece, activa Abrir como app web y pulsa Agregar."]
+          : [inApp ? "Abre este enlace en Chrome o en tu navegador externo." : "Toca el menú del navegador (⋮).", inApp ? "Toca el menú del navegador (⋮)." : "Elige Instalar aplicación o Agregar a pantalla de inicio.", inApp ? "Elige Instalar aplicación o Agregar a pantalla de inicio y confirma." : "Confirma y abre el ícono de AppCorus."];
+        guideTitle.textContent = ios ? "Instalar en iPhone o iPad" : "Instalación desde el navegador";
+        steps.replaceChildren(...items.map((text, i) => {
+          const li = document.createElement("li"), num = document.createElement("span"), copy = document.createElement("span");
+          num.className = "number"; num.textContent = i + 1; num.setAttribute("aria-hidden","true");
+          copy.textContent = text; li.append(num, copy); return li;
+        }));
+        note.textContent = ios ? "La instalación se confirma desde Safari." : "Si abriste el enlace desde WhatsApp y no aparece la opción, ábrelo en tu navegador externo.";
+        note.hidden = false; guide.hidden = false;
+        if (focus) guide.focus({preventScroll:true});
+      }
+
+      function setStatus(text) {status.textContent = text; status.hidden = !text;}
+      function installed() {
+        button.hidden = true; guide.hidden = true;
+        setStatus("¡AppCorus instalada! Ábrela desde el ícono de tu pantalla.");
+        open.textContent = "Entrar a AppCorus";
+      }
+      function render() {
+        if (window.appCorusInstalledNow) {installed();return;}
+        if (ios && !window.appCorusInstallPrompt) {
+          // iOS no ofrece el prompt de Chromium. No simular una descarga.
+          button.hidden = true;
+          showGuide();
+          return;
+        }
+        button.hidden = false; label.textContent = "Instalar AppCorus";
+        if (window.appCorusInstallPrompt && !guideRequested) guide.hidden = true;
+        else if (inApp && !window.appCorusInstallPrompt) showGuide();
+      }
+      window.addEventListener("appcorus-install-ready",render);
+      window.addEventListener("appcorus-installed",installed);
+      button.addEventListener("click",async () => {
+        if (busy || window.appCorusInstalledNow) return;
+        const event = window.appCorusInstallPrompt;
+        if (!event) {guideRequested = true; showGuide(true);return;}
+        // La llamada a prompt() ocurre directamente durante el toque.
+        busy = true; button.disabled = true;
+        try {
+          await event.prompt();
+          const choice = await event.userChoice;
+          if (choice?.outcome === "accepted" && !window.appCorusInstalledNow) {
+            setStatus("Instalación solicitada. Sigue la confirmación del navegador.");
+          }
+        } catch {
+          guideRequested = true; showGuide(true);
+        } finally {
+          if (window.appCorusInstallPrompt === event) window.appCorusInstallPrompt = null;
+          busy = false; button.disabled = false;
+          render();
+        }
+      });
+      render();
+      // Mismo manifest, mismo scope y mismo SW de la app; no se crea una PWA
+      // independiente ni se toca la sesión del integrante.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./firebase-messaging-sw.js",{updateViaCache:"none"}).catch(()=>{});
+      }
+    })();
+  </script>
+</body>
+</html>

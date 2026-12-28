@@ -1,4 +1,4 @@
-// AppCorus V3.9.5.4 — Afinador cromático estable.
+// AppCorus V3.9.5.5 — Afinador cromático estable.
 // Correlación normalizada, captura PCM y seguimiento de cuerdas.
 let afinadorActivo = false;
 let afinadorIniciando = false;
@@ -41,6 +41,7 @@ const panelAfinador = document.getElementById("afinadorPanel");
 const elementoNotaAmericana = document.getElementById("afinadorNotaAmericana");
 const elementoIndicacion = document.getElementById("afinadorIndicacion");
 const elementoModo = document.getElementById("afinadorCuerda");
+const elementoModoDetalle = document.getElementById("afinadorModoDetalle");
 const elementoSeñal = document.getElementById("afinadorSenal");
 const elementoNivel = document.getElementById("afinadorNivel");
 const elementoReintentar = document.getElementById("afinadorReintentar");
@@ -48,9 +49,20 @@ const elementoUltima = document.getElementById("afinadorUltima");
 const elementoEntrada = document.getElementById("afinadorEntrada");
 const elementoPerfil = document.getElementById("afinadorPerfil");
 const CUERDAS_AFINADOR = {40:"6ª · Mi2",45:"5ª · La2",50:"4ª · Re3",55:"3ª · Sol3",59:"2ª · Si3",64:"1ª · Mi4"};
+// Afinaciones estándar de cuerdas al aire. Mandolina: cuatro pares al unísono.
+const PERFILES_AFINADOR = Object.freeze({
+    guitarra:{notas:[40,45,50,55,59,64],detalle:"6 cuerdas",minHz:40},
+    mandolina:{notas:[55,62,69,76],detalle:"4 pares de cuerdas",minHz:40},
+    bajo:{notas:[28,33,38,43],detalle:"4 cuerdas",minHz:35}
+});
+function perfilAfinador(valor) {
+    return typeof valor==="string"&&Object.prototype.hasOwnProperty.call(PERFILES_AFINADOR,valor)
+        ? PERFILES_AFINADOR[valor] : null;
+}
 function seleccionarCuerdaAfinador(valor) {
     const midi=Number(valor);
-    afinadorModo=valor==="guitarra"?"guitarra":valor!==""&&Object.prototype.hasOwnProperty.call(CUERDAS_AFINADOR,midi)?midi:null;
+    afinadorModo=perfilAfinador(valor)?valor:valor!==""&&Object.prototype.hasOwnProperty.call(CUERDAS_AFINADOR,midi)?midi:null;
+    textoAfinador(elementoModoDetalle,perfilAfinador(afinadorModo)?.detalle??(afinadorModo===null?"Todas las notas":"6 cuerdas"));
     afinadorInicioModo=performance.now();
     seguimientoAfinador=crearSeguimientoAfinador();
     limpiarNotaAfinador();
@@ -411,18 +423,19 @@ function mostrarEsperandoNota() {
     limpiarNotaAfinador();
     const tiempo=performance.now()-inicioAudioAfinador;
     const manual=Number.isFinite(afinadorModo);
-    const instruccion=manual?"Toca la cuerda "+CUERDAS_AFINADOR[afinadorModo]+".":"Toca una sola cuerda cerca del micrófono.";
-    if(tiempo<800)estadoVisualAfinador("listening","Toca una cuerda",instruccion);
+    const instruccion=manual?"Toca la cuerda "+CUERDAS_AFINADOR[afinadorModo]+".":afinadorModo==="mandolina"?"Toca una cuerda del par a la vez.":afinadorModo===null?"Toca o canta una nota cerca del micrófono.":"Toca una sola cuerda cerca del micrófono.";
+    const estadoEspera=afinadorModo===null?"Toca una nota":"Toca una cuerda";
+    if(tiempo<800)estadoVisualAfinador("listening",estadoEspera,instruccion);
     else if(rmsEntradaAfinador<RMS_MIN_AFINADOR)estadoVisualAfinador("listening","Sin señal de audio","Revisa el micrófono y cierra otras apps que lo estén utilizando.");
-    else if(performance.now()-afinadorInicioModo>2200)estadoVisualAfinador("listening","Audio sin nota clara","Toca una cuerda sola. Si sigue igual, prueba otro modo de micrófono.");
-    else estadoVisualAfinador("listening","Toca una cuerda",instruccion);
+    else if(performance.now()-afinadorInicioModo>2200)estadoVisualAfinador("listening","Audio sin nota clara","Toca una sola nota. Si sigue igual, prueba otro modo de micrófono.");
+    else estadoVisualAfinador("listening",estadoEspera,instruccion);
 }
 
 // Correlación normalizada por energía: tolera el decaimiento de una cuerda,
 // con ventana extensa y búsqueda de fundamentales aun con armónicos fuertes.
-function notaGuitarraAfinador(frecuencia) {
+function notaInstrumentoAfinador(frecuencia,perfil) {
     const midi=69+12*Math.log2(frecuencia/440);
-    const notas=[40,45,50,55,59,64];
+    const notas=perfil.notas;
     const cercana=notas.reduce((a,b)=>Math.abs(b-midi)<Math.abs(a-midi)?b:a);
     return Math.abs(cercana-midi)<=2.05?cercana:null;
 }
@@ -441,20 +454,24 @@ function filtrarAfinador(datos,sr,frecuenciaObjetivo) {
     }
 }
 function detectarLecturaAfinador(buffer,sampleRate,objetivo=null) {
-    const guitarra=objetivo==="guitarra";
+    const perfil=perfilAfinador(objetivo);
     const fija=Number.isFinite(objetivo)?objetivo:null;
-    let r=detectarPeriodoAfinador(buffer,sampleRate,fija,false);
-    if(guitarra&&r&&notaGuitarraAfinador(r.frecuencia)===null)r=null;
+    // Extender solo el registro grave de bajo y cromático. Guitarra y
+    // mandolina conservan la ventana y criterios ya validados.
+    const minHz=perfil?.minHz??(fija!==null?40:35);
+    const verificarFundamental=fija===null&&objetivo!=="guitarra";
+    let r=detectarPeriodoAfinador(buffer,sampleRate,fija,false,minHz,verificarFundamental);
+    if(perfil&&r&&notaInstrumentoAfinador(r.frecuencia,perfil)===null)r=null;
     // Segundo análisis cuando el sonido útil está oculto por ruido agudo.
     // La banda amplia no permite inventar la frecuencia seleccionada.
-    if(!r&&(guitarra||fija!==null)) {
-        r=detectarPeriodoAfinador(buffer,sampleRate,fija,true);
-        if(guitarra&&r&&notaGuitarraAfinador(r.frecuencia)===null)r=null;
+    if(!r&&(perfil||fija!==null)) {
+        r=detectarPeriodoAfinador(buffer,sampleRate,fija,true,minHz,verificarFundamental);
+        if(perfil&&r&&notaInstrumentoAfinador(r.frecuencia,perfil)===null)r=null;
     }
-    if(r&&(guitarra||fija!==null))r.notaObjetivo=fija??notaGuitarraAfinador(r.frecuencia);
+    if(r&&(perfil||fija!==null))r.notaObjetivo=fija??notaInstrumentoAfinador(r.frecuencia,perfil);
     return r;
 }
-function detectarPeriodoAfinador(buffer,sampleRate,objetivo=null,filtrado=false) {
+function detectarPeriodoAfinador(buffer,sampleRate,objetivo=null,filtrado=false,minHz=40,verificarFundamental=false) {
     if(!buffer||buffer.length<256||!Number.isFinite(sampleRate)||sampleRate<8000)return null;
     const paso=Math.max(1,Math.floor(sampleRate/16000));
     const sr=sampleRate/paso,n=Math.floor(buffer.length/paso);
@@ -468,7 +485,7 @@ function detectarPeriodoAfinador(buffer,sampleRate,objetivo=null,filtrado=false)
     const rms=Math.sqrt(energia[n]/n),mitad=Math.floor(n/2);
     const rmsActual=Math.sqrt((energia[n]-energia[mitad])/(n-mitad));
     if(rms<RMS_MIN_AFINADOR||rmsActual<RMS_RECIENTE_MIN_AFINADOR)return null;
-    const minTau=Math.max(3,Math.floor(sr/2100)),maxTau=Math.min(Math.ceil(sr/40),Math.floor(n/2)-2);
+    const minTau=Math.max(3,Math.floor(sr/2100)),maxTau=Math.min(Math.ceil(sr/minHz),Math.floor(n/2)-2);
     if(maxTau<=minTau+2)return null;
     const ventana=Math.min(n-maxTau-1,Math.round(sr*0.090));
     const inicio=n-ventana-maxTau-1;
@@ -489,11 +506,25 @@ function detectarPeriodoAfinador(buffer,sampleRate,objetivo=null,filtrado=false)
         const a=d< -1e-12?Math.max(-0.5,Math.min(0.5,0.5*(l-r)/d)):0;
         return {tau:tau+a,calidad:Math.min(1,m-0.25*(l-r)*a)};
     }
+    // Confirmar que un período múltiplo tiene energía en su fundamental,
+    // no solo coincidencias entre armónicos. En los perfiles nuevos esto
+    // evita octavas falsas (en particular con notas agudas a 8 kHz).
+    function tieneFundamental(p) {
+        if(!verificarFundamental)return true;
+        const omega=2*Math.PI/p.tau,delta=2*Math.PI/(n-1);
+        let re=0,im=0,peso=0,e=0;
+        for(let i=0;i<n;i++){
+            const w=0.5-0.5*Math.cos(delta*i),v=datos[i];
+            re+=v*w*Math.cos(omega*i);im+=v*w*Math.sin(omega*i);
+            e+=w*v*v;peso+=w;
+        }
+        return 2*Math.hypot(re,im)/peso>=0.035*Math.sqrt(e/peso);
+    }
     let mejor=afinarPico(picos[0]),primero=mejor;
     for(const tau of picos.slice(1)){
         const p=afinarPico(tau),ratio=p.tau/primero.tau,k=Math.round(ratio);
         if(k>=2&&k<=5&&Math.abs(ratio-k)<0.04*k&&
-           p.calidad-mejor.calidad>Math.max(0.0055,(1-mejor.calidad)*0.36))mejor=p;
+           p.calidad-mejor.calidad>Math.max(0.0055,(1-mejor.calidad)*0.36)&&tieneFundamental(p))mejor=p;
     }
     if(Number.isFinite(objetivo)){
         const fObjetivo=440*Math.pow(2,(objetivo-69)/12);
@@ -507,7 +538,7 @@ function detectarPeriodoAfinador(buffer,sampleRate,objetivo=null,filtrado=false)
         mejor=p;
     }
     const frecuencia=sr/mejor.tau;
-    if(!Number.isFinite(frecuencia)||frecuencia<40||frecuencia>2000)return null;
+    if(!Number.isFinite(frecuencia)||frecuencia<minHz||frecuencia>2000)return null;
     // No aceptar una correlación producida por un fragmento breve de ruido.
     // La periodicidad debe existir tanto al principio como al final de la
     // ventana analizada. Se interpola el período, no la frecuencia objetivo.
@@ -624,11 +655,11 @@ function mostrarFrecuencia(frecuencia,midi,afinada=false) {
 }
 function actualizarEstadoAfinacion(cents,afinada=false) {
     if(afinada&&Math.abs(cents)<=6.5){
-        estadoVisualAfinador("tuned","✓ Afinado","Cuerda afinada.");return;
+        estadoVisualAfinador("tuned","✓ Afinado",afinadorModo===null?"Nota afinada.":"Cuerda afinada.");return;
     }
-    if(Math.abs(cents)<=0.5){estadoVisualAfinador("listening","Cerca del centro","Toca la cuerda de nuevo.");return;}
-    if(cents<0)estadoVisualAfinador("flat","Falta tensión","Aprieta un poco la cuerda.");
-    else estadoVisualAfinador("sharp","Exceso de tensión","Afloja un poco la cuerda.");
+    if(Math.abs(cents)<=0.5){estadoVisualAfinador("listening","Cerca del centro",afinadorModo===null?"Toca la nota de nuevo.":"Toca la cuerda de nuevo.");return;}
+    if(cents<0)estadoVisualAfinador("flat","Falta tensión",afinadorModo===null?"Sube un poco la afinación.":"Aprieta un poco la cuerda.");
+    else estadoVisualAfinador("sharp","Exceso de tensión",afinadorModo===null?"Baja un poco la afinación.":"Afloja un poco la cuerda.");
 }
 
 // Conservar la integración con la navegación y detener también solicitudes pendientes.
@@ -642,4 +673,4 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&afinadorAc
 window.detenerAfinador = detenerAfinador;
 actualizarBotonAfinador();
 reiniciarPantallaAfinador();
-console.log("Afinador cromático AppCorus V3.9.5.4 listo");
+console.log("Afinador cromático AppCorus V3.9.5.5 listo");

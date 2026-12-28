@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.5.4",
-  "revision": "3.9.5.4",
+  "version": "V3.9.5.5",
+  "revision": "3.9.5.5",
   "fecha": "2026-12-27",
-  "descripcion": "Afinador: entrada para instrumentos, modo compatible alternativo, guitarra automática y rechazo de ruido."
+  "descripcion": "Afinador: cromático predeterminado, guitarra, mandolina y bajo eléctrico."
 }
