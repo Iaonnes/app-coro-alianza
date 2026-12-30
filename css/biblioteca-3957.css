@@ -1,0 +1,150 @@
+/* AppCorus 3.9.5.7 · Formación musical visual, para todas las edades. */
+#cantos {--ac3957-red:#a40022;--ac3957-ink:#292126;--ac3957-muted:#625b5a;--ac3957-paper:#fffdf9;--ac3957-border:#e9deda;--ac3957-gold:#ad8435;--ac3957-good:#176b43}
+#cantos .ac3957-header {background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 2px 9px!important;text-align:left!important;margin-bottom:8px!important}
+#cantos .ac3957-header h2 {font-size:clamp(1.45rem,5vw,1.85rem)!important;line-height:1.2!important;color:var(--ac3957-red)!important}
+#cantos .ac3957-header p {font-size:.88rem!important;color:var(--ac3957-muted)!important}
+#cantos .ac3957-home {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+#cantos .ac3957-home[hidden] {display:none!important}
+#cantos .ac3957-cantoral {min-height:80px!important;border:1px solid #e4d6d2!important;background:#fff!important;border-left:4px solid var(--ac3957-red)!important}
+#cantos .ac3957-feature {position:relative;isolation:isolate;overflow:hidden;width:100%!important;min-width:0;min-height:184px;display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;box-sizing:border-box;padding:19px!important;border:1px solid #7b1229!important;border-radius:20px!important;background:linear-gradient(118deg,#85112b 0%,#a20a2d 63%,#b72c35 100%)!important;box-shadow:0 7px 18px #72001623!important;color:white!important;text-align:left!important;white-space:normal!important;cursor:pointer}
+#cantos .ac3957-feature:after {content:"";position:absolute;z-index:-1;inset:auto -44px -92px auto;width:265px;height:265px;border:1px solid #fff4;border-radius:50%;box-shadow:0 0 0 25px #fff1,0 0 0 52px #fff1;pointer-events:none}
+#cantos .ac3957-feature-info {display:grid;justify-items:start;gap:8px;min-width:0}
+#cantos .ac3957-feature-info>strong {font-size:clamp(1.32rem,4.7vw,1.8rem)!important;font-weight:850!important;letter-spacing:-.025em;color:white!important;line-height:1.16!important}
+#cantos .ac3957-feature-info>span:not(.ac3957-feature-cta):not(.ac3957-course-meter) {font-size:.9rem;line-height:1.38;color:#fff0ec!important;font-weight:500}
+#cantos #ac3957CourseProgress {font-size:.79rem!important;font-weight:650!important}
+#cantos .ac3957-course-meter {display:flex;gap:4px;width:min(100%,190px)}
+#cantos .ac3957-course-meter>span {height:4px;border-radius:10px;flex:1;background:#ffffff38}
+#cantos .ac3957-course-meter>span.ac3957-filled {background:#f5d88c}
+#cantos .ac3957-feature-cta {background:#fffdf7;color:#90122b!important;border-radius:10px;padding:9px 15px;font-size:.88rem;font-weight:800;line-height:1.2;min-height:35px;display:flex;align-items:center}
+#cantos .ac3957-feature-art {display:flex;gap:5px;transform:rotate(-7deg);align-self:center;justify-content:center}
+#cantos .ac3957-key {display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;width:37px;height:112px;border:1px solid #ffffffa8;border-radius:9px;background:linear-gradient(#fff9e7,#fff);box-shadow:0 6px 10px #3a001e30;color:#921433;font-size:.92rem;font-weight:850;padding:0 0 10px}
+#cantos .ac3957-key>span {font-size:.68rem;color:#795e5d;font-weight:700}
+#cantos .ac3957-key:nth-child(2) {transform:translateY(-9px)}
+#cantos .ac3957-home-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cantos .ac3957-home-grid .ac3957-compact {display:grid!important;grid-template-columns:35px minmax(0,1fr) 10px!important;gap:8px!important;min-height:75px!important;padding:11px!important;align-items:center!important}
+#cantos .ac3957-compact .ac3920-area-icon {width:35px!important;height:35px!important;border-radius:10px!important;font-size:1.3rem!important}
+#cantos .ac3957-compact strong {font-size:.88rem!important;word-break:normal!important}
+#cantos .ac3957-compact small {font-size:.76rem!important}
+#cantos .ac3957-course {color:var(--ac3957-ink);font-family:inherit;max-width:780px;margin:0 auto!important;padding:0!important;display:grid;gap:14px;text-align:left}
+#cantos .ac3957-course * {box-sizing:border-box;min-width:0}
+#cantos .ac3957-course h3 {font-size:clamp(1.4rem,5vw,1.85rem)!important;line-height:1.23!important;color:var(--ac3957-red)!important;font-weight:850!important;margin:2px 0 0!important;text-align:left!important}
+#cantos .ac3957-course h4 {font-size:1.06rem!important;line-height:1.3!important;color:#641c29!important;font-weight:800!important;margin:0 0 9px!important}
+#cantos .ac3957-course p {text-align:left;margin:0;line-height:1.55;color:var(--ac3957-ink);font-size:.94rem}
+#cantos .ac3957-course-nav {display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:.78rem;color:var(--ac3957-muted);font-weight:750}
+#cantos .ac3957-course-nav>span:last-child {text-align:right}
+#cantos .ac3957-progress {height:6px;border-radius:8px;background:#f0e4e3;overflow:hidden}
+#cantos .ac3957-progress>i {display:block;background:#a50a28;height:100%;border-radius:8px;transition:width .2s}
+#cantos .ac3957-lesson-list {border:1px solid var(--ac3957-border);border-radius:12px;background:white;padding:0 12px!important}
+#cantos .ac3957-lesson-list summary {padding:10px 0;cursor:pointer;font-size:.86rem;font-weight:750;color:var(--ac3957-red)}
+#cantos .ac3957-lesson-list div {display:grid;gap:6px;padding:0 0 12px}
+#cantos .ac3957-lesson-list button {display:flex!important;align-items:center;gap:10px;text-align:left!important;justify-content:flex-start!important;background:white!important;color:#443138!important;padding:9px!important;border:1px solid #eadfdb!important;border-radius:9px!important;font-size:.87rem!important}
+#cantos .ac3957-lesson-list button[aria-current] {border-color:#a40022!important;background:#fff2f3!important;color:var(--ac3957-red)!important}
+#cantos .ac3957-lesson-list button>span {width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#f9eeec;color:#891a2a;font-size:.8rem;flex:none}
+#cantos .ac3957-concept {font-size:.98rem!important}
+#cantos .ac3957-visual {padding:13px!important;border:1px solid var(--ac3957-border);border-radius:15px;background:linear-gradient(140deg,#fffdf6,#fff);display:grid;gap:11px}
+#cantos .ac3957-note-row {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+#cantos .ac3957-note-row>span {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:11px 1px;background:#fff;border:1px solid #e9dcd5;border-radius:8px;min-height:52px;text-align:center}
+#cantos .ac3957-note-row>span:first-child,#cantos .ac3957-note-row>span:last-child {border-color:#d2aa69;background:#fff9e8}
+#cantos .ac3957-note-row strong {color:#80152d!important;font-size:clamp(.7rem,2.3vw,1.05rem);font-weight:800;white-space:normal;overflow-wrap:normal}
+#cantos .ac3957-note-row small {color:#625656!important;font-size:.68rem;line-height:1.25}
+#cantos .ac3957-direction {display:flex;align-items:center;justify-content:space-between;font-size:.77rem;font-weight:700;color:var(--ac3957-muted)}
+#cantos .ac3957-direction span {flex:1;text-align:center;font-size:1.3rem;color:var(--ac3957-gold)}
+#cantos .ac3957-visual-label {font-size:.8rem;text-align:left;font-weight:800;color:#765017}
+#cantos .ac3957-visual-caption {font-size:.79rem!important;line-height:1.5!important;color:#675a55!important}
+#cantos .ac3957-interval-flow {display:flex;justify-content:space-between;align-items:center;gap:4px}
+#cantos .ac3957-interval-flow b {padding:13px 10px;background:#fff;border:1px solid #d8c2a2;border-radius:9px;color:#86172d}
+#cantos .ac3957-interval-flow span {font-size:.71rem;color:#755623;text-align:center}
+#cantos .ac3957-formula {font-weight:800;color:#8b5e16;text-align:center;font-size:.88rem;letter-spacing:.03em}
+#cantos .ac3957-intervals {display:grid;gap:12px}
+#cantos .ac3957-intervals>div {display:grid;grid-template-columns:auto 1fr;gap:5px 12px;align-items:center;font-size:.88rem;color:#512434}
+#cantos .ac3957-intervals>div>span {text-align:right;font-size:.8rem;line-height:1.3}
+#cantos .ac3957-intervals small {display:block;font-size:.69rem;color:#655c57}
+#cantos .ac3957-intervals i {height:5px;grid-column:1/-1;background:linear-gradient(to right,#a31239 var(--ac3957-range),#eee4e0 var(--ac3957-range));border-radius:10px}
+#cantos .ac3957-listen {display:grid;gap:5px}
+#cantos .ac3957-course button:not(.ac3957-fret-note) {min-height:44px;border-radius:10px;white-space:normal!important;line-height:1.3;font-weight:750;cursor:pointer}
+#cantos .ac3957-listen button {background:#fff5f5!important;color:var(--ac3957-red)!important;border:1px solid #e8c6cd!important;padding:12px!important;font-size:.92rem!important;text-align:left!important}
+#cantos #ac3957AudioStatus {color:var(--ac3957-muted);font-size:.8rem;line-height:1.3}
+#cantos #ac3957AudioStatus:empty {display:none}
+#cantos .ac3957-step-card,#cantos .ac3957-check {padding:15px!important;border:1px solid var(--ac3957-border);background:white;border-radius:14px}
+#cantos .ac3957-step-card ol {padding:0 0 0 21px!important;margin:0!important;display:grid;gap:9px}
+#cantos .ac3957-step-card li {font-size:.92rem;line-height:1.55;padding-left:3px;color:#383136}
+#cantos .ac3957-step-card li::marker {color:var(--ac3957-red);font-weight:750}
+#cantos .ac3957-check {display:grid;gap:8px}
+#cantos .ac3957-check h4 {margin:0!important}
+#cantos .ac3957-options {display:grid;gap:7px}
+#cantos .ac3957-options button {background:#fff!important;border:1px solid #decfcb!important;color:#433035!important;text-align:left!important;padding:11px!important;font-size:.89rem!important}
+#cantos .ac3957-options button.correct {background:#eaf7ee!important;color:#155e3c!important;border-color:#238451!important}
+#cantos .ac3957-options button.incorrect {background:#fff7e7!important;color:#79540d!important;border-color:#bf9147!important}
+#cantos .ac3957-answer {font-size:.84rem!important;font-weight:650!important;padding:9px 10px;border-radius:9px}
+#cantos .ac3957-answer:empty {display:none}
+#cantos .ac3957-answer.correct {background:#eaf7ee;color:#155e3c!important}
+#cantos .ac3957-answer.incorrect {background:#fff7e7;color:#69470a!important}
+#cantos .ac3957-course-bottom {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#cantos .ac3957-course-bottom button {padding:11px 8px!important;background:white!important;color:var(--ac3957-red)!important;border:1px solid #e5c6ca!important}
+#cantos .ac3957-course-bottom button.ac3957-primary {background:#a40022!important;color:white!important;border-color:#a40022!important}
+#cantos .ac3957-course-bottom button:disabled {opacity:.42;cursor:default}
+#cantos .ac3957-course-complete {color:var(--ac3957-good)!important;font-weight:700!important}
+#cantos .ac3957-course :is(button,summary,select):focus-visible,#cantos .ac3957-feature:focus-visible {outline:3px solid #c18e36!important;outline-offset:2px!important}
+#cantos .ac3957-fret-controls {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cantos .ac3957-fret-controls label {display:grid;gap:4px;font-size:.75rem!important;color:#675555;font-weight:700}
+#cantos .ac3957-fret-controls select {width:100%;min-height:42px;border:1px solid #d9c3bb!important;border-radius:8px!important;background:white!important;padding:7px!important;color:#402c32!important;font-size:.86rem!important}
+#cantos .ac3957-fret-board {display:grid;grid-template-columns: minmax(34px,.8fr) repeat(var(--ac3957-frets),minmax(0,1fr));gap:3px;margin:9px 0;align-items:stretch}
+#cantos .ac3957-fret-label {color:#65564f;font-size:.72rem;text-align:center;font-weight:700;align-self:center}
+#cantos .ac3957-fret-board .ac3957-string-name {display:flex;flex-direction:column;justify-content:center;font-size:.76rem;color:#592339;text-align:center;background:#f4eae7;border-radius:7px;padding:3px 0}
+#cantos .ac3957-fret-board .ac3957-string-name small {font-size:.72rem;color:#67565a}
+#cantos .ac3957-fret-board .ac3957-fret-note {display:flex!important;align-items:center;justify-content:center;width:100%!important;min-width:0!important;min-height:44px!important;border:1px solid #d9c8bb!important;border-radius:5px!important;padding:0!important;background:#fcf5e8!important;color:#5a3432!important;font-size:clamp(.61rem,2vw,.88rem)!important;line-height:1.1!important;box-shadow:none!important;font-weight:750!important;white-space:nowrap!important;cursor:pointer}
+#cantos .ac3957-fret-board .ac3957-fret-note.selected {background:#a40022!important;color:#fff!important;border-color:#a40022!important}
+#cantos .ac3957-fret-feedback {padding:9px;background:white;border-radius:8px;min-height:42px;font-size:.82rem!important}
+#cantos .ac3957-fret-actions {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+#cantos .ac3957-fret-actions button {background:white!important;border:1px solid #b77d83!important;color:#981a30!important;padding:9px!important;font-size:.83rem!important}
+#cantos .ac3957-fret-actions span {font-size:.8rem;color:#60544d}
+@media(max-width:420px) {
+ #cantos .ac3957-feature {padding:15px!important;gap:7px;min-height:170px}
+ #cantos .ac3957-key {width:27px;height:85px;font-size:.74rem;padding-bottom:8px}
+ #cantos .ac3957-feature-art {gap:3px}
+ #cantos .ac3957-home-grid .ac3957-compact {grid-template-columns:minmax(0,1fr) 10px!important;position:relative;align-items:end!important;padding:11px!important;min-height:95px!important}
+ #cantos .ac3957-compact .ac3920-area-icon {grid-column:1/-1;width:28px!important;height:28px!important;font-size:1.15rem!important}
+ #cantos .ac3957-compact strong {font-size:.82rem!important}
+ #cantos .ac3957-visual {padding:9px!important}
+ #cantos .ac3957-note-row {gap:2px}
+ #cantos .ac3957-note-row strong {font-size:.69rem}
+ #cantos .ac3957-note-row small {font-size:.6rem}
+}
+@media(max-width:340px) {#cantos .ac3957-feature-art {display:none}#cantos .ac3957-feature {grid-template-columns:1fr}#cantos .ac3957-home-grid {gap:7px}#cantos .ac3957-interval-flow b{padding:10px 6px}}
+@media(prefers-reduced-motion:reduce) {#cantos .ac3957-progress>i{transition:none}}
+#cantos .ac3957-visual .ac3957-playing {border-color:#aa0026!important;background:#fce8ea!important;box-shadow:0 0 0 2px #ae173642!important;border-radius:8px}
+#cantos .ac3957-step-card .ac3957-apply {display:block;width:100%;margin:11px 0 0!important;padding:9px 10px!important;font-size:.86rem!important;font-weight:750;color:var(--ac3957-red)!important;background:#fff5f5!important;border:1px solid #e4c9cb!important;text-align:left!important}
+
+/* V3.9.5.8 · cromatismo y figuras musicales: símbolos de notación musical con fuente local. */
+#cantos .ac3958-chromatic-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#cantos .ac3958-chromatic-grid>.ac3958-note {display:flex!important;flex-direction:column;align-items:center;justify-content:center;min-height:67px!important;gap:2px;padding:6px 2px!important;border-radius:8px!important;box-shadow:none!important;white-space:normal!important;text-align:center!important}
+#cantos .ac3958-note.ac3958-natural {color:#741d33!important;border:1px solid #e3d3c9!important;background:#fff!important}
+#cantos .ac3958-note.ac3958-altered {color:#5f451b!important;background:#fff4d9!important;border:1px solid #dfc58d!important}
+#cantos .ac3958-note strong {font-size:.94rem!important;color:inherit!important;line-height:1.1}
+#cantos .ac3958-note small {font-size:.78rem;color:inherit!important;font-weight:700}
+#cantos .ac3958-note span {font-size:.69rem;line-height:1.2;color:#69552e!important;font-weight:600}
+#cantos .ac3958-octave {display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 12px!important;min-height:44px!important;background:#fff9eb!important;color:#7d1a30!important;border:1px solid #d8bd85!important;text-align:left!important;box-shadow:none!important}
+#cantos .ac3958-octave small {font-size:.72rem;font-weight:500;color:#705628!important}
+#cantos .ac3958-note.ac3957-playing,#cantos .ac3958-octave.ac3957-playing {color:#fff!important;background:#a40022!important;border-color:#a40022!important;box-shadow:0 0 0 2px #a4002230!important}
+#cantos .ac3958-note.ac3957-playing span,#cantos .ac3958-octave.ac3957-playing small {color:#fff!important}
+#cantos .ac3958-figures-wrap {max-width:100%;overflow:hidden;border:1px solid #e6d9ce;border-radius:12px;background:#fff}
+#cantos .ac3958-figure-table {width:100%!important;border-collapse:collapse;table-layout:fixed;color:#30282b!important;background:#fff!important;font-size:.83rem!important;line-height:1.2}
+#cantos .ac3958-figure-table :is(td,th) {padding:5px 3px!important;text-align:center!important;vertical-align:middle;border-bottom:1px solid #eee3df!important;min-width:0!important;white-space:normal!important;box-sizing:border-box}
+#cantos .ac3958-figure-table thead th {font-size:.75rem!important;color:#622238!important;background:#f8efeb!important;font-weight:800!important}
+#cantos .ac3958-figure-table th:first-child {width:19%}
+#cantos .ac3958-figure-table th:nth-child(2) {width:35%}
+#cantos .ac3958-figure-table th:nth-child(3) {width:19%}
+#cantos .ac3958-figure-table th:nth-child(4) {width:27%}
+#cantos .ac3958-figure-table tbody th {text-align:left!important;font-size:.78rem!important;font-weight:700!important;color:#403033!important;overflow-wrap:normal}
+#cantos .ac3958-figure-table tbody tr:last-child :is(td,th) {border-bottom:0!important}
+@font-face {font-family:"AppCorus Music Symbols";src:url("../assets/fonts/appcorus-music-symbols.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+#cantos .ac3958-music-glyph {display:inline-flex;width:36px;min-height:44px;align-items:center;justify-content:center;font-family:"AppCorus Music Symbols","Noto Music","Segoe UI Symbol",serif!important;font-weight:400!important;font-size:25px!important;line-height:1.65!important;color:#33292e!important;vertical-align:middle}
+#cantos .ac3958-music-glyph.whole {font-size:30px!important}
+#cantos .ac3958-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#cantos .ac3958-beat-example {display:grid;gap:5px;padding:9px;border-radius:10px;background:#fff;border:1px solid #eaded3}
+#cantos .ac3958-beat-example>strong {color:#6c2537!important;font-size:.78rem!important;line-height:1.4;font-weight:750}
+#cantos .ac3958-beat-example>div {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#cantos .ac3958-beat-example span {color:#76685f;text-align:center;font-size:.74rem;font-weight:700}
+#cantos .ac3958-beat-example i {background:#f4e5d0;color:#63411f;border:1px solid #e2c49d;border-radius:5px;padding:5px 1px;font-size:.71rem;text-align:center;font-style:normal;font-weight:700}
+@media(min-width:620px){#cantos .ac3958-chromatic-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#cantos .ac3958-note span {font-size:.78rem}#cantos .ac3958-figure-table tbody th {font-size:.88rem!important}}
+@media(max-width:345px){#cantos .ac3958-chromatic-grid {grid-template-columns:repeat(3,minmax(0,1fr))}#cantos .ac3958-figure-table thead th {font-size:.66rem!important}#cantos .ac3958-figure-table tbody th {font-size:.69rem!important}}
