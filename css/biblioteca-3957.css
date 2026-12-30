@@ -148,3 +148,36 @@
 #cantos .ac3958-beat-example i {background:#f4e5d0;color:#63411f;border:1px solid #e2c49d;border-radius:5px;padding:5px 1px;font-size:.71rem;text-align:center;font-style:normal;font-weight:700}
 @media(min-width:620px){#cantos .ac3958-chromatic-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#cantos .ac3958-note span {font-size:.78rem}#cantos .ac3958-figure-table tbody th {font-size:.88rem!important}}
 @media(max-width:345px){#cantos .ac3958-chromatic-grid {grid-template-columns:repeat(3,minmax(0,1fr))}#cantos .ac3958-figure-table thead th {font-size:.66rem!important}#cantos .ac3958-figure-table tbody th {font-size:.69rem!important}}
+
+/* 3.9.6.0 · Reproductor formativo único, compacto y accesible. */
+#cantos .ac3960-player {box-sizing:border-box;min-width:0;display:grid;gap:11px;border:1px solid #e6d9d7;border-radius:15px;padding:14px;background:#fff;text-align:left;color:#292126;margin:4px 0}
+#cantos .ac3960-player * {box-sizing:border-box;min-width:0}
+#cantos .ac3960-player h4 {font-size:1.06rem!important;color:#81162a!important;margin:0!important;font-weight:800}
+#cantos .ac3960-player label {display:grid;gap:5px;color:#554950;font-weight:650;font-size:.8rem}
+#cantos .ac3960-player select {width:100%!important;max-width:100%!important;min-height:44px!important;padding:8px 9px!important;border:1px solid #e1d5d4!important;background:white!important;color:#451b28!important;border-radius:10px!important;font:inherit!important;font-size:.86rem!important}
+#cantos .ac3960-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cantos .ac3960-instruction {font-size:.9rem!important;color:#493a3e!important;line-height:1.5!important;margin:0!important}
+#cantos .ac3960-now {font-weight:800;font-size:1rem;min-height:46px;display:flex;align-items:center;padding:9px 11px;border-radius:10px;background:#faf5e8;border:1px solid #f0e0bb;color:#604314;overflow-wrap:anywhere}
+#cantos .ac3960-sequence {display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow-y:auto;align-items:center}
+#cantos .ac3960-sequence>span {font-size:.78rem;line-height:1.4;border:1px solid #e8dcd8;border-radius:7px;background:#fff;padding:5px 7px;color:#423438}
+#cantos .ac3960-sequence>span.active {background:#a40022;color:#fff;border-color:#a40022;font-weight:800}
+#cantos .ac3960-sequence>span.ac3960-overview {border:0;padding:0;color:#746466}
+#cantos .ac3960-buttons {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cantos .ac3960-player button {cursor:pointer;min-height:46px!important;border-radius:10px!important;padding:9px!important;line-height:1.3!important;font-size:.88rem!important;font-weight:750;white-space:normal!important}
+#cantos .ac3960-player [data-ac3960-play] {background:#a40022!important;color:white!important;border:1px solid #a40022!important}
+#cantos .ac3960-player [data-ac3960-practice] {background:#fff!important;color:#a40022!important;border:1px solid #e2bcc5!important}
+#cantos .ac3960-player button:disabled {opacity:.52;cursor:default}
+#cantos .ac3960-help {font-size:.77rem!important;line-height:1.42!important;color:#675a60!important;margin:0!important}
+#cantos .ac3960-interval-reference {border:1px solid #e5d6cf;border-radius:10px;background:#fff;padding:8px 10px}
+#cantos .ac3960-interval-reference summary {cursor:pointer;font-weight:750;font-size:.87rem;color:#86172d}
+#cantos .ac3960-interval-reference .ac3957-intervals {padding-top:14px}
+#cantos .ac3960-quiz {border-top:1px solid #eadfdc;padding-top:10px}
+#cantos .ac3960-quiz summary {cursor:pointer;color:#81162a;font-weight:750;font-size:.9rem}
+#cantos .ac3960-quiz-panel {display:grid;gap:8px;padding-top:10px}
+#cantos .ac3960-quiz-panel p {font-size:.86rem!important;margin:0!important;line-height:1.45}
+#cantos .ac3960-quiz-panel button {background:#fff!important;color:#85152b!important;border:1px solid #e3cbd0!important}
+#cantos .ac3960-quiz-panel button.correct {background:#e6f6eb!important;color:#176b43!important;border-color:#9bcaae!important}
+#cantos .ac3960-quiz-panel button.incorrect {background:#fff1ee!important;color:#9b1c31!important;border-color:#e5b6bf!important}
+#cantos .ac3960-quiz-options {display:grid;gap:6px}
+#cantos .ac3960-quiz [data-q-next] {background:#a40022!important;color:white!important;border-color:#a40022!important}
+@media(max-width:365px){#cantos .ac3960-player{padding:11px}#cantos .ac3960-controls{grid-template-columns:1fr}#cantos .ac3960-buttons{grid-template-columns:1fr}}
