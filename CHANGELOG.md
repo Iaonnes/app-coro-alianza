@@ -1,3 +1,39 @@
+# Historial de cambios de AppCorus
+
+Este archivo reúne las notas de actualización. Las instrucciones generales vigentes están en [README.md](README.md). Las instrucciones de versiones antiguas son históricas, no pasos que deban repetirse en la versión actual.
+
+## V3.9.6.1 — Aprendizaje musical (2026-12-30)
+
+- Biblioteca musical organizada por temas en un orden pedagógico, con exploración libre, ejemplos sonoros, ejercicios repetibles y teoría de consulta.
+- La versión se mantiene en V3.9.6.1 durante la limpieza documental del repositorio.
+
+### Mantenimiento del repositorio (2026-12-30)
+
+- Eliminación de 61 archivos redundantes en el mantenimiento previo, conservando los recursos activos.
+- Consolidación de los nueve archivos LEEME de actualización en este historial; se reescribe el README como documento principal.
+- Sin cambios funcionales, de backend ni de datos. No es necesario reinstalar AppCorus.
+- Las notas originales y el README anterior permanecen accesibles en el [historial anterior a la consolidación](https://github.com/Iaonnes/app-coro-alianza/tree/cd569d73124d3f9e2d66db0ddfdb9a74b200f2c0).
+
+## V3.9.4.7 — Varios cantos adicionales
+
+- Permite guardar varios cantos adicionales con un único momento canónico «Canto adicional», cada uno con su ID de detalle, orden, nota y vínculo al Cantoral.
+- Completa las filas adicionales después del guardado legado bajo bloqueo y verifica el resultado en la hoja antes de confirmar; informa si la comprobación falla. Conserva el límite de 50 adicionales por esquema y no altera otros esquemas.
+- Esta versión requirió actualizar y desplegar el backend completo en la implementación existente de Apps Script, conservando la URL y los scripts legados. No requiere repetir la migración del catálogo si ya está activo.
+- Pruebas locales históricas: alta, edición, reordenamiento, repetición, eliminación, permisos y lectura posterior; el backend de producción debía validarse tras desplegar. No recupera cantos nunca registrados.
+
+## V3.9.4.6 — Corrección del momento Canto adicional
+
+- Un único valor «Canto adicional» en el catálogo MOMENTO_MISA permite representar el repertorio extra; la numeración es solo visual.
+- Migración histórica: `backend/Habilitar_Canto_Adicional.gs`, función `habilitarCantoAdicionalAppCorus`, registra o reactiva el momento sin duplicarlo. Solo se requiere si falta el valor activo en el catálogo.
+- Conserva los enlaces y comprueba el guardado; la versión siguiente corrige la persistencia de múltiples filas de este momento.
+
+## V3.9.4.5 — Captura, repertorio y lectura en misa
+
+- Precarga la fecha elegida en Calendario al crear actividades. Selector de cantos con tiempo y momento, consulta del Cantoral completo y sugerencias ordenadas.
+- Categoría Villancicos y sección de cantos adicionales después de Salida, con reordenamiento; repertorio libre para eventos independientes.
+- Lector de esquemas con texto más grande, contraste, controles A−/A+, resaltado manual de frases y vista de solo letra o acordes, sin editar el texto almacenado.
+- Actualización de frontend; la compatibilidad del guardado de adicionales requirió las correcciones de 3.9.4.6 y 3.9.4.7.
+
 ## V3.9.4.4 — Studio: acordes libres y modulaciones
 - Nuevas opciones de edición bajo demanda: + Otro acorde permite construir notas cromáticas con extensiones, inversiones o escritura libre; añadir a la paleta no crea una marca. Conserva la captura rápida de un toque.
 - Cambiar tono permite elegir la nueva tonalidad mayor o menor, desplazarse +½ o +1 tono y marcar el instante del cambio. Se pueden ajustar, quitar o deshacer cambios; las sugerencias y la tonalidad actual siguen las marcas al reproducir o retroceder.
