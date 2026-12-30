@@ -109,7 +109,7 @@
     const last=getActivity();
     // Mantener los accesos de práctica y aprendizaje; el esquema ya tiene
     // su propio botón, así que no repetirlo en la sugerencia del día.
-    const suggestion={title:"Vocalización de 5 minutos",detail:"Una rutina corta para activar respiración, resonancia y afinación.",action:"training"};
+    const suggestion={title:"Desafío musical",detail:"Pon a prueba lo aprendido con ocho retos musicales.",action:"training"};
     const block=document.createElement("section");block.className="appcorus-home-foryou";
     const lastAction=last?.type==="cantoral"?"cantoral":String(last?.action||"library");
     const lastCard=last?`<article class="appcorus-smart-card continue"><span class="appcorus-smart-kicker">Continuar</span><h4>${esc(last.title||"Última actividad")}</h4><p>${esc(last.detail||"Retoma donde te quedaste.")}</p><button type="button" data-smart-action="${esc(lastAction)}">Continuar</button></article>`:`<article class="appcorus-smart-card continue"><span class="appcorus-smart-kicker">Continuar</span><h4>Explora la Biblioteca</h4><p>Tu última actividad aparecerá aquí para que puedas retomarla con un toque.</p><button type="button" data-smart-action="library">Abrir Biblioteca</button></article>`;
@@ -221,7 +221,7 @@
     scales:["♮","Escalas","Mayores y menores"],
     circles:["↻","Círculos armónicos","Progresiones y diagramas"],
     theory:["♩","Aprende desde cero","Notas, escalas, intervalos y tonalidad"],
-    training:["♪","Entrenamiento","Voz, ritmo, oído y dicción"]
+    training:["♪","Entrenamiento","Desafíos de oído, lectura, ritmo y voz"]
   };
   function libraryHub(){
     const c=document.getElementById("bibliotecaMusicalHerramientas");if(!c)return;
@@ -263,9 +263,11 @@
     for(let f=0;f<=12;f++){const x=70+f*50;s+=`<line class="fret" x1="${x}" y1="25" x2="${x}" y2="${h-20}"/><text x="${x+24}" y="17" text-anchor="middle">${f}</text>`}
     tun.forEach(([open,pc],i)=>{const y=42+i*38;s+=`<line class="string" x1="70" y1="${y}" x2="720" y2="${y}"/><text x="35" y="${y+4}" text-anchor="middle">${open}</text>`;for(let f=0;f<=12;f++){const n=info.find(n=>n.pc===(pc+f)%12);if(n){const x=70+f*50+25;const root=n===info[0];s+=`<circle class="${root?'root':'tone'}" cx="${x}" cy="${y}" r="11"/><text class="note-text" x="${x}" y="${y+3}" text-anchor="middle">${esc(n.name)}</text>`}}});return s+`</svg>`;
   }
-  function renderLibraryWorkspace(){
+  function renderLibraryWorkspace(prepare=false){
     stopTraining();
     const w=document.getElementById("appCorusLibraryWorkspace");if(!w)return;
+    w.parentElement.querySelector("[data-resume-challenge]")?.remove();
+    w.classList.toggle("et-workspace",LIB.section==="training"&&!prepare&&!!window.AppCorusEntrenamiento);
     if(LIB.section==="chords"){
       w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Acordes</h3><p>Selecciona instrumento, nota y tipo para ver la posición.</p></div></div>${controls()}${rootControls()}<div id="appcorusChordVisual">${typeof appCorusBibliotecaDiagramaAcorde==='function'?appCorusBibliotecaDiagramaAcorde(LIB.instrument,LIB.root,LIB.quality):''}</div><div data-ac3960-tool></div>`;
     }else if(LIB.section==="scales"){
@@ -283,12 +285,43 @@
       w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Círculos armónicos</h3><p>Progresiones tradicionales para acompañamiento. Cada acorde incluye su diagrama; en guitarra la 6.ª cuerda está arriba y la 1.ª abajo.</p></div></div>${controls()}${rootControls()}<div class="appcorus-circle-grid"><div class="appcorus-progression appcorus-progression-main"><div class="appcorus-progression-title"><div><strong>Círculo ${LIB.quality} de ${LIB.root}</strong><small>${formula}</small></div><span>${esc(ejemplo)}</span></div><div class="appcorus-progression-diagrams">${prog.map(diagram).join("")}</div></div></div><div class="ac3960-player"><button type="button" data-ac3960-circle>▶ Escuchar progresión</button><p class="ac3960-now" data-ac3960-circle-status role="status">Acordes de referencia (no digitaciones exactas).</p></div>`;
     }else if(LIB.section==="theory"){
       renderCourse();
+    }else if(!prepare && window.AppCorusEntrenamiento){
+      window.AppCorusEntrenamiento.mount(w,{
+        prepare:()=>renderLibraryWorkspace(true),
+        lesson:(id,index)=>{
+          const panel=w.querySelector(".et"), topic=window.AppCorusExplora3961.TOPICS.findIndex(t=>t.id===id);
+          if(!panel||topic<0)return;
+          // El repaso conserva el reto y respeta los requisitos del curso.
+          panel.remove();
+          selectLibrary("theory");
+          const target=w.querySelector('[data-x-topic="'+topic+'"]');
+          if(target && target.getAttribute("aria-disabled")!=="true"){
+            target.click();
+            w.querySelector('[data-x-concept="'+index+'"]')?.click();
+          }else{
+            courseReferenceMode=true;
+            courseIndex=window.AppCorusExplora3961.TOPICS[topic].ref;
+            renderCourseReference();
+          }
+          const back=document.createElement("button");
+          back.type="button";back.className="ac3920-back";
+          back.dataset.resumeChallenge="1";back.textContent="← Volver al reto";
+          w.before(back);
+          back.onclick=()=>{
+            stopTraining();back.remove();LIB.section="training";courseReferenceMode=false;
+            w.classList.add("et-workspace");w.replaceChildren(panel);
+            panel.querySelector(".et-feedback")?.focus();
+          };
+          back.scrollIntoView({block:"center"});
+        }
+      });
     }else{
       const saved=getRoutineState();
       const continueHtml=saved&&saved.routine&&ROUTINES[saved.routine]&&!saved.done?`<article class="appcorus-routine-continue"><div><span>Continuar rutina</span><strong>${esc(ROUTINES[saved.routine].name)}</strong><small>Paso ${Math.min((saved.step||0)+1,ROUTINES[saved.routine].steps.length)} de ${ROUTINES[saved.routine].steps.length}</small></div><button data-resume-routine>Continuar</button></article>`:"";
-      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Entrenamiento</h3><p>Rutinas guiadas y ejercicios individuales para practicar paso a paso.</p></div></div>${continueHtml}<div class="ac3920-training-choice" aria-label="Tipo de entrenamiento"><button type="button" data-training-choice="rutinas" aria-pressed="true">Rutinas guiadas</button><button type="button" data-training-choice="libre" aria-pressed="false">Ejercicios individuales</button></div><section class="appcorus-routine-zone"><div class="appcorus-routine-zone-head"><div><span class="appcorus-routine-kicker">Rutinas guiadas</span><h4>Elige cuánto tiempo tienes hoy</h4></div><small>Tu progreso se guarda en este dispositivo</small></div><div class="appcorus-routine-grid">${Object.entries(ROUTINES).map(([id,r],i)=>`<article class="appcorus-routine-card ${id==='daily'?'recommended':''}">${id==='daily'?'<span class="appcorus-routine-badge">Recomendada</span>':''}<div class="appcorus-routine-time">${r.minutes}<small>min</small></div><div class="appcorus-routine-info"><strong>${esc(r.name)}</strong><p>${esc(r.subtitle)}</p><span>${r.steps.length} pasos</span></div><button data-routine="${id}">▶ Iniciar</button></article>`).join("")}</div></section><section class="appcorus-individual-zone" hidden><div class="appcorus-individual-head"><div><span class="appcorus-routine-kicker">Práctica libre</span><h4>Ejercicios individuales</h4></div></div><div class="appcorus-training-list">${[
+      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Preparación vocal</h3><p>Calentamiento y práctica sin puntuación.</p><button type="button" class="ac3920-back" data-back-training>← Entrenamiento</button></div></div>${continueHtml}<div class="ac3920-training-choice" aria-label="Tipo de entrenamiento"><button type="button" data-training-choice="rutinas" aria-pressed="true">Rutinas guiadas</button><button type="button" data-training-choice="libre" aria-pressed="false">Ejercicios individuales</button></div><section class="appcorus-routine-zone"><div class="appcorus-routine-zone-head"><div><span class="appcorus-routine-kicker">Rutinas guiadas</span><h4>Elige cuánto tiempo tienes hoy</h4></div><small>Tu progreso se guarda en este dispositivo</small></div><div class="appcorus-routine-grid">${Object.entries(ROUTINES).map(([id,r],i)=>`<article class="appcorus-routine-card ${id==='daily'?'recommended':''}">${id==='daily'?'<span class="appcorus-routine-badge">Recomendada</span>':''}<div class="appcorus-routine-time">${r.minutes}<small>min</small></div><div class="appcorus-routine-info"><strong>${esc(r.name)}</strong><p>${esc(r.subtitle)}</p><span>${r.steps.length} pasos</span></div><button data-routine="${id}">▶ Iniciar</button></article>`).join("")}</div></section><section class="appcorus-individual-zone" hidden><div class="appcorus-individual-head"><div><span class="appcorus-routine-kicker">Práctica libre</span><h4>Ejercicios individuales</h4></div></div><div class="appcorus-training-list">${[
         ["vocal","🎤","Vocalización · 5 notas","Escala ascendente y descendente · piano"],["vocalArp","🎹","Vocalización · arpegio","Arpegio completo · grados 1–3–5–8–5–3–1"],["vowels","🗣️","Vocales","Ma–Me–Mi–Mo–Mu sobre 5 notas"],["rhythm","👏","Ritmo · 4/4 básico","Patrón de palmas con negras y corcheas"],["rhythm68","👏","Ritmo · 6/8","Dos pulsos grandes subdivididos en tres"],["ear","👂","Afinación y oído","Memoriza una frase melódica y repite"],["earStep","👂","Oído · sube o baja","Compara dos notas y reconoce la dirección"],["pulse","⏱️","Pulso · tempo ajustable","Palmas regulares manteniendo el tiempo"],["pulseRest","⏱️","Pulso con silencios","Sigue contando aunque no haya palma"],["diction","🗣️","Dicción","Ma–Me–Mi–Mo–Mu con claridad"],["warmup","✨","Calentamiento · 5 min","Respiración + piano + vocalización"],["breath","🫁","Respiración","4 tiempos inhalar · 2 sostener · 6 soltar"]
       ].map(([id,ic,t,s])=>`<article class="appcorus-training-card"><div class="appcorus-training-icon">${ic}</div><div><strong>${t}</strong><small>${s}</small></div><button data-exercise="${id}">Practicar</button></article>`).join("")}</div></section><div id="appCorusExercisePanel"></div>`;
+      w.querySelector("[data-back-training]").onclick=()=>selectLibrary("training");
       w.querySelectorAll("[data-training-choice]").forEach(b=>b.addEventListener("click",()=>{
         stopTraining();
         const libre=b.dataset.trainingChoice==="libre";
@@ -460,7 +493,7 @@
     w.innerHTML=(courseReferenceMode?'<button type="button" class="ac3961-reference-back" data-explore-return>← Volver a explorar</button>':'')+'<div class="ac3957-course"><div class="ac3957-course-nav"><span>Lección '+(courseIndex+1)+' de '+COURSE_LESSONS.length+'</span><span id="ac3957CourseStatus">'+(p.done.includes(courseIndex)?"Lección completada":p.done.length+" de "+COURSE_LESSONS.length+" completadas")+'</span></div><div class="ac3957-progress" role="progressbar" aria-label="Lecciones completadas" aria-valuenow="'+p.done.length+'" aria-valuemin="0" aria-valuemax="'+COURSE_LESSONS.length+'"><i style="width:'+p.done.length/COURSE_LESSONS.length*100+'%"></i></div><details class="ac3957-lesson-list"><summary>Ver todas las lecciones</summary><div>'+COURSE_LESSONS.map((item,i)=>'<button type="button" data-course-go="'+i+'" '+(i===courseIndex?'aria-current="step"':'')+'><span>'+(p.done.includes(i)?"✓":(i+1))+'</span>'+esc(item.short)+'</button>').join("")+'</div></details><h3 id="ac3957LessonTitle" tabindex="-1">'+esc(l.title)+'</h3><p class="ac3957-concept">'+esc(l.concept)+'</p><div class="ac3957-visual">'+courseVisual(l)+'</div>'+(l.audio?'<div id="ac3960CoursePlayer"></div><p id="ac3960SingleStatus" class="ac3957-visual-caption" role="status"></p>':'')+'<section class="ac3957-step-card"><h4>Cómo practicar</h4><ol>'+l.steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol>'+(application?'<button type="button" class="ac3957-apply" data-course-apply>'+esc(application[1])+' →</button>':'')+'</section>'+(l.choices?'<section class="ac3957-check"><h4>Comprueba lo aprendido</h4><p>'+esc(l.q)+'</p><div class="ac3957-options">'+l.choices.map((q,i)=>'<button type="button" data-course-answer="'+i+'">'+esc(q)+'</button>').join("")+'</div><p class="ac3957-answer" id="ac3957Answer" aria-live="polite"></p></section>':'')+'<nav class="ac3957-course-bottom" aria-label="Navegación de lecciones"><button type="button" data-course-prev '+(courseIndex===0?'disabled':'')+'>← Anterior</button>'+(courseIndex<COURSE_LESSONS.length-1?'<button class="ac3957-primary" type="button" data-course-next>Siguiente →</button>':'<button class="ac3957-primary" type="button" data-course-finish>Volver a biblioteca</button>')+'</nav>'+(complete?'<p class="ac3957-course-complete">Completaste las ocho lecciones. Continúa con las rutinas y los diagramas para afianzar lo aprendido.</p>':'')+'</div>';
     w.querySelector("[data-explore-return]")?.addEventListener("click",()=>{stopTraining();courseReferenceMode=false;renderCourse(true)});
     if(l.visual==="fretboard")courseRenderFretboard();
-    w.querySelector("[data-course-apply]")?.addEventListener("click",()=>{const dest=application?.[0];if(dest==="scales"||dest==="chords")selectLibrary(dest);else if(dest){selectLibrary("training");w.querySelector('[data-training-choice="libre"]')?.click();startExercise(dest)}});
+    w.querySelector("[data-course-apply]")?.addEventListener("click",()=>{const dest=application?.[0];if(dest==="scales"||dest==="chords")selectLibrary(dest);else if(dest){selectLibrary("training");w.querySelector(dest==="rhythm"?'[data-go="rhythm"]':'[data-go="ear"]')?.click()}});
     if(l.audio)mountMusicPlayer(w.querySelector("#ac3960CoursePlayer"),l.visual,({notes:"natural",tones:"semitones",scale:"major",intervals:"allIntervals",chords:"compareTriads",rhythm:"values",voice:"entry"})[l.visual]);
     w.querySelectorAll("[data-course-note]").forEach(b=>b.addEventListener("click",()=>{
       const oct=Number(w.querySelector("[data-ac3960-octave]")?.value||4);
@@ -559,6 +592,7 @@
     p.querySelector("[data-finish-routine]")?.addEventListener("click",()=>{clearRoutineState();renderLibraryWorkspace()});
   }
   function stopTraining(){
+    window.AppCorusEntrenamiento?.stop();
     courseAudioEpoch++;
     window.AppCorusAudio3960?.stop();
     if(window.__appcorusRoutineTimer){clearInterval(window.__appcorusRoutineTimer);window.__appcorusRoutineTimer=null}
