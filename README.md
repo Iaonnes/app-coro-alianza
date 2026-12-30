@@ -2,7 +2,7 @@
 
 Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar celebraciones y ensayos, consultar el Cantoral y aprender música.
 
-**Versión del frontend:** V3.9.6.1 (30 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
+**Versión del frontend:** V3.9.6.2 (30 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
 
 ## Acceso
 
@@ -15,7 +15,7 @@ Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar cel
 - Inicio, calendario, actividades, ensayos y esquemas litúrgicos.
 - Cantoral con letras, acordes, audio propio y video de YouTube.
 - Studio: práctica con seguimiento sincronizado de letra y acordes.
-- Biblioteca musical: aprendizaje ordenado por temas, teoría, ejemplos de audio y ejercicios repetibles.
+- Biblioteca musical: aprendizaje ordenado por temas, teoría, ejemplos de audio y ejercicios repetibles (cinco preguntas por actividad), figuras y ritmo con conteo visual.
 - Afinador cromático, guitarra, mandolina y bajo eléctrico.
 - Administración de coros, integrantes, permisos y tesorería según el rol asignado.
 

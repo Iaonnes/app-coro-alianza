@@ -137,7 +137,7 @@
 #cantos .ac3958-figure-table th:nth-child(4) {width:27%}
 #cantos .ac3958-figure-table tbody th {text-align:left!important;font-size:.78rem!important;font-weight:700!important;color:#403033!important;overflow-wrap:normal}
 #cantos .ac3958-figure-table tbody tr:last-child :is(td,th) {border-bottom:0!important}
-@font-face {font-family:"AppCorus Music Symbols";src:url("../assets/fonts/appcorus-music-symbols.woff?v=3.9.6.1") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face {font-family:"AppCorus Music Symbols";src:url("../assets/fonts/appcorus-music-symbols.woff?v=3.9.6.2") format("woff");font-style:normal;font-weight:400;font-display:swap}
 #cantos .ac3958-music-glyph {display:inline-flex;width:36px;min-height:44px;align-items:center;justify-content:center;font-family:"AppCorus Music Symbols","Noto Music","Segoe UI Symbol",serif!important;font-weight:400!important;font-size:25px!important;line-height:1.65!important;color:#33292e!important;vertical-align:middle}
 #cantos .ac3958-music-glyph.whole {font-size:30px!important}
 #cantos .ac3958-sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
@@ -182,7 +182,7 @@
 #cantos .ac3960-quiz [data-q-next] {background:#a40022!important;color:white!important;border-color:#a40022!important}
 @media(max-width:365px){#cantos .ac3960-player{padding:11px}#cantos .ac3960-controls{grid-template-columns:1fr}#cantos .ac3960-buttons{grid-template-columns:1fr}}
 
-/* 3.9.6.1 · Exploración por temas · identidad AppCorus */
+/* 3.9.6.2 · Exploración por temas · identidad AppCorus */
 #cantos .ac3961{--acx-red:#b50924;--acx-ink:#30252a;--acx-muted:#74696d;--acx-border:#e9dfdf;--acx-paper:#fff;display:grid;gap:14px;max-width:800px;margin:0 auto;color:var(--acx-ink);font-size:15px;line-height:1.45;min-width:0}
 .ac3961 [hidden]{display:none!important}
 #cantos .ac3961 h3,#cantos .ac3961 h4{color:#82101e;margin:0;line-height:1.22;letter-spacing:-.025em}
@@ -274,3 +274,62 @@
  #cantos .ac3961-resume button{padding:9px}
  .ac3961-topic strong{font-size:15px}
 }
+
+/* V3.9.6.2 · Lecciones comprensibles, práctica guiada por ejemplos y evaluación breve.
+   Limitado al visor de formación: no altera navegación, cantoral ni herramientas. */
+#cantos .ac3961 .ac3962-learn,#cantos .ac3961 .ac3962-how{display:grid;gap:9px;min-width:0;scroll-margin-top:90px}
+#cantos .ac3961 .ac3962-learn h5,#cantos .ac3961 .ac3962-how h5{color:#81162a;font-size:15px;font-weight:800;margin:0;line-height:1.3}
+#cantos .ac3961 .ac3962-learn ul{display:grid;gap:9px;padding-left:20px;margin:0;color:#30252a;line-height:1.52;font-size:15px}
+#cantos .ac3961 .ac3962-learn li::marker{color:#a40022}
+#cantos .ac3961 .ac3962-how{background:#faf5eb;border:1px solid #e9d9b8;padding:12px;border-radius:12px}
+#cantos .ac3961 .ac3962-how h5{color:#745315}
+#cantos .ac3961 .ac3962-how p{font-size:14px;line-height:1.55}
+#cantos .ac3961 .ac3962-rhythm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cantos .ac3961 .ac3962-rhythm-tiles button{min-height:91px;justify-content:center;padding:10px 26px 10px 10px}
+#cantos .ac3961 .ac3962-rhythm-tiles .ac3961-tile-main{gap:5px}
+#cantos .ac3961 .ac3962-rhythm-tiles .ac3961-glyph{display:inline-block;font-size:42px;line-height:1.35;color:#30252a;min-height:44px}
+#cantos .ac3961 .ac3962-rhythm-tiles small{font-size:13px;color:#665458}
+#cantos .ac3961 .ac3962-rhythm{background:#fffdf8;border:1px solid #e4d5b7;border-radius:13px;padding:12px;display:grid;gap:9px;min-width:0}
+#cantos .ac3961 .ac3962-rhythm-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px}
+#cantos .ac3961 .ac3962-rhythm-top strong{font-size:15px;color:#5b4019}
+#cantos .ac3961 .ac3962-rhythm-top small{color:#74614b;font-size:12px}
+#cantos .ac3961 .ac3962-count{display:grid;grid-template-columns:repeat(var(--pulses),minmax(0,1fr));gap:3px}
+#cantos .ac3961 .ac3962-count>span{display:grid;place-items:center;min-height:32px;background:#f1ebe1;border-radius:7px;color:#6b5842;font-weight:750}
+#cantos .ac3961 .ac3962-count>span.active{background:#a40022;color:white}
+#cantos .ac3961 .ac3962-track{display:flex;height:48px;min-width:0;overflow:hidden;border:1px solid #d8c9b6;background:#f6f0e5;border-radius:8px}
+#cantos .ac3961 .ac3962-track>span{display:flex;align-items:center;justify-content:center;flex-grow:0;flex-shrink:0;min-width:0;box-sizing:border-box;font-size:20px;font-weight:700;line-height:1;overflow:hidden;border-right:1px solid #fff}
+#cantos .ac3961 .ac3962-track>span.sounding{background:#eed9b2;color:#6b4612}
+#cantos .ac3961 .ac3962-track>span.silent{background:repeating-linear-gradient(135deg,#fff 0 5px,#e8e4e3 5px 9px);color:#6c6263}
+#cantos .ac3961 .ac3962-track>span.sounding.active{background:#b50924;color:#fff}
+#cantos .ac3961 .ac3962-track>span.silent.active{background:#ded6d7;outline:2px solid #8a1230;outline-offset:-2px}
+#cantos .ac3961 .ac3962-key{display:flex;gap:14px;flex-wrap:wrap;color:#6b5842;font-size:12px}
+#cantos .ac3961 .ac3962-key>span{display:flex;align-items:center;gap:6px}
+#cantos .ac3961 .ac3962-key i{width:13px;height:13px;border-radius:3px;background:#eed9b2;border:1px solid #d8c9b6}
+#cantos .ac3961 .ac3962-key>span:nth-child(2) i{background:repeating-linear-gradient(135deg,#fff 0 4px,#e8e4e3 4px 7px)}
+#cantos .ac3961 .ac3962-rhythm-now{font-size:13px;line-height:1.4;color:#625443}
+#cantos .ac3961 .ac3962-quiz-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#cantos .ac3961 .ac3962-quiz-head h4{font-size:19px;min-width:0}
+#cantos .ac3961 .ac3962-quiz-head span{white-space:nowrap;font-size:13px;color:#75666a;font-weight:700}
+#cantos .ac3961 .ac3962-quiz-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#cantos .ac3961 .ac3962-quiz-progress i{height:6px;border-radius:5px;background:#ece6e3}
+#cantos .ac3961 .ac3962-quiz-progress i.current{background:#b50924}
+#cantos .ac3961 .ac3962-quiz-progress i.correct{background:#27834b}
+#cantos .ac3961 .ac3962-quiz-progress i.review{background:#b88b37}
+#cantos .ac3961 .ac3962-quiz-help{font-size:13px;line-height:1.45;color:#64585e}
+#cantos .ac3961 .ac3962-result{display:grid;gap:6px;padding:12px;border-radius:12px;background:#f8f4e9;text-align:center}
+#cantos .ac3961 .ac3962-result strong{font-size:32px;line-height:1.2;color:#82101e}
+#cantos .ac3961 .ac3962-result p{font-size:14px;line-height:1.5}
+#cantos .ac3961 .ac3961-question-actions{justify-content:flex-start;gap:16px}
+#cantos .ac3961 .ac3961-question button[data-x-repeat]{font-weight:550;color:#75666a}
+#cantos .ac3961 .ac3961-answers button{font-size:15px;line-height:1.38}
+#cantos .ac3961 .ac3961-concepts button{overflow-wrap:break-word;hyphens:none;word-break:normal}
+@media(max-width:352px){
+ #cantos .ac3961 .ac3962-rhythm-tiles{grid-template-columns:1fr}
+ #cantos .ac3961 .ac3962-rhythm-tiles .ac3961-tile-main{flex-direction:row;align-items:center;gap:9px}
+ #cantos .ac3961 .ac3962-rhythm-tiles button{min-height:72px}
+ #cantos .ac3961 .ac3962-learn ul{font-size:14px}
+ #cantos .ac3961 .ac3962-quiz-head h4{font-size:17px}
+}
+#cantos .ac3961 .ac3962-mini{display:flex;gap:1px;height:6px;width:100%;min-width:0;border-radius:3px;overflow:hidden}
+#cantos .ac3961 .ac3962-mini>i{flex:1;min-width:0;background:#d8b778;border-radius:1px}
+#cantos .ac3961 .ac3962-rhythm-top button.ac3962-stop{padding:6px 9px;min-height:38px;font-size:12px;border:1px solid #dbb6be;color:#8a1230;background:#fff}

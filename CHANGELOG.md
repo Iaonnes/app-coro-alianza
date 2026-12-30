@@ -2,6 +2,13 @@
 
 Este archivo reúne las notas de actualización. Las instrucciones generales vigentes están en [README.md](README.md). Las instrucciones de versiones antiguas son históricas, no pasos que deban repetirse en la versión actual.
 
+## V3.9.6.2 — Aprende, practica y comprueba (2026-12-30)
+
+- 29 actividades explican primero los conceptos necesarios y cómo practicar; 145 preguntas (cinco por actividad) con retroalimentación y resultado repetible.
+- Figuras y silencios: duración, símbolos, equivalencias y ejemplos sonoros con pulso, representación visual de los sonidos y silencios, y conteo durante la reproducción.
+- Mejoras CSS acotadas a la biblioteca de aprendizaje: contraste, tamaños, distribución de tarjetas y evaluación adaptable a móvil.
+- Se conserva el avance local y la navegación por temas; no se requiere aprobar exámenes para recorrer la biblioteca. Sin cambios de backend ni datos.
+
 ## V3.9.6.1 — Aprendizaje musical (2026-12-30)
 
 - Biblioteca musical organizada por temas en un orden pedagógico, con exploración libre, ejemplos sonoros, ejercicios repetibles y teoría de consulta.

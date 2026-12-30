@@ -151,6 +151,7 @@
       audioEvents.forEach(([n,t])=>n.start(begin+t));
       callbacks.start?.();
       if(opts.countIn)for(let i=0;i<count;i++)timers.push(setTimeout(()=>{if(gen===generation)callbacks.count?.(i+1)},(begin-c.currentTime+i*beat)*1000));
+      if(callbacks.beat)for(let i=0,t=count*beat;t<offset-.015;i++,t+=beat){const pulse=i;timers.push(setTimeout(()=>{if(gen===generation)callbacks.beat(pulse)},Math.max(0,(begin-c.currentTime+t)*1000)))}
       positions.forEach(([e,i,t])=>timers.push(setTimeout(()=>{if(gen===generation)callbacks.step?.(e,i)},Math.max(0,(begin-c.currentTime+t)*1000))));
       timers.push(setTimeout(()=>{if(gen===generation){const cb=finish;finish=null;active=[];timers=[];cb?.(true)}},Math.max(0,(begin-c.currentTime+offset+.09)*1000)));
     }).catch(()=>{if(gen===generation){stop();callbacks.error?.("No se pudo reproducir. Toca de nuevo para activar el sonido.")}});
