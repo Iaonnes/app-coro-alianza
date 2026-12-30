@@ -242,7 +242,7 @@
     if(!c?.querySelector(".ac3920-tool-detail"))libraryHub();
     stopTraining();
     LIB.section=section;
-    if(section==="theory"){courseIndex=courseRead().index;courseSelected=null;courseHide=false;courseFound=0}
+    if(section==="theory"){courseReferenceMode=false;courseIndex=courseRead().index;courseSelected=null;courseHide=false;courseFound=0}
     c.querySelector(".ac3920-tool-menu").hidden=true;
     c.querySelector(".ac3920-tool-detail").hidden=false;
     renderLibraryWorkspace();
@@ -357,7 +357,7 @@
   ];
   let courseIndex=0, courseStoreFallback={done:[],index:0};
   let courseInstrument="guitarra", coursePage=0, courseHide=false, courseFound=0, courseSelected=null;
-  let courseAudioEpoch=0;
+  let courseAudioEpoch=0, courseReferenceMode=false;
   function courseRead(){
     try{const p=JSON.parse(localStorage.getItem(COURSE_KEY)||"null");if(p&&Array.isArray(p.done)){return {done:[...new Set(p.done.filter(i=>Number.isInteger(i)&&i>=0&&i<COURSE_LESSONS.length))],index:Number.isInteger(p.index)?Math.max(0,Math.min(p.index,COURSE_LESSONS.length-1)):0};}}catch(_){}
     return courseStoreFallback;
@@ -365,6 +365,15 @@
   function courseWrite(p){courseStoreFallback=p;try{localStorage.setItem(COURSE_KEY,JSON.stringify(p))}catch(_){}}
   function courseMark(){const p=courseRead();if(!p.done.includes(courseIndex))p.done.push(courseIndex);p.index=courseIndex;courseWrite(p)}
   function courseHome(){
+    const exploration=window.AppCorusExplora3961?.summary();
+    if(exploration){
+      const {done,total,last,title}=exploration;
+      const label=document.getElementById("ac3957CourseProgress"),cta=document.getElementById("ac3957CourseAction");
+      if(label)label.textContent=done===total?"Todos los temas recorridos":done?done+" de "+total+" temas · "+title:"8 temas · comienza con las notas";
+      if(cta)cta.textContent=done===total?"Repasar":last?"Continuar":"Explorar";
+      document.querySelectorAll("#ac3957CourseMeter span").forEach((e,i)=>e.classList.toggle("ac3957-filled",i<done));
+      return;
+    }
     const p=courseRead(), n=p.done.length, first=COURSE_LESSONS[p.index];
     const label=document.getElementById("ac3957CourseProgress"), cta=document.getElementById("ac3957CourseAction");
     if(label)label.textContent=n===COURSE_LESSONS.length?"Ruta completada · vuelve a repasar":n? n+" de "+COURSE_LESSONS.length+" lecciones · "+first.short:"8 lecciones · empieza desde cero";
@@ -436,11 +445,20 @@
     }
   }
   function courseGo(i){courseAudioEpoch++;stopTraining();courseIndex=Math.max(0,Math.min(i,COURSE_LESSONS.length-1));courseSelected=null;courseFound=0;courseHide=false;const p=courseRead();p.index=courseIndex;courseWrite(p);renderCourse();document.getElementById("ac3957LessonTitle")?.focus({preventScroll:true});document.getElementById("appCorusLibraryWorkspace")?.scrollIntoView({block:"start",behavior:"smooth"})}
-  function renderCourse(){
+  function renderCourse(resume=false){
+    const w=document.getElementById("appCorusLibraryWorkspace");if(!w)return;
+    if(courseReferenceMode||!window.AppCorusExplora3961){renderCourseReference();return}
+    window.AppCorusExplora3961.mount(w,{resume:resume===true,progress:courseHome,reference:ref=>{
+      stopTraining();courseReferenceMode=true;courseIndex=ref;courseSelected=null;courseHide=false;courseFound=0;
+      renderCourseReference();w.scrollIntoView?.({block:"start"});
+    }});
+  }
+  function renderCourseReference(){
     const w=document.getElementById("appCorusLibraryWorkspace");if(!w)return;
     const p=courseRead(),l=COURSE_LESSONS[courseIndex],complete=p.done.length===COURSE_LESSONS.length;
     const application={scale:["scales","Abrir diagrama de escalas"],chords:["chords","Consultar posiciones de acordes"],rhythm:["rhythm","Practicar el ritmo con palmas"],voice:["ear","Practicar oído y afinación"]}[l.visual];
-    w.innerHTML='<div class="ac3957-course"><div class="ac3957-course-nav"><span>Lección '+(courseIndex+1)+' de '+COURSE_LESSONS.length+'</span><span id="ac3957CourseStatus">'+(p.done.includes(courseIndex)?"Lección completada":p.done.length+" de "+COURSE_LESSONS.length+" completadas")+'</span></div><div class="ac3957-progress" role="progressbar" aria-label="Lecciones completadas" aria-valuenow="'+p.done.length+'" aria-valuemin="0" aria-valuemax="'+COURSE_LESSONS.length+'"><i style="width:'+p.done.length/COURSE_LESSONS.length*100+'%"></i></div><details class="ac3957-lesson-list"><summary>Ver todas las lecciones</summary><div>'+COURSE_LESSONS.map((item,i)=>'<button type="button" data-course-go="'+i+'" '+(i===courseIndex?'aria-current="step"':'')+'><span>'+(p.done.includes(i)?"✓":(i+1))+'</span>'+esc(item.short)+'</button>').join("")+'</div></details><h3 id="ac3957LessonTitle" tabindex="-1">'+esc(l.title)+'</h3><p class="ac3957-concept">'+esc(l.concept)+'</p><div class="ac3957-visual">'+courseVisual(l)+'</div>'+(l.audio?'<div id="ac3960CoursePlayer"></div><p id="ac3960SingleStatus" class="ac3957-visual-caption" role="status"></p>':'')+'<section class="ac3957-step-card"><h4>Cómo practicar</h4><ol>'+l.steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol>'+(application?'<button type="button" class="ac3957-apply" data-course-apply>'+esc(application[1])+' →</button>':'')+'</section>'+(l.choices?'<section class="ac3957-check"><h4>Comprueba lo aprendido</h4><p>'+esc(l.q)+'</p><div class="ac3957-options">'+l.choices.map((q,i)=>'<button type="button" data-course-answer="'+i+'">'+esc(q)+'</button>').join("")+'</div><p class="ac3957-answer" id="ac3957Answer" aria-live="polite"></p></section>':'')+'<nav class="ac3957-course-bottom" aria-label="Navegación de lecciones"><button type="button" data-course-prev '+(courseIndex===0?'disabled':'')+'>← Anterior</button>'+(courseIndex<COURSE_LESSONS.length-1?'<button class="ac3957-primary" type="button" data-course-next>Siguiente →</button>':'<button class="ac3957-primary" type="button" data-course-finish>Volver a biblioteca</button>')+'</nav>'+(complete?'<p class="ac3957-course-complete">Completaste las ocho lecciones. Continúa con las rutinas y los diagramas para afianzar lo aprendido.</p>':'')+'</div>';
+    w.innerHTML=(courseReferenceMode?'<button type="button" class="ac3961-reference-back" data-explore-return>← Volver a explorar</button>':'')+'<div class="ac3957-course"><div class="ac3957-course-nav"><span>Lección '+(courseIndex+1)+' de '+COURSE_LESSONS.length+'</span><span id="ac3957CourseStatus">'+(p.done.includes(courseIndex)?"Lección completada":p.done.length+" de "+COURSE_LESSONS.length+" completadas")+'</span></div><div class="ac3957-progress" role="progressbar" aria-label="Lecciones completadas" aria-valuenow="'+p.done.length+'" aria-valuemin="0" aria-valuemax="'+COURSE_LESSONS.length+'"><i style="width:'+p.done.length/COURSE_LESSONS.length*100+'%"></i></div><details class="ac3957-lesson-list"><summary>Ver todas las lecciones</summary><div>'+COURSE_LESSONS.map((item,i)=>'<button type="button" data-course-go="'+i+'" '+(i===courseIndex?'aria-current="step"':'')+'><span>'+(p.done.includes(i)?"✓":(i+1))+'</span>'+esc(item.short)+'</button>').join("")+'</div></details><h3 id="ac3957LessonTitle" tabindex="-1">'+esc(l.title)+'</h3><p class="ac3957-concept">'+esc(l.concept)+'</p><div class="ac3957-visual">'+courseVisual(l)+'</div>'+(l.audio?'<div id="ac3960CoursePlayer"></div><p id="ac3960SingleStatus" class="ac3957-visual-caption" role="status"></p>':'')+'<section class="ac3957-step-card"><h4>Cómo practicar</h4><ol>'+l.steps.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ol>'+(application?'<button type="button" class="ac3957-apply" data-course-apply>'+esc(application[1])+' →</button>':'')+'</section>'+(l.choices?'<section class="ac3957-check"><h4>Comprueba lo aprendido</h4><p>'+esc(l.q)+'</p><div class="ac3957-options">'+l.choices.map((q,i)=>'<button type="button" data-course-answer="'+i+'">'+esc(q)+'</button>').join("")+'</div><p class="ac3957-answer" id="ac3957Answer" aria-live="polite"></p></section>':'')+'<nav class="ac3957-course-bottom" aria-label="Navegación de lecciones"><button type="button" data-course-prev '+(courseIndex===0?'disabled':'')+'>← Anterior</button>'+(courseIndex<COURSE_LESSONS.length-1?'<button class="ac3957-primary" type="button" data-course-next>Siguiente →</button>':'<button class="ac3957-primary" type="button" data-course-finish>Volver a biblioteca</button>')+'</nav>'+(complete?'<p class="ac3957-course-complete">Completaste las ocho lecciones. Continúa con las rutinas y los diagramas para afianzar lo aprendido.</p>':'')+'</div>';
+    w.querySelector("[data-explore-return]")?.addEventListener("click",()=>{stopTraining();courseReferenceMode=false;renderCourse(true)});
     if(l.visual==="fretboard")courseRenderFretboard();
     w.querySelector("[data-course-apply]")?.addEventListener("click",()=>{const dest=application?.[0];if(dest==="scales"||dest==="chords")selectLibrary(dest);else if(dest){selectLibrary("training");w.querySelector('[data-training-choice="libre"]')?.click();startExercise(dest)}});
     if(l.audio)mountMusicPlayer(w.querySelector("#ac3960CoursePlayer"),l.visual,({notes:"natural",tones:"semitones",scale:"major",intervals:"allIntervals",chords:"compareTriads",rhythm:"values",voice:"entry"})[l.visual]);
@@ -512,7 +530,7 @@
   function beginnerGuide(id){return BEGINNER_GUIDES[id]||BEGINNER_GUIDES.vocal}
   function beginnerGuideHtml(id){
     const g=beginnerGuide(id);
-    return `<div class="appcorus-beginner-guide"><div class="appcorus-guide-head"><span>📘 Guía paso a paso</span><strong>¿Qué vamos a hacer?</strong></div><p class="appcorus-guide-goal">${esc(g.goal)}</p><div class="appcorus-guide-what"><b>🎼 Notas / patrón</b><span>${esc(g.what)}</span></div><div class="appcorus-guide-how"><b>Cómo hacerlo</b><ol>${g.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div><div class="appcorus-guide-listen"><b>👂 Qué debes escuchar</b><span>${esc(g.listen)}</span></div></div>`;
+    return `<div class="appcorus-beginner-guide ac3961-training-guide"><strong>Antes de empezar</strong><p class="appcorus-guide-goal">${esc(g.goal)}</p><p>${esc(g.how[0])}</p><details><summary>Ver cómo practicar</summary><div class="appcorus-guide-what"><b>Notas / patrón</b><span>${esc(g.what)}</span></div><div class="appcorus-guide-how"><ol>${g.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div><div class="appcorus-guide-listen"><b>Qué debes escuchar</b><span>${esc(g.listen)}</span></div></details></div>`;
   }
 
   function routineStepVisual(id){
