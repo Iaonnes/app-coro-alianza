@@ -7,6 +7,7 @@ Este archivo reúne las notas de actualización. Las instrucciones generales vig
 - El afinador muestra la nota, la desviación y la dirección del ajuste en un arco. Conserva la detección de sonido y distingue la última lectura de la señal en vivo.
 - Los cuatro modos están a un toque. El cromático sigue siendo el predeterminado. En guitarra se puede fijar una cuerda.
 - El visor de Esquemas ofrece desplazamiento de 0.2× a 3× para letras largas. Se pausa al tocar la hoja, cambiar de canto o salir. La velocidad se recuerda en el dispositivo y es independiente del audio.
+- Se muestra un solo icono en el botón de Administración.
 - Actualización del frontend sin cambios en Apps Script ni en la base de datos.
 
 ## V3.9.7.4 — Diseño unificado de AppCorus (2026-12-31)

@@ -126,6 +126,11 @@
       if(content.scrollHeight<=content.clientHeight||!content.clientHeight)issues.push('falta desplazamiento');
       if(speed.offsetWidth<90||bar.getBoundingClientRect().bottom>q('.appcorus-esquema-visor-footer').getBoundingClientRect().top+1)issues.push('barra de velocidad');
     }
+    const gear=q('.btn-administracion');
+    if(gear?.querySelector('svg')){
+      const oldIcon=frame.contentWindow.getComputedStyle(gear,'::before');
+      if(oldIcon.display!=='none'&&!['none','normal','""'].includes(oldIcon.content))issues.push('icono duplicado');
+    }
     if(area==='afinador'&&(!q('.af-arc').clientWidth||!q('#afinadorModos').offsetWidth))issues.push('afinador incompleto');
     if(issues.length)errors.push(name);
     heading.textContent=name+' · '+(issues.join(', ')||'Correcto');

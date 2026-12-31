@@ -147,6 +147,8 @@
       color: white !important; transform: none !important;
     }
     .app-header .btn-administracion { grid-area: admin !important; width: 44px !important; justify-self: end !important }
+    /* El botón ya incluye su propio icono SVG. */
+    .app-header .btn-administracion::before { content: none !important; display: none !important }
     .app-header .btn-administracion svg { display: block; margin: auto }
     .app-header #appCorusBtnBuscarActualizacion { color: var(--ac-wine) !important; background: #fff !important; box-shadow: 0 3px #efb9ac !important }
     .app-header #appCorusBtnBuscarActualizacion[data-actualizacion-disponible=true] { background: #ffdc71 !important }
