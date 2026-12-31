@@ -1,4 +1,4 @@
-// AppCorus V3.9.7.5 — Afinador cromático estable.
+// AppCorus V3.9.7.6 — Afinador cromático estable.
 // Correlación normalizada, captura PCM y seguimiento de cuerdas.
 let afinadorActivo = false;
 let afinadorIniciando = false;
@@ -757,4 +757,4 @@ window.detenerAfinador = detenerAfinador;
 instalarVistaAfinador();
 actualizarBotonAfinador();
 reiniciarPantallaAfinador();
-console.log("Afinador cromático AppCorus V3.9.7.5 listo");
+console.log("Afinador cromático AppCorus V3.9.7.6 listo");

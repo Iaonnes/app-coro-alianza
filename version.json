@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.7.5",
-  "revision": "3.9.7.5",
+  "version": "V3.9.7.6",
+  "revision": "3.9.7.6",
   "fecha": "2026-12-31",
-  "descripcion": "Afinador con aguja en arco e instrumentos a un toque. Desplazamiento automático de letras en Esquemas con pausa y velocidad ajustable."
+  "descripcion": "Afinador con aguja en arco, letras de Esquemas con desplazamiento y velocidad ajustable, y corrección del icono de Administración."
 }
