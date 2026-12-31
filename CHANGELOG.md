@@ -2,6 +2,13 @@
 
 Este archivo reúne las notas de actualización. Las instrucciones generales vigentes están en [README.md](README.md). Las instrucciones de versiones antiguas son históricas, no pasos que deban repetirse en la versión actual.
 
+## V3.9.7.4 — Diseño unificado de AppCorus (2026-12-31)
+
+- Acceso, Inicio, Calendario, Esquemas, Afinador, Biblioteca, Cantoral, Studio, Administración y Tesorería comparten los estilos de Teoría y Entrenamiento. Se conservan los indicadores litúrgicos y los de afinación.
+- Inicio reutiliza las ilustraciones de la Biblioteca. Los accesos permiten retomar la última actividad, consultar el esquema y abrir Entrenamiento.
+- Mejoras de lectura en móvil, foco de teclado, botones, pasos de captura y contraste. Instalación y actualización usan la misma identidad.
+- Actualización del frontend y de la caché de la PWA. No requiere publicar Google Apps Script ni migrar datos.
+
 ## V3.9.6.2 — Aprende, practica y comprueba (2026-12-30)
 
 - 29 actividades explican primero los conceptos necesarios y cómo practicar; 145 preguntas (cinco por actividad) con retroalimentación y resultado repetible.

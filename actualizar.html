@@ -12,14 +12,15 @@ main{width:min(440px,100%);background:#fff;border:1px solid #EADADA;border-radiu
 .estado{padding:13px 14px;border-radius:14px;background:#FFF5E6;color:#8E0909;font-weight:700}button{width:100%;border:0;border-radius:14px;padding:13px 16px;background:#D70000;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;margin-top:14px}button:disabled{opacity:.6}
 small{display:block;margin-top:16px;color:#92868A}
 </style>
+<link rel="stylesheet" href="css/appcorus-ui.css?v=3.9.7.4">
 </head>
-<body>
+<body class="ac-standalone ac-update">
 <main>
-<div class="logo">🎵</div>
+<img class="logo" src="./assets/logoAppCorusSimbolo.png" width="80" height="80" alt="">
 <h1>Actualizar AppCorus</h1>
-<p><strong>Objetivo: V3.9.7.3</strong></p>
-<p>Esta herramienta elimina únicamente la caché de AppCorus y vuelve a cargar la versión publicada.</p>
-<div id="estado" class="estado">Listo para actualizar.</div>
+<p><strong>Versión 3.9.7.4</strong></p>
+<p>Se limpiará la caché de AppCorus para cargar la última versión publicada.</p>
+<div id="estado" class="estado" role="status">Listo para actualizar.</div>
 <button id="actualizar" type="button">Actualizar AppCorus ahora</button>
 <small>No elimina tus datos del coro ni modifica Google Sheets.</small>
 <a id="abrirApp" href="./index.html" style="display:inline-block;margin-top:14px;color:#D70000;font-weight:700;text-decoration:none">Abrir AppCorus</a>
@@ -46,7 +47,7 @@ small{display:block;margin-top:16px;color:#92868A}
       const valor=origen.searchParams.get(parametro);
       if(valor) url.searchParams.set(parametro,valor);
     });
-    url.searchParams.set('actualizado','3.9.7.3-'+Date.now());
+    url.searchParams.set('actualizado','3.9.7.4-'+Date.now());
 
     try{
       if('serviceWorker' in navigator){

@@ -226,8 +226,7 @@
     root.style.setProperty('--appcorus-liturgical-soft',t.soft);
     root.style.setProperty('--appcorus-liturgical-border',t.border);
 
-    // La barra del sistema y el encabezado mantienen siempre el rojo institucional.
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content','#D70000');
+    // El color de la barra del sistema se define en index.html y Manifest.json.
   }
 
   let scheduled=false;

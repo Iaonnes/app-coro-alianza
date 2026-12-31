@@ -1,0 +1,816 @@
+/* AppCorus · Componentes comunes con el lenguaje visual de Teoría y Entrenamiento.
+   Mantener esta hoja al final. La capa agrupa las excepciones necesarias frente a
+   estilos históricos !important y estilos en línea. Solo se aplica en pantalla. */
+@media screen {
+  :root {
+    --ac-red: #a20828;
+    --ac-wine: #780d29;
+    --ac-deep: #75041e;
+    --ac-ink: #37242a;
+    --ac-sub: #665458;
+    --ac-paper: #fffbf7;
+    --ac-edge: #ebdadd;
+    --ac-blush: #ffedec;
+    --ac-honey: #fff3d6;
+    --ac-amber: #f6c65d;
+    --ac-honey-edge: #ebcc8b;
+    --ac-honey-ink: #803b0e;
+    --ac-ok: #096441;
+    --ac-button: linear-gradient(118deg, #990826, #be1319);
+    --ac-band: radial-gradient(ellipse at 88% 52%, #cf301e, transparent 48%),
+               linear-gradient(125deg, #870525, #bd101a 76%);
+    --ac-depth: 0 3px 0 var(--ac-edge);
+    --ac-solid-depth: 0 4px 0 var(--ac-deep);
+    --ac-frame: 2px solid var(--ac-edge);
+    --ac-radius: 19px;
+    --ac-control: 14px;
+    --ac-gutter: clamp(10px, 3.5vw, 22px);
+    --ac-reading-width: 880px;
+    --ac-safe: calc(105px + env(safe-area-inset-bottom, 0px));
+    --appcorus-nav-red: var(--ac-red);
+    --appcorus-ui-brand: var(--ac-red);
+    --appcorus-ui-brand-strong: var(--ac-wine);
+    --appcorus-ui-ink: var(--ac-ink);
+    --appcorus-ui-muted: var(--ac-sub);
+    --appcorus-ui-border: var(--ac-edge);
+  }
+  /* Los módulos musicales pueden seguir funcionando con sus valores propios. */
+  #cantos .lc73 { --red: var(--ac-red); --wine: var(--ac-wine); --edge: var(--ac-edge); --gold: var(--ac-amber) }
+  #cantos .et { --text: var(--ac-ink); --sub: var(--ac-sub); --line: var(--ac-edge); --wine: var(--ac-wine) }
+  dialog.ac3940-studio { --st-red: var(--ac-red); --st-burg: var(--ac-wine); --st-line: var(--ac-edge); --st-bg: var(--ac-paper) }
+  #afinador .ac3948-tuner { --ac-tuner-red: var(--ac-red); --ac-tuner-ink: var(--ac-ink); --ac-tuner-muted: var(--ac-sub) }
+
+  @layer appcorus {
+    /* Estructura. No forzar la visibilidad de secciones, diálogos ni acciones. */
+    html { scroll-padding-bottom: var(--ac-safe) !important }
+    /* Las reglas de presentación nunca deben abrir controles ocultos. */
+    :is(header.app-header, .bottom-nav, #appCorusHeaderSesionFila, #btnCambiarCoroAppCorus,
+        .appcorus-v38-recordar, .appcorus-calendar-views, .appcorus-calendario-eventos, .linea-canto,
+        .cantoral-ver, .ac3953-select, .ac3920-library-home, .ac3920-library-breadcrumb, .admin-card,
+        .v3843-clear-song, .ac-standalone .button)[hidden] { display: none !important }
+    body:not(.ac-standalone) {
+      background: var(--ac-paper) !important;
+      color: var(--ac-ink) !important;
+      padding-bottom: var(--ac-safe) !important;
+    }
+    body:not(.ac-standalone) > main {
+      width: min(100%, 1100px) !important;
+      max-width: 1100px !important;
+      margin: 0 auto !important;
+      padding: clamp(16px, 3vw, 26px) var(--ac-gutter) 8px !important;
+      box-sizing: border-box !important;
+    }
+    main > :is(#inicio,#esquemas,#ensayos,#afinador,#cantos) {
+      box-sizing: border-box !important;
+      max-width: var(--ac-reading-width) !important;
+      width: 100% !important;
+      margin-inline: auto !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    main > #cantos:has(#cantoralVisor:not([hidden])) { max-width: 100% !important }
+    :where(button, summary, [role=button], a[href]) { touch-action: manipulation }
+    :where(button, a[href], summary, [tabindex], input, select, textarea):focus-visible {
+      outline: 3px solid #985411 !important;
+      outline-offset: 3px !important;
+    }
+    :is(.app-header,.ac3957-feature,.et-dash,.evento-destacado) :focus-visible {
+      outline-color: #ffdb71 !important;
+    }
+
+    /* Cabecera de la aplicación. Las cabeceras de los lectores son independientes. */
+    header.app-header {
+      display: grid !important;
+      grid-template-columns: 64px minmax(0,1fr) auto auto 44px !important;
+      grid-template-areas: "logo identity version session admin" "logo identity update session admin" !important;
+      gap: 5px 16px !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
+      padding: 14px max(var(--ac-gutter), (100% - 1040px)/2) 18px !important;
+      background: var(--ac-band) !important;
+      border: 0 !important;
+      border-radius: 0 0 25px 25px !important;
+      box-shadow: var(--ac-solid-depth) !important;
+      text-align: left !important;
+    }
+    .app-header .header-contenido { display: contents !important }
+    .app-header .header-contenido > *, .app-header > :is(.btn-administracion, .appcorus-header-sesion-fila) {
+      z-index: 2 !important;
+      min-width: 0 !important;
+    }
+    .app-header::before {
+      inset: -210px -75px auto auto !important;
+      width: 340px !important; height: 340px !important;
+      transform: none !important; border: 2px solid #ffffff15 !important;
+      border-radius: 50% !important; background: none !important;
+      box-shadow: 0 0 0 25px #fff1, 0 0 0 53px #ffffff09 !important;
+    }
+    .app-header::after { background: var(--ac-amber) !important; clip-path: none !important; height: 3px !important }
+    .app-header .header-orbe, .app-header .header-identidad::after { display: none !important }
+    .app-header .header-logo-box {
+      grid-area: logo !important; width: 62px !important; height: 62px !important;
+      border: 2px solid #ffdc85 !important; background: #fff !important;
+      box-shadow: 0 3px #65051c77 !important; box-sizing: border-box !important;
+    }
+    .app-header .header-identidad { min-width: 0 !important; grid-area: identity !important; padding: 0 !important; margin: 0 !important; text-align: left !important }
+    .app-header .header-identidad::before {
+      display: block !important; position: static !important; margin: 0 0 3px !important;
+      font-size: .72rem !important; line-height: 1.1 !important; color: #ffe49a !important;
+    }
+    .app-header .header-identidad h1 {
+      color: white !important; font-size: clamp(1.08rem, 2.4vw, 1.56rem) !important;
+      font-weight: 830 !important; line-height: 1.18 !important; letter-spacing: -.025em !important;
+      white-space: normal !important; overflow-wrap: anywhere !important;
+      text-shadow: none !important; -webkit-line-clamp: unset !important;
+    }
+    .app-header .header-lema { font-size: .82rem !important; line-height: 1.35 !important; color: #fff3e7 !important }
+    .app-header #appVersion {
+      min-height: 0 !important; line-height: 1.28 !important;
+      grid-area: version !important; justify-self: center !important; position: static !important;
+      margin: 0 !important; padding: 0 !important; background: transparent !important;
+      font-size: .77rem !important; border: 0 !important; box-shadow: none !important; color: #fff !important;
+    }
+    .app-header .appcorus-actualizacion-wrap { grid-area: update !important; margin: 0 !important; justify-self: center !important }
+    .app-header #appCorusHeaderSesionFila:not([hidden]) {
+      grid-area: session !important; position: static !important;
+      height: auto !important; max-height: none !important; max-width: 100% !important; overflow: visible !important;
+      justify-self: center !important;
+    }
+    .app-header :is(.btn-administracion,#btnCambiarCoroAppCorus,#appCorusBtnBuscarActualizacion) {
+      position: static !important; font-family: inherit !important; font-size: .8rem !important;
+      line-height: 1.18 !important; font-weight: 730 !important; padding: 7px 10px !important;
+      box-sizing: border-box !important; white-space: normal !important; text-align: center !important;
+      margin: 0 !important; height: auto !important; min-height: 42px !important; max-height: none !important;
+      border-radius: 13px !important; border: 1px solid #ffffff4f !important;
+      box-shadow: 0 2px 0 #70051c66 !important; background: #7109236b !important;
+      color: white !important; transform: none !important;
+    }
+    .app-header .btn-administracion { grid-area: admin !important; width: 44px !important; justify-self: end !important }
+    .app-header .btn-administracion svg { display: block; margin: auto }
+    .app-header #appCorusBtnBuscarActualizacion { color: var(--ac-wine) !important; background: #fff !important; box-shadow: 0 3px #efb9ac !important }
+    .app-header #appCorusBtnBuscarActualizacion[data-actualizacion-disponible=true] { background: #ffdc71 !important }
+    @media (max-width: 760px) {
+      header.app-header {
+        grid-template-columns: 54px minmax(0,1.36fr) minmax(0,1fr) 44px !important;
+        grid-template-areas: "logo identity identity admin" "version session update update" !important;
+        padding: 12px var(--ac-gutter) 15px !important; gap: 10px 7px !important;
+      }
+      .app-header .header-logo-box { width: 50px !important; height: 50px !important; border-radius: 14px !important }
+      .app-header #appVersion { align-self: center !important; font-size: .7rem !important }
+      .app-header #appVersion strong { display: none !important }
+      .app-header :is(#btnCambiarCoroAppCorus,#appCorusBtnBuscarActualizacion) {
+        padding: 7px 5px !important; width: 100% !important; font-size: clamp(.73rem,3.3vw,.83rem) !important;
+      }
+      .app-header :is(#appCorusHeaderSesionFila,.appcorus-actualizacion-wrap) { width: 100% !important; align-self: center !important }
+      .app-header .header-lema { font-size: .76rem !important }
+    }
+
+    /* La sección activa se distingue por posición, fondo y contorno. */
+    .bottom-nav {
+      box-sizing: border-box !important;
+      width: min(780px, calc(100% - 16px)) !important; height: auto !important;
+      gap: 4px !important; padding: 6px 6px 8px !important;
+      min-height: 70px !important; bottom: max(8px, env(safe-area-inset-bottom)) !important;
+      display: flex !important; justify-content: flex-start !important;
+      overflow-x: auto !important; scrollbar-width: thin;
+      background: white !important; border: var(--ac-frame) !important;
+      border-radius: 23px !important; box-shadow: var(--ac-depth), 0 6px 23px #44132514 !important;
+    }
+    .bottom-nav .nav-item {
+      flex: 1 0 auto !important; width: auto !important; min-width: 44px !important;
+      min-height: 56px !important; height: auto !important; padding: 5px 3px !important;
+      margin: 0 !important; gap: 3px !important; border-radius: 15px !important;
+      background: none !important; border: 2px solid transparent !important; box-shadow: none !important;
+      box-sizing: border-box !important;
+    }
+    .bottom-nav .nav-item, .bottom-nav .nav-item span, .bottom-nav .nav-icon { color: var(--ac-red) !important }
+    .bottom-nav .nav-icon, .bottom-nav .nav-icon * { stroke: var(--ac-red) !important }
+    .bottom-nav .nav-icon { width: 24px !important; height: 24px !important; stroke-width: 2.1 !important; transform: none !important }
+    .bottom-nav .nav-item span { font-weight: 740 !important; font-size: clamp(.65rem,2.85vw,.82rem) !important; line-height: 1.18 !important }
+    .bottom-nav [data-tes-direct] span:first-child { font-size: 1.18rem !important }
+    .bottom-nav .nav-item.activo {
+      background: var(--ac-blush) !important; border-color: #f2b4b8 !important; box-shadow: 0 3px #cb3d4d !important;
+    }
+    .bottom-nav .nav-item:focus-visible { outline-offset: -2px !important }
+    @media (min-width: 610px) { .bottom-nav .nav-item { flex-basis: 0 !important } }
+    @media (max-width: 410px) {
+      .bottom-nav { gap: 1px !important; padding-inline: 3px !important; width: calc(100% - 8px) !important }
+      .bottom-nav .nav-item { padding-inline: 1px !important; border-inline-width: 1px !important }
+      .bottom-nav:has([data-tes-direct]) .nav-item span:last-child { font-size: .63rem !important; letter-spacing: -.025em !important }
+    }
+
+    /* Las mismas superficies, botones y pestañas en los distintos flujos.
+       :where permite que los estados de cada módulo ganen a estas bases. */
+    :where(.inicio-sin-eventos, .appcorus-today-card, .appcorus-smart-card, .calendario-panel,
+      .appcorus-agenda-card, .appcorus-week-day, .appcorus-calendario-evento, .ac3920-area,
+      .v3814-canto-row, .ac3930-player, .ac3930-media-editor, .ac3948-tuner, .ac3948-measurement,
+      .appcorus-v38-session-card, .appcorus-v38-user-card, .appcorus-v38-user-form, .admin-usuario,
+      .admin-card, .admin-evento-card, .admin-esquema-card, .v3811-form-card, .v3814-identidad-card,
+      .v3816-config-card, .v3818-coro-card, .v3818-coro-form, .v3819-treasurer-card, .v3819-treasurer-form,
+      .v3829-modal, .tes-section, .tes-kpi, .tes-action, .tes-member, .tes-meta, .tes-modal-card,
+      .appcorus-actividad-bloque, .admin-esquema-momento, .ac3945-extra, .ac-standalone .card, .ac-update main) {
+      box-sizing: border-box !important; min-width: 0 !important;
+      border: var(--ac-frame) !important; border-radius: var(--ac-radius) !important;
+      background: white !important; box-shadow: var(--ac-depth) !important;
+    }
+
+    :where(.appcorus-v38-primary,.appcorus-smart-card button,.appcorus-mini-go,.btn-ver-calendario,
+      .ac3950-home-scheme,.appcorus-calendario-nav,.appcorus-calendar-filter-btn,
+      .appcorus-calendario-ir-esquema,.ac3949-calendario-acciones > button,.ac3949-edit,
+      .ac3949-opciones > summary,.navegacion-esquema > button,.appcorus-esquema-visor-footer button,
+      .ac3920-library-breadcrumb button,.ac3920-back,.cantoral-btn-secundario,.cantoral-btn-limpiar,
+      .cantoral-volver,.cantoral-acciones-canto > button,.v3814-canto-action,.ac3930-media-actions button,
+      .st-primary,.st-edit-trigger,.st-back,.ac3948-mic-button,.ac3953-retry,.admin-volver,.admin-btn-guardar,
+      .admin-btn-cancelar,.admin-btn-secundario,.admin-evento-editar,.admin-evento-eliminar,
+      .admin-nuevo-evento,.admin-nuevo-evento-secundario,.v3811-btn,.v3829-primary,.v3829-secondary,
+      .v3829-pick-song,.ac3945-extra-add,.tes-back,.tes-primary,.tes-secondary,.tes-icon-btn,
+      .ac-standalone .button,.ac-update button) {
+      box-sizing: border-box !important; min-width: 0 !important; min-height: 44px !important;
+      max-width: 100% !important; height: auto !important; border-radius: var(--ac-control) !important;
+      font-family: inherit !important; font-weight: 760 !important; line-height: 1.25 !important;
+      white-space: normal !important; overflow-wrap: break-word !important;
+      text-shadow: none !important; text-transform: none !important;
+      border: var(--ac-frame) !important; color: var(--ac-red) !important;
+      background: white !important; box-shadow: var(--ac-depth) !important;
+    }
+    :is(.appcorus-v38-primary,.ac3950-home-scheme,.btn-ver-calendario,.appcorus-calendario-ir-esquema,
+      .ac3949-calendario-acciones > button,.ac3949-edit,.appcorus-esquema-visor-volver,.ac3940-practicar,
+      .ac3941-practice,.st-primary,.ac3948-mic-button:not([aria-pressed=true]),.admin-btn-guardar,
+      .admin-nuevo-evento,.v3811-btn.primary,.v3829-primary,.tes-primary,.ac-install .primary,.ac-update button) {
+      color: white !important; background: var(--ac-button) !important;
+      border: 2px solid transparent !important; box-shadow: var(--ac-solid-depth) !important;
+    }
+    :is(.admin-evento-eliminar,.v3811-btn.danger,.tes-danger,.tes-danger-zone) {
+      color: #941929 !important; background: #fff6f6 !important; border-color: #f0b9be !important; box-shadow: none !important;
+    }
+    :is(.appcorus-v3819-tabs,.appcorus-calendar-views,.ac3940-studio .st-source,.tes-toggle) {
+      padding: 4px !important; gap: 4px !important; border: none !important; background: #f5eaec !important;
+      border-radius: 16px !important; box-shadow: none !important; box-sizing: border-box !important;
+    }
+    :is(.appcorus-v3819-tabs,.appcorus-calendar-views,.ac3940-studio .st-source,.tes-toggle) button {
+      color: #684650 !important; border: 1px solid transparent !important;
+      border-radius: 12px !important; background: transparent !important; box-shadow: none !important;
+      font-size: .89rem !important; min-height: 42px !important; font-weight: 740 !important;
+      padding: 7px 6px !important; min-width: 0 !important; line-height: 1.2 !important;
+      height: auto !important; white-space: normal !important; overflow-wrap: anywhere !important;
+    }
+    :is(.appcorus-v3819-tabs,.appcorus-calendar-views,.ac3940-studio .st-source,.tes-toggle) button:is(.activo,[aria-pressed=true]) {
+      color: var(--ac-red) !important; background: #fff !important;
+      border-color: #e7c8ce !important; box-shadow: 0 2px #dfbfc6 !important;
+    }
+    :where(.appcorus-v3819-field,.admin-form-campo,.admin-canto-campo,.v3811-form-card,
+      .v3814-identidad-form,.v3818-flat-form,.v3818-coro-form,.v3819-treasurer-form,.tes-field,.ac3953-select,
+      .cantoral-selector,.ac3945-extra,.ac3945-song-filters,.appcorus-v38-user-form,.st-key,.st-label)
+      :is(select,textarea:not(#adminCantoLetra),input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color],[type=submit],[type=button])),
+    .tes-search,.tes-select-coro {
+      box-sizing: border-box !important; max-width: 100% !important; min-width: 0 !important;
+      background-color: #fff !important; color: var(--ac-ink) !important;
+      border: 2px solid #ddcdd0 !important; border-radius: 13px !important;
+      min-height: 46px !important; font-size: 1rem !important;
+      box-shadow: inset 0 2px 0 #f6efef !important;
+    }
+    :where(.appcorus-v3819-field,.admin-form-campo,.tes-field,.ac3953-select,.cantoral-selector)
+      :is(select,input,textarea):focus { border-color: var(--ac-red) !important }
+    :where(.appcorus-v3819-login-panel,.admin-form-campo,.tes-field,.ac3940-studio) input { accent-color: var(--ac-red) }
+
+    /* Acceso. La tarjeta puede crecer sin cortar la primera fila en horizontal. */
+    #appCorusAccesoCoro {
+      background: radial-gradient(circle at 0 0,#ffe5b5,transparent 38%),
+                  radial-gradient(circle at 100% 95%,#ffd7d9,transparent 48%),var(--ac-paper) !important;
+      align-items: flex-start !important;
+      padding: max(14px,env(safe-area-inset-top)) 12px max(22px,env(safe-area-inset-bottom)) !important;
+      box-sizing: border-box !important;
+    }
+    #appCorusAccesoCoro .appcorus-v38-login-card {
+      box-sizing: border-box !important; width: min(100%,465px) !important; flex: none !important;
+      padding: 0 clamp(14px,4.4vw,24px) 22px !important; margin: auto !important;
+      max-height: none !important; border-radius: 25px !important;
+      border: var(--ac-frame) !important; box-shadow: 0 5px 0 #e5c6c5, 0 14px 36px #630e2310 !important;
+      background: white !important; overflow: visible !important;
+    }
+    #appCorusAccesoCoro .appcorus-v38-login-brand {
+      display: grid !important; align-items: center !important;
+      grid-template-columns: auto minmax(0,1fr); grid-template-rows: auto auto;
+      gap: 3px 14px; text-align: left !important;
+      margin: -2px clamp(-24px,-4.4vw,-14px) 16px !important;
+      padding: 18px clamp(14px,4.4vw,24px) !important;
+      border-radius: 25px 25px 19px 19px !important;
+      background: radial-gradient(circle at 100% 20%,transparent 62px,#ffffff17 63px 65px,transparent 66px 86px,#ffffff10 87px 91px,transparent 92px),var(--ac-band) !important;
+      box-shadow: 0 4px #ffcf67 !important;
+    }
+    #appCorusAccesoCoro .appcorus-v38-login-brand img {
+      grid-row: 1/3; width: clamp(54px,16vw,70px) !important; height: auto !important; aspect-ratio: 1;
+      box-sizing: border-box; padding: 3px !important; margin: 0 !important; border: 2px solid #ffdd88 !important;
+      border-radius: 19px !important; background: white !important; transform: none !important; box-shadow: 0 3px #65051c66 !important;
+    }
+    #appCorusAccesoCoro .appcorus-v38-login-brand h1,
+    #appCorusAccesoCoro .appcorus-v38-login-brand p {
+      margin: 0 !important; padding: 0 !important; text-align: left !important; color: white !important; line-height: 1.23 !important;
+    }
+    #appCorusAccesoCoro .appcorus-v38-login-brand h1 { font-weight: 850 !important; font-size: 1.64rem !important; align-self: end }
+    #appCorusAccesoCoro .appcorus-v38-login-brand p { font-size: .9rem !important; align-self: start }
+    #appCorusAccesoCoro .appcorus-v3819-tabs { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) !important; margin: 18px 0 !important }
+    #appCorusAccesoCoro .appcorus-v3819-login-panel { gap: 10px !important }
+    #appCorusAccesoCoro .appcorus-v3819-step-head > span {
+      background: var(--ac-honey) !important; color: var(--ac-honey-ink) !important; box-shadow: 0 2px #edbc54 !important;
+    }
+    #appCorusAccesoCoro .appcorus-v3819-step-head strong { color: var(--ac-wine) !important; font-size: 1rem !important }
+    #appCorusAccesoCoro .appcorus-v3819-step-head small { color: var(--ac-sub) !important; font-size: .85rem !important }
+    #appCorusAccesoCoro :is(.appcorus-v3819-field,.appcorus-v3823-estado,.appcorus-v3819-google-help) {
+      margin: 0 !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important;
+    }
+    #appCorusAccesoCoro .appcorus-v38-recordar {
+      display: flex !important; align-items: center !important; gap: 8px !important;
+      margin: 1px 0 !important; min-height: 40px !important; font-size: .86rem !important;
+    }
+    #appCorusAccesoCoro .appcorus-v38-recordar input { width: 19px !important; height: 19px !important; min-height: 0 !important; margin: 0 !important; flex: none }
+    #appCorusAccesoEntrar { width: 100% !important; min-height: 49px !important; font-size: 1rem !important; margin-top: 0 !important }
+
+    /* Inicio. La siguiente celebración conserva el acento de su tiempo litúrgico. */
+    #appCorusNotificaciones {
+      padding: 9px 12px !important; margin: 0 0 18px !important; border-radius: 16px !important;
+      border: 1px solid var(--ac-edge) !important; background: #fff !important; box-shadow: 0 2px #f2e5e5 !important;
+      gap: 9px !important; flex-wrap: wrap !important;
+    }
+    #appCorusNotificaciones > div { flex: 1 1 160px !important }
+    #appCorusNotificaciones strong { color: var(--ac-ink) !important; font-size: .88rem !important }
+    #appCorusEstadoNotificaciones { font-size: .8rem !important; color: var(--ac-sub) !important; white-space: normal !important }
+    #btnActivarNotificacionesAppCorus {
+      padding: 8px 12px !important; font-size: .83rem !important; min-height: 42px !important;
+      border-radius: 12px !important; color: var(--ac-red) !important; background: var(--ac-blush) !important;
+      box-shadow: 0 2px #efbdc3 !important; white-space: normal !important;
+    }
+    #btnActivarNotificacionesAppCorus:disabled {
+      color: var(--ac-sub) !important; background: #f7f2f2 !important; opacity: 1 !important; box-shadow: none !important;
+    }
+    #inicio .inicio-fecha-hoy { color: var(--ac-sub) !important; font-size: .82rem !important; font-weight: 650 !important; text-transform: none !important }
+    #inicio .inicio-encabezado { margin-bottom: 10px !important }
+    #inicio .evento-destacado {
+      background: var(--ac-band) !important; color: white !important;
+      border: none !important; border-radius: 23px !important;
+      padding: clamp(14px,3vw,21px) !important;
+      box-shadow: var(--ac-solid-depth), 0 9px 16px #931e3817 !important;
+      margin: 0 0 18px !important; isolation: isolate;
+    }
+    #inicio .evento-destacado::before { content: none !important }
+    #inicio .evento-destacado::after {
+      content: "" !important; position: absolute !important; inset: -120px -94px auto auto !important;
+      border-radius: 50% !important; width: 260px !important; height: 260px !important;
+      border: 2px solid #ffffff14 !important; background: transparent !important; opacity: 1 !important;
+      box-shadow: 0 0 0 24px #ffffff09,0 0 0 50px #ffffff09 !important; z-index: -1 !important;
+    }
+    #inicio .evento-destacado-superior {
+      background: none !important; padding: 0 !important; margin: 0 0 13px !important;
+      border: none !important; box-shadow: none !important; flex-wrap: wrap !important;
+    }
+    #inicio .evento-tipo-badge {
+      border: none !important; background: #ffedc0 !important; color: #69230b !important;
+      padding: 6px 11px !important; font-size: .84rem !important; border-radius: 12px !important;
+    }
+    #inicio .evento-faltante { color: white !important; background: none !important; border: none !important; font-size: .89rem !important }
+    #inicio .evento-destacado-contenido {
+      grid-template-columns: clamp(76px,19vw,98px) minmax(0,1fr) !important;
+      gap: clamp(11px,3vw,18px) !important; text-align: left !important; padding: 0 !important;
+    }
+    #inicio .evento-fecha-grande {
+      width: 100% !important; min-height: 90px !important; padding: 9px 3px !important;
+      background: white !important; border: none !important; border-top: 6px solid var(--appcorus-liturgical-accent,var(--ac-amber)) !important;
+      border-radius: 16px !important; box-shadow: 0 3px #69001f77 !important;
+    }
+    #inicio .evento-fecha-grande strong { color: var(--ac-red) !important; font-size: 2.15rem !important; line-height: 1 !important }
+    #inicio .evento-fecha-grande span { font-size: .69rem !important; letter-spacing: .01em !important; color: var(--ac-wine) !important }
+    #inicio .evento-info-principal :is(h3,p) {
+      color: white !important; text-align: left !important; white-space: normal !important;
+      overflow-wrap: anywhere !important; text-shadow: none !important; line-height: 1.32 !important;
+    }
+    #inicio .evento-info-principal h3 { font-size: clamp(1.1rem,4.7vw,1.52rem) !important; font-weight: 830 !important; margin: 0 0 5px !important }
+    #inicio .evento-info-principal p { font-size: .94rem !important; font-weight: 520 !important; margin: 3px 0 0 !important }
+    #inicio .appcorus-home-section-head h3 { color: var(--ac-ink) !important; font-size: 1.16rem !important; letter-spacing: -.02em !important }
+    #inicio .appcorus-today-card { padding: 12px !important; gap: 11px !important; margin-bottom: 3px !important }
+    #inicio .appcorus-today-time { background: var(--ac-honey) !important; color: var(--ac-honey-ink) !important; border: 0 !important; border-radius: 13px !important }
+    #inicio .appcorus-today-info small { color: var(--ac-sub) !important; font-size: .88rem !important }
+    #inicio .ac3950-home-scheme { margin-bottom: 19px !important; font-size: .98rem !important }
+    #inicio .appcorus-foryou-grid {
+      display: grid !important; grid-template-columns: repeat(auto-fit,minmax(min(310px,100%),1fr)) !important; gap: 14px !important;
+    }
+    #inicio .appcorus-smart-card {
+      display: grid !important; grid-template-columns: 62px minmax(0,1fr) !important;
+      grid-template-rows: auto auto 1fr auto !important; gap: 3px 12px !important; align-items: start !important;
+      min-height: auto !important; padding: 14px !important;
+    }
+    #inicio .appcorus-smart-card::after { content: none !important }
+    #inicio .appcorus-smart-card.suggestion {
+      background: var(--ac-honey) !important; border-color: var(--ac-honey-edge) !important;
+      box-shadow: 0 3px var(--ac-honey-edge) !important;
+    }
+    #inicio .ac-home-art { grid-row: 1/4; color: var(--ac-wine); align-self: center }
+    #inicio .ac-home-art svg { width: 100%; display: block; filter: drop-shadow(0 3px #691a1a11) }
+    #inicio .appcorus-smart-kicker {
+      letter-spacing: 0 !important; margin: 0 !important; font-size: .8rem !important;
+      color: var(--ac-red) !important; text-transform: none !important; font-weight: 750 !important;
+    }
+    #inicio .appcorus-smart-card :is(h4,p) {
+      padding: 0 !important; margin: 0 !important; line-height: 1.32 !important; overflow-wrap: anywhere !important;
+    }
+    #inicio .appcorus-smart-card h4 { font-size: 1.08rem !important; color: var(--ac-ink) !important }
+    #inicio .appcorus-smart-card p { font-size: .88rem !important; color: var(--ac-sub) !important }
+    #inicio .appcorus-smart-card button {
+      grid-column: 1/-1; margin: 10px 0 3px !important; width: 100% !important; font-size: .93rem !important;
+    }
+    #inicio .suggestion button { background: #ffda75 !important; border-color: #ffda75 !important; color: #6e300b !important; box-shadow: 0 3px #db9223 !important }
+
+    /* Calendario y Esquemas comparten los controles de navegación entre fechas. */
+    :is(#inicio .inicio-encabezado h2,#cantos .ac3957-header h2,.ac3948-tuner-header h2,
+      .v3816-admin-intro h3,.admin-eventos-cabecera h2,.admin-formulario-encabezado h2,.tes-topbar-title h2) {
+      color: var(--ac-wine) !important; font-size: clamp(1.32rem,4.65vw,1.65rem) !important;
+      letter-spacing: -.03em !important; line-height: 1.22 !important; font-weight: 830 !important;
+    }
+    #ensayos .calendario-panel { padding: clamp(8px,2vw,18px) !important; overflow: visible !important }
+    :is(#ensayos .cabecera-calendario,#esquemas .navegacion-esquema) {
+      display: grid !important; grid-template-columns: 44px minmax(0,1fr) 44px !important; gap: 8px !important;
+      align-items: center !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
+      padding: 6px 0 !important; margin: 0 0 10px !important;
+    }
+    :is(.cabecera-calendario,.navegacion-esquema) > button {
+      width: 44px !important; height: 44px !important; padding: 0 !important; font-size: 1rem !important;
+    }
+    :is(.titulo-calendario-principal,.titulo-esquema) {
+      min-width: 0 !important; width: auto !important; text-align: center !important; padding: 0 !important;
+    }
+    :is(.cabecera-calendario,.navegacion-esquema) h2 {
+      color: var(--ac-wine) !important; font-size: clamp(1.02rem,4.3vw,1.38rem) !important;
+      font-weight: 820 !important; line-height: 1.3 !important; letter-spacing: -.02em !important;
+      white-space: normal !important; margin: 0 !important; overflow-wrap: anywhere !important;
+    }
+    :is(.cabecera-calendario,.navegacion-esquema) p { color: var(--ac-sub) !important; margin: 4px 0 0 !important; font-size: .93rem !important }
+    #ensayos .appcorus-calendar-views { display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; min-width: 0 !important }
+    #ensayos .appcorus-calendar-filter-btn { padding: 8px 14px !important; margin: 0 0 3px !important }
+    #ensayos .appcorus-calendar-filters button.activo { background: var(--ac-red) !important; color: white !important; border-color: var(--ac-red) !important }
+    #ensayos .appcorus-liturgia-leyenda {
+      border: none !important; padding: 6px 0 !important; margin: 12px 0 !important;
+      background: none !important; gap: 7px 12px !important;
+    }
+    #ensayos .calendar-day {
+      box-sizing: border-box !important; border: 1px solid var(--ac-edge) !important;
+      background: white !important; border-radius: 12px !important; box-shadow: 0 2px #f0e4e5 !important;
+    }
+    #ensayos .calendar-day .appcorus-calendario-numero { color: var(--ac-ink) !important; font-weight: 760 !important }
+    #ensayos .calendar-day.hoy { border-color: #c94e64 !important }
+    #ensayos .calendar-day.hoy .appcorus-calendario-numero { background: var(--ac-blush) !important; color: var(--ac-red) !important }
+    #ensayos .calendar-day.selected, #ensayos .appcorus-week-date[aria-pressed=true] {
+      background: var(--ac-button) !important; color: white !important; border-color: var(--ac-red) !important; box-shadow: 0 3px var(--ac-deep) !important;
+    }
+    #ensayos .calendar-day.selected :is(.appcorus-calendario-numero,.appcorus-calendario-mas) {
+      background: transparent !important; color: white !important;
+    }
+    /* En una celda de 40 px un punto de color evita mostrar fragmentos de palabras. */
+    @media (max-width: 680px) {
+      #ensayos .appcorus-calendario-eventos {
+        display: flex !important; justify-content: center !important; flex-wrap: wrap !important;
+        align-items: center !important; gap: 3px !important; min-height: 13px !important; margin-top: 2px !important;
+      }
+      #ensayos .appcorus-calendario-mini {
+        position: static !important; display: block !important; width: 7px !important; height: 7px !important;
+        min-width: 0 !important; min-height: 0 !important; overflow: hidden !important; flex: none !important;
+        padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 50% !important;
+        background: currentColor !important; font-size: 0 !important; box-shadow: 0 0 0 1px #fff !important;
+      }
+      #ensayos .appcorus-calendario-mini.lit-verde { color: #287b3f !important }
+      #ensayos .appcorus-calendario-mini.lit-morado { color: #744096 !important }
+      #ensayos .appcorus-calendario-mini.lit-blanco { color: #d59819 !important }
+      #ensayos .appcorus-calendario-mini.lit-rojo { color: #cc2638 !important }
+      #ensayos .appcorus-calendario-mini.lit-rosa { color: #cb4983 !important }
+      #ensayos .appcorus-calendario-mini.lit-ensayo { color: #776d75 !important }
+      #ensayos .appcorus-calendario-mas { padding: 0 !important; font-size: .63rem !important }
+      #ensayos .calendar-grid { gap: 6px 3px !important }
+      #ensayos .calendar-day { padding-inline: 1px !important; align-items: center !important; border-radius: 10px !important }
+    }
+    #ensayos .appcorus-calendario-mini.lit-neutro { color: #665458 !important }
+    #ensayos .appcorus-calendario-evento { border-left: 5px solid var(--ac-edge) !important }
+    #ensayos .appcorus-calendario-evento.lit-verde { border-left-color: #2e7d32 !important }
+    #ensayos .appcorus-calendario-evento.lit-morado { border-left-color: #6a3d9a !important }
+    #ensayos .appcorus-calendario-evento.lit-blanco { border-left-color: #c6a64b !important }
+    #ensayos .appcorus-calendario-evento.lit-rojo { border-left-color: #c62828 !important }
+    #ensayos .appcorus-calendario-evento.lit-rosa { border-left-color: #c85b7d !important }
+    #ensayos .appcorus-calendario-evento.lit-ensayo { border-left-color: #756969 !important }
+    :is(.ac3949-calendario-acciones,.ac3949-esquema-acciones) { margin-block: 14px 17px !important }
+    .ac3949-opciones > summary { padding: 8px 12px !important; justify-content: center !important }
+
+    #esquemas .descripcion-esquema { font-size: 1.03rem !important; color: var(--ac-ink) !important; font-weight: 730 !important }
+    #cardEsquema {
+      padding: 0 !important; background: none !important; box-shadow: none !important; border: none !important; overflow: visible !important;
+    }
+    #cardEsquema .linea-canto {
+      display: grid !important; min-width: 0 !important; grid-template-columns: minmax(94px,21%) minmax(0,1fr) auto !important;
+      gap: 8px 14px !important; margin: 0 0 12px !important;
+      background: white !important; border: var(--ac-frame) !important; box-shadow: var(--ac-depth) !important;
+      border-radius: 17px !important; padding: 12px !important; align-items: center !important;
+    }
+    #cardEsquema .linea-canto .momento {
+      padding: 8px !important; color: var(--ac-wine) !important; font-size: .86rem !important; font-weight: 780 !important;
+      background: var(--appcorus-liturgical-soft,var(--ac-blush)) !important;
+      border: 0 !important; border-left: 4px solid var(--appcorus-liturgical-accent,var(--ac-red)) !important; border-radius: 12px !important;
+    }
+    #cardEsquema .linea-canto .canto { color: var(--ac-ink) !important; font-size: 1.04rem !important; font-weight: 750 !important; text-align: left !important }
+    #cardEsquema .linea-canto .appcorus-esquema-canto-accion {
+      background: var(--ac-honey) !important; color: var(--ac-honey-ink) !important;
+      border: 1px solid var(--ac-honey-edge) !important; border-radius: 12px !important; font-size: .82rem !important;
+    }
+    @media (max-width: 580px) {
+      #cardEsquema .linea-canto { grid-template-columns: minmax(0,1fr) auto !important; gap: 6px 8px !important }
+      #cardEsquema .linea-canto .momento { justify-self: start !important; font-size: .78rem !important; padding: 4px 8px !important }
+      #cardEsquema .linea-canto .canto { grid-column: 1; grid-row: 2; line-height: 1.27 !important }
+      #cardEsquema .linea-canto .appcorus-esquema-canto-accion {
+        grid-column: 2; grid-row: 1 / 3; min-width: 65px !important; max-width: 84px !important;
+      }
+    }
+    .appcorus-esquema-visor-footer { padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important }
+    .appcorus-esquema-visor-footer button { padding-inline: 3px !important; font-size: .85rem !important }
+    .appcorus-esquema-visor-cerrar { border-radius: 14px !important; color: var(--ac-red) !important; background: var(--ac-blush) !important }
+    .ac3945-reader-tools { flex-wrap: wrap !important; row-gap: 5px !important }
+    .ac3945-reader-tools button { border-radius: 11px !important; min-height: 42px !important }
+
+    /* Biblioteca, Cantoral y herramientas musicales. Mantener intactos los
+       patrones del teclado, diapasón, partituras y las respuestas de los retos. */
+    #cantos :is(.ac3957-header,.ac3920-library-home,.ac3920-library-breadcrumb,.ac3920-tool-list) { max-width: 820px !important }
+    #cantos .ac3957-header { margin-bottom: 7px !important }
+    #cantos .ac3957-header p { font-size: .94rem !important; color: var(--ac-sub) !important }
+    #cantos :is(.ac3957-home,.ac3957-home-grid,.ac3920-tool-list) { gap: 15px !important }
+    #cantos .ac3920-area {
+      padding: 12px 15px !important; min-height: 80px !important;
+      grid-template-columns: 51px minmax(0,1fr) 16px !important; gap: 12px !important;
+    }
+    #cantos .ac3920-area-icon {
+      color: var(--ac-wine) !important; background: var(--ac-blush) !important; width: 51px !important;
+      height: 51px !important; border: none !important; border-radius: 15px !important;
+    }
+    #cantos .ac3920-area:nth-child(even) .ac3920-area-icon { background: var(--ac-honey) !important }
+    #cantos .ac3920-area-icon svg { width: 39px; height: 39px; display: block; filter: drop-shadow(0 2px #4312180c) }
+    #cantos .ac3920-area strong { color: var(--ac-ink) !important; font-size: 1.03rem !important; font-weight: 790 !important }
+    #cantos .ac3920-area small { color: var(--ac-sub) !important; font-size: .86rem !important }
+    #cantos .ac3920-chevron { color: var(--ac-red) !important; font-weight: 780 !important }
+    #cantos .ac3957-feature {
+      background: var(--ac-band) !important; box-shadow: var(--ac-solid-depth) !important;
+      border: none !important; border-radius: 23px !important;
+    }
+    #cantos .ac3957-feature-cta {
+      background: #ffda75 !important; color: #69300a !important; border-radius: 13px !important;
+      box-shadow: 0 3px #e49a25 !important; min-height: 40px !important;
+    }
+    #cantos .ac3957-course-meter > span { height: 7px !important }
+    #cantos .ac3957-course-meter > span.ac3957-filled { background: #ffdf82 !important }
+    #cantos .ac3920-library-breadcrumb { margin-bottom: 16px !important; gap: 12px !important }
+    #cantos .ac3920-back { margin-bottom: 12px !important }
+    #cantos .appcorus-library-workspace:not(.et-workspace):not(:has(.lc73)) {
+      border-radius: var(--ac-radius) !important; border: var(--ac-frame) !important; background: #fff !important; box-shadow: var(--ac-depth) !important;
+    }
+    #cantos .appcorus-choice-row button {
+      border-radius: 12px !important; background: white !important; color: var(--ac-wine) !important;
+      border: var(--ac-frame) !important; min-height: 42px !important;
+    }
+    #cantos .appcorus-choice-row button.activo {
+      background: var(--ac-blush) !important; color: var(--ac-red) !important; border-color: #dd8796 !important; box-shadow: 0 2px #dd8796 !important;
+    }
+    @media (max-width: 610px) {
+      #cantos .ac3957-home-grid { grid-template-columns: minmax(0,1fr) !important }
+      #cantos .ac3920-area { min-height: 73px !important; padding: 11px !important; grid-template-columns: 46px minmax(0,1fr) 14px !important }
+      #cantos .ac3920-area-icon { width: 46px !important; height: 46px !important }
+    }
+    #cantoralPanelIndice .cantoral-busqueda-bloque {
+      background: none !important; padding: 0 !important; border: 0 !important; box-shadow: none !important;
+    }
+    #cantoralBuscar { font-size: 1rem !important; min-width: 0 !important; color: var(--ac-ink) !important }
+    #cantoralPanelIndice :is(.cantoral-buscador,.cantoral-selector,.cantoral-resumen) {
+      background: #fff !important; border: var(--ac-frame) !important;
+      border-radius: 15px !important; box-shadow: none !important; min-width: 0 !important;
+    }
+    #cantoralPanelIndice .cantoral-selector { padding: 11px !important; gap: 8px !important }
+    #cantoralPanelIndice .cantoral-selector select { width: 100% !important; padding-left: 8px !important }
+    #cantoralPanelIndice .cantoral-resumen { background: var(--ac-honey) !important; color: var(--ac-honey-ink) !important; border: 0 !important }
+    #cantoralIndice .v3814-canto-row { margin-bottom: 13px !important; gap: 0 !important }
+    #cantoralIndice .v3814-canto-main {
+      background: transparent !important; padding: 13px !important; box-shadow: none !important; min-height: 70px !important;
+      border: 0 !important; gap: 11px !important; border-radius: 15px !important; text-align: left !important;
+    }
+    #cantoralIndice .v3814-canto-main:focus-visible { outline-offset: -4px !important }
+    #cantoralIndice .cantoral-codigo {
+      min-width: 45px !important; padding: 10px 7px !important; color: var(--ac-wine) !important;
+      background: var(--ac-blush) !important; border: none !important; border-radius: 13px !important;
+    }
+    #cantoralIndice .cantoral-canto-info strong { font-size: 1.04rem !important; line-height: 1.27 !important; color: var(--ac-ink) !important; overflow-wrap: anywhere !important }
+    #cantoralIndice .cantoral-canto-info small { color: var(--ac-sub) !important; font-size: .85rem !important }
+    #cantoralIndice .cantoral-ver { color: var(--ac-red) !important; font-weight: 750 !important }
+    #cantoralIndice .v3814-canto-actions { flex-wrap: wrap !important; gap: 8px !important; padding-bottom: 13px !important }
+    #cantoralIndice .v3814-canto-action { padding: 7px 11px !important; font-size: .86rem !important; width: auto !important }
+    #cantoralVisor .cantoral-titulo-canto h2 { font-size: clamp(1.13rem,4.8vw,1.5rem) !important; line-height: 1.23 !important }
+    #cantoralVisor .cantoral-acciones-canto { gap: 11px 8px !important }
+    @media(max-width: 740px) {
+      #cantoralPanelIndice .cantoral-accesos { grid-template-columns: minmax(0,1fr) !important }
+      #cantoralIndice .v3814-canto-row { grid-template-columns: minmax(0,1fr) !important }
+      #cantoralIndice .v3814-canto-main { grid-template-columns: auto minmax(0,1fr) 17px !important }
+      #cantoralIndice .cantoral-ver {
+        display: block !important; padding: 0 !important; font-size: 0 !important; border: none !important;
+        background: transparent !important; box-shadow: none !important; width: 16px !important; min-width: 0 !important;
+      }
+      #cantoralIndice .cantoral-ver::after { content: "›"; font-size: 1.55rem; line-height: 1 }
+      #cantoralIndice .v3814-canto-actions { justify-content: start !important; padding-inline: 12px !important }
+      #cantoralIndice .v3814-canto-action { flex: 1 1 auto !important; padding-inline: 7px !important }
+    }
+
+    /* El estado de afinación, el texto y la posición de los acordes usan su
+       propia semántica. Se unifica únicamente el marco de trabajo. */
+    #afinador .ac3948-reference {
+      color: var(--ac-honey-ink) !important; border: 2px solid var(--ac-honey-edge) !important;
+      background: var(--ac-honey) !important; border-radius: 16px !important; box-shadow: 0 2px var(--ac-honey-edge) !important;
+    }
+    #afinador .ac3948-dial { border-radius: 20px !important; border-color: var(--ac-edge) !important }
+    #afinador .ac3948-measurement { box-shadow: none !important; border-radius: 14px !important }
+    #afinador .ac3948-mic-button { min-height: 50px !important; font-size: 1rem !important; margin-bottom: 8px !important }
+    #afinador .ac3948-mic-button[aria-pressed=true] {
+      background: var(--ac-blush) !important; border-color: #eac0c3 !important; box-shadow: 0 3px #eac0c3 !important;
+    }
+    @media (max-width: 440px) {
+      #afinador .ac3953-select { display: grid !important; grid-template-columns: minmax(0,1fr); gap: 5px !important }
+      #afinador .ac3953-select select { width: 100% !important }
+    }
+    .ac3940-studio .st-top { background: white !important; border-bottom: var(--ac-frame) !important }
+    .ac3940-studio .st-brand { color: var(--ac-red) !important }
+    .ac3940-studio :is(.st-back,.st-edit-trigger,.st-primary) { padding-inline: 10px !important; min-width: 42px !important }
+    .ac3940-studio .st-edit-actions { padding-bottom: 6px !important }
+    .ac3940-studio .st-mark-box { border-color: var(--ac-honey-edge) !important; border-radius: 16px !important }
+    .ac3940-studio .st-source button { font-size: .84rem !important }
+
+    /* Administración. La visibilidad de cada acceso depende del perfil. */
+    #administracion :is(.admin-panel,.v3818-users-screen,.v3816-config-screen,.tes-app) {
+      margin-inline: auto !important; max-width: 100% !important;
+      color: var(--ac-ink) !important; background: transparent !important;
+      border: none !important; box-shadow: none !important;
+    }
+    #administracion .admin-usuario {
+      background: var(--ac-honey) !important; border-color: var(--ac-honey-edge) !important;
+      box-shadow: 0 3px var(--ac-honey-edge) !important;
+    }
+    #administracion .admin-avatar {
+      background: var(--ac-button) !important; color: white !important; border-radius: 16px !important;
+    }
+    #administracion :is(.admin-usuario, .v3816-admin-intro,.tes-topbar-title) h2,
+    #administracion :is(.admin-card,.tes-action) strong {
+      color: var(--ac-wine) !important; line-height: 1.21 !important; overflow-wrap: anywhere !important;
+    }
+    #administracion :is(.admin-card,.tes-action) strong { font-size: 1.03rem !important; font-weight: 800 !important }
+    #administracion :is(.admin-card,.tes-action) small,
+    #administracion .tes-topbar-title p {
+      color: var(--ac-sub) !important; line-height: 1.4 !important; font-size: .89rem !important;
+    }
+    #administracion :is(.v3816-admin-sections,.admin-opciones,.tes-actions,.tes-kpis) {
+      gap: 15px 12px !important; margin-bottom: 18px !important;
+    }
+    #administracion :is(.admin-card,.tes-action) {
+      padding: 14px 12px !important; text-align: left !important; gap: 12px !important;
+    }
+    #administracion :is(.admin-card-icono,.tes-action-icon) {
+      background: var(--ac-blush) !important; border: 1px solid #efc9cd !important;
+      color: var(--ac-red) !important; border-radius: 14px !important;
+      box-shadow: 0 2px #efc9cd !important;
+    }
+    #administracion .v3818-user-row {
+      padding: 14px !important; margin-block: 12px !important;
+      border: var(--ac-frame) !important; border-radius: 16px !important; box-shadow: var(--ac-depth) !important;
+    }
+    :is(.v3818-user-actions,.v3843-song-actions,.ac3945-extra-row-head) button {
+      min-height: 42px !important; min-width: 40px !important; border-radius: 12px !important;
+      font-weight: 750 !important;
+    }
+    .tes-app .tes-toggle [data-tipo=ENTRADA].activo { color: var(--ac-ok) !important; background: #f1fff6 !important; border-color: #acd8bc !important; box-shadow: 0 2px #acd8bc !important }
+    .tes-app .tes-topbar { background: transparent !important; padding-inline: 0 !important }
+    .tes-app .tes-kpi-principal {
+      background: #effbf4 !important; border-color: #b2dfca !important; box-shadow: 0 3px #b2dfca !important;
+    }
+    .tes-app .tes-kpi :is(span,small) { color: var(--ac-sub) !important; font-size: .845rem !important }
+    .tes-app .tes-kpi strong { line-height: 1.22 !important; font-variant-numeric: tabular-nums; overflow-wrap: anywhere !important }
+    .tes-app .tes-kpi-principal strong { color: var(--ac-ok) !important }
+    .tes-app .tes-section h3 { color: var(--ac-wine) !important }
+    .tes-app .tes-section-head { gap: 9px !important; flex-wrap: wrap !important }
+    @media (max-width: 590px) {
+      #administracion :is(.v3816-admin-sections,.admin-opciones,.tes-actions) { grid-template-columns: minmax(0,1fr) !important }
+      #administracion .admin-panel { padding-inline: 0 !important }
+      .tes-app .tes-kpi { padding: 12px !important }
+      .tes-app .tes-kpi:not(.tes-kpi-principal) strong { font-size: 1.13rem !important }
+    }
+
+    /* La misma secuencia visual de pasos para actividades y esquemas. */
+    .appcorus-proceso {
+      background: white !important; border: var(--ac-frame) !important; border-radius: 18px !important;
+      box-shadow: var(--ac-depth) !important; padding: 5px !important; gap: 4px !important;
+      max-width: 100% !important; box-sizing: border-box !important;
+    }
+    .appcorus-proceso .appcorus-proceso-paso {
+      min-width: 0 !important; border: 2px solid transparent !important;
+      gap: 6px !important; padding: 6px !important;
+      border-radius: 12px !important; box-shadow: none !important; color: var(--ac-sub) !important;
+      background: #fff !important; height: auto !important;
+    }
+    .appcorus-proceso-paso > span {
+      background: #f4eeee !important; color: var(--ac-sub) !important; font-weight: 800 !important;
+      border-radius: 50% !important; border: 0 !important;
+    }
+    .appcorus-proceso-paso strong { color: inherit !important; font-weight: 760 !important; line-height: 1.25 !important }
+    .appcorus-proceso .appcorus-proceso-paso.completo { color: var(--ac-ok) !important; background: #edf9f1 !important }
+    .appcorus-proceso-paso.completo > span { background: var(--ac-ok) !important; color: #fff !important }
+    .appcorus-proceso .appcorus-proceso-paso.activo {
+      color: var(--ac-wine) !important; border-color: var(--ac-honey-edge) !important; background: var(--ac-honey) !important;
+    }
+    .appcorus-proceso-paso.activo > span { color: #fff !important; background: var(--ac-red) !important }
+    .appcorus-proceso .appcorus-proceso-paso.con-error,
+    .appcorus-proceso-paso.con-error > span {
+      color: #91051d !important; border-color: #ce334a !important; background: #fff0f1 !important;
+    }
+    :is(input,textarea,select):is([aria-invalid=true],.invalido,.campo-error,.appcorus-campo-error) {
+      border-color: #c71936 !important; background-color: #fff6f6 !important;
+    }
+    :is(.admin-form-campo,.admin-canto-campo,.tes-field,.v3811-form-card) textarea:not(#adminCantoLetra) { min-height: 96px !important }
+    @media (max-width: 730px) {
+      .appcorus-proceso .appcorus-proceso-paso {
+        flex-direction: column !important; align-items: center !important; justify-content: center !important;
+        text-align: center !important; padding: 6px 2px !important; gap: 4px !important;
+      }
+      .appcorus-proceso-paso small { display: none !important }
+      .appcorus-proceso-paso strong { font-size: .79rem !important; white-space: normal !important; word-break: normal !important }
+    }
+    .appcorus-proceso:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3,minmax(0,1fr)) !important }
+    @media (max-width: 480px) {
+      .appcorus-proceso:has(> :nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)) !important }
+      .appcorus-proceso:has(> :nth-child(4)) .appcorus-proceso-paso {
+        min-height: 44px !important; flex-direction: row !important; padding: 4px !important;
+      }
+    }
+    @media (max-width: 370px) {
+      .appcorus-proceso:has(> :nth-child(4)) .appcorus-proceso-paso { flex-direction: column !important }
+    }
+    @media (max-height: 520px) { .appcorus-proceso { position: static !important } }
+    .v3829-modal :is(.v3829-option,.v3829-song-row),.ac3945-extra-row {
+      border: var(--ac-frame) !important; border-radius: 14px !important;
+      color: var(--ac-ink) !important; background: white !important; box-shadow: 0 2px var(--ac-edge) !important;
+    }
+    .v3829-modal :is(.v3829-option.selected,.v3829-song-row.ac3950-selected) {
+      color: var(--ac-wine) !important; border-color: var(--ac-red) !important;
+      background: var(--ac-blush) !important; box-shadow: 0 2px var(--ac-red) !important;
+    }
+    .v3843-song-actions { flex-wrap: wrap !important; gap: 9px !important }
+    .v3843-clear-song {
+      padding: 8px 13px !important; border: var(--ac-frame) !important; background: white !important;
+      color: var(--ac-sub) !important; box-shadow: var(--ac-depth) !important;
+    }
+    :is(.v3829-pick-song,.ac3945-extra-add) {
+      background: var(--ac-honey) !important; border-color: var(--ac-honey-edge) !important;
+      box-shadow: 0 3px var(--ac-honey-edge) !important; color: var(--ac-honey-ink) !important;
+    }
+
+    /* Instalar y actualizar usan la misma identidad sin cargar la aplicación. */
+    body.ac-standalone { background: var(--ac-paper) !important; color: var(--ac-ink) !important }
+    .ac-install .hero { background: var(--ac-band) !important; border-bottom: 5px solid var(--ac-amber) !important }
+    .ac-install .card, .ac-update main { border-radius: 23px !important; box-shadow: 0 5px #e9d9d9, 0 12px 24px #5d20220a !important }
+    .ac-install .card h2,.ac-update h1 { color: var(--ac-wine) !important; line-height: 1.2 !important }
+    .ac-install :is(.subtitle,.foot),.ac-update :is(p,small) { color: var(--ac-sub) !important }
+    .ac-install .button,.ac-update button { min-height: 50px !important; font-size: 1rem !important }
+    .ac-install .guide,.ac-update .estado {
+      background: var(--ac-honey) !important; color: var(--ac-honey-ink) !important;
+      border: 2px solid var(--ac-honey-edge) !important; border-radius: 16px !important;
+    }
+    .ac-update { padding: 18px !important; min-height: 100svh !important; grid-template-columns: minmax(0,1fr) !important }
+    .ac-update .logo { object-fit: contain }
+    .ac-update main { overflow-wrap: anywhere; padding: clamp(18px,5vw,28px) !important }
+
+    /* Respuesta táctil, teclado y movimiento. Se excluyen medidores e instrumentos. */
+    @media (hover: hover) {
+      :is(.ac3920-area,.admin-card,.tes-action):enabled:hover,.v3814-canto-row:focus-within,
+      .appcorus-smart-card:focus-within { border-color: #cc909a !important }
+      .bottom-nav .nav-item:not(.activo):hover { background: #fff5f2 !important }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.ac3920-area,.admin-card,.tes-action,.appcorus-smart-card button,.admin-btn-guardar,
+        .admin-btn-cancelar,.v3811-btn,.v3829-primary,.tes-primary,.appcorus-v38-primary,
+        .ac-standalone .button,.ac-update button,.ac3948-mic-button,.bottom-nav .nav-item) {
+        transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease !important;
+      }
+      :is(.ac3920-area,.admin-card,.tes-action,.appcorus-smart-card button,.admin-btn-guardar,
+        .admin-btn-cancelar,.v3811-btn,.v3829-primary,.tes-primary,.appcorus-v38-primary,
+        .ac-standalone .button,.ac-update button,.ac3948-mic-button,.bottom-nav .nav-item):not(:disabled):active {
+        transform: translateY(2px) !important; box-shadow: none !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :is(.ac3920-area,.admin-card,.tes-action,.appcorus-smart-card button,.appcorus-v38-primary,
+        .ac-standalone .button,.ac-update button,.ac3948-mic-button,.bottom-nav .nav-item) {
+        transition: none !important; animation: none !important; transform: none !important;
+      }
+    }
+    :is(.admin-btn-guardar,.ac3948-mic-button,.navegacion-esquema button,.tes-primary,.v3811-btn,
+      .appcorus-v38-primary,.ac-update button,.ac-install .button,.st-primary):disabled {
+      color: #716164 !important; background: #f2ecec !important; border-color: #e3dada !important;
+      box-shadow: none !important; cursor: not-allowed !important; opacity: 1 !important;
+    }
+  }
+}

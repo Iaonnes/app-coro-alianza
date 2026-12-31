@@ -2,7 +2,7 @@
 
 Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar celebraciones y ensayos, consultar el Cantoral y aprender música.
 
-**Versión del frontend:** V3.9.6.2 (30 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
+**Versión del frontend** V3.9.7.4 (31 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
 
 ## Acceso
 
@@ -15,7 +15,7 @@ Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar cel
 - Inicio, calendario, actividades, ensayos y esquemas litúrgicos.
 - Cantoral con letras, acordes, audio propio y video de YouTube.
 - Studio: práctica con seguimiento sincronizado de letra y acordes.
-- Biblioteca musical: aprendizaje ordenado por temas, teoría, ejemplos de audio y ejercicios repetibles (cinco preguntas por actividad), figuras y ritmo con conteo visual.
+- Biblioteca musical con Teoría, Entrenamiento, ejemplos de audio y herramientas musicales.
 - Afinador cromático, guitarra, mandolina y bajo eléctrico.
 - Administración de coros, integrantes, permisos y tesorería según el rol asignado.
 
@@ -41,9 +41,11 @@ Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar cel
 4. Abrir el actualizador y comprobar la versión en escritorio y móvil.
 5. Actualizar Google Apps Script solo cuando el cambio lo requiera. Mantener la URL de implementación, los demás scripts, permisos y propiedades del proyecto. La versión remota del backend debe verificarse por separado.
 
-El mantenimiento documental del 30 de diciembre no requiere actualizar la aplicación ni desplegar el backend.
+El diseño compartido está en `css/appcorus-ui.css`. Se carga al final de la aplicación, el instalador y el actualizador. Sus estilos se aplican en pantalla y conservan los indicadores litúrgicos y de afinación. Las ilustraciones de Inicio y Biblioteca se reutilizan desde `js/entrenamiento.js`.
 
-Las instrucciones vigentes se mantienen en este README; las novedades e instrucciones específicas de cada versión se registran en [CHANGELOG.md](CHANGELOG.md). No se crearán nuevos archivos LEEME por cada actualización.
+Para verificar la navegación, los accesos de Inicio y la versión de la caché, ejecutar `node tests/navigation-3920.test.cjs` desde la raíz del proyecto. Para revisar tamaños y posibles solapamientos, abrir [las pruebas de interfaz](tests/interfaz.html) desde el sitio servido por HTTP o HTTPS. Estas pruebas usan contenido de muestra.
+
+Las instrucciones vigentes se mantienen en este README. Las novedades e instrucciones específicas de cada versión se registran en [CHANGELOG.md](CHANGELOG.md). No se crearán nuevos archivos LEEME por cada actualización.
 
 ## Documentación técnica
 

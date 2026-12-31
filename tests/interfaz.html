@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pruebas de interfaz · AppCorus</title>
+<style>
+  body{font:16px/1.4 system-ui,sans-serif;margin:18px;background:#f5f2f1;color:#382528}
+  h1{font-size:1.3rem;margin:0} p{margin:4px 0 10px}
+  #result{font-weight:bold;color:#7a1328}
+  #panels{display:flex;flex-wrap:wrap;gap:16px} article{max-width:100%;overflow:auto}
+  h2{font-size:1rem} iframe{display:block;border:0;background:#fff;height:810px}
+  @media(min-width:810px){iframe{height:900px}}
+</style>
+<h1>Pruebas de interfaz de AppCorus</h1>
+<p>Vistas de prueba sin sesión, micrófono ni conexión con el servidor de datos. Solo se comprueba la presentación.</p>
+<p role="status" id="result">Cargando estilos…</p>
+<div id="panels"></div>
+<script>
+(async function(){
+  const source=document.createElement('template');
+  const response=await fetch('../index.html',{cache:'no-store'});
+  if(!response.ok)throw new Error('No se pudo leer index.html');
+  source.innerHTML=await response.text();
+  const get=selector=>source.content.querySelector(selector);
+  const css=[...source.content.querySelectorAll('link[rel=stylesheet]')].map(link=>link.outerHTML).join('');
+  const version=get('link[href*="appcorus-ui.css"]').getAttribute('href').split('?v=')[1];
+  const head=get('header.app-header');
+  head.querySelector('#appVersion').innerHTML='<strong>AppCorus</strong> <span>V'+version+'</span>';
+  head.querySelector('#appVersion').insertAdjacentHTML('afterend','<div class="appcorus-actualizacion-wrap"><button id="appCorusBtnBuscarActualizacion" class="appcorus-btn-buscar-actualizacion">↻ Buscar versión</button></div>');
+  head.insertAdjacentHTML('beforeend','<div id="appCorusHeaderSesionFila" class="appcorus-header-sesion-fila"><button id="btnCambiarCoroAppCorus" class="appcorus-header-sesion-boton">⇄ Cambiar coro</button></div>');
+  // El contenido dinámico se sustituye con datos de prueba. Cabecera, barra,
+  // Afinador y Biblioteca proceden del HTML que carga la aplicación.
+  const start=`<div id="inicioEventos"><div class="inicio-encabezado"><h2>Próximo evento</h2></div>
+    <div class="evento-destacado"><div class="evento-destacado-superior"><span class="evento-tipo-badge">Celebración</span><span class="evento-faltante">Mañana</span></div>
+    <div class="evento-destacado-contenido"><div class="evento-fecha-grande"><span>DOM</span><strong>27</strong><span>DICIEMBRE</span></div>
+    <div class="evento-info-principal"><h3>Primer domingo de Navidad</h3><p>08:00</p><p>Parroquia de prueba</p></div></div></div>
+    <button class="ac3950-home-scheme">Ver esquema de la celebración</button></div>`;
+  const song=`<div id="cardEsquema"><button class="linea-canto appcorus-esquema-canto-abrir">
+    <span class="momento">Canto adicional 12</span><span class="canto">Un título largo para comprobar el espacio que ocupa el canto</span>
+    <span class="appcorus-esquema-canto-accion">Ver letra</span></button></div>`;
+  const steps=['Celebración','Ensayos','Esquema','Revisar'].map((label,i)=>
+    `<button class="appcorus-proceso-paso ${['completo','activo','',''][i]}"><span>${i+1}</span><div><strong>${label}</strong></div></button>`).join('');
+  const form=`<form id="formNuevaActividadUX"><nav class="appcorus-proceso" data-appcorus-proceso>${steps}</nav>
+    <section class="appcorus-actividad-bloque"><label class="admin-form-campo">Tiempo litúrgico<select><option>Semana Santa / Triduo</option></select></label>
+    <button class="admin-btn-guardar" type="button">Guardar cambios</button></section></form>`;
+  const scenarios=[['inicio',390,'Inicio',start],['cantos',360,'Biblioteca'],['afinador',390,'Afinador'],
+    ['esquemas',320,'Esquemas',song],['administracion',360,'Captura',form],['administracion',768,'Captura',form],
+    ['cantos',1280,'Biblioteca'],['inicio',320,'Inicio',start]];
+  const errors=[];
+  await Promise.all(scenarios.map(async ([area,width,title,sample])=>{
+    const name=title+' · '+width+' px';
+    const nav=get('.bottom-nav').cloneNode(true);
+    nav.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('activo',b.dataset.seccion===area));
+    if(area==='administracion')nav.insertAdjacentHTML('beforeend','<button data-tes-direct class="nav-item"><span>💰</span><span>Tesorería</span></button>');
+    const article=document.createElement('article'),frame=document.createElement('iframe');
+    const heading=document.createElement('h2');heading.textContent=name;article.append(heading,frame);
+    frame.title=name;frame.width=width;frame.setAttribute('sandbox','allow-same-origin');
+    const ready=new Promise(resolve=>frame.onload=resolve);
+    frame.srcdoc=`<!doctype html><html lang="es" data-appcorus-area="public"><head><meta charset="utf-8"><base href="../">${css}</head>
+      <body>${head.outerHTML}<main><section class="seccion activa" id="${area}">${sample??get('#'+area).innerHTML}</section></main>${nav.outerHTML}</body></html>`;
+    document.getElementById('panels').append(article);
+    await ready;
+    const doc=frame.contentDocument, q=sel=>doc.querySelector(sel);
+    const issues=[];
+    if(!frame.contentWindow.getComputedStyle(doc.documentElement).getPropertyValue('--ac-red'))issues.push('falta CSS');
+    if(!q('#'+area).offsetWidth)issues.push('sección oculta');
+    if(doc.body.scrollWidth>doc.documentElement.clientWidth+1)issues.push('desborde de página');
+    for(const el of doc.querySelectorAll('.nav-item, .header-identidad h1, #btnCambiarCoroAppCorus, #appCorusBtnBuscarActualizacion, .appcorus-proceso-paso strong, .linea-canto, .ac3920-area')){
+      if(el.clientWidth && el.scrollWidth>el.clientWidth+2)issues.push('contenido recortado en '+(el.id||el.className||el.tagName));
+    }
+    const rects=['.header-logo-box','.header-identidad','.btn-administracion','#appVersion','#btnCambiarCoroAppCorus','#appCorusBtnBuscarActualizacion'].map(s=>q(s).getBoundingClientRect());
+    if(rects.some((r,i)=>rects.slice(i+1).some(t=>r.left<t.right-1&&r.right>t.left+1&&r.top<t.bottom-1&&r.bottom>t.top+1)))issues.push('superposición en la cabecera');
+    if(issues.length)errors.push(name);
+    heading.textContent=name+' · '+(issues.join(', ')||'Correcto');
+  }));
+  document.getElementById('result').textContent='V'+version+' · '+scenarios.length+' vistas · '+(errors.length?'Revisar '+errors.join(', '):'Sin desbordes detectados');
+})().catch(e=>document.getElementById('result').textContent='No se pudo completar la prueba. '+e.message);
+</script>
+</html>

@@ -63,6 +63,15 @@
     return schemes(data).find(s=>String(s.idEsquema||s.id||"")===sid)||null;
   }
 
+  // Las ilustraciones se comparten con Teoría y Entrenamiento.
+  // Si el módulo aún no está disponible se conserva el símbolo de cada botón.
+  const art = window.AppCorusEntrenamiento?.art;
+  const sticker = (kind, fallback="") => art?.sticker?.(kind) || fallback;
+  document.querySelectorAll("#ac3920LibraryHome [data-ac-art]").forEach(button=>{
+    const icon = button.querySelector(".ac3920-area-icon");
+    if(icon && art?.sticker) icon.innerHTML=sticker(button.dataset.acArt);
+  });
+
   // ---------- INICIO ----------
   function enhanceHome(data){
     const c=document.getElementById("inicioEventos"); if(!c) return;
@@ -109,11 +118,32 @@
     const last=getActivity();
     // Mantener los accesos de práctica y aprendizaje; el esquema ya tiene
     // su propio botón, así que no repetirlo en la sugerencia del día.
-    const suggestion={title:"Desafío musical",detail:"Pon a prueba lo aprendido con ocho retos musicales.",action:"training"};
-    const block=document.createElement("section");block.className="appcorus-home-foryou";
+    const block=document.createElement("section");
+    block.className="appcorus-home-foryou";
     const lastAction=last?.type==="cantoral"?"cantoral":String(last?.action||"library");
-    const lastCard=last?`<article class="appcorus-smart-card continue"><span class="appcorus-smart-kicker">Continuar</span><h4>${esc(last.title||"Última actividad")}</h4><p>${esc(last.detail||"Retoma donde te quedaste.")}</p><button type="button" data-smart-action="${esc(lastAction)}">Continuar</button></article>`:`<article class="appcorus-smart-card continue"><span class="appcorus-smart-kicker">Continuar</span><h4>Explora la Biblioteca</h4><p>Tu última actividad aparecerá aquí para que puedas retomarla con un toque.</p><button type="button" data-smart-action="library">Abrir Biblioteca</button></article>`;
-    block.innerHTML=`<div class="appcorus-home-section-head"><h3>Para ti</h3><span>✨ Sugerencias</span></div><div class="appcorus-foryou-grid">${lastCard}<article class="appcorus-smart-card suggestion"><span class="appcorus-smart-spark">✨</span><span class="appcorus-smart-kicker">Sugerencia para hoy</span><h4>${esc(suggestion.title)}</h4><p>${esc(suggestion.detail)}</p><button type="button" data-smart-action="${suggestion.action}">Ver sugerencia</button></article></div>`;
+    // Si Continuar ya abre Entrenamiento, ofrecer Teoría en la segunda tarjeta.
+    const next=lastAction==="training"
+      ? {area:"Teoría musical", title:"Aprende desde cero", detail:"Repasa las notas, el ritmo y los intervalos.", action:"theory", label:"Ver temas"}
+      : {area:"Entrenamiento", title:"Desafío musical", detail:"Practica con ocho retos de oído, lectura, ritmo y voz.", action:"training", label:"Ir a entrenar"};
+    const resumeIcon={training:"ear",tuner:"voice",calendar:"free"}[lastAction]||"read";
+    block.innerHTML=`
+      <div class="appcorus-home-section-head"><h3>Para ti</h3></div>
+      <div class="appcorus-foryou-grid">
+        <article class="appcorus-smart-card continue">
+          <span class="ac-home-art" aria-hidden="true">${sticker(resumeIcon,"♫")}</span>
+          <span class="appcorus-smart-kicker">${last?"Tu última actividad":"Biblioteca"}</span>
+          <h4>${esc(last?.title||"Explora la Biblioteca")}</h4>
+          <p>${esc(last ? last.detail||"Retoma donde te quedaste." : "Encuentra cantos y aprende a tu ritmo.")}</p>
+          <button type="button" data-smart-action="${esc(lastAction)}">${last?"Continuar":"Abrir Biblioteca"}</button>
+        </article>
+        <article class="appcorus-smart-card suggestion">
+          <span class="ac-home-art" aria-hidden="true">${art?.buddy?.()||"♪"}</span>
+          <span class="appcorus-smart-kicker">${next.area}</span>
+          <h4>${next.title}</h4>
+          <p>${next.detail}</p>
+          <button type="button" data-smart-action="${next.action}">${next.label}</button>
+        </article>
+      </div>`;
     c.appendChild(block);
     block.querySelectorAll("[data-smart-action]").forEach(b=>b.addEventListener("click",()=>openSmartAction(b.dataset.smartAction)));
   }
@@ -123,6 +153,11 @@
     if(action==="tuner"){mostrarSeccion?.("afinador");return}
     mostrarSeccion?.("cantos");
     if(action==="cantoral"){appCorusBibliotecaMostrar?.("cantos");return}
+    if(action==="theory"){
+      if(typeof window.appCorusCourseOpen==="function")window.appCorusCourseOpen();
+      else appCorusBibliotecaMostrar?.("teoria");
+      return;
+    }
     if(action==="training"){appCorusBibliotecaMostrar?.("teoria");appCorusLibrarySelect?.("training");return}
     appCorusBibliotecaMostrar?.("inicio");
   }
@@ -227,9 +262,10 @@
     const c=document.getElementById("bibliotecaMusicalHerramientas");if(!c)return;
     stopTraining();
     const tools=window.appCorusBibliotecaModo==="herramientas";
+    const illustrations={chords:"build",scales:"read",circles:"review",theory:"free",training:"ear"};
     const ids=tools?["chords","scales","circles"]:["theory","training"];
     c.dataset.inicializado="3837";
-    c.innerHTML=`<div class="appcorus-library-hub ac3920-tool-hub"><div class="ac3920-tool-menu"><div class="ac3920-tool-list">${ids.map(id=>{const [ic,t,d]=LIB_ITEMS[id];return `<button type="button" class="ac3920-area" data-lib-section="${id}"><span class="ac3920-area-icon" aria-hidden="true">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="ac3920-chevron" aria-hidden="true">›</span></button>`}).join("")}${tools?'<button type="button" class="ac3920-area" data-library-tuner><span class="ac3920-area-icon" aria-hidden="true">♯</span><span><strong>Afinador</strong><small>Afinación cromática</small></span><span class="ac3920-chevron" aria-hidden="true">›</span></button>':''}</div></div><div class="ac3920-tool-detail" hidden><button type="button" class="ac3920-back" data-library-back>← Volver a ${tools?"herramientas":"formación"}</button><div id="appCorusLibraryWorkspace" class="appcorus-library-workspace"></div></div></div>`;
+    c.innerHTML=`<div class="appcorus-library-hub ac3920-tool-hub"><div class="ac3920-tool-menu"><div class="ac3920-tool-list">${ids.map(id=>{const [ic,t,d]=LIB_ITEMS[id];return `<button type="button" class="ac3920-area" data-lib-section="${id}"><span class="ac3920-area-icon" aria-hidden="true">${sticker(illustrations[id],ic)}</span><span><strong>${t}</strong><small>${d}</small></span><span class="ac3920-chevron" aria-hidden="true">›</span></button>`}).join("")}${tools?'<button type="button" class="ac3920-area" data-library-tuner><span class="ac3920-area-icon" aria-hidden="true">'+sticker("voice","♯")+'</span><span><strong>Afinador</strong><small>Afinación cromática</small></span><span class="ac3920-chevron" aria-hidden="true">›</span></button>':''}</div></div><div class="ac3920-tool-detail" hidden><button type="button" class="ac3920-back" data-library-back>← Volver a ${tools?"herramientas":"formación"}</button><div id="appCorusLibraryWorkspace" class="appcorus-library-workspace"></div></div></div>`;
     c.querySelectorAll("[data-lib-section]").forEach(b=>b.addEventListener("click",()=>selectLibrary(b.dataset.libSection)));
     c.querySelector("[data-library-tuner]")?.addEventListener("click",()=>{stopTraining();mostrarSeccion("afinador")});
     c.querySelector("[data-library-back]")?.addEventListener("click",()=>{stopTraining();libraryHub();c.querySelector("[data-lib-section]")?.focus()});
