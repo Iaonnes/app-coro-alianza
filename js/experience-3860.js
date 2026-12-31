@@ -181,14 +181,23 @@
     const filters=document.createElement("div");filters.className="appcorus-calendar-filters";filters.hidden=true;
     filters.innerHTML=[["all","Todos"],["misa","Misas"],["ensayo","Ensayos"],["presentacion","Presentaciones"]].map(([v,l])=>`<button data-cal-filter="${v}" class="${calFilter===v?'activo':''}">${l}</button>`).join("");
     const header=panel.querySelector(".cabecera-calendario"); header?.insertAdjacentElement("afterend",bar);bar.insertAdjacentElement("afterend",filters);
-    bar.querySelector(".appcorus-calendar-filter-btn").addEventListener("click",()=>filters.hidden=!filters.hidden);
+    const filterButton=bar.querySelector(".appcorus-calendar-filter-btn");
+    filterButton.setAttribute("aria-expanded","false");
+    filterButton.addEventListener("click",()=>{
+      filters.hidden=!filters.hidden;
+      filterButton.setAttribute("aria-expanded",String(!filters.hidden));
+    });
     bar.querySelectorAll("[data-cal-view]").forEach(b=>b.addEventListener("click",()=>{calView=b.dataset.calView;renderAltCalendar(data)}));
     filters.querySelectorAll("[data-cal-filter]").forEach(b=>b.addEventListener("click",()=>{calFilter=b.dataset.calFilter;renderAltCalendar(data)}));
     renderAltCalendar(data);
   }
   function renderAltCalendar(data){
-    document.querySelectorAll("[data-cal-view]").forEach(b=>b.classList.toggle("activo",b.dataset.calView===calView));
-    document.querySelectorAll("[data-cal-filter]").forEach(b=>b.classList.toggle("activo",b.dataset.calFilter===calFilter));
+    const marcarOpcion=(b,activa)=>{
+      b.classList.toggle("activo",activa);
+      b.setAttribute("aria-pressed",String(activa));
+    };
+    document.querySelectorAll("[data-cal-view]").forEach(b=>marcarOpcion(b,b.dataset.calView===calView));
+    document.querySelectorAll("[data-cal-filter]").forEach(b=>marcarOpcion(b,b.dataset.calFilter===calFilter));
     const panel=document.querySelector("#calendarioEventos .calendario-panel"); if(!panel)return;
     const grid=panel.querySelector(".calendar-grid"); let alt=panel.querySelector(".appcorus-calendar-altview"); if(!alt){alt=document.createElement("div");alt.className="appcorus-calendar-altview";panel.appendChild(alt)}
     if(grid) grid.style.display=calView==="month"?"grid":"none"; if(calView==="month"){
@@ -200,7 +209,7 @@
         const wrap=dayEl.querySelector(".appcorus-calendario-eventos");
         if(wrap){wrap.innerHTML=dayEvents.slice(0,2).map(e=>`<span class="appcorus-calendario-mini ${typeof appCorusClaseLiturgicaEvento==='function'?appCorusClaseLiturgicaEvento(e):''}">${esc(e.titulo||e.tipo||'Evento')}</span>`).join('')+(dayEvents.length>2?`<span class="appcorus-calendario-mas">+${dayEvents.length-2}</span>`:'')}
         dayEl.classList.toggle("has-event",dayEvents.length>0);
-        dayEl.style.opacity=(calFilter!=="all"&&!dayEvents.length)?".48":"";
+        dayEl.classList.toggle("sin-coincidencia",calFilter!=="all"&&!dayEvents.length);
       });
       return
     }

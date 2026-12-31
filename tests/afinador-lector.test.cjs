@@ -89,6 +89,64 @@ function probarAfinador(){
       lista.emitir("click",lista.children[0]);
       assert.equal(ids.afinadorCuerda.value,"guitarra");
     }
+    if(modo==="mandolina"){
+      for(const [i,midi] of notas.entries()){
+        assert.ok(html.includes('value="mandolina-'+midi+'"'));
+        lista.emitir("click",lista.children[i]);
+        assert.equal(ids.afinadorCuerda.value,"mandolina-"+midi);
+        assert.equal(lista.children[i].getAttribute("aria-pressed"),"true");
+        assert.equal(lista.dataset.perfil,"mandolina");
+        assert.match(ids.afinadorModoDetalle.textContent,new RegExp("Par "+(4-i)));
+        for(const sr of [44100,48000]){
+          const hz=440*2**((midi-69)/12), onda=Float32Array.from({length:8192},(_,k)=>.1*Math.sin(2*Math.PI*hz*k/sr));
+          assert.equal(ctx.detectarLecturaAfinador(onda,sr,midi)?.notaObjetivo,midi);
+          assert.equal(ctx.detectarLecturaAfinador(onda,sr,notas[(i+1)%4]),null);
+        }
+        lista.emitir("click",lista.children[i]);
+        assert.equal(ids.afinadorCuerda.value,"mandolina");
+      }
+    }
+    if(modo==="bajo")continue;
+    // Reproducir el vaivén del indicador a ambos lados de Sol3, común a los dos instrumentos.
+    for(const signo of [-1,1]){
+      const seguimiento=ctx.crearSeguimientoAfinador();
+      let ms=0;
+      const leerNota=(desvio,midi=55)=>{
+        const toma=desvio===null?null:{frecuencia:440*2**((midi-69+desvio/100)/12),notaObjetivo:midi,rms:.04,confianza:.99};
+        const r=ctx.seguirLecturaAfinador(seguimiento,toma,ms);
+        ms+=50;
+        ctx.mostrarSeguimientoAfinador(r);
+        return r;
+      };
+      const vaiven=[2,3,4,8,7,8,3,2,3,8,7,8];
+      const valores=[];
+      for(let i=0;i<35;i++){
+        const r=leerNota(signo*vaiven[i%vaiven.length]);
+        if(i>0)assert.equal(r.afinada,false,"No dar verde intermitente");
+        if(i>=10)valores.push(r.cents);
+      }
+      assert.ok(Math.max(...valores)-Math.min(...valores)<3,"Amortiguar la oscilación");
+      for(let i=0;i<14;i++)leerNota(0);
+      assert.equal(panel.dataset.tone,"tuned");
+      for(let i=0;i<35;i++)assert.equal(leerNota(signo*vaiven[i%vaiven.length]).afinada,true,"Mantener el verde confirmado ante fluctuaciones breves");
+      leerNota(signo*17);const ajuste=leerNota(signo*17);
+      assert.equal(ajuste.afinada,false);
+      assert.equal(ids.afinadorEstado.textContent,signo>0?"Afloja un poco":"Tensa un poco");
+      for(const cents of [7,3,0,-3,-7,-14,-17])assert.equal(leerNota(signo*cents).afinada,false,"Cruzar el centro no confirma la afinación");
+      for(let i=0;i<15;i++)leerNota(0);
+      assert.equal(panel.dataset.tone,"tuned");
+      for(let i=0;i<5;i++)leerNota(null);
+      assert.equal(panel.dataset.reading,"last");
+      leerNota(-12);leerNota(-12);
+      assert.equal(panel.dataset.tone,"flat","No arrastrar el verde de una lectura anterior");
+      for(let i=0;i<40;i++)leerNota(null);
+      assert.equal(panel.dataset.reading,"none");
+      for(let i=0;i<5;i++)assert.ok(!leerNota(0).afinada);
+      assert.equal(leerNota(0).afinada,true);
+      leerNota(12,notas[1]);leerNota(12,notas[1]);
+      assert.equal(panel.dataset.tone,"sharp");
+      assert.equal(seguimiento.nota,notas[1]);
+    }
   }
   pulsar("");
   assert.equal(panel.dataset.reading,"none");

@@ -91,7 +91,24 @@
   const lines=Array.from({length:34},(_,i)=>`<span class="ac3945-lyric-line${i===4?' ac3945-marked':''}">Línea de prueba ${i+1}</span>`).join('');
   dialog.querySelector('#appCorusEsquemaVisorContenido').innerHTML=
     '<article class="appcorus-esquema-letra-hoja ac3945-no-chords"><pre>'+lines+'</pre></article>';
-  const scenarios=[['afinador',390,'Guitarra',tuner('tuned')],['esquemas',390,'Letra',song,dialog.outerHTML],
+  function calendar(weekly){
+    const dates=[['mié',30,'dic'],['jue',31,'dic'],['vie',1,'ene']];
+    const week=dates.map(([day,num,month])=>`<article class="appcorus-week-day ${num===31?'hoy':''}">
+      <button class="appcorus-week-date" data-cal-day="${num===1?'2027-01-01':'2026-12-'+num}" aria-pressed="${num===31}">
+        <span>${day}</span><strong>${num}</strong><span>${month}</span></button>
+      <div class="appcorus-week-events">${num===31?'<div class="appcorus-week-event"><strong>21:00 · Misa de Año Nuevo</strong><small>Celebración</small></div>':'<small>Sin actividades</small>'}</div>
+    </article>`).join('');
+    const month=[28,29,30,31].map(num=>`<button class="calendar-day sin-coincidencia ${num===31?'hoy selected':''}" data-day="${num}">
+      <span class="appcorus-calendario-numero">${num}</span><span class="appcorus-calendario-eventos"></span></button>`).join('');
+    return `<div id="calendarioEventos"><div class="calendario-panel appcorus-calendario-v378">
+      <div class="appcorus-calendar-views"><button aria-pressed="${!weekly}">Mes</button><button aria-pressed="${weekly}">Semana</button><button aria-pressed="false">Agenda</button></div>
+      <div class="appcorus-calendar-filters"><button class="activo" aria-pressed="true">${weekly?'Misas':'Ensayos'}</button><button>Todos</button></div>
+      ${weekly?'<div class="appcorus-calendar-altview"><div class="appcorus-calendar-week">'+week+'</div></div>':'<div class="calendar-grid">'+month+'</div>'}
+    </div></div>`;
+  }
+  const scenarios=[['ensayos',320,'Semana',calendar(true)],['ensayos',690,'Semana',calendar(true)],
+    ['ensayos',390,'Mes con filtro',calendar(false)],
+    ['afinador',390,'Guitarra',tuner('tuned')],['esquemas',390,'Letra',song,dialog.outerHTML],
     ['afinador',320,'Grave',tuner('flat')],['afinador',768,'Agudo',tuner('sharp')],
     ['esquemas',320,'Letra',song,dialog.outerHTML],['esquemas',768,'Letra',song,dialog.outerHTML],
     ['inicio',390,'Inicio',start],['cantos',360,'Biblioteca'],['afinador',390,'Cromático',tuner()],
@@ -115,6 +132,16 @@
     const issues=[];
     if(!frame.contentWindow.getComputedStyle(doc.documentElement).getPropertyValue('--ac-red'))issues.push('falta CSS');
     if(!q('#'+area).offsetWidth)issues.push('sección oculta');
+    if(area==='ensayos'&&!frame.contentWindow.matchMedia('(forced-colors: active)').matches){
+      const chosen=q('.appcorus-week-date[aria-pressed=true],.calendar-day.selected');
+      const styles=el=>frame.contentWindow.getComputedStyle(el);
+      const labels=[...chosen.querySelectorAll('strong,span:not(.appcorus-calendario-eventos)')];
+      if(labels.length!==(chosen.matches('.calendar-day')?1:3)||styles(chosen).opacity!=='1'
+        ||styles(chosen).backgroundImage==='none'||labels.some(el=>!el.getClientRects().length
+          ||styles(el).color!=='rgb(255, 255, 255)'||styles(el).opacity!=='1'))issues.push('contraste de fecha');
+      const filter=styles(q('.appcorus-calendar-filters button.activo'));
+      if(filter.color!=='rgb(255, 255, 255)'||filter.backgroundColor!=='rgb(162, 8, 40)')issues.push('contraste de filtro');
+    }
     if(doc.body.scrollWidth>doc.documentElement.clientWidth+1)issues.push('desborde de página');
     for(const el of doc.querySelectorAll('.nav-item, .header-identidad h1, #btnCambiarCoroAppCorus, #appCorusBtnBuscarActualizacion, .appcorus-proceso-paso strong, .linea-canto, .ac3920-area, .af-modes button, #afinadorNotas button, .af-result, .ac-lectura-avance, .ac-lectura-avance button')){
       if(el.clientWidth && el.scrollWidth>el.clientWidth+2)issues.push('contenido recortado en '+(el.id||el.className||el.tagName));

@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.7.6",
-  "revision": "3.9.7.6",
+  "version": "V3.9.7.7",
+  "revision": "3.9.7.7",
   "fecha": "2026-12-31",
-  "descripcion": "Afinador con aguja en arco, letras de Esquemas con desplazamiento y velocidad ajustable, y corrección del icono de Administración."
+  "descripcion": "Fechas y opciones seleccionadas más legibles, contraste al marcar texto y afinador con confirmación estable y selección de pares de mandolina."
 }

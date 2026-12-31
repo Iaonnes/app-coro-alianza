@@ -2,7 +2,7 @@
 
 Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar celebraciones y ensayos, consultar el Cantoral y aprender música.
 
-**Versión del frontend** V3.9.7.6 (31 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
+**Versión del frontend** V3.9.7.7 (31 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
 
 ## Acceso
 
@@ -16,7 +16,7 @@ Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar cel
 - Cantoral con letras, acordes, audio propio y video de YouTube.
 - Studio: práctica con seguimiento sincronizado de letra y acordes.
 - Biblioteca musical con Teoría, Entrenamiento, ejemplos de audio y herramientas musicales.
-- Afinador cromático, guitarra, mandolina y bajo eléctrico. Elige el modo y activa el micrófono. En guitarra puedes tocar una nota para fijar la cuerda y volver a tocarla para liberarla.
+- Afinador cromático, guitarra, mandolina y bajo eléctrico. Elige el modo y activa el micrófono. En guitarra o mandolina, toca una nota para fijar la cuerda o el par. Tócala otra vez para volver al modo automático. En mandolina silencia la segunda cuerda del par mientras afinas la primera. Espera a que aparezca «Afinado». Si ves «Última lectura», vuelve a tocar para comprobar el ajuste.
 - Administración de coros, integrantes, permisos y tesorería según el rol asignado.
 
 ## Estructura del proyecto
@@ -43,7 +43,7 @@ Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar cel
 
 El diseño compartido está en `css/appcorus-ui.css`. Se carga al final de la aplicación, el instalador y el actualizador. Sus estilos se aplican en pantalla y conservan los indicadores litúrgicos y de afinación. Las ilustraciones de Inicio y Biblioteca se reutilizan desde `js/entrenamiento.js`.
 
-Para verificar la navegación, los accesos de Inicio y la versión de la caché, ejecutar `node tests/navigation-3920.test.cjs` desde la raíz del proyecto. Para revisar tamaños y posibles solapamientos, abrir [las pruebas de interfaz](tests/interfaz.html) desde el sitio servido por HTTP o HTTPS. Estas pruebas usan contenido de muestra.
+Para verificar la navegación, la caché, el contraste, la afinación y el lector de cantos, ejecutar `node --test tests/navigation-3920.test.cjs tests/afinador-lector.test.cjs tests/contraste-3977.test.cjs` desde la raíz del proyecto. Para revisar tamaños y posibles solapamientos, abrir [las pruebas de interfaz](tests/interfaz.html) desde el sitio servido por HTTP o HTTPS. Estas pruebas usan contenido de muestra.
 
 Las instrucciones vigentes se mantienen en este README. Las novedades e instrucciones específicas de cada versión se registran en [CHANGELOG.md](CHANGELOG.md). No se crearán nuevos archivos LEEME por cada actualización.
 

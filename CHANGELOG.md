@@ -2,6 +2,13 @@
 
 Este archivo reúne las notas de actualización. Las instrucciones generales vigentes están en [README.md](README.md). Las instrucciones de versiones antiguas son históricas, no pasos que deban repetirse en la versión actual.
 
+## V3.9.7.7 — Contraste de selección y afinación estable (2026-12-31)
+
+- Calendario semanal con día, número y mes blancos sobre la fecha elegida. El filtro mensual distingue los días sin coincidencias mediante el fondo y conserva la legibilidad de la selección.
+- Selección de texto con fondo dorado y letras oscuras. Mayor contraste en pestañas, opciones de cantos, filtros, ejercicios de Biblioteca y controles de lectura.
+- El afinador suaviza variaciones pequeñas y confirma el verde tras al menos 200 ms de estabilidad. Mantiene visibles las desviaciones medidas y responde a los cambios de cuerda. Se puede fijar un par de mandolina o una cuerda de guitarra.
+- Se actualiza la caché de la PWA. No requiere cambios en Google Apps Script ni Google Sheets.
+
 ## V3.9.7.6 — Actualización de estilos (2026-12-31)
 
 - El botón de Administración muestra un solo engrane. Se renueva la caché de los estilos y se comprueba el icono en las vistas de prueba.
