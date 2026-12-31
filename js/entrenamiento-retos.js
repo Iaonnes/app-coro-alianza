@@ -54,7 +54,7 @@
     const line=series(4+level).map(i=>natural[(start+i*dir+7)%7]);
     return task(`Continúa ${dir>0?"subiendo":"bajando"} desde ${line[0]}.`,line.slice(1),natural,
       `El orden es ${join(line)}. ${dir>0?"Después de Si vuelve Do.":"Al bajar desde Do sigue Si."}`,
-      {cue:`${line[0]} ${dir>0?"↗":"↘"}`});
+      {cue:`${line[0]} ${dir>0?"↗":"↘"}`,slots:line.map((n,i)=>i===0?n:null),solution:seq(line.map((v,i)=>60+major[natural.indexOf(v)]+12*Math.floor((start+dir*i)/7)))});
   });
   add("notes",2,"read",level=>{
     const indices=shuffle(series(7)).slice(0,2+level), isMinor=level>0&&pick([true,false]);
@@ -120,7 +120,7 @@
     const start=pick([4,5,6,7,8]), a=pick([1,2]), s=pick([-1,1]), b=level?pick([1,2]):0;
     const goal=start+s*(a+b);
     return task(`Desde el traste ${start}, ${s===1?"avanza":"retrocede"} ${a===1?"medio tono":"un tono"}${b?` y luego ${b===1?"medio tono":"un tono"} más`:""}. ¿A qué traste llegas?`,
-      goal,subsets(goal,series(13),4+level).sort((x,y)=>x-y),`Cada traste equivale a un semitono. ${start} ${s===1?"+":"−"} ${a+b} = ${goal}.`,{fretMove:{start,dir:s}});
+      goal,series(13),`Cada traste equivale a un semitono. ${start} ${s===1?"+":"−"} ${a+b} = ${goal}.`,{fretMove:{start,dir:s}});
   });
   add("tones",1,"read",level=>{
     const i=pick([1,3,6,8,10]), flat=note(i+1)+"♭";
@@ -132,7 +132,7 @@
   add("tones",2,"build",level=>{
     const start=pick(series(12))+60,dir=pick([-1,1]), line=series(4+level).map(i=>start+dir*i);
     return task(`Completa por semitonos ${dir>0?"hacia arriba":"hacia abajo"}.`,line.slice(1).map(note),chromatic,
-      `${join(line.map(note))}. Entre Mi y Fa y entre Si y Do hay un semitono.`,{cue:name(start),solution:seq(line)});
+      `${join(line.map(note))}. Entre Mi y Fa y entre Si y Do hay un semitono.`,{cue:"Inicio en "+name(start),slots:line.map((m,i)=>i===0?note(m):null),solution:seq(line)});
   });
 
   for (let group=0;group<3;group++) {
@@ -218,7 +218,7 @@
     const names=chord.map((m,i)=>audio.spelled(m,degree+i*2).replace(/\d+$/,""));
     const label=letters[degree]+(minorChord?"m":"");
     return task(`Forma ${label} en orden de fundamental, tercera y quinta.`,names,
-      subsets(names,[...natural,"Mi♭","Si♭","La♭","Fa♯","Do♯","Sol♯"],7+level*2),
+      subsets([...natural,...names],[...natural,"Mi♭","Si♭",minorChord?"La♭":"Sol♯","Fa♯","Do♯"],9+level),
       `${label} = ${join(names)}. La tercera está a ${minorChord?3:4} semitonos y la quinta a siete.`,
       {cue:`${names[0]} ${minorChord?"menor":"mayor"}`,solution:[...seq(chord),sound(chord,2)]});
   }
@@ -341,16 +341,20 @@
   }
   function gradeTaps(pattern,times) {
     const ms=60000/pattern.bpm, remaining=[...times],offsets=[];
+    const beats=pattern.grid.map(()=>({matched:0,required:0,extra:0}));
     for(const hit of pattern.hits){
+      const info=beats[Math.floor(hit)];
+      info.required++;
       const near=remaining.map(t=>t-hit*ms).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
       if(near!==undefined&&Math.abs(near)<=pattern.tolerance){
         const index=remaining.findIndex(t=>Math.abs(t-hit*ms-near)<.01);
         remaining.splice(index,1);
-        offsets.push(near);
+        offsets.push(near);info.matched++;
       }
     }
     const count=offsets.length, extras=remaining.length;
-    return {ok:count===pattern.hits.length&&!extras,count,extras,
+    remaining.forEach(t=>beats[Math.max(0,Math.min(beats.length-1,Math.floor(t/ms+.15)))].extra++);
+    return {ok:count===pattern.hits.length&&!extras,count,extras,beats,
       error:count?Math.round(offsets.reduce((sum,x)=>sum+Math.abs(x),0)/count):null};
   }
   root.AppCorusRetos={bank,plan,progress,record,levelFor,gradeTaps,name,seq,sound};

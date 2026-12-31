@@ -1,4 +1,4 @@
-// AppCorus V3.9.7.1 · Entrenamiento en Biblioteca
+// AppCorus V3.9.7.2 · Entrenamiento en Biblioteca
 (function (root) {
   "use strict";
 
@@ -16,29 +16,77 @@
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const pct=(n,d)=>d?Math.round(n*100/d)+"%":"Sin intentos";
   const btn=(action,text,style="",attrs="")=>`<button type="button" data-go="${action}" class="${style}" ${attrs}>${text}</button>`;
-  const art=`<svg class="et-art" viewBox="0 0 168 132" fill="none" aria-hidden="true">
-    ${[0,1,2,3,4].map(i=>`<path d="M0 ${87+i*9} C68 ${104+i*9} 87 ${5+i*9} 179 ${29+i*9}" stroke="#f6d287" stroke-width="1" opacity=".56"/>`).join("")}
-    <g transform="translate(44 41) rotate(-13)" fill="#fff2ca"><path d="M0 58V9l59-9v50h-4V11L4 19v39z"/>
-    <ellipse cx="-6" cy="58" rx="11" ry="8"/><ellipse cx="49" cy="50" rx="11" ry="8"/></g>
-    <path d="M130 17v16m-8-8h16M28 44v10m-5-5h10" stroke="#ffe4a7" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+
+  // Ilustraciones originales. El color y la silueta distinguen cada actividad.
+  const colors={
+    ear:["#7045ce","#f1ebff"],rhythm:["#b94712","#fff1df"],read:["#007a70","#e0f8f2"],
+    build:["#185ea9","#e4f2ff"],voice:["#b52159","#ffe9f2"],free:["#356922","#e9f8db"],
+    mixed:["#854000","#fff2c8"],review:["#ad3b15","#fff1de"],prep:["#7341b0","#efe8ff"]
+  };
+  const topicMode={notes:"read",rhythm:"rhythm",tones:"build",intervals:"ear",scale:"free",instrument:"build",chords:"ear",voice:"voice"};
+  const palette=key=>{const [dark,soft]=colors[key]||colors.ear;return `--ink:${dark};--tint:${soft}`};
+  const chevron=icon("m9 5 7 7-7 7");
+  const sparkle=(x,y,size,color="#fff")=>`<path fill="${color}" stroke="none" transform="translate(${x} ${y}) scale(${size})" d="M0 -9Q1 -1 8 0Q1 1 0 9Q-1 1-8 0Q-1 -1 0 -9Z"/>`;
+  function buddy(happy=true){
+    return `<svg class="et-buddy" viewBox="0 0 152 144" fill="none" aria-hidden="true">
+      <ellipse cx="77" cy="133" rx="42" ry="6" fill="#2e1467" opacity=".24"/>
+      ${sparkle(20,39,1.05,"#ffed93")}${sparkle(137,87,1.25,"#ffda59")}${sparkle(33,16,.65)}${sparkle(21,111,.55)}
+      <g stroke-linecap="round" stroke-width="4" stroke="#e6d7ff"><path d="m13 61 6 2m106 47 5 5m-4-54 6-3"/></g>
+      <g class="et-float" stroke="#301857" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="m78 93 5-75q1-12 13-7l34 15q7 4 4 11l-4 10q-3 7-10 4L98 41l-2 55" fill="#ffae15"/>
+        <path d="m80 84 5-65q1-10 10-6l35 15q4 1 2 7l-3 6-36-13-4 60" fill="#ffdb3c" stroke="none"/>
+        <path d="m91 25 .5-5 18 8" stroke="#fff7b6" stroke-width="5"/>
+        <path d="m44 98-9 16q-12 0-13 10h20l12-16m29-8 6 21 19 1q0-11-12-11l-1-17" fill="#ffae15"/>
+        <path d="M23 87C9 44 51 18 86 37q23 12 22 45" stroke-width="13" stroke="#321b61"/>
+        <path d="M23 87C9 44 51 18 86 37q23 12 22 45" stroke-width="6" stroke="#5ce7ef"/>
+        <path d="M23 78Q8 81 15 100Q21 111 34 103L30 80Z" fill="#44b8db"/>
+        <ellipse cx="64" cy="83" rx="42" ry="33" transform="rotate(-11 64 83)" fill="#f6a312"/>
+        <ellipse cx="63" cy="79" rx="39" ry="29" transform="rotate(-11 63 79)" fill="#ffda3b" stroke="none"/>
+        <path d="M36 71q8-11 25-14" stroke="#fff5af" stroke-width="6"/>
+        <g fill="#351942" stroke="none">${happy?'<ellipse cx="47" cy="82" rx="4" ry="6"/><ellipse cx="74" cy="77" rx="4" ry="6"/>':'<path d="m43 82 8-1m17-4 8-1" stroke="#351942"/>'}</g>
+        <path d="${happy?"M55 91q8 11 16-3":"M56 94q4-5 10-3"}"/>
+        <path d="m38 92 6-1m36-7 6-1" stroke="#ff8763" stroke-width="6"/>
+        <g transform="rotate(-8 105 82)"><rect x="92" y="65" width="24" height="38" rx="11" fill="#0786b6"/><rect x="101" y="66" width="17" height="35" rx="8" fill="#43e3e1"/><path d="M110 73v9" stroke="#ccffff"/></g>
+      </g>
+    </svg>`;
+  }
+  function sticker(k){
+    const paths={
+      ear:`<path d="M11 38V28a21 21 0 0 1 42 0v10" stroke="#483075" stroke-width="10"/><path d="M11 35V28a21 21 0 0 1 42 0v7" stroke="#b48bff" stroke-width="5"/>
+        ${[4,43].map(x=>`<rect x="${x}" y="29" width="17" height="24" rx="7" fill="#8a57e8"/><path d="M${x+6} 35v9" stroke="#e7dcff"/>`).join("")}
+        <path d="M26 37v6m6-12v17m6-13v9" stroke="#7a3de1" stroke-width="4"/>`,
+      rhythm:`<path d="M8 28v18a24 9 0 0 0 48 0V28Z" fill="#ff8451"/><path d="m9 32 8 18 8-14 9 19 9-19 6 13 6-17" stroke="#fff4bd"/><ellipse cx="32" cy="28" rx="24" ry="9" fill="#fff7e0"/><path d="M6 5l19 20M59 7 38 27" stroke-width="5" stroke="#aa551e"/><g fill="#ffce5a"><circle cx="25" cy="25" r="4"/><circle cx="38" cy="27" r="4"/></g>`,
+      read:`<g transform="rotate(-8 32 32)"><rect x="9" y="8" width="44" height="49" rx="7" fill="#24c4ac"/><rect x="13" y="5" width="43" height="48" rx="6" fill="#fff"/><path d="M20 20h29m-29 7h29m-29 7h29m-29 7h29" stroke="#8fe2ca" stroke-width="2"/><path d="M32 38V17l13-3v20" stroke-width="4"/><ellipse cx="27" cy="39" rx="5" ry="4" fill="#20bea1"/><ellipse cx="40" cy="35" rx="5" ry="4" fill="#20bea1"/></g>`,
+      build:`<g transform="rotate(-9 32 32)"><rect x="4" y="10" width="56" height="43" rx="7" fill="#3994ed"/><rect x="8" y="21" width="48" height="28" rx="3" fill="#fff"/><path d="M18 22v26m10-26v26m9-26v26m10-26v26" stroke-width="2"/><path d="M18 23v11m10-11v11m19-11v11" stroke-width="6"/><path d="M12 16h7" stroke="#a1efff"/></g>`,
+      voice:`<g transform="rotate(34 32 32)"><path d="M22 30h20l-4 27H26Z" fill="#eb538c"/><path d="M32 40v4" stroke="#fff"/><circle cx="32" cy="20" r="16" fill="#ff99c0"/><path d="M17 21h30M24 16q2-6 9-6" stroke-width="4"/></g>${sparkle(11,18,.83,"#ec4b90")}`,
+      free:`<path d="M12 49 8 18l18-5m25 5L54 48l-22 2" stroke-width="6" stroke="#69a738"/><rect x="11" y="8" width="41" height="48" rx="10" fill="#a9e665"/><path d="M19 21h25M19 32h25M19 43h25"/><g fill="white"><circle cx="25" cy="21" r="4"/><circle cx="38" cy="32" r="4"/><circle cx="29" cy="43" r="4"/></g>`,
+      mixed:`<path d="M16 15H5q1 15 18 17m25-17h11Q58 30 41 32" stroke="#a6560b" stroke-width="5"/><path d="M29 35h6v12l10 5v5H19v-5l10-5Z" fill="#ffb61d"/><path d="M14 8h36c0 22-5 31-18 31S14 30 14 8Z" fill="#ffcd35"/><path d="M21 14q0 10 3 14" stroke="#fff4b3" stroke-width="4"/><path d="m33 13 3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1Z" fill="#fff" stroke="none"/>${sparkle(54,41,.8,"#ff952c")}`,
+      review:`<path d="M15 26a19 19 0 1 1 3 21" stroke-width="9" stroke="#ff8e3e"/><path d="M5 18 14 35l16-9" stroke-width="6"/><path d="m26 33 5 6 11-13" stroke-width="5"/>`
+    };
+    return `<svg class="et-sticker" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">${paths[k]||paths.read}</svg>`;
+  }
+  function meterRing(ok,n){
+    const value=n?Math.round(ok*100/n):0;
+    return `<span class="et-dial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${value} 100" stroke-linecap="${value?"round":"butt"}" transform="rotate(-90 50 50)"/></svg><strong>${n?value+"%":"—"}</strong></span>`;
+  }
   function staff(positions){
     const notes=positions.map((p,i)=>{
       const x=64+(i+1)*204/(positions.length+1),h=96-p*7,down=p>=6;
-      return `${p===0?`<path d="M${x-14} 96h28" stroke="currentColor" stroke-width="1.5"/>`:""}
+      return `<g data-pitch="${i}" tabindex="0" role="button" aria-label="Oír nota ${i+1}"><rect x="${x-24}" y="8" width="48" height="102" fill="transparent"/>${p===0?`<path d="M${x-14} 96h28" stroke="currentColor" stroke-width="1.5"/>`:""}
         <ellipse cx="${x}" cy="${h}" rx="9" ry="6.4" transform="rotate(-18 ${x} ${h})" fill="currentColor"/>
-        <path d="M${x+(down?-8:8)} ${h}v${down?34:-34}" stroke="currentColor" stroke-width="2.1"/>`;
+        <path d="M${x+(down?-8:8)} ${h}v${down?34:-34}" stroke="currentColor" stroke-width="2.1"/></g>`;
     }).join("");
-    return `<svg class="et-staff" viewBox="0 0 280 120" role="img" aria-label="Clave de Sol. ${positions.map(p=>p===0?"Línea adicional inferior":p===1?"Debajo de la primera línea":p%2?"Espacio "+((p-1)/2):"Línea "+p/2).join(", ")}">
+    return `<svg class="et-staff" viewBox="0 0 280 120" role="group" aria-label="Clave de Sol. ${positions.map(p=>p===0?"Línea adicional inferior":p===1?"Debajo de la primera línea":p%2?"Espacio "+((p-1)/2):"Línea "+p/2).join(", ")}">
       ${[0,1,2,3,4].map(i=>`<path d="M6 ${26+14*i}H274" stroke="currentColor"/>`).join("")}
       <text x="14" y="83" class="et-clef" fill="currentColor">𝄞</text>${notes}</svg>`;
   }
   function board({count,string,fret}){
     const first=Math.max(0,Math.min(7,fret-4));
-    return `<svg class="et-board" viewBox="0 0 280 112" role="img" aria-label="Posición ${string}, traste ${fret}">
+    return `<svg class="et-board" viewBox="0 0 280 112" role="group" aria-label="Posición ${string}, traste ${fret}">
       <rect x="25" y="7" width="251" height="78" rx="6" fill="#f5ebdd"/>
       ${Array.from({length:6},(_,i)=>`<path d="M${66+i*42} 7v78" stroke="#b29372" stroke-width="${i===0&&!first?4:1}"/><text x="${45+i*42}" y="103">${first+i}</text>`).join("")}
       ${Array.from({length:count},(_,i)=>`<text x="10" y="${17+65*i/(count-1)}">${i+1}</text><path d="M25 ${13+65*i/(count-1)}H276" stroke="#816e62" stroke-width="${.9+i*.28}"/>`).join("")}
-      <circle cx="${45+42*(fret-first)}" cy="${13+65*(string-1)/(count-1)}" r="7" fill="#9a1837"/></svg>`;
+      <g data-pitch="0" tabindex="0" role="button" aria-label="Oír la cuerda"><circle cx="${45+42*(fret-first)}" cy="${13+65*(string-1)/(count-1)}" r="16" fill="transparent"/><circle cx="${45+42*(fret-first)}" cy="${13+65*(string-1)/(count-1)}" r="8" fill="currentColor" stroke="white" stroke-width="2"/></g></svg>`;
   }
 
   // Cada columna del esquema representa una entrada. Las notas de una
@@ -88,18 +136,12 @@
   const strip=items=>`<div class="et-strip">${items.map((s,i)=>`<span data-event="${i}">${esc(s)}</span>`).join("")}</div>`;
   const guide=(visual,hint)=>`<div class="et-guide">${visual}<p>${esc(hint)}</p></div>`;
   function diagram(q,spec){
-    if(q.staff)return guide(staff(q.staff),"Cuenta las líneas y los espacios de abajo hacia arriba.");
+    if(q.staff)return guide(staff(q.staff),"Toca la nota para oírla. Cuenta las líneas desde abajo.");
     if(q.board)return guide(`<b class="et-cue">${esc(q.cue)}</b>${board(q.board)}`,q.board.source?
-      "Busca el mismo sonido en el otro instrumento. El punto marca la nota de partida.":
-      q.board.fret===0?"El punto marca la cuerda al aire. Se toca sin presionar.":"Busca el punto en el cruce de la cuerda y el traste.");
+      "Toca el punto para oírlo. Luego elige el traste del otro instrumento.":
+      q.board.fret===0?"Toca el punto para escuchar la cuerda al aire.":"Toca el punto para escuchar la nota de ese traste.");
     if(q.glyph){
       const glyph=q.glyph.endsWith("·")?q.glyph.slice(0,-1)+' <i class="et-dot"></i>':q.glyph;
-      const count=q.meter;
-      if(count){
-        const cells=Array.from({length:count},(_,i)=>`<span class="et-glyph ${i>=q.filled?"blank":""}">${i>=q.filled?"?":glyph.split(" ")[0]}</span>`);
-        return guide(`<b class="et-cue">Compás de ${esc(q.cue)}</b><div class="et-meter">${cells.join("")}</div>`,
-          count===6?"Agrupa las corcheas de tres en tres.":"Cada casilla representa un pulso de negra.");
-      }
       return guide(`<div class="et-glyph">${glyph}</div>`,
         spec.index===3?"Mira la forma del silencio. El pulso sigue mientras callas.":"Fíjate en el óvalo, la plica, los corchetes y el puntillo.");
     }
@@ -209,21 +251,76 @@
       on("home",()=>home(true));
     }
     const bar=title=>`<div class="et-line">${btn("home","‹ Entrenamiento","et-link")}<span>${title}</span></div>`;
+
+    const allActivities=topics.reduce((n,t)=>n+t.concepts.length,0);
+    const byTopic=t=>{
+      const rows=t.concepts.map((_,i)=>R.progress(stats,t.id+"."+i));
+      return rows.reduce((a,v)=>({n:a.n+v.n,ok:a.ok+v.ok,seen:a.seen+Number(v.n>0)}),{n:0,ok:0,seen:0});
+    };
+    function summary(detail=false){
+      const {ok,n}=total(), seen=topics.reduce((s,t)=>s+byTopic(t).seen,0);
+      const inside=`<span class="et-dash-top"><b>Mi progreso</b>${detail?"":`<span>Ver detalle ${chevron}</span>`}</span>
+        <span class="et-dash-mid">${meterRing(ok,n)}<span>${n?`<strong>${ok} de ${n}</strong><small>Aciertos al primer intento</small>`:`<strong>Tu primer reto</strong><small>Elige cómo practicar</small>`}</span></span>
+        ${buddy()}<span class="et-coverage"><span><b>${seen} de ${allActivities}</b> actividades practicadas</span>
+        <span class="et-track"><span style="width:${100*seen/allActivities}%"></span></span></span>`;
+      return detail?`<div class="et-dash">${inside}</div>`:btn("stats",inside,"et-dash");
+    }
+    const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");
+    const practiceDates=new Set([...(Array.isArray(store.data.dates)?store.data.dates:[]),...sessions.map(s=>dateKey(new Date(s.at)))]);
+    function markDate(){
+      practiceDates.add(dateKey(new Date()));
+      store.data.dates=Array.from(practiceDates).slice(-35);
+    }
+    function week(){
+      const dates=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i-6);return d});
+      return `<div class="et-week"><h4>Últimos 7 días</h4><div>${dates.map((d,i)=>{
+        const used=practiceDates.has(dateKey(d));
+        return `<span class="${used?"active":""}" aria-label="${d.toLocaleDateString("es-MX")}, ${used?"con práctica":"sin registro"}">
+          <small>${i===6?"Hoy":["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][d.getDay()]}</small><b>${used?"✓":d.getDate()}</b></span>`;
+      }).join("")}</div></div>`;
+    }
+    function reviewLink(){
+      const n=pending().length;
+      return n?btn("review",`${sticker("review")}<span><b>Reforzar mis errores</b><small>${n} ${n===1?"reto pendiente":"retos pendientes"}</small></span>${chevron}`,"et-route et-review",`style="${palette("review")}"`):"";
+    }
+    function topicList(){
+      return `<div class="et-stats">${topics.map(t=>{
+        const a=byTopic(t), kind=topicMode[t.id];
+        return btn("topic-"+t.id,`<span class="et-topic-art">${sticker(kind)}</span><span class="et-topic-info"><b>${esc(t.title)}</b>
+          <small>${a.n?`${a.ok} de ${a.n} al primer intento`:"Sin practicar"}</small>
+          <span class="et-track"><span style="width:${a.n?100*a.ok/a.n:0}%"></span></span></span>
+          <strong>${a.n?pct(a.ok,a.n):"—"}</strong>${chevron}`,"et-topic",`style="${palette(kind)}" aria-label="Practicar ${esc(t.title)}. ${a.ok} de ${a.n} al primer intento al primer intento"`); 
+      }).join("")}</div>`;
+    }
+    function setupTopics(){
+      for(const t of topics)on("topic-"+t.id,()=>{
+        mode="topic";rounds=R.plan("free",stats,[t.id],5);index=0;results=[];next();
+      });
+    }
+    let panel="skills";
     function home(scroll=false){
-      const p=total(),miss=pending().length;
-      screen(`<div class="et-line"><h3>Entrenamiento</h3>${btn("stats","Mi progreso","et-link")}</div>
-        <div class="et-hero">
-          ${art}<div class="et-eyebrow">8 retos · 8 temas</div>
-          <h4>Desafío musical</h4><p>Escucha, toca el ritmo y forma acordes. Al final verás qué practicar.</p>
-          <div class="et-actions">${btn("mixed","Comenzar desafío &nbsp; →","et-start")}${btn("example","▷ Probar un ejemplo sin puntos","et-demo")}</div>
+      const subtitle={ear:"Compara sonidos",rhythm:"Marca el pulso",read:"Lee las notas",build:"Toca las teclas",voice:"Canta una nota",free:"Elige tus temas"};
+      screen(`<div class="et-line et-welcome"><h3>Entrenamiento</h3>${btn("example","▷ Ver ejemplo","et-help",'aria-label="Probar un ejemplo sin puntos"')}</div>
+        ${summary()}${reviewLink()}
+        <h4 class="et-section">¿Qué quieres practicar?</h4>
+        <div class="et-tabs">${btn("skills","Por habilidad","",'aria-pressed="true"')}${btn("topics","Por tema","",'aria-pressed="false"')}</div>
+        <div class="et-pane" data-panel="skills">
+          ${btn("mixed",`${sticker("mixed")}<span><b>Desafío musical</b><small>8 retos de los 8 temas</small></span><span class="et-launch">${icon("M7 4l12 8-12 8z")}</span>`,"et-route et-major",`style="${palette("mixed")}"`)}
+          <div class="et-modes">${Object.entries(modes).map(([k,[title]])=>btn(k,
+            `${sticker(k)}<span><b>${title}</b><small>${subtitle[k]}</small></span>`,"et-mode",`style="${palette(k)}"`)).join("")}</div>
         </div>
-        ${miss?btn("review",`<span>Reforzar mis errores</span><span>${miss} pendiente${miss===1?"":"s"} ›</span>`,"et-review"):""}
-        <h4>Practica a tu manera</h4>
-        <div class="et-modes">${Object.entries(modes).map(([key,[title,sub,path]])=>btn(key,
-          `<span class="et-icon">${icon(path)}</span><span><b>${title}</b><small>${sub}</small></span>`,"et-mode")).join("")}</div>
-        <div class="et-end">${btn("prep","Preparación vocal &nbsp; ›","et-link")}<small>${p.n?`${p.ok} de ${p.n} al primer intento`:"Respiración y calentamiento"}</small></div>`,scroll);
-      on("stats",progress);on("example",()=>example());
-      on("prep",()=>{stop();options.prepare()});
+        <div class="et-pane" data-panel="topics" hidden><p class="et-note">Toca un tema para hacer 5 retos. El porcentaje indica tus aciertos al primer intento.</p>${topicList()}</div>
+        <div class="et-end">${btn("prep","Preparación vocal &nbsp; ›","et-link")}<small>Respiración y calentamiento</small></div>`,scroll);
+      function show(k){
+        panel=k;
+        for(const t of ["skills","topics"]){
+          button(t).setAttribute("aria-pressed",String(k===t));
+          $(`[data-panel="${t}"]`).hidden=k!==t;
+        }
+      }
+      show(panel);
+      on("skills",()=>show("skills"));on("topics",()=>show("topics"));setupTopics();
+      on("stats",progress);on("example",()=>example());on("prep",()=>{stop();options.prepare()});
       for(const k of ["mixed","review",...Object.keys(modes)])on(k,()=>k==="free"?free():start(k));
     }
     function free(){
@@ -242,22 +339,19 @@
       });
       on("begin",()=>start("free"));
     }
+
     function progress(){
-      const {ok,n}=total(),miss=pending();
-      screen(`${bar("Resultados")}<h3>Mi progreso</h3>
-        <div class="et-inset"><b>${n?`${ok} de ${n} al primer intento · ${pct(ok,n)}`:"Aún no hay respuestas"}</b>
-        <p>${Object.keys(stats).length} de 29 actividades practicadas. ${store.label()}</p></div>
-        <div class="et-stats">${topics.map(t=>{
-          const values=t.concepts.map((c,i)=>R.progress(stats,t.id+"."+i));
-          const attempts=values.reduce((sum,x)=>sum+x.n,0),right=values.reduce((sum,x)=>sum+x.ok,0);
-          return `<div><div class="et-line"><b>${esc(t.title)}</b><small>${attempts?`${right}/${attempts} · ${pct(right,attempts)}`:"Sin intentos"}</small></div>
-            <progress max="${attempts||1}" value="${right}"></progress></div>`;
-        }).join("")}</div>
+      const miss=pending();
+      screen(`${bar("Resultados")}${summary(true)}
+        ${week()}${reviewLink()}
+        <h4>Resultados por tema</h4><p class="et-note">Elige un tema para practicar 5 retos.</p>
+        ${topicList()}
         ${["rhythm","voice"].filter(k=>metrics[k]).map(k=>`<p>${k==="rhythm"?"Golpes a tiempo":"Notas afinadas"} · ${metrics[k].ok}/${metrics[k].n}</p>`).join("")}
-        ${miss.length?`<h4>Vuelve a practicar</h4><p>${miss.map(s=>esc(s.title)).join(" · ")}</p>${btn("review","Reforzar mis errores","et-primary")}`:""}
-        ${sessions.length?`<h4>Sesiones recientes</h4>${sessions.map(s=>`<div class="et-line"><small>${new Date(s.at).toLocaleDateString("es-MX")} · ${esc(s.title)}</small><b>${Number(s.ok)}/${Number(s.n)}</b></div>`).join("")}`:""}
-        ${btn("mixed","Comenzar desafío",miss.length?"":"et-primary")}`);
-      on("review",()=>start("review"));on("mixed",()=>start("mixed"));
+        ${miss.length?`<details class="et-refs"><summary>¿Qué necesito reforzar?</summary><ul>${miss.map(s=>`<li>${esc(s.title)}</li>`).join("")}</ul></details>`:""}
+        ${sessions.length?`<h4>Sesiones recientes</h4>${sessions.map(s=>`<div class="et-line et-session"><small>${new Date(s.at).toLocaleDateString("es-MX")} · ${esc(s.title)}</small><b>${Number(s.ok)}/${Number(s.n)}</b></div>`).join("")}`:""}
+        <p class="et-note">${store.label()}</p>
+        ${btn("mixed","Comenzar desafío","et-primary")}`);
+      setupTopics();on("review",()=>start("review"));on("mixed",()=>start("mixed"));
     }
     function start(k,first){
       mode=k;
@@ -283,20 +377,121 @@
       q=spec.make(0,true,arpeggio);
       exercise();
     }
+
+    // ¿En qué posición suena la nota? Las teclas reproducen la altura elegida.
+    const names=["Do","Re","Mi","Fa","Sol","La","Si"];
+    const pianoOffsets=[0,2,4,5,7,9,11];
+    function semitone(v){
+      const d=names.findIndex(n=>v.startsWith(n));
+      return pianoOffsets[d]+(v.includes("♭")?-1:v.includes("♯")?1:0);
+    }
+    function usesKeys(){
+      return !q.targets&&!q.tap&&q.choices.length>=5&&q.choices.every(v=>/^(Do|Re|Mi|Fa|Sol|La|Si)(♭|♯)?$/.test(v))
+        &&names.every(n=>q.choices.includes(n));
+    }
+    function keys(){
+      const layout=new Map(q.choices.map((v,i)=>[semitone(v),i]));
+      const iv=[0,1,2,3,4,5,6,7,8,9,10,11];
+      return `<div class="et-choices et-keyboard" role="group" aria-label="Teclado de respuestas">${iv.map(n=>{
+        const white=pianoOffsets.includes(n),ix=layout.get(n);
+        const pos=white?pianoOffsets.indexOf(n):pianoOffsets.indexOf(n-1)+1;
+        const attr=`style="--i:${pos}"`;
+        if(ix===undefined)return `<span aria-hidden="true" class="et-black et-unused" ${attr}></span>`;
+        return btn("answer"+ix,`<span>${esc(q.choices[ix])}</span>`,white?"et-white":"et-black",attr);
+      }).join("")}</div>`;
+    }
+    // El sonido se obtiene del material de práctica, en la octava correspondiente.
+    function playKey(value,i){
+      if(!usesKeys())return;
+      const pos=q.slots?q.slots.map((v,j)=>v===null?j:-1).filter(x=>x>=0)[i]:i;
+      const aim=q.solution?.[pos]?.notes[0]??60;
+      const pitch=60+semitone(value);
+      const midi=pitch+12*Math.round((aim-pitch)/12);
+      A.play([R.sound(midi,.66)],{bpm:112},{error:status});
+    }
+    function fretKeys(){
+      return `<div class="et-choices et-neck" role="group" aria-label="Selecciona el traste">${
+        q.choices.map((v,i)=>btn("answer"+i,`<span>${esc(v)}</span>`,v==="0"?"et-open":"")).join("")
+      }</div>`;
+    }
+    function miniChart(i){
+      if(!q.compare)return "";
+      if(q.compare==="quality")return `<span class="et-color-note" aria-hidden="true">${pitchName(samples[i][2][0].notes[1])}</span>`;
+      const count=samples[i][2].flatMap(e=>e.notes).length;
+      const single=q.compare==="entry"&&i===1;
+      const ys=q.compare==="height"?[[25,9],[17,17],[9,25]][i]:single?[26,16,6]:Array.from({length:count},(_,k)=>count===3?26-10*k:24-14*k);
+      return `<svg viewBox="0 0 52 32" class="et-mini" aria-hidden="true">${ys.slice(0,count).map((y,k)=>{
+        const x=single?26:count===3?8+k*18:13+k*26;
+        return `<rect x="${x-7}" y="${y-4}" width="14" height="8" rx="4" fill="currentColor"/>`;
+      }).join("")}</svg>`;
+    }
+    function choicePanel(labels){
+      if(usesKeys())return keys();
+      if(q.board?.source||q.fretMove)return fretKeys();
+      const kind=q.compare?"compare":spec.key==="voice.1"&&q.metronome?"et-val":"";
+      return `<div class="et-choices ${labels.some(c=>c.length>7)?"long":""} ${kind}">${labels.map((c,i)=>{
+        const shape=kind==="et-val"?`<span class="et-glyph">${["𝅘𝅥𝅮","𝅘𝅥","𝅗𝅥"][i]}</span>`:miniChart(i);
+        return btn("answer"+i,shape+`<span>${esc(c)}</span>`,"",q.sound?"disabled":"");
+      }).join("")}</div>`;
+    }
+    function headway(){
+      const max=rounds.length;
+      const parts=rounds.map((s,i)=>{
+        const r=results[i];
+        return `<span class="${r?r.skip?"pass":r.ok?"win":"miss":index===i?"here":""}">${r?r.skip?"–":r.ok?"✓":"×":""}</span>`;
+      });
+      return `<div class="et-path" role="img" aria-label="Reto ${index+1} de ${max} · ${results.filter(x=>x.ok).length} aciertos">${parts.join("")}</div>`;
+    }
+    function celebrate(ok,repeated){
+      let run=0;
+      for(let j=results.length-1;j>=0&&results[j].ok;j--)run++;
+      const caption=ok?(!repeated&&run>=2?`${run} aciertos seguidos`:"¡Lo lograste!"):"Mira la respuesta";
+      return `<div class="et-prize">${ok?sticker("mixed"):buddy(false)}<span>${caption}</span>${ok?`<span class="et-sparks" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i style="--n:${i}"></i>`).join("")}</span>`:""}</div>`;
+    }
+    function meterGame(){
+      return `<div class="et-compose">
+        <div class="et-score" aria-label="Compás de ${q.cue}"><b>${q.cue}</b><div class="et-written"></div></div>
+        <div class="et-line">${btn("less","−","",'aria-label="Quitar una figura" disabled')}<b class="et-added" aria-live="polite"></b>${btn("more","+","",'aria-label="Añadir una figura"')}</div>
+        <p class="et-note">Usa + para añadir ${q.meter===6?"corcheas":"negras"} y − para quitar la última.</p>
+        ${btn("pattern","▶ Escuchar mi compás","et-play")}
+        </div>${btn("check","Comprobar","et-primary","disabled")}`;
+    }
+    function setupMeter(){
+      let added=0;
+      const symbol=q.meter===6?"𝅘𝅥𝅮":"𝅘𝅥";
+      const draw=()=>{
+        $(".et-written").innerHTML=Array.from({length:q.filled+added},(_,i)=>`<span data-event="${i}" class="et-glyph ${i>=q.filled?"new":""}">${symbol}</span>`).join("");
+        $(".et-added").textContent=added===1?"1 figura añadida":`${added} figuras añadidas`;
+        button("less").disabled=added===0;
+        button("more").disabled=added>=6;
+        button("check").disabled=added===0;
+      };
+      on("more",()=>{if(locked||added>=6)return;stop();added++;draw();A.play([{notes:[],beats:.25,hit:true}],{},{error:status})});
+      on("less",()=>{if(!locked&&added){stop();added--;draw()}});
+      on("pattern",()=>play(button("pattern"),Array.from({length:q.filled+added},(_,i)=>({notes:[],beats:q.meter===6?.42:.8,hit:true,accent:i===0||q.meter===6&&i===3})),null,{},i=>walk($(".et-written"),i)));
+      on("check",()=>{
+        answers=[String(added)];
+        finish(answers[0]===q.answer[0],`Añadiste ${added}. Tu compás tiene ${q.filled+added} ${q.meter===6?"corcheas":"negras"}.`);
+        host.querySelectorAll(".et-written span").forEach((s,i)=>s.classList.add(i<q.meter?"done":"wrong"));
+        for(let i=q.filled+added;i<q.meter;i++)$(".et-written").insertAdjacentHTML("beforeend",`<span class="et-glyph needed">${symbol}</span>`);
+      });
+      draw();
+    }
     function exercise(){
       answers=[];heard=false;locked=false;
       samples=comparisons(q);refs=references(q,spec);
       const demo=mode==="demo", name=demo?"Ejemplo sin puntos":`${modes[spec.mode][0]} · ${index+1} de ${rounds.length}`;
-      const extra=q.tap?tapHtml():q.targets?voiceHtml():choiceHtml();
+      const extra=q.meter?meterGame():q.tap?tapHtml():q.targets?voiceHtml():choiceHtml();
       screen(`${bar(name)}
-        ${demo?"":`<progress aria-label="Avance" max="${rounds.length}" value="${index+1}"></progress>`}
-        <h3>${esc(q.prompt)}</h3>
-        ${diagram(q,spec)}
+        ${demo?"":headway()}
+        <div class="et-question" style="${palette(spec.mode)}">${sticker(spec.mode)}<h3>${esc(q.meter?"Completa el compás de "+q.cue:q.prompt)}</h3></div>
+        ${q.meter?"":diagram(q,spec)}
         ${extra}<p class="et-status" role="status"></p>
         <div class="et-feedback" tabindex="-1" hidden></div>
         ${!demo&&(q.targets||q.sound||q.tap)?btn("skip","Omitir sin puntuar","et-link"):""}`);
       on("skip",()=>{if(!graded)results.push({skip:true});advance()});
-      if(q.tap)setupTap();
+      if(q.meter)setupMeter();
+      else if(q.tap)setupTap();
       else if(q.targets)setupVoice();
       else setupChoices();
     }
@@ -313,9 +508,7 @@
       return `${directions}${listening}${answerPrompt}
         ${many?`<div class="et-slots" aria-live="polite"></div>
           <div class="et-line"><small class="et-order"></small>${btn("undo","↶ Deshacer","et-link","disabled")}</div>`:""}
-        <div class="et-choices ${labels.some(c=>c.length>7)?"long":""} ${compare?"compare":""}">
-          ${labels.map((c,i)=>btn("answer"+i,esc(c),"",q.sound?"disabled":"")).join("")}
-        </div>${many?btn("check","Comprobar","et-primary","disabled"):""}`;
+        ${choicePanel(labels)}${many?btn("check","Comprobar","et-primary","disabled"):""}`;
     }
     const status=text=>{const e=$(".et-status");if(e)e.textContent=text};
     function play(b,events,after,opts={},highlight=()=>{}){
@@ -354,6 +547,7 @@
           n=>walk($(`[data-ref="${i}"]`),n<0?-1:n%marks.length)));
       });
       if($(".et-refs"))$(".et-refs").ontoggle=e=>{if(!e.target.open)stop()};
+      let replaceAt=-1;
       function draw(){
         const ready=!q.sound||heard;
         if(many){
@@ -364,15 +558,23 @@
           slots.innerHTML=(q.slots||q.answer.map(()=>null)).map((x,k)=>{
             if(x!==null)return `<span data-event="${k}">${esc(x)}</span>`;
             const ix=i++,value=answers[ix];
-            return `<b data-slot="${ix}" data-event="${k}" class="${ix===answers.length?"current":""}">
+            return `<b data-slot="${ix}" data-event="${k}" class="${ix===(replaceAt>=0?replaceAt:answers.length)?"current":""}">
               ${roles?`<small>${roles[ix]}</small>`:""}${value!=null?esc(value):"?"}</b>`;
           }).join("");
-          $(".et-order").textContent=answers.length===q.answer.length?"Comprueba tu respuesta":
-            q.sound&&!ready?"Escucha hasta el final para responder":`Toca la opción ${answers.length+1} de ${q.answer.length}`;
+          slots.querySelectorAll("[data-slot]").forEach(cell=>{
+            const i=Number(cell.dataset.slot);
+            if(i>=answers.length)return;
+            cell.tabIndex=0;cell.setAttribute("role","button");
+            cell.setAttribute("aria-label","Cambiar "+answers[i]+", posición "+(i+1));
+            cell.onclick=()=>{if(locked)return;replaceAt=replaceAt===i?-1:i;draw()};
+            cell.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();cell.click()}};
+          });
+          $(".et-order").textContent=replaceAt>=0?"Elige un reemplazo":answers.length===q.answer.length?"Toca una casilla para cambiarla":
+            q.sound&&!ready?"Escucha hasta el final para responder":`${usesKeys()?"Toca la tecla":"Elige la opción"} ${answers.length+1} de ${q.answer.length}`;
           button("undo").disabled=!answers.length;
-          button("check").disabled=answers.length!==q.answer.length;
+          button("check").disabled=answers.length!==q.answer.length||replaceAt>=0;
         }
-        q.choices.forEach((c,i)=>button("answer"+i).disabled=!ready||answers.length===q.answer.length);
+        q.choices.forEach((c,i)=>button("answer"+i).disabled=!ready||(replaceAt<0&&answers.length===q.answer.length));
         stageIndicator();
       }
       function stageIndicator(active){
@@ -396,14 +598,24 @@
           if(sequence)walk(sequence,spec.key==="voice.2"?Math.min(n,2):n);
         });
       });
-      on("undo",()=>{answers.pop();draw()});
+      on("undo",()=>{replaceAt=-1;answers.pop();draw()});
       on("check",evaluate);
       q.choices.forEach((c,i)=>on("answer"+i,()=>{
         if(locked||q.sound&&!heard)return;
-        answers.push(c);
+        const slot=replaceAt>=0?replaceAt:answers.length;
+        answers[slot]=c;replaceAt=-1;
         if(!many){button("answer"+i).setAttribute("aria-pressed","true");evaluate()}
         else draw();
+        playKey(c,slot);
       }));
+      host.querySelectorAll("[data-pitch]").forEach(note=>{
+        const n=Number(note.dataset.pitch);
+        const hear=()=>{const event=q.solution[n];if(!event)return;
+          stop();note.classList.add("sounding");
+          A.play([event],{bpm:90},{done:()=>note.classList.remove("sounding"),error:message=>{note.classList.remove("sounding");status(message)}});
+        };
+        note.onclick=hear;note.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();hear()}};
+      });
       draw();
     }
 
@@ -411,9 +623,9 @@
       const t=q.tap;
       return `<div class="et-beats">${t.grid.map((g,i)=>`<div><small>${i+1}</small><span class="et-glyph">${g}</span>
         <b>${g==="𝄽"?"Pausa":g==="𝅘𝅥"?"1 toque":"2 toques"}</b></div>`).join("")}</div>
-        <p class="et-tip">Mira el ejemplo. Después espera cuatro clics y toca el botón al ritmo de las figuras.</p>
+        <p class="et-tip">Escucha el ejemplo. Pulsa «Mi turno», espera cuatro clics y toca el tambor al ritmo de las figuras.</p>
         <div class="et-row">${btn("model","▶ Ver y oír","et-play")}${btn("begin","Mi turno","et-primary")}</div>
-        ${btn("tap","Toca aquí","et-pad","disabled")}`;
+        ${btn("tap","Pulsa «Mi turno»","et-pad","disabled")}`;
     }
     function setupTap(){
       const pattern=q.tap,ms=60000/pattern.bpm,pad=button("tap");
@@ -438,7 +650,7 @@
         running=false;zero=null;
         document.removeEventListener("keydown",pulse);
         clearTimeout(timer);mark(-1);
-        pad.disabled=true;pad.classList.remove("hit");pad.textContent="Toca aquí";
+        pad.disabled=true;pad.classList.remove("hit");pad.textContent="Pulsa «Mi turno»";
         button("begin").textContent="Mi turno";
         button("model").disabled=false;
         status("");
@@ -468,6 +680,12 @@
             const extra=r.extras?` · ${r.extras} fuera de lugar`:"";
             const deviation=r.error===null?"":` · Desfase medio de ${r.error} ms`;
             finish(r.ok,`${r.count}/${pattern.hits.length} golpes a tiempo${extra}${deviation}.`,{key:"rhythm",ok:r.count,n:pattern.hits.length+r.extras});
+            tiles.forEach((tile,i)=>{
+              const beat=r.beats[i];
+              const correct=beat.extra===0&&beat.matched===beat.required;
+              tile.classList.add(correct?"on-beat":"off-beat");
+              tile.querySelector("b").textContent=beat.extra?"De más":!beat.required?"✓ Pausa":correct?"✓ Bien":beat.matched+"/"+beat.required;
+            });
           },
           error(msg){stop();status(msg)}
         });
@@ -623,7 +841,7 @@
       if(!graded&&!demo){
         graded=true;
         results.push({ok,title:spec.title});
-        R.record(stats,spec,ok);
+        R.record(stats,spec,ok);markDate();
         if(metric){
           const row=metrics[metric.key]||{ok:0,n:0};
           metrics[metric.key]={ok:row.ok+metric.ok,n:row.n+metric.n};
@@ -635,7 +853,7 @@
         if(["skip","alternative","check","undo","mic","begin","tap"].includes(b.dataset.go))b.hidden=true;
       });
       const single=q.answer?.length===1,correctIndex=single?q.choices.indexOf(q.answer[0]):-1;
-      if(single){
+      if(single&&!q.meter){
         const right=button("answer"+correctIndex);
         right.classList.add("right");
         right.prepend("✓ ");
@@ -646,11 +864,15 @@
         $(`[data-sample="${correctIndex}"]`)?.classList.add("right");
       }
       host.querySelectorAll("[data-slot]").forEach((slot,i)=>{
+        slot.removeAttribute("tabindex");slot.removeAttribute("role");slot.removeAttribute("aria-label");slot.onclick=null;slot.onkeydown=null;
         const correct=answers[i]===q.answer[i];
         slot.classList.remove("current");
         slot.classList.add(correct?"done":"wrong");
         slot.insertAdjacentHTML("beforeend",`<small>${correct?"✓":"→ "+esc(q.answer[i])}</small>`);
       });
+      const path=$(".et-path");
+      if(path)path.outerHTML=headway();
+      if($(".et-order"))$(".et-order").parentElement.hidden=true;
       const box=$(".et-feedback"), compared=samples.length>0;
       box.hidden=false;
       box.classList.toggle("good",ok);
@@ -658,7 +880,7 @@
       const title=isEntry?`${ok?"¡Bien! ":""}${samples[correctIndex][0]} · ${esc(q.answer[0])}`:
         ok?repeated?"¡Ya te salió!":"¡Correcto!":"Vuelve a intentarlo";
       const detail=isEntry?(correctIndex===0?"Cada nota entra después de la anterior. Sigue los escalones al repetir el sonido.":"Todas las notas empiezan en el mismo momento. Fíjate en cómo se iluminan juntas."):q.detail;
-      box.innerHTML=`<h4>${title}</h4>
+      box.innerHTML=`${celebrate(ok,repeated)}${isEntry?`<h4>${title}</h4>`:""}
         ${isEntry?"":`<p>${esc(summary)}</p>`}
         ${!ok&&q.answer&&!isEntry?`<b>Solución · ${q.answer.map(esc).join(" – ")}</b>`:""}
         ${!ok||compared?`<p>${esc(detail)}</p>`:""}
@@ -676,6 +898,11 @@
       on("solution",()=>play(button("solution"),q.solution,null,{},n=>{
         const slots=$(".et-slots");
         walk(slots,n);
+        host.querySelectorAll("[data-pitch]").forEach(note=>note.classList.toggle("sounding",Number(note.dataset.pitch)===n));
+        host.querySelectorAll(".et-keyboard button").forEach((b,i)=>{
+          const v=q.choices[Number(b.dataset.go.slice(6))];
+          b.classList.toggle("lit",!!q.solution[n]?.notes.some(m=>m%12===semitone(v)));
+        });
         if(slots?.classList.contains("et-triad")&&n===3)
           slots.querySelectorAll("[data-event]").forEach(el=>el.classList.add("sounding"));
       }));
@@ -691,21 +918,21 @@
       if(++index<rounds.length){next();return}
       const n=results.filter(v=>!v.skip).length,ok=results.filter(v=>v.ok).length;
       const misses=results.filter(v=>!v.skip&&!v.ok);
-      const title=modes[mode]?.[0]||(mode==="mixed"?"Desafío musical":"Refuerzo");
+      const title=mode==="topic"?topicTitle(spec.topic):modes[mode]?.[0]||(mode==="mixed"?"Desafío musical":"Refuerzo");
       if(n){
         sessions.unshift({ok,n,title,at:Date.now()});
         sessions.splice(6);
         store.write();
       }
-      screen(`${bar(esc(title))}<h3>${n?`${ok} de ${n} al primer intento`:"Sin respuestas evaluadas"}</h3>
+      screen(`${bar(esc(title))}<div class="et-result">${n&&ok===n?sticker("mixed"):buddy()}<h3>${n?`${ok} de ${n} al primer intento`:"Sin respuestas evaluadas"}</h3></div>${summary()}
         ${n?`<progress aria-label="Aciertos" max="${n}" value="${ok}"></progress>`:""}
         <p>${n<rounds.length?`Retos omitidos sin puntuar · ${rounds.length-n}. `:""}${store.label()}</p>
         ${misses.length?`<div class="et-inset"><b>Para reforzar</b><p>${[...new Set(misses.map(m=>esc(m.title)))].join(" · ")}</p></div>`:""}
         ${pending().length?btn("review","Reforzar mis errores","et-primary"):""}
         ${mode==="review"?btn("mixed","Desafío musical"):btn("again","Nueva sesión",pending().length?"":"et-primary")}
-        ${btn("progress","Mi progreso","et-link")}`);
+        ${btn("homeEnd","Elegir otra práctica","et-link")}`);
       on("review",()=>start("review"));on("mixed",()=>start("mixed"));
-      on("again",()=>start(mode));on("progress",progress);
+      on("stats",progress);on("again",()=>{if(mode!=="topic"){start(mode);return}rounds=R.plan("free",stats,[spec.topic],5);index=0;results=[];next()});on("homeEnd",()=>home(true));
     }
     home();
   }
