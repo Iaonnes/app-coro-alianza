@@ -1,7 +1,7 @@
 // ======================================================
 // APPCORUS - SERVICE WORKER
 // Firebase Cloud Messaging + caché PWA actualizable
-// AppCorus 3.9.7.7 - contraste y estabilidad del afinador
+// AppCorus 3.9.7.8 - Biblioteca musical y práctica guiada
 // ======================================================
 
 let messaging = null;
@@ -74,7 +74,7 @@ try {
 // ======================================================
 
 const APPCORUS_CACHE =
-    "appcorus-shell-v3.9.7.7";
+    "appcorus-shell-v3.9.7.8";
 
 
 const APPCORUS_SHELL = [
@@ -122,6 +122,7 @@ const APPCORUS_SHELL = [
     "./js/formacion-audio-3960.js",
     "./js/formacion-explora-3961.js",
     "./js/entrenamiento-retos.js",
+    "./js/guia-musical.js",
     "./js/entrenamiento.js",
     "./js/theme-liturgico-3860.js",
     "./js/afinador.js",

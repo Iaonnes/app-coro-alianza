@@ -598,6 +598,56 @@
     #cantos .appcorus-choice-row button.activo {
       background: var(--ac-blush) !important; color: var(--ac-red) !important; border-color: #dd8796 !important; box-shadow: 0 2px #dd8796 !important;
     }
+    /* Biblioteca. Una indicación breve y la siguiente acción al alcance del pulgar. */
+    #cantos :is(.mg-idea,.mg-extra,.mg-actions,.mg-notes) {
+      box-sizing: border-box !important; width: 100% !important; min-width: 0 !important;
+      text-align: left !important; overflow-wrap: anywhere !important;
+    }
+    #cantos .mg-idea {
+      display: grid !important; grid-template-columns: minmax(0,1fr) !important; gap: 9px !important;
+      padding: 14px !important; border-radius: 16px !important; background: #fff5dd !important;
+      border: 1px solid #ebce96 !important; color: #5e3514 !important;
+    }
+    #cantos .mg-tool { margin: 12px 0 16px !important }
+    #cantos .mg-idea h4 { margin: 0 !important; color: var(--ac-wine) !important; font-size: 1.04rem !important }
+    #cantos :is(.mg-idea,.mg-extra) p, #cantos :is(.mg-context,.mg-hint) {
+      margin: 0 !important; font: inherit !important; color: var(--ac-ink) !important;
+      font-size: .94rem !important; line-height: 1.45 !important; text-align: left !important;
+    }
+    #cantos .mg-idea .mg-status { font-size: .86rem !important; color: #654427 !important }
+    #cantos .mg-extra { border-block: 1px solid var(--ac-edge) !important; padding: 0 5px !important }
+    #cantos .mg-extra summary { cursor: pointer !important; padding: 13px 2px !important; font-weight: 760 !important; color: var(--ac-wine) !important }
+    #cantos .mg-extra[open] { padding-bottom: 12px !important }
+    #cantos .mg-extra p { margin-block: 4px 10px !important }
+    #cantos .mg-actions, #cantos .mg-notes {
+      display: flex !important; flex-wrap: wrap !important; gap: 9px !important; align-items: stretch !important;
+    }
+    #cantos :is(.mg-actions,.mg-notes) button, #cantos button.mg-speed {
+      box-sizing: border-box !important; flex: 1 1 125px !important; width: auto !important;
+      margin: 0 !important; min-height: 44px !important; height: auto !important; padding: 9px 10px !important;
+      min-width: 0 !important; font-size: .93rem !important; line-height: 1.22 !important;
+      white-space: normal !important; overflow-wrap: anywhere !important; font-weight: 750 !important;
+      border-radius: 13px !important; border: 1px solid #d2a4ac !important;
+      color: var(--ac-wine) !important; background: white !important; box-shadow: 0 2px #e8d1d2 !important;
+    }
+    #cantos .mg-actions button:is(.mg-primary,[data-lc-try]) {
+      color: white !important; background: var(--ac-button) !important; border-color: var(--ac-red) !important;
+      box-shadow: var(--ac-depth) !important;
+    }
+    #cantos .mg-actions button[data-lc-try] { flex-basis: 100% !important }
+    #cantos button.mg-speed { justify-self: start !important; font-size: .87rem !important }
+    #cantos .mg-notes button { display: grid !important; flex: 1 1 46px !important; padding: 6px 3px !important; gap: 3px !important; place-items: center !important }
+    #cantos .mg-notes button small { color: inherit !important; font-size: .76rem !important; font-weight: 600 !important }
+    #cantos .mg-notes button.mg-current, #cantos button.mg-speed[aria-pressed=true] {
+      background: var(--ac-wine) !important; color: white !important; border-color: var(--ac-wine) !important;
+    }
+    #cantos .appcorus-circle-chord.mg-current { outline: 3px solid var(--ac-red) !important; outline-offset: -2px !important }
+    #cantos :is(.mg-actions,.mg-notes,.mg-extra,.mg-idea) :focus-visible {
+      outline: 3px solid #205d99 !important; outline-offset: 2px !important;
+    }
+    #cantos #appCorusLibraryWorkspace { scroll-margin-top: 115px !important }
+    #cantos .et .et-line button[data-go=goBack] { white-space: normal !important; text-align: left !important; max-width: 65% !important }
+    #cantos .mg-context { color: var(--ac-wine) !important; font-weight: 750 !important }
     #cantos .lc73 :is(.ac3961-instruments,.ac3961-strings) button[aria-pressed=true]:not(.playing,.lc-follow),
     #cantos .et :is(.et-picks,.et-row) button[aria-pressed=true] {
       color: white !important; background: var(--ac-wine) !important;

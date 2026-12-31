@@ -195,8 +195,8 @@
   });
 
   const tuning={Guitarra:[64,59,55,50,45,40],Mandolina:[76,69,62,55]};
-  function stringTask(level,fretted) {
-    const inst=pick(Object.keys(tuning)),strings=tuning[inst],i=pick(series(strings.length));
+  function stringTask(level,fretted,preferred) {
+    const inst=({guitarra:"Guitarra",mandolina:"Mandolina"})[preferred]||pick(Object.keys(tuning)),strings=tuning[inst],i=pick(series(strings.length));
     const n=fretted?pick(level?[1,2,3,4,5,6,7,8,9,10,11,12]:[1,2,3,5,12]):0;
     const answer=name(strings[i]+n);
     const pos=`${inst} · ${inst==="Guitarra"?"cuerda":"orden"} ${i+1}`;
@@ -205,8 +205,8 @@
       `${pos} al aire da ${name(strings[i])}. ${n===12?"En el traste 12 sube una octava.":n?`Sube ${n} ${n===1?"semitono":"semitonos"} hasta ${answer}.`:"El traste cero se toca sin presionar."}`,
       {cue:pos,board:{count:strings.length,string:i+1,fret:n},solution:[sound(strings[i]+n,2)]});
   }
-  add("instrument",0,"read",level=>stringTask(level,false));
-  add("instrument",1,"read",level=>stringTask(level,true));
+  add("instrument",0,"read",(level,preferred)=>stringTask(level,false,preferred));
+  add("instrument",1,"read",(level,preferred)=>stringTask(level,true,preferred));
   add("instrument",2,"build",level=>{
     const m=pick(level?[55,57,59,60,62,64,65,67]:[60,62,64]);
     const inst=pick(Object.keys(tuning)),other=inst==="Guitarra"?"Mandolina":"Guitarra";

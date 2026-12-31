@@ -2,7 +2,7 @@
 
 Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar celebraciones y ensayos, consultar el Cantoral y aprender música.
 
-**Versión del frontend** V3.9.7.7 (31 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
+**Versión del frontend** V3.9.7.8 (31 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
 
 ## Acceso
 
@@ -18,6 +18,14 @@ Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar cel
 - Biblioteca musical con Teoría, Entrenamiento, ejemplos de audio y herramientas musicales.
 - Afinador cromático, guitarra, mandolina y bajo eléctrico. Elige el modo y activa el micrófono. En guitarra o mandolina, toca una nota para fijar la cuerda o el par. Tócala otra vez para volver al modo automático. En mandolina silencia la segunda cuerda del par mientras afinas la primera. Espera a que aparezca «Afinado». Si ves «Última lectura», vuelve a tocar para comprobar el ajuste.
 - Administración de coros, integrantes, permisos y tesorería según el rol asignado.
+
+## Aprendizaje y práctica en la Biblioteca
+
+1. En **Aprende desde cero**, elige una actividad. Escucha el modelo y activa **Audio lento** si lo necesitas. **Explicación paso a paso** contiene los detalles.
+2. En **Repite**, reproduce lo que escuchaste. Al comprobar, verás dónde corregir tu primera diferencia. **Preguntas** permite comprobar el concepto a tu ritmo.
+3. **Practicar con 3 retos** conecta la actividad con Entrenamiento. Los retos guiados guardan el primer intento. En la portada de Entrenamiento puedes retomar la última actividad vista.
+4. Desde **Herramientas** puedes tocar cada nombre de una escala, un acorde o una progresión y practicar en la tonalidad elegida sin sumar puntos. En el diagrama, abre **Cómo leer el diagrama** para consultar la leyenda y afinar el instrumento.
+5. Usa el botón de regreso dentro de la actividad para recuperar el ejercicio mientras sigues en la misma sesión. El botón **Biblioteca** vuelve a la portada. Las consultas rápidas respetan el progreso y los requisitos de cada tema.
 
 ## Estructura del proyecto
 
@@ -43,7 +51,7 @@ Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar cel
 
 El diseño compartido está en `css/appcorus-ui.css`. Se carga al final de la aplicación, el instalador y el actualizador. Sus estilos se aplican en pantalla y conservan los indicadores litúrgicos y de afinación. Las ilustraciones de Inicio y Biblioteca se reutilizan desde `js/entrenamiento.js`.
 
-Para verificar la navegación, la caché, el contraste, la afinación y el lector de cantos, ejecutar `node --test tests/navigation-3920.test.cjs tests/afinador-lector.test.cjs tests/contraste-3977.test.cjs` desde la raíz del proyecto. Para revisar tamaños y posibles solapamientos, abrir [las pruebas de interfaz](tests/interfaz.html) desde el sitio servido por HTTP o HTTPS. Estas pruebas usan contenido de muestra.
+Para verificar la navegación, la caché, el contraste, la afinación y el lector de cantos, ejecutar `node --test tests/navigation-3920.test.cjs tests/afinador-lector.test.cjs tests/contraste-3977.test.cjs tests/biblioteca-3978.test.cjs` desde la raíz del proyecto. Para revisar tamaños y posibles solapamientos, abrir [las pruebas de interfaz](tests/interfaz.html) desde el sitio servido por HTTP o HTTPS. Estas pruebas usan contenido de muestra.
 
 Las instrucciones vigentes se mantienen en este README. Las novedades e instrucciones específicas de cada versión se registran en [CHANGELOG.md](CHANGELOG.md). No se crearán nuevos archivos LEEME por cada actualización.
 

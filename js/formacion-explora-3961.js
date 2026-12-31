@@ -420,8 +420,10 @@ function staffHtml(m){
 }
 function mount(host,options={}){
  if(!host)return;
- const A=root.AppCorusAudio3960;
- let p=read(),topic=-1,concept=0,qIndex=0,heard=false,answered=false,playing=null,renderToken=0,instrument="guitarra",stringIndex=0,tapCount=0,staffMidi=60,voiceOctave=3,quizScore=[],quizFinished=false,rhythmState=null;
+ const A=root.AppCorusAudio3960,G=root.AppCorusGuia;
+ const preview=options.preview;
+ let slow=false;
+ let p=read(),topic=-1,concept=0,qIndex=0,heard=false,answered=false,playing=null,renderToken=0,instrument=options.instrument==="mandolina"?"mandolina":"guitarra",stringIndex=0,tapCount=0,staffMidi=60,voiceOctave=3,quizScore=[],quizFinished=false,rhythmState=null;
  const $=s=>host.querySelector(s);
  const stop=()=>{playing=null;A?.stop?.()};
  function focus(){host.querySelector(".ac3961-heading")?.focus({preventScroll:true});host.scrollIntoView?.({block:"start",behavior:"instant"})}
@@ -475,36 +477,46 @@ function mount(host,options={}){
    if(scroll)$(".lc-tabs").scrollIntoView({block:"start",behavior:"instant"});
  }
  function coursePage(t,c,seen,ready,done,lab){
+  const g=G?.guide(t.id,concept);
   return `<section class="ac3961 lc73">
-    <div class="ac3961-head"><div class="lc-top"><button type="button" data-x-hub>‹ Temas</button><span>Tema ${topic+1} de ${TOPICS.length}</span></div>
+    <div class="ac3961-head">${preview?`<div class="lc-top"><button type="button" data-mg-return>‹ ${esc(options.backLabel)}</button><span>Consulta</span></div>`:`<div class="lc-top"><button type="button" data-x-hub>‹ Temas</button><span>Tema ${topic+1} de ${TOPICS.length}</span></div>`}
       <div class="lc-band">${badge(topic)}<div><h3 class="ac3961-heading" tabindex="-1">${esc(t.title)}</h3><small>${esc(t.description)}</small></div></div>
-      <details class="lc-menu"><summary><span><small>Actividad ${concept+1} de ${t.concepts.length}</small><strong>${esc(c.title)}</strong></span><span>⌄</span></summary>
-      <div class="ac3961-concepts">${t.concepts.map((x,i)=>`<button type="button" data-x-concept="${i}" ${concept===i?'aria-current="page"':""}>${i+1}. ${esc(x.title)}${p.seen[t.id].includes(i)?" ✓":""}</button>`).join("")}</div></details>
+      ${preview?`<h4>${esc(c.title)}</h4>`:`<details class="lc-menu"><summary><span><small>Actividad ${concept+1} de ${t.concepts.length}</small><strong>${esc(c.title)}</strong></span><span>⌄</span></summary>
+      <div class="ac3961-concepts">${t.concepts.map((x,i)=>`<button type="button" data-x-concept="${i}" ${concept===i?'aria-current="page"':""}>${i+1}. ${esc(x.title)}${p.seen[t.id].includes(i)?" ✓":""}</button>`).join("")}</div></details>`}
     </div>
     <div class="lc-tabs" role="group" aria-label="Sección de la actividad">
-      <button type="button" data-lc-tab="learn">Aprende</button><button type="button" data-lc-tab="dict">Dictado</button><button type="button" data-lc-tab="quiz">Preguntas</button>
+      <button type="button" data-lc-tab="learn">Aprende</button><button type="button" data-lc-tab="dict">Repite</button><button type="button" data-lc-tab="quiz">Preguntas</button>
     </div>
     <article class="ac3961-content" data-lc-panel="learn">
-      <div class="lc-band">${art.sticker(t.id==="rhythm"?"rhythm":"ear")}<div><h4>Así suena</h4><small>${c.tiles?.length?"Toca las tarjetas para escuchar.":c.fret?"Elige un instrumento y una cuerda.":"Reproduce el modelo y sigue el pulso."}</small></div></div>
+      <div class="mg-idea"><h4>${c.fret?"Elige una cuerda":"Escucha y prueba"}</h4><p>${esc(g?.cue||c.intro)}</p>
+      <button type="button" class="mg-speed" data-mg-slow aria-pressed="${slow}">${slow?"✓ Audio lento":"Audio lento"}</button></div>
       ${lab}
+      <div class="mg-actions">
+        <button type="button" data-lc-try class="ac3961-main-audio">Repetir lo que escuché →</button>
+        ${g&&options.tool?`<button type="button" data-mg-tool>${esc(g.tool.label)}</button>`:""}
+        ${options.practice?'<button type="button" data-mg-start>Practicar con 3 retos</button>':""}
+      </div>
       ${learningHtml(c)}
-      <button type="button" data-lc-try class="ac3961-main-audio">Probar el dictado →</button>
     </article>
     <section data-lc-panel="dict" hidden><div class="lc-dict" data-lc-dict></div><button type="button" class="ac3961-text-button" data-lc-test>Ir a las preguntas →</button></section>
     <section class="ac3961-question" data-lc-panel="quiz" data-x-quiz hidden></section>
-    <div class="ac3961-concept-nav"><button type="button" data-x-prev ${!concept?"disabled":""}>‹ Anterior</button>
+    ${preview?"":`<div class="ac3961-concept-nav"><button type="button" data-x-prev ${!concept?"disabled":""}>‹ Anterior</button>
     <button type="button" data-x-next ${concept===t.concepts.length-1?"disabled":""}>Siguiente actividad ›</button></div>
     <div class="ac3961-bottom"><small>${seen} de ${t.concepts.length} actividades vistas</small>
     ${ready&&!done?`<button type="button" class="ac3961-finish" data-x-finish>${topic===TOPICS.length-1?"Completar el curso":"Completar tema y continuar →"}</button>`:done?`<button type="button" class="ac3961-finish" data-x-done>${topic<TOPICS.length-1?"Ir al siguiente tema →":"Volver a temas"}</button>`:`<p>Visita las demás actividades para abrir el siguiente tema.</p>`}
-    <button type="button" class="ac3961-text-button" data-x-reference>Teoría y ejemplos completos</button></div></section>`;
+    <button type="button" class="ac3961-text-button" data-x-reference>Teoría y ejemplos completos</button></div>`}</section>`;
  }
  function openTopic(i,j,scroll=true){
-  p=read();if(!canOpen(p,i))return;const t=TOPICS[i];j=Math.max(0,Math.min(j,t.concepts.length-1));stop();renderToken++;
+  p=read();if(preview?TOPICS[i]?.id!==preview.topic||j!==preview.index:!canOpen(p,i))return;const t=TOPICS[i];j=Math.max(0,Math.min(j,t.concepts.length-1));stop();renderToken++;
   topic=i;concept=j;qIndex=0;quizScore=[];quizFinished=false;rhythmState=null;heard=false;answered=false;tapCount=0;staffMidi=60;voiceOctave=t.concepts[j].model?.opts?.octave??3;
-  p=write(visit(p,i,j));drawTopic(scroll);
+  if(!preview){
+    p=write(visit(p,i,j));
+    options.progress?.();
+  }
+  drawTopic(scroll);
  }
  function learningHtml(c){
-  return '<section class="ac3962-learn" data-x-learn tabindex="-1"><h5>Lo que necesitas saber</h5><ul>'+c.learn.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></section><section class="ac3962-how"><h5>Cómo practicar</h5><p>'+esc(c.practice)+'</p></section>';
+  return '<details class="mg-extra" data-x-learn><summary>Explicación paso a paso</summary><section class="ac3962-learn"><h5>Lo que necesitas saber</h5><ul>'+c.learn.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></section><section class="ac3962-how"><h5>Cómo practicar</h5><p>'+esc(c.practice)+'</p></section></details>';
  }
  function rhythmGroup(sound,events,c){
   if(c.title==="Figuras cortas y puntillo")return events.reduce((n,e)=>n+e.beats,0)===2?2:1;
@@ -542,6 +554,17 @@ function mount(host,options={}){
   $("[data-lc-try]").onclick=()=>showSection("dict");
   $("[data-lc-test]").onclick=()=>showSection("quiz");
   drawDictation();showSection("learn",false);
+  const practice=()=>options.practice?.(t.id,concept,instrument);
+  const training=$("[data-mg-start]"),tool=$("[data-mg-tool]"),speed=$("[data-mg-slow]");
+  if(training)training.onclick=practice;
+  if(tool)tool.onclick=()=>options.tool(G.guide(t.id,concept).tool,instrument);
+  speed.onclick=()=>{
+    stop();slow=!slow;speed.setAttribute("aria-pressed",String(slow));
+    speed.textContent=slow?"✓ Audio lento":"Audio lento";
+    $(".ac3961-sound-status").textContent=slow?"El ejemplo, el dictado y las preguntas sonarán más despacio.":"Velocidad normal.";
+  };
+  if(preview)$("[data-mg-return]").onclick=options.back;
+  else{
   $("[data-x-hub]").onclick=()=>hub();
   host.querySelectorAll("[data-x-concept]").forEach(b=>b.onclick=()=>openTopic(topic,+b.dataset.xConcept));
   $("[data-x-prev]").onclick=()=>{if(concept>0)openTopic(topic,concept-1)};
@@ -549,6 +572,7 @@ function mount(host,options={}){
   $("[data-x-reference]").onclick=()=>{stop();options.reference?.(t.ref)};
   const complete=$("[data-x-finish]");if(complete)complete.onclick=()=>{p=write(finish(read(),topic));options.progress?.();if(topic+1<TOPICS.length&&canOpen(p,topic+1))openTopic(topic+1,0);else hub()};
   const nextTopic=$("[data-x-done]");if(nextTopic)nextTopic.onclick=()=>topic+1<TOPICS.length&&canOpen(read(),topic+1)?openTopic(topic+1,0):hub();
+  }
   host.querySelectorAll("[data-x-tile]").forEach(b=>b.onclick=()=>{
    const tile=c.tiles[+b.dataset.xTile];
    if(c.staff){staffMidi=tile.events[0].notes[0];$("[data-x-staff]").innerHTML=staffHtml(staffMidi)}
@@ -574,7 +598,7 @@ function mount(host,options={}){
  function drawFret(mode){
   const place=$("[data-x-fret]");if(!place)return;
   const notes=TUNING[instrument];stringIndex=Math.min(stringIndex,notes.length-1);
-  place.innerHTML='<div class="ac3961-instruments">'+Object.keys(TUNING).map(id=>'<button type="button" data-x-inst="'+id+'" aria-pressed="'+(instrument===id)+'">'+(id==="guitarra"?"Guitarra":"Mandolina")+'</button>').join("")+'</div><div class="ac3961-strings">'+notes.map((m,i)=>'<button type="button" data-x-string="'+i+'" '+(stringIndex===i?'aria-pressed="true"':'aria-pressed="false"')+'><strong>'+getNote(m)+'</strong><small>Cuerda '+(notes.length-i)+'</small></button>').join("")+'</div>'+(mode==="board"?'<div class="ac3961-frets">'+Array.from({length:13},(_,i)=>'<button type="button" data-x-fret-note="'+(notes[stringIndex]+i)+'"><strong>'+getNote(notes[stringIndex]+i)+'</strong><small>Traste '+i+'</small></button>').join("")+'</div>':'');
+  place.innerHTML='<div class="ac3961-instruments">'+Object.keys(TUNING).map(id=>'<button type="button" data-x-inst="'+id+'" aria-pressed="'+(instrument===id)+'">'+(id==="guitarra"?"Guitarra":"Mandolina")+'</button>').join("")+'</div><div class="ac3961-strings">'+notes.map((m,i)=>'<button type="button" data-x-string="'+i+'" '+(stringIndex===i?'aria-pressed="true"':'aria-pressed="false"')+'><strong>'+getNote(m)+'</strong><small>'+(instrument==='mandolina'?'Par ':'Cuerda ')+(notes.length-i)+'</small></button>').join("")+'</div>'+(mode==="board"?'<div class="ac3961-frets">'+Array.from({length:13},(_,i)=>'<button type="button" data-x-fret-note="'+(notes[stringIndex]+i)+'"><strong>'+getNote(notes[stringIndex]+i)+'</strong><small>Traste '+i+'</small></button>').join("")+'</div>':'');
   place.querySelectorAll("[data-x-inst]").forEach(b=>b.onclick=()=>{stop();instrument=b.dataset.xInst;stringIndex=0;drawFret(mode)});
   place.querySelectorAll("[data-x-string]").forEach(b=>b.onclick=()=>{stop();stringIndex=+b.dataset.xString;drawFret(mode);const target=place.querySelector('[data-x-string="'+stringIndex+'"]');listen([E(notes[stringIndex],getNote(notes[stringIndex]),1.5)],target,false)});
   place.querySelectorAll("[data-x-fret-note]").forEach(b=>b.onclick=()=>{const m=+b.dataset.xFretNote;listen([E(m,getNote(m),1.5)],b,false)});
@@ -612,7 +636,7 @@ function mount(host,options={}){
   status.textContent="Preparando audio…";
   const follow=followTiles(button,events);
   // El motor compartido genera alturas y ritmos exactos; no duplica los audios.
-  try{let at=0,current=-1;A.play(events,{bpm:68,timbre:voice?"voice":"piano",metronome:isRhythm&&(!events.some(e=>e.hit)||events.some(e=>!e.hit&&!e.notes.length))},{beat:(b)=>{if(token===renderToken&&isRhythm){const hit=rhythmState?.parts.find(x=>b>=x.start-1e-7&&b<x.end-1e-7);drawRhythm(b,hit?.i??current,true)}},step:(e,i)=>{if(token===renderToken){follow(i);status.textContent=quiz?"Escucha el ejemplo…":"Sonando: "+e.label;if(isRhythm){current=i;at=rhythmState?.parts[i]?.start||0;drawRhythm(at,i,true)}if(!quiz&&TOPICS[topic].concepts[concept].staff&&e.notes.length===1){const m=e.notes[0];staffMidi=m;$("[data-x-staff]").innerHTML=staffHtml(m)}}},done:ok=>{
+  try{let at=0,current=-1;A.play(events,{bpm:slow?48:68,timbre:voice?"voice":"piano",metronome:isRhythm&&(!events.some(e=>e.hit)||events.some(e=>!e.hit&&!e.notes.length))},{beat:(b)=>{if(token===renderToken&&isRhythm){const hit=rhythmState?.parts.find(x=>b>=x.start-1e-7&&b<x.end-1e-7);drawRhythm(b,hit?.i??current,true)}},step:(e,i)=>{if(token===renderToken){follow(i);status.textContent=quiz?"Escucha el ejemplo…":"Sonando: "+e.label;if(isRhythm){current=i;at=rhythmState?.parts[i]?.start||0;drawRhythm(at,i,true)}if(!quiz&&TOPICS[topic].concepts[concept].staff&&e.notes.length===1){const m=e.notes[0];staffMidi=m;$("[data-x-staff]").innerHTML=staffHtml(m)}}},done:ok=>{
    if(token!==renderToken)return;follow(-1);button.classList.remove("playing");button.removeAttribute("aria-busy");if(button.matches("[data-x-model],[data-x-listen]"))button.textContent=original;
    if(playing===button)playing=null;if(isRhythm&&rhythmState)drawRhythm(0,-1,false);status.textContent=ok?(quiz?"Ahora elige una opción.":"Puedes volver a escucharlo cuando quieras."):"Audio detenido.";
    
@@ -636,7 +660,7 @@ function mount(host,options={}){
    if(!params.key)status.textContent="Escuchando…";
    const fail=msg=>{restore();if(renderToken===token)status.textContent=msg};
    try{
-    A.play(events,{bpm:params.key&&!params.rhythm?112:78,metronome:!!params.metronome},{
+    A.play(events,{bpm:params.key&&!params.rhythm?112:slow?52:78,metronome:!!params.metronome},{
       step:(_,i)=>{if(token===renderToken)params.mark?.(i)},
       done:ok=>{
        restore();if(renderToken!==token||!btn.isConnected)return;
@@ -653,9 +677,10 @@ function mount(host,options={}){
   const base=()=>d.values.flatMap(d.units);
   const spelled=v=>d.label(v)+(!d.rhythm&&d.items.some(x=>x!==v&&d.label(x)===d.label(v))?Math.floor(v/12)-1:"");
   const stimulus=[...(d.prefix||[]),...base()];
-  const top=d.rhythm?"Dictado rítmico":"Dictado al piano";
+  const top=d.rhythm?"Repite el ritmo":"Repite las notas";
   const keys=d.rhythm?`<div class="lc-rhythm-input">${d.items.map(v=>`<button type="button" data-dict-key="${v}">${d.count?"+ 1 pulso":esc(d.label(v))}</button>`).join("")}</div>`:lessonPiano(d);
   box.innerHTML=`<div class="lc-band">${art.sticker(d.rhythm?"rhythm":"build")}<div><h4>${top}</h4><small>Práctica sin puntos · ${version%3+1} de 3</small></div></div>
+    <p class="mg-hint">En un dictado, escuchas un ejemplo y lo repites aquí. Puedes oírlo las veces que quieras.</p>
     <p>${d.prefix?.length?"Espera el acorde y la pausa. ":""}${esc(d.hint)}</p>
     <button type="button" class="ac3961-main-audio" data-dict-play>▶ Escuchar dictado</button>
     <p class="lc-status" data-dict-status role="status">Escucha el ejemplo completo para empezar.</p>
@@ -718,7 +743,8 @@ function mount(host,options={}){
     const ok=submitted.length===d.values.length&&submitted.every((v,i)=>v===d.values[i]);
     draw();feedback.hidden=false;feedback.className="lc-correction "+(ok?"good":"");
     const answer=d.count?d.values.length+" pulsos":d.values.map(spelled).join(" · ");
-    feedback.innerHTML=`<b>${ok?"¡Lo lograste!":"Compara con el modelo"}</b><span>${esc(answer)}</span><button type="button" data-dict-solution>▶ Ver y oír la solución</button>`;
+    const hint=!ok&&G?G.firstDifference(d.values,submitted,spelled,d.count):"";
+    feedback.innerHTML=`<b>${ok?"¡Lo lograste!":"Compara con el modelo"}</b>${hint?`<span>${esc(hint)}</span>`:""}<span>${esc(answer)}</span><button type="button" data-dict-solution>▶ Ver y oír la solución</button>`;
     at("[data-dict-solution]").onclick=e=>{at("[data-dict-play]").scrollIntoView({block:"start"});preview(e.currentTarget,d.values)};
     feedback.scrollIntoView({block:"nearest"});
   };
@@ -731,8 +757,10 @@ function mount(host,options={}){
   if(quizFinished){
     h.innerHTML=`<div class="lc-band">${art.sticker("mixed")}<div><h4>Práctica terminada</h4><strong>${score} de ${total} aciertos</strong></div></div>
     <p>${score===total?"¡Excelente! Estás listo para seguir.":"Puedes repasar los ejemplos y volver a intentarlo."}</p>
-    <button type="button" class="ac3961-main-audio" data-x-restart>Practicar de nuevo</button>
+    ${options.practice?'<button type="button" class="ac3961-main-audio" data-mg-practice>Entrenar con 3 retos de esta actividad →</button>':""}
+    <button type="button" data-x-restart>Practicar de nuevo</button>
     <button type="button" data-x-review>Repasar explicación</button>`;
+    const run=h.querySelector("[data-mg-practice]");if(run)run.onclick=()=>options.practice(t.id,concept,instrument);
     $("[data-x-restart]").onclick=()=>{stop();quizScore=[];qIndex=0;quizFinished=false;drawQuestion()};
     $("[data-x-review]").onclick=review;return;
   }
@@ -789,9 +817,10 @@ function mount(host,options={}){
   $("[data-x-repeat]").onclick=()=>{stop();quizScore=[];qIndex=0;quizFinished=false;drawQuestion()};
   $("[data-x-another]").onclick=()=>{if(!answered)return;stop();if(qIndex+1===total)quizFinished=true;else qIndex++;drawQuestion();h.scrollIntoView({block:"start"})};
  }
- function review(){showSection("learn");const el=$("[data-x-learn]");el?.focus({preventScroll:true});el?.scrollIntoView({block:"start"})}
+ function review(){showSection("learn");const el=$("[data-x-learn]");el.open=true;el.querySelector("summary")?.focus({preventScroll:true});el?.scrollIntoView({block:"start"})}
  const prev=p.last?TOPICS.findIndex(t=>t.id===p.last.id):-1;
- if(options.resume&&canOpen(p,prev))openTopic(prev,p.last.concept,false);else hub(false);
+ if(preview)openTopic(TOPICS.findIndex(t=>t.id===preview.topic),preview.index,false);
+ else if(options.resume&&canOpen(p,prev))openTopic(prev,p.last.concept,false);else hub(false);
 }
 root.AppCorusExplora3961={mount,summary,TOPICS,questionMusic,dictation,normalize,canOpen,visit,canFinish,finish,staffHtml,audioEvents};
 })(typeof window!=="undefined"?window:globalThis);

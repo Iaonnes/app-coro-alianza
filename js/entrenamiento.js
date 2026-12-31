@@ -137,6 +137,7 @@
   const strip=items=>`<div class="et-strip">${items.map((s,i)=>`<span data-event="${i}">${esc(s)}</span>`).join("")}</div>`;
   const guide=(visual,hint)=>`<div class="et-guide">${visual}<p>${esc(hint)}</p></div>`;
   function diagram(q,spec){
+    if(q.tool)return "";
     if(q.staff)return guide(staff(q.staff),"Toca la nota para oírla. Cuenta las líneas desde abajo.");
     if(q.board)return guide(`<b class="et-cue">${esc(q.cue)}</b>${board(q.board)}`,q.board.source?
       "Toca el punto para oírlo. Luego elige el traste del otro instrumento.":
@@ -167,7 +168,7 @@
   }
   // Pequeños modelos opcionales para comparar oído, distancia y duración.
   function references(q,spec){
-    if(!q.sound||q.compare)return [];
+    if(!q.sound||q.compare||q.tool)return [];
     if(spec.key==="intervals.3"){
       return q.choices.map(c=>{
         const d=A.INTERVALS.find(iv=>iv[1]===c)[2];
@@ -236,6 +237,11 @@
 
     stop();
     const store=history(), {stats,metrics,sessions}=store.data;
+    const G=root.AppCorusGuia, focus=options.focus;
+    const previous=root.AppCorusExplora3961.summary().last;
+    const suggested=previous||{id:"notes",concept:0};
+    const current=topics.find(t=>t.id===suggested.id).concepts[suggested.concept];
+    let slow=false;
     let mode,rounds,index,spec,q,level,answers,heard,results,graded,locked;
     let samples=[],refs=[];
     let register=0, selection=[], count=5;
@@ -250,9 +256,9 @@
       const heading=$("h3");
       if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
       if(scroll)host.scrollIntoView({block:"start",behavior:"instant"});
-      on("home",()=>home(true));
+      on("home",()=>home(true));on("goBack",options.back);
     }
-    const bar=title=>`<div class="et-line">${btn("home","‹ Entrenamiento","et-link")}<span>${title}</span></div>`;
+    const bar=title=>`<div class="et-line">${options.back?btn("goBack","‹ "+esc(options.backLabel),"et-link"):btn("home","‹ Entrenamiento","et-link")}<span>${title}</span></div>`;
 
     const allActivities=topics.reduce((n,t)=>n+t.concepts.length,0);
     const byTopic=t=>{
@@ -291,7 +297,7 @@
         return btn("topic-"+t.id,`<span class="et-topic-art">${sticker(kind)}</span><span class="et-topic-info"><b>${esc(t.title)}</b>
           <small>${a.n?`${a.ok} de ${a.n} al primer intento`:"Sin practicar"}</small>
           <span class="et-track"><span style="width:${a.n?100*a.ok/a.n:0}%"></span></span></span>
-          <strong>${a.n?pct(a.ok,a.n):"—"}</strong>${chevron}`,"et-topic",`style="${palette(kind)}" aria-label="Practicar ${esc(t.title)}. ${a.ok} de ${a.n} al primer intento al primer intento"`); 
+          <strong>${a.n?pct(a.ok,a.n):"—"}</strong>${chevron}`,"et-topic",`style="${palette(kind)}" aria-label="Practicar ${esc(t.title)}. ${a.ok} de ${a.n} al primer intento"`); 
       }).join("")}</div>`;
     }
     function setupTopics(){
@@ -303,6 +309,7 @@
     function home(scroll=false){
       const subtitle={ear:"Compara sonidos",rhythm:"Marca el pulso",read:"Lee las notas",build:"Toca las teclas",voice:"Canta una nota",free:"Elige tus temas"};
       screen(`<div class="et-line et-welcome"><h3>Entrenamiento</h3>${btn("example","▷ Ver ejemplo","et-help",'aria-label="Probar un ejemplo sin puntos"')}</div>
+        ${options.practice?btn("guided",`${sticker(topicMode[suggested.id])}<span><b>${esc(current.title)}</b><small>${previous?"Tu última actividad":"Empieza aquí"} · 3 retos guiados</small></span>${chevron}`,"et-route",`style="${palette(topicMode[suggested.id])}"`):""}
         ${summary()}${reviewLink()}
         <h4 class="et-section">¿Qué quieres practicar?</h4>
         <div class="et-tabs">${btn("skills","Por habilidad","",'aria-pressed="true"')}${btn("topics","Por tema","",'aria-pressed="false"')}</div>
@@ -321,6 +328,7 @@
         }
       }
       show(panel);
+      on("guided",()=>options.practice(suggested.id,suggested.concept));
       on("skills",()=>show("skills"));on("topics",()=>show("topics"));setupTopics();
       on("stats",progress);on("example",()=>example());on("prep",()=>{stop();options.prepare()});
       for(const k of ["mixed","review",...Object.keys(modes)])on(k,()=>k==="free"?free():start(k));
@@ -363,10 +371,21 @@
       index=0;results=[];
       next();
     }
+    function focused(){
+      const pool=R.bank.filter(x=>x.topic===focus.topic&&x.index===focus.index);
+      if(!pool.length){home();return}
+      pool.sort((a,b)=>Number(a.mode==="voice")-Number(b.mode==="voice")||Number(b.mode==="ear")-Number(a.mode==="ear"));
+      mode=focus.material?"tool":"focused";
+      rounds=Array.from({length:3},(_,i)=>pool[i%pool.length]);
+      index=0;results=[];next();
+    }
     function next(){
       spec=rounds[index];
       level=R.levelFor(stats,spec.key);
-      q=spec.make(level);
+      if(mode==="tool"){
+        spec={...spec,mode:"ear",title:focus.material.title};
+        q=focus.material.make(index);
+      }else q=spec.make(level,mode==="focused"&&spec.topic==="instrument"?focus.instrument:undefined);
       graded=false;
       exercise();
     }
@@ -389,7 +408,7 @@
     }
 
     function usesKeys(){
-      return !q.targets&&!q.tap&&q.choices.every(v=>/^(Do|Re|Mi|Fa|Sol|La|Si)(♭|♯)?$/.test(v))
+      return !q.tool&&!q.targets&&!q.tap&&q.choices.every(v=>/^(Do|Re|Mi|Fa|Sol|La|Si)(♭|♯)?$/.test(v))
         &&(names.every(n=>q.choices.includes(n))||spec.topic==="voice"&&spec.mode==="ear");
     }
     function keys(){
@@ -404,6 +423,7 @@
       }).join("")}</div>`;
     }
     function responseEvents(value,i){
+      if(q.tool)return [q.options[q.choices.indexOf(value)]];
       const pos=q.slots?q.slots.map((v,j)=>v===null?j:-1).filter(x=>x>=0)[i]:i;
       if(usesKeys()){
         if(spec.key==="voice.2")return [R.sound(60+semitone(value),1.5)];
@@ -546,11 +566,17 @@
       const extra=q.meter?meterGame():q.tap?tapHtml():q.targets?voiceHtml():choiceHtml();
       screen(`${bar(name)}
         ${demo?"":headway()}
+        ${mode==="focused"||mode==="tool"?`<small class="mg-context">${esc(spec.title)}${mode==="tool"?" · Sin puntos":""}</small>`:""}
         <div class="et-question" style="${palette(spec.mode)}">${sticker(spec.mode)}<h3>${esc(q.meter?"Completa el compás de "+q.cue:q.prompt)}</h3></div>
+        ${!demo&&G?`<details class="mg-extra"><summary>¿Cómo lo hago?</summary><p>${esc(q.tool?focus.material.explain:G.guide(spec.topic,spec.index).cue)}</p>
+          ${q.sound||q.solution||q.targets?btn("slower",slow?"✓ Audio lento":"Audio lento","mg-speed",`aria-pressed="${slow}"`):""}
+          ${options.lesson?btn("explain","Ver explicación","et-link"):""}</details>`:""}
         ${q.meter?"":diagram(q,spec)}
         ${extra}<p class="et-status" role="status"></p>
         <div class="et-feedback" tabindex="-1" hidden></div>
         ${!demo&&(q.targets||q.sound||q.tap)?btn("skip","Omitir sin puntuar","et-link"):""}`);
+      on("slower",()=>{stop();slow=!slow;button("slower").setAttribute("aria-pressed",String(slow));button("slower").textContent=slow?"✓ Audio lento":"Audio lento"});
+      on("explain",()=>options.lesson(spec.topic,spec.index));
       on("skip",()=>{if(!graded)results.push({skip:true});advance()});
       if(q.meter)setupMeter();
       else if(q.tap)setupTap();
@@ -580,9 +606,9 @@
       const model=source?btn("written","▶ "+source[0],"et-play"):"";
       const cta=many?(q.slots?"Completa las casillas marcadas":`Toca ${q.answer.length} opciones en orden`):"Elige una respuesta";
       const directions=compare?`${step(1,"Mira y escucha los ejemplos")}${sampleHtml(samples)}`:refHtml(refs);
-      const showNotes=mode==="demo";
-      const follow=showNotes?`<div class="et-demo-notes">${strip(q.sound.flatMap(e=>e.notes).map(pitchName))}</div>`:"";
-      const listening=q.sound?`${step(compare?2:1,showNotes?"Mira cómo se iluminan las notas":compare?"Compara el reto con los ejemplos":"Escucha hasta el final")}${follow}${btn("play","▶ Escuchar el reto","et-primary et-challenge")}`:"";
+      const showNotes=mode==="demo"||q.tool;
+      const follow=showNotes?`<div class="et-demo-notes">${strip(q.tool?q.sound.map((_,i)=>String(i+1)):q.sound.flatMap(e=>e.notes).map(pitchName))}</div>`:"";
+      const listening=q.sound?`${step(compare?2:1,q.tool?"Cuenta los sonidos con la guía":showNotes?"Mira cómo se iluminan las notas":compare?"Compara el reto con los ejemplos":"Escucha hasta el final")}${follow}${btn("play","▶ Escuchar el reto","et-primary et-challenge")}`:"";
       const answerPrompt=q.sound?step(compare?3:2,compare?question:cta):"";
       const labels=q.compare==="entry"?samples.map(([label])=>label):q.choices;
       return `${model}${directions}${listening}${answerPrompt}
@@ -601,7 +627,7 @@
       const original=b.innerHTML;
       b.dataset.playing="1";b.textContent="■ Detener";
       const reset=()=>{delete b.dataset.playing;b.innerHTML=original;highlight(-1)};
-      A.play(events,{bpm:88,...opts},{
+      A.play(events,{bpm:slow?56:88,...opts},{
         step(_event,i){if(b.isConnected)highlight(i)},
         done(ok){reset();if(ok&&b.isConnected)after?.()},
         error(message){reset();status(message)}
@@ -694,7 +720,7 @@
       const evaluate=()=>finish(answers.every((a,i)=>a===q.answer[i]),`Tu respuesta · ${answers.join(" – ")}`);
       on("play",()=>{
         const replay=locked&&compare?item(q.choices.indexOf(q.answer[0])):null;
-        const lights=host.querySelectorAll(".et-demo-notes span");
+        const lights=host.querySelectorAll(".et-demo-notes [data-event]");
         const sequence=spec.key==="voice.1"?$(".et-slots"):spec.key==="voice.2"?$(".et-strip"):null;
         play(button("play"),q.sound,()=>{
           heard=true;
@@ -950,18 +976,21 @@
       locked=true;
       stop();
       const repeated=graded,demo=mode==="demo";
+      const guidedTool=mode==="tool";
       if(!graded&&!demo){
         graded=true;
         results.push({ok,title:spec.title});
-        R.record(stats,spec,ok);markDate();
-        if(metric){
-          const row=metrics[metric.key]||{ok:0,n:0};
-          metrics[metric.key]={ok:row.ok+metric.ok,n:row.n+metric.n};
+        if(!guidedTool){
+          R.record(stats,spec,ok);markDate();
+          if(metric){
+            const row=metrics[metric.key]||{ok:0,n:0};
+            metrics[metric.key]={ok:row.ok+metric.ok,n:row.n+metric.n};
+          }
+          store.write();
         }
-        store.write();
       }
       host.querySelectorAll("[data-go]").forEach(b=>{
-        if(!/^(play|model|home|written|mine|sample\d+|ref\d+)$/.test(b.dataset.go))b.disabled=true;
+        if(!/^(play|model|home|goBack|explain|slower|written|mine|sample\d+|ref\d+)$/.test(b.dataset.go))b.disabled=true;
         if(["skip","alternative","check","undo","mic","begin","tap"].includes(b.dataset.go))b.hidden=true;
       });
       const single=q.answer?.length===1,correctIndex=single?q.choices.indexOf(q.answer[0]):-1;
@@ -992,13 +1021,18 @@
       const title=isEntry?`${ok?"¡Bien! ":""}${samples[correctIndex][0]} · ${esc(q.answer[0])}`:
         ok?repeated?"¡Ya te salió!":"¡Correcto!":"Vuelve a intentarlo";
       const detail=isEntry?(correctIndex===0?"Cada nota entra después de la anterior. Sigue los escalones al repetir el sonido.":"Todas las notas empiezan en el mismo momento. Fíjate en cómo se iluminan juntas."):q.detail;
+      const g=!demo&&G?.guide(spec.topic,spec.index,q);
+      const wrongAt=!ok&&q.answer?.length>1?q.answer.findIndex((v,i)=>answers[i]!==v):-1;
+      const correction=wrongAt<0?"":`En tu respuesta ${wrongAt+1} elegiste ${answers[wrongAt]}. Busca ${q.answer[wrongAt]} y vuelve a escuchar.`;
       box.innerHTML=`${celebrate(ok,repeated)}${isEntry?`<h4>${title}</h4>`:""}
         ${isEntry?"":`<p>${esc(summary)}</p>`}
         ${!ok&&q.answer&&!isEntry?`<b>Solución · ${q.answer.map(esc).join(" – ")}</b>`:""}
-        ${!ok||compared?`<p>${esc(detail)}</p>`:""}
+        ${correction?`<p>${esc(correction)}</p>`:""}
+        ${detail?`<p>${esc(detail)}</p>`:""}
         ${compared?btn("compare","▶ Ver y oír la respuesta","et-link"):""}
         ${q.solution?btn("solution","▶ Oír solución","et-link"):""}
-        ${!ok&&!demo?btn("lesson",`Repasar «${esc(spec.title)}»`,"et-link"):""}
+        ${!ok&&!demo&&options.lesson?btn("lesson","Repasar explicación","et-link"):""}
+        ${g&&options.tool&&!guidedTool?btn("openTool",esc(g.tool.label),"et-link"):""}
         ${repeated?`<small>Se conserva el resultado del primer intento.</small>`:""}
         <div class="et-row">${demo?btn("example","Otro ejemplo")+btn("ear","Practicar oído","et-primary"):
           (ok?"":btn("retry","Reintentar"))+btn("next",index+1===rounds.length?"Ver resultado":"Siguiente →","et-primary")}</div>`;
@@ -1019,6 +1053,7 @@
       on("example",()=>example(q.sound.length===1));on("ear",()=>start("ear",spec));
       on("next",advance);
       on("lesson",()=>{stop();options.lesson(spec.topic,spec.index)});
+      on("openTool",()=>options.tool(g.tool));
       box.focus({preventScroll:true});
       box.scrollIntoView({block:"nearest",behavior:"instant"});
     }
@@ -1027,6 +1062,21 @@
       if(++index<rounds.length){next();return}
       const n=results.filter(v=>!v.skip).length,ok=results.filter(v=>v.ok).length;
       const misses=results.filter(v=>!v.skip&&!v.ok);
+      if(mode==="tool"||mode==="focused"){
+        const title=mode==="tool"?focus.material.title:spec.title;
+        if(n&&mode==="focused"){
+          sessions.unshift({ok,n,title,at:Date.now()});sessions.splice(6);store.write();
+        }
+        const guidance=misses.length?"Practica a menor velocidad. Compara tu respuesta con el ejemplo antes de repetir.":n===3?"Ahora intenta repetir el ejemplo sin mirar la pantalla.":"Puedes volver a intentar los retos que omitiste.";
+        screen(`${bar("Resultado")}<div class="et-result">${n===3&&ok===3?sticker("mixed"):buddy()}<h3>${esc(title)}</h3></div>
+          <strong>${n?ok+" de "+n+" al primer intento":"Sin respuestas evaluadas"}</strong>
+          <p>${n<3?(3-n)+" sin evaluar. ":""}${guidance}</p>
+          <small>${mode==="tool"?"Práctica sin puntos":store.label()}</small>
+          ${btn("closeFocus",esc(options.backLabel),"et-primary")}${btn("moreFocus","Otros 3 retos")}
+          ${mode==="focused"&&options.tool?btn("howFocus",esc(G.guide(spec.topic,spec.index).tool.label),"et-link"):""}`);
+        on("moreFocus",focused);on("closeFocus",options.back);
+        on("howFocus",()=>options.tool(G.guide(spec.topic,spec.index).tool));return;
+      }
       const title=mode==="topic"?topicTitle(spec.topic):modes[mode]?.[0]||(mode==="mixed"?"Desafío musical":"Refuerzo");
       if(n){
         sessions.unshift({ok,n,title,at:Date.now()});
@@ -1043,7 +1093,7 @@
       on("review",()=>start("review"));on("mixed",()=>start("mixed"));
       on("stats",progress);on("again",()=>{if(mode!=="topic"){start(mode);return}rounds=R.plan("free",stats,[spec.topic],5);index=0;results=[];next()});on("homeEnd",()=>home(true));
     }
-    home();
+    if(focus)focused();else home();
   }
   root.AppCorusEntrenamiento={mount,stop,art:{buddy,sticker,meterRing}};
 })(window);

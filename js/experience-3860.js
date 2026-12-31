@@ -237,6 +237,65 @@
   // ---------- BIBLIOTECA ----------
   const LIB={instrument:"guitarra",quality:"mayor",root:"Do",section:"chords"};
   const roots=["Do","Re","Mi","Fa","Sol","La","Si"];
+  const G=window.AppCorusGuia, trail=[];
+  let linked=null;
+  const isTool=section=>["chords","scales","circles","pulse","listen"].includes(section);
+  const workspace=()=>document.getElementById("appCorusLibraryWorkspace");
+  const areaLabel=()=>document.getElementById("ac3920LibraryAreaTitle");
+  function resetLinks(){trail.length=0;linked=null}
+  function linkLabel(){
+    const prev=trail.at(-1);
+    if(!prev)return "";
+    const from=prev.state.section;
+    return from==="training"?(prev.node.querySelector(".et-welcome")?"Volver a Entrenamiento":"Volver al reto"):
+      from==="theory"?"Volver a la actividad":"Volver a "+LIB_ITEMS[from][1];
+  }
+  function labelWorkspace(){
+    const w=workspace(),back=w?.parentElement.querySelector("[data-library-back]");
+    if(back)back.textContent="← "+(trail.length?linkLabel():"Volver a "+(isTool(LIB.section)?"herramientas":"formación"));
+    const label=areaLabel();
+    if(label)label.textContent=LIB_ITEMS[LIB.section][1];
+  }
+  // Se conserva el nodo original junto con sus respuestas, selecciones y controles.
+  function openLinked(data){
+    const w=workspace();if(!w||!G)return;
+    stopTraining();
+    const active=document.activeElement;
+    trail.push({state:{...LIB},node:w,linked,active:w.contains(active)?active:null});
+    const area=w.cloneNode(false);
+    w.replaceWith(area);
+    linked=data;
+    Object.assign(LIB,{section:data.section,root:data.root||"Do",quality:data.quality||"mayor",harmonic:!!data.harmonic,
+      cadence:!!data.cadence,instrument:data.instrument||LIB.instrument});
+    renderLibraryWorkspace();
+    const target=area.querySelector("h3")||area;
+    target.tabIndex=-1;target.focus({preventScroll:true});
+    (LIB.section==="training"?area:area.parentElement).scrollIntoView({block:"start"});
+  }
+  function returnLinked(){
+    const w=workspace();if(!trail.length||!w)return;
+    stopTraining();
+    const prev=trail.pop();
+    linked=prev.linked;Object.assign(LIB,prev.state);
+    w.replaceWith(prev.node);
+    labelWorkspace();
+    const welcome=prev.node.querySelector(".et-welcome");
+    if(welcome)renderLibraryWorkspace();
+    const target=welcome?prev.node.querySelector('[data-go="guided"]'):prev.active||prev.node.querySelector(".et-feedback:not([hidden]),h3");
+    (target||prev.node).focus({preventScroll:true});
+    (target||prev.node).scrollIntoView({block:target?"center":"start"});
+  }
+  function pathways(){
+    if(!G)return {};
+    const has=s=>trail.some(x=>x.state.section===s);
+    return {
+      back:trail.length?returnLinked:null,backLabel:linkLabel(),
+      instrument:LIB.instrument,
+      tool:trail.some(x=>isTool(x.state.section))?null:(tool,instrument)=>openLinked({...tool,instrument:instrument||tool.instrument||LIB.instrument}),
+      practice:has("training")?null:(topic,index,instrument,material)=>openLinked({section:"training",topic,index,instrument:instrument||LIB.instrument,material}),
+      lesson:has("theory")?null:(topic,index)=>openLinked({section:"theory",topic,index})
+    };
+  }
   const circles={
     mayor:{
       "Do":["C","Am","Dm","G7"],
@@ -264,29 +323,35 @@
     chords:["♫","Acordes","Guitarra y mandolina"],
     scales:["♮","Escalas","Mayores y menores"],
     circles:["↻","Círculos armónicos","Progresiones y diagramas"],
+    pulse:["♩","Pulso y ritmo","Marca los tiempos con palmas"],
+    listen:["♪","Escucha guiada","Compara sonidos, intervalos y voz"],
     theory:["♩","Aprende desde cero","Notas, escalas, intervalos y tonalidad"],
     training:["♪","Entrenamiento","Desafíos de oído, lectura, ritmo y voz"]
   };
   function libraryHub(){
+    resetLinks();
     const c=document.getElementById("bibliotecaMusicalHerramientas");if(!c)return;
     stopTraining();
     const tools=window.appCorusBibliotecaModo==="herramientas";
-    const illustrations={chords:"build",scales:"read",circles:"review",theory:"free",training:"ear"};
+    if(areaLabel())areaLabel().textContent=tools?"Herramientas musicales":"Formación musical";
+    const illustrations={pulse:"rhythm",listen:"ear",chords:"build",scales:"read",circles:"review",theory:"free",training:"ear"};
     const ids=tools?["chords","scales","circles"]:["theory","training"];
+    if(tools&&G)ids.push("pulse","listen");
     c.dataset.inicializado="3837";
     c.innerHTML=`<div class="appcorus-library-hub ac3920-tool-hub"><div class="ac3920-tool-menu"><div class="ac3920-tool-list">${ids.map(id=>{const [ic,t,d]=LIB_ITEMS[id];return `<button type="button" class="ac3920-area" data-lib-section="${id}"><span class="ac3920-area-icon" aria-hidden="true">${sticker(illustrations[id],ic)}</span><span><strong>${t}</strong><small>${d}</small></span><span class="ac3920-chevron" aria-hidden="true">›</span></button>`}).join("")}${tools?'<button type="button" class="ac3920-area" data-library-tuner><span class="ac3920-area-icon" aria-hidden="true">'+sticker("voice","♯")+'</span><span><strong>Afinador</strong><small>Afinación cromática</small></span><span class="ac3920-chevron" aria-hidden="true">›</span></button>':''}</div></div><div class="ac3920-tool-detail" hidden><button type="button" class="ac3920-back" data-library-back>← Volver a ${tools?"herramientas":"formación"}</button><div id="appCorusLibraryWorkspace" class="appcorus-library-workspace"></div></div></div>`;
     c.querySelectorAll("[data-lib-section]").forEach(b=>b.addEventListener("click",()=>selectLibrary(b.dataset.libSection)));
     c.querySelector("[data-library-tuner]")?.addEventListener("click",()=>{stopTraining();mostrarSeccion("afinador")});
-    c.querySelector("[data-library-back]")?.addEventListener("click",()=>{stopTraining();libraryHub();c.querySelector("[data-lib-section]")?.focus()});
+    c.querySelector("[data-library-back]")?.addEventListener("click",()=>{if(trail.length){returnLinked();return}stopTraining();libraryHub();c.querySelector("[data-lib-section]")?.focus()});
   }
   function selectLibrary(section){
     if(!LIB_ITEMS[section])return;
-    const target=["chords","scales","circles"].includes(section)?"herramientas":"teoria";
+    resetLinks();
+    const target=isTool(section)?"herramientas":"teoria";
     if(window.appCorusBibliotecaModo!==target)window.appCorusBibliotecaMostrar(target);
     const c=document.getElementById("bibliotecaMusicalHerramientas");
     if(!c?.querySelector(".ac3920-tool-detail"))libraryHub();
     stopTraining();
-    LIB.section=section;
+    LIB.section=section;LIB.harmonic=false;LIB.cadence=false;
     if(section==="theory"){courseReferenceMode=false;courseIndex=courseRead().index;courseSelected=null;courseHide=false;courseFound=0}
     c.querySelector(".ac3920-tool-menu").hidden=true;
     c.querySelector(".ac3920-tool-detail").hidden=false;
@@ -298,7 +363,7 @@
   function rootControls(){return `<div class="appcorus-choice-row">${roots.map(r=>`<button data-lib-root="${r}" class="${LIB.root===r?'activo':''}">${r}</button>`).join("")}</div><div class="appcorus-choice-row"><button data-lib-quality="mayor" class="${LIB.quality==='mayor'?'activo':''}">Mayor</button><button data-lib-quality="menor" class="${LIB.quality==='menor'?'activo':''}">Menor</button></div>`}
   function libraryScaleInfo(){
     const A=window.AppCorusAudio3960,key=A?.KEYS.findIndex(k=>k[0]===LIB.root)??-1;
-    if(A&&key>=0)return A.pattern(LIB.quality==="menor"?"minor":"major",{key,octave:4}).slice(0,7).map(e=>({pc:e.notes[0]%12,name:e.label.replace(/\d+$/,"")}));
+    if(A&&key>=0)return A.pattern(G?G.scaleId(LIB):LIB.quality==="menor"?"minor":"major",{key,octave:4}).slice(0,7).map(e=>({pc:e.notes[0]%12,name:e.label.replace(/\d+$/,"")}));
     const chrom=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
     return (typeof appCorusBibliotecaNotasEscala==="function"?appCorusBibliotecaNotasEscala(LIB.root,LIB.quality):[]).map(name=>({name,pc:chrom.indexOf(name)}));
   }
@@ -311,54 +376,31 @@
   function renderLibraryWorkspace(prepare=false){
     stopTraining();
     const w=document.getElementById("appCorusLibraryWorkspace");if(!w)return;
-    w.parentElement.querySelector("[data-resume-challenge]")?.remove();
+    labelWorkspace();
     w.classList.toggle("et-workspace",LIB.section==="training"&&!prepare&&!!window.AppCorusEntrenamiento);
-    if(LIB.section==="chords"){
+    if(LIB.section==="pulse"||LIB.section==="listen"){
+      renderListening(w);
+    }else if(LIB.section==="chords"){
       w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Acordes</h3><p>Selecciona instrumento, nota y tipo para ver la posición.</p></div></div>${controls()}${rootControls()}<div id="appcorusChordVisual">${typeof appCorusBibliotecaDiagramaAcorde==='function'?appCorusBibliotecaDiagramaAcorde(LIB.instrument,LIB.root,LIB.quality):''}</div><div data-ac3960-tool></div>`;
     }else if(LIB.section==="scales"){
       const notes=libraryScaleInfo().map(n=>n.name);w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Escalas</h3><p>Visualiza las notas sobre el diapasón de guitarra o mandolina.</p></div></div>${controls()}${rootControls()}<div class="biblioteca-notas-escala">${notes.map((n,i)=>`<span class="${i===0?'tonica':''}">${esc(n)}</span>`).join("")}</div><div class="appcorus-scale-board">${scaleSvg()}</div><div data-ac3960-tool></div>`;
     }else if(LIB.section==="circles"){
-      const prog=circles[LIB.quality][LIB.root];
+      const prog=currentProgression();
       const diagram=(ch)=>{
         const html=typeof appCorusDiagramaAcordeNombre==="function"
           ? appCorusDiagramaAcordeNombre(LIB.instrument,ch,true)
           : `<span class="appcorus-chord">${esc(ch)}</span>`;
         return `<div class="appcorus-circle-chord"><div class="appcorus-circle-chord-name">${esc(chordNameEs(ch))}</div>${html}</div>`;
       };
-      const formula=LIB.quality==='mayor'?'I – vi – ii – V7':'i – VI – iv – V7';
+      const formula=LIB.cadence?(LIB.quality==="mayor"?"I – IV – V – I":"i – iv – V – i"):LIB.quality==="mayor"?"I – vi – ii – V7":"i – VI – iv – V7";
       const ejemplo=prog.map(chordNameEs).join(' · ');
-      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Círculos armónicos</h3><p>Progresiones tradicionales para acompañamiento. Cada acorde incluye su diagrama; en guitarra la 6.ª cuerda está arriba y la 1.ª abajo.</p></div></div>${controls()}${rootControls()}<div class="appcorus-circle-grid"><div class="appcorus-progression appcorus-progression-main"><div class="appcorus-progression-title"><div><strong>Círculo ${LIB.quality} de ${LIB.root}</strong><small>${formula}</small></div><span>${esc(ejemplo)}</span></div><div class="appcorus-progression-diagrams">${prog.map(diagram).join("")}</div></div></div><div class="ac3960-player"><button type="button" data-ac3960-circle>▶ Escuchar progresión</button><p class="ac3960-now" data-ac3960-circle-status role="status">Acordes de referencia (no digitaciones exactas).</p></div>`;
+      w.innerHTML=`<div class="appcorus-library-workspace-head"><div><h3>Círculos armónicos</h3><p>Progresiones tradicionales para acompañamiento. Cada acorde incluye su diagrama; en guitarra la 6.ª cuerda está arriba y la 1.ª abajo.</p></div></div>${controls()}${rootControls()}<div class="appcorus-circle-grid"><div class="appcorus-progression appcorus-progression-main"><div class="appcorus-progression-title"><div><strong>${LIB.cadence?"Progresión":"Círculo"} de ${LIB.root} ${LIB.quality}</strong><small>${formula}</small></div><span>${esc(ejemplo)}</span></div><div class="appcorus-progression-diagrams">${prog.map(diagram).join("")}</div></div></div><div class="ac3960-player"><button type="button" data-ac3960-circle>▶ Escuchar progresión</button><p class="ac3960-now" data-ac3960-circle-status role="status">Acordes de referencia (no digitaciones exactas).</p></div>`;
     }else if(LIB.section==="theory"){
       renderCourse();
     }else if(!prepare && window.AppCorusEntrenamiento){
       window.AppCorusEntrenamiento.mount(w,{
-        prepare:()=>renderLibraryWorkspace(true),
-        lesson:(id,index)=>{
-          const panel=w.querySelector(".et"), topic=window.AppCorusExplora3961.TOPICS.findIndex(t=>t.id===id);
-          if(!panel||topic<0)return;
-          // El repaso conserva el reto y respeta los requisitos del curso.
-          panel.remove();
-          selectLibrary("theory");
-          const target=w.querySelector('[data-x-topic="'+topic+'"]');
-          if(target && target.getAttribute("aria-disabled")!=="true"){
-            target.click();
-            w.querySelector('[data-x-concept="'+index+'"]')?.click();
-          }else{
-            courseReferenceMode=true;
-            courseIndex=window.AppCorusExplora3961.TOPICS[topic].ref;
-            renderCourseReference();
-          }
-          const back=document.createElement("button");
-          back.type="button";back.className="ac3920-back";
-          back.dataset.resumeChallenge="1";back.textContent="← Volver al reto";
-          w.before(back);
-          back.onclick=()=>{
-            stopTraining();back.remove();LIB.section="training";courseReferenceMode=false;
-            w.classList.add("et-workspace");w.replaceChildren(panel);
-            panel.querySelector(".et-feedback")?.focus();
-          };
-          back.scrollIntoView({block:"center"});
-        }
+        ...pathways(),focus:linked?.section==="training"?linked:null,
+        prepare:()=>renderLibraryWorkspace(true)
       });
     }else{
       const saved=getRoutineState();
@@ -380,24 +422,130 @@
     }
     const key=window.AppCorusAudio3960?.KEYS.findIndex(k=>k[0]===LIB.root)??0;
     if(LIB.section==="chords")mountMusicPlayer(w.querySelector("[data-ac3960-tool]"),"chords",LIB.quality==="menor"?"minorTriad":"majorTriad",{fixed:true,key,lockKey:true});
-    if(LIB.section==="scales")mountMusicPlayer(w.querySelector("[data-ac3960-tool]"),"scale",LIB.quality==="menor"?"minor":"major",{fixed:true,key,lockKey:true});
+    if(LIB.section==="scales")mountMusicPlayer(w.querySelector("[data-ac3960-tool]"),"scale",G?G.scaleId(LIB):LIB.quality==="menor"?"minor":"major",{fixed:true,key,lockKey:true});
     const circleButton=w.querySelector("[data-ac3960-circle]");
     if(circleButton)circleButton.onclick=()=>{
       const A=window.AppCorusAudio3960,status=w.querySelector("[data-ac3960-circle-status]");
       if(!A){status.textContent="Actualiza la aplicación para escuchar.";return}
       if(circleButton.dataset.playing==="1"){A.stop();return}
-      const pc={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
-      const events=circles[LIB.quality][LIB.root].map(ch=>{
-        const m=ch.match(/^([A-G])([#b]?)(m|7)?$/),base=60+pc[m[1]]+(m[2]==="#"?1:m[2]==="b"?-1:0),notes=[base,base+(m[3]==="m"?3:4),base+7];
-        if(m[3]==="7")notes.push(base+10);
-        return {notes,beats:4,label:chordNameEs(ch)};
-      });
+      const events=currentProgression().map(ch=>({...G.chordEvent(ch),label:chordNameEs(ch)}));
+      const cards=w.querySelectorAll(".appcorus-circle-chord");
+      const point=i=>cards.forEach((card,n)=>card.classList.toggle("mg-current",i===n));
       circleButton.dataset.playing="1";circleButton.textContent="■ Detener";
-      A.play(events,{bpm:72},{step:e=>status.textContent=e.label,done:ok=>{circleButton.dataset.playing="0";circleButton.textContent="▶ Escuchar progresión";status.textContent=ok?"Progresión terminada":"Audio detenido"},error:msg=>{circleButton.dataset.playing="0";circleButton.textContent="▶ Escuchar progresión";status.textContent=msg}});
+      A.play(events,{bpm:72},{step:(e,i)=>{point(i);status.textContent=(i+1)+" de "+events.length+" · "+e.label},done:ok=>{point(-1);circleButton.dataset.playing="0";circleButton.textContent="▶ Escuchar progresión";status.textContent=ok?"Progresión terminada":"Audio detenido"},error:msg=>{point(-1);circleButton.dataset.playing="0";circleButton.textContent="▶ Escuchar progresión";status.textContent=msg}});
     };
-    w.querySelectorAll("[data-lib-inst]").forEach(b=>b.addEventListener("click",()=>{LIB.instrument=b.dataset.libInst;renderLibraryWorkspace()}));
-    w.querySelectorAll("[data-lib-root]").forEach(b=>b.addEventListener("click",()=>{LIB.root=b.dataset.libRoot;renderLibraryWorkspace()}));
-    w.querySelectorAll("[data-lib-quality]").forEach(b=>b.addEventListener("click",()=>{LIB.quality=b.dataset.libQuality;renderLibraryWorkspace()}));
+    if(G&&["chords","scales","circles"].includes(LIB.section))renderApplication(w);
+    for(const [id,prop] of [["inst","instrument"],["root","root"],["quality","quality"]]){
+      const attr="data-lib-"+id;
+      w.querySelectorAll("["+attr+"]").forEach(b=>{
+        const value=b.getAttribute(attr);
+        b.setAttribute("aria-pressed",String(LIB[prop]===value));
+        b.addEventListener("click",()=>{
+          if(LIB[prop]===value)return;
+          LIB[prop]=value;
+          if(id==="quality")LIB.harmonic=false;
+          renderLibraryWorkspace();
+          w.querySelector('['+attr+'="'+value+'"]')?.focus({preventScroll:true});
+        });
+      });
+    }
+  }
+  function currentProgression(){
+    if(!LIB.cadence)return circles[LIB.quality][LIB.root];
+    return (LIB.quality==="mayor"?cadenceMajor(LIB.root):cadenceMinor(LIB.root)).map(s=>s.replace(/♯/g,"#").replace(/♭/g,"b"));
+  }
+  function activityLinks(box,topic,index,material){
+    const {lesson,practice}=pathways();
+    if(!lesson&&!practice)return;
+    const links=document.createElement("div");links.className="mg-actions";
+    links.innerHTML=(practice?'<button class="mg-primary" type="button" data-mg-run>Practicar con 3 retos</button>':"")+
+      (lesson?'<button type="button" data-mg-read>Ver explicación</button>':"");
+    box.append(links);
+    if(practice)links.querySelector("[data-mg-run]").onclick=()=>practice(topic,index,LIB.instrument,material);
+    if(lesson)links.querySelector("[data-mg-read]").onclick=()=>lesson(topic,index);
+  }
+  function renderApplication(w){
+    const circle=LIB.section==="circles",scale=LIB.section==="scales";
+    const place=w.querySelector(circle?".appcorus-circle-grid":scale?".biblioteca-notas-escala":"#appcorusChordVisual");
+    const info=G.material(LIB,circle?currentProgression():null);
+    if(circle||scale&&LIB.quality==="menor"){
+      const toggle=document.createElement("div");
+      toggle.className="appcorus-choice-row";
+      const prop=circle?"cadence":"harmonic";
+      toggle.innerHTML=(circle?["Círculo","Regreso al inicio"]:["Natural","Armónica"]).map((label,i)=>
+        `<button type="button" data-mg-variant="${i}" class="${!!LIB[prop]===!!i?"activo":""}" aria-pressed="${!!LIB[prop]===!!i}">${label}</button>`).join("");
+      place.before(toggle);
+      toggle.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{
+        LIB[prop]=!!i;renderLibraryWorkspace();w.querySelector('[data-mg-variant="'+i+'"]')?.focus({preventScroll:true});
+      });
+    }
+    const box=document.createElement("section");box.className="mg-idea mg-tool";
+    box.innerHTML=`<h4>${esc(info.title)} · ${esc(LIB.instrument)}</h4><p>${esc(info.action)}</p>
+      <div class="mg-notes" role="group" aria-label="Escuchar por separado">${info.labels.map((name,i)=>
+        `<button type="button" aria-label="Escuchar ${esc(name)}, posición ${i+1}" data-mg-note="${i}"><small>${i+1}</small>${esc(name)}</button>`).join("")}</div>
+      <p role="status" class="mg-status">Pulsa un nombre para escucharlo.</p>`;
+    if(scale)place.replaceWith(box);else place.before(box);
+    const status=box.querySelector(".mg-status");
+    box.querySelectorAll("[data-mg-note]").forEach((b,i)=>b.onclick=()=>{
+      stopTraining();
+      b.classList.add("mg-current");
+      const event=info.events[i];
+      status.textContent=(i+1)+" · "+(circle?chordNameEs(event.label):info.labels[i]);
+      const clear=()=>b.classList.remove("mg-current");
+      window.AppCorusAudio3960.play([{...event,beats:1.5}],{bpm:72},{done:clear,error:msg=>{clear();status.textContent=msg}});
+    });
+    activityLinks(box,info.topic,info.index,info);
+    const help=document.createElement("details");help.className="mg-extra";
+    const legend=scale?"El cero significa tocar al aire. Sigue una línea de izquierda a derecha para subir por los trastes. El círculo destacado marca la primera nota de la escala.":
+      "El círculo vacío indica que la cuerda se toca al aire. La cruz pide omitirla. El punto marca dónde pisar. Una barra une varias cuerdas que se presionan con el mismo dedo.";
+    help.innerHTML=`<summary>Cómo leer el diagrama</summary><p>Arriba está ${LIB.instrument==="mandolina"?"el par más grave":"la cuerda más grave"}. ${legend}</p>
+      <button type="button" class="ac3920-back" data-mg-tune>Afinar ${esc(LIB.instrument)}</button>`;
+    box.after(help);
+    help.querySelector("[data-mg-tune]").onclick=e=>openToolTuner(e.currentTarget);
+  }
+  function openToolTuner(origin){
+    const tuner=document.getElementById("afinadorPanel");
+    if(!tuner)return;
+    stopTraining();
+    mostrarSeccion("afinador");
+    if(typeof window.cambiarModoVisible==="function")window.cambiarModoVisible(LIB.instrument);
+    const back=document.createElement("button");back.type="button";back.className="ac3920-back";
+    back.setAttribute("data-mg-tuner-back","true");back.textContent="← Volver a "+LIB_ITEMS[LIB.section][1];
+    tuner.before(back);
+    back.onclick=()=>{
+      mostrarSeccion("cantos");
+      if(origin.isConnected){origin.focus({preventScroll:true});origin.scrollIntoView({block:"center"})}
+    };
+  }
+  function renderListening(w){
+    const pulse=LIB.section==="pulse",group=pulse?"rhythm":linked?.group||"notes";
+    const groups={notes:"Altura",tones:"Tonos",intervals:"Intervalos",voice:"Voz"};
+    const examples={notes:"octaves",tones:"semitones",intervals:"3M",voice:"vowels",rhythm:"pulse"};
+    w.innerHTML=`<div class="appcorus-library-workspace-head"><h3>${LIB_ITEMS[LIB.section][1]}</h3></div>
+      ${pulse?"":`<div class="appcorus-choice-row">${Object.entries(groups).map(([k,label])=>
+        `<button type="button" data-mg-group="${k}" aria-pressed="${k===group}" class="${k===group?"activo":""}">${label}</button>`).join("")}</div>`}
+      <div data-mg-player></div><div data-mg-links></div>`;
+    const player=w.querySelector("[data-mg-player]"),box=w.querySelector("[data-mg-links]");
+    function select(kind,initial){
+      stopTraining();
+      w.querySelectorAll("[data-mg-group]").forEach(b=>{
+        const active=b.dataset.mgGroup===kind;b.classList.toggle("activo",active);b.setAttribute("aria-pressed",String(active));
+      });
+      mountMusicPlayer(player,kind,initial||examples[kind]);
+      const select=player.querySelector("[data-ac3960-pattern]");
+      if(!select)return;
+      const refresh=()=>{
+        const id=select.value,iv=window.AppCorusAudio3960.INTERVALS.findIndex(r=>r[0]===id);
+        const topic=id==="chromatic"?"tones":kind;
+        const index=({natural:1,chromatic:2,values:1,shortValues:2,pulseRest:3,meter2:4,meter3:4,rhythm68:4,rhythm:1,entry:2,ear:1,earStep:1,naturalSteps:2})[id]??
+          (kind==="intervals"?(iv<0?3:iv<5?0:iv<9?1:2):0);
+        box.replaceChildren();
+        activityLinks(box,topic,index);
+      };
+      select.addEventListener("change",refresh);refresh();
+    }
+    w.querySelectorAll("[data-mg-group]").forEach(b=>b.onclick=()=>select(b.dataset.mgGroup));
+    select(group,linked?.pattern);
   }
   // V3.9.5.7 · Ruta formativa: lectura, oído y aplicación al coro.
   const COURSE_KEY="appcorus_ruta_musical_3957";
@@ -526,7 +674,8 @@
   function renderCourse(resume=false){
     const w=document.getElementById("appCorusLibraryWorkspace");if(!w)return;
     if(courseReferenceMode||!window.AppCorusExplora3961){renderCourseReference();return}
-    window.AppCorusExplora3961.mount(w,{resume:resume===true,progress:courseHome,reference:ref=>{
+    window.AppCorusExplora3961.mount(w,{...pathways(),preview:linked?.section==="theory"?linked:null,
+      resume:resume===true,progress:courseHome,reference:ref=>{
       stopTraining();courseReferenceMode=true;courseIndex=ref;courseSelected=null;courseHide=false;courseFound=0;
       renderCourseReference();w.scrollIntoView?.({block:"start"});
     }});
@@ -645,7 +794,11 @@
   }
   window.appCorusLibraryStopTraining=stopTraining;
   const showBeforeTraining=window.mostrarSeccion;
-  if(typeof showBeforeTraining==="function")window.mostrarSeccion=function(id){if(id!=="cantos")stopTraining();return showBeforeTraining.apply(this,arguments)};
+  if(typeof showBeforeTraining==="function")window.mostrarSeccion=function(id){
+    document.querySelector("[data-mg-tuner-back]")?.remove();
+    if(id!=="cantos")stopTraining();
+    return showBeforeTraining.apply(this,arguments)
+  };
 
   function cadenceMajor(root){const m={Do:["C","F","G","C"],Re:["D","G","A","D"],Mi:["E","A","B","E"],Fa:["F","B♭","C","F"],Sol:["G","C","D","G"],La:["A","D","E","A"],Si:["B","E","F♯","B"]};return m[root]}
   function cadenceMinor(root){const m={Do:["Cm","Fm","G","Cm"],Re:["Dm","Gm","A","Dm"],Mi:["Em","Am","B","Em"],Fa:["Fm","B♭m","C","Fm"],Sol:["Gm","Cm","D","Gm"],La:["Am","Dm","E","Am"],Si:["Bm","Em","F♯","Bm"]};return m[root]}
@@ -678,7 +831,7 @@
   const baseLib=window.appCorusBibliotecaRenderHerramientas;
   window.appCorusBibliotecaRenderHerramientas=function(){libraryHub()};
   const baseShow=window.appCorusBibliotecaMostrar;
-  if(typeof baseShow==="function")window.appCorusBibliotecaMostrar=function(modo){stopTraining();const result=baseShow.apply(this,arguments);if(!["cantos","teoria","herramientas"].includes(modo))courseHome();return result};
+  if(typeof baseShow==="function")window.appCorusBibliotecaMostrar=function(modo){stopTraining();const result=baseShow.apply(this,arguments);if(!["teoria","herramientas"].includes(modo))resetLinks();if(!["cantos","teoria","herramientas"].includes(modo))courseHome();return result};
   courseHome();
 
   // Registra actividad útil para poder continuarla desde Inicio.

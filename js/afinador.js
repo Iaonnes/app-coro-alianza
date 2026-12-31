@@ -1,4 +1,4 @@
-// AppCorus V3.9.7.7 — Afinador cromático estable.
+// AppCorus V3.9.7.8 — Afinador cromático estable.
 // Correlación normalizada, captura PCM y seguimiento de cuerdas.
 let afinadorActivo = false;
 let afinadorIniciando = false;
@@ -323,7 +323,7 @@ async function activarCapturaPCMAfinador(ctx,generacion) {
     const vigente=()=>afinadorActivo&&generacion===afinadorGeneracion&&ctx===afinadorAudioContext;
     try {
         if(ctx.audioWorklet&&typeof window.AudioWorkletNode==="function"){
-            await ctx.audioWorklet.addModule("./js/afinador-captura.js?v=3.9.7.7");
+            await ctx.audioWorklet.addModule("./js/afinador-captura.js?v=3.9.7.8");
             if(!vigente())return;
             const captura=new window.AudioWorkletNode(ctx,"appcorus-captura-afinador",{
                 numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],
@@ -815,4 +815,4 @@ window.detenerAfinador = detenerAfinador;
 instalarVistaAfinador();
 actualizarBotonAfinador();
 reiniciarPantallaAfinador();
-console.log("Afinador cromático AppCorus V3.9.7.7 listo");
+console.log("Afinador cromático AppCorus V3.9.7.8 listo");

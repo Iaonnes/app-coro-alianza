@@ -2,6 +2,14 @@
 
 Este archivo reúne las notas de actualización. Las instrucciones generales vigentes están en [README.md](README.md). Las instrucciones de versiones antiguas son históricas, no pasos que deban repetirse en la versión actual.
 
+## V3.9.7.8 — Aprendizaje, Entrenamiento y Herramientas (2026-12-31)
+
+- Guías para 29 actividades, reproducción lenta y corrección de la primera diferencia en los dictados.
+- Práctica de tres retos vinculada a cada actividad. La consulta rápida permite volver al ejercicio y conservar las respuestas durante la sesión.
+- Herramientas con pulsos, escucha guiada y práctica sin puntos para acordes, escalas y progresiones en la tonalidad seleccionada. Se añaden la escala menor armónica y la progresión de regreso al inicio.
+- Leyenda de los diagramas y acceso al afinador con el instrumento elegido. El micrófono se activa por petición del usuario.
+- Se renueva la caché. No requiere cambios en Google Apps Script ni en Google Sheets.
+
 ## V3.9.7.7 — Contraste de selección y afinación estable (2026-12-31)
 
 - Calendario semanal con día, número y mes blancos sobre la fecha elegida. El filtro mensual distingue los días sin coincidencias mediante el fondo y conserva la legibilidad de la selección.
