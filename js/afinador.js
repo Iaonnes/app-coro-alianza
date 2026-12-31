@@ -1,4 +1,4 @@
-// AppCorus V3.9.7.8 — Afinador cromático estable.
+// AppCorus V3.9.7.9 — Afinador cromático estable.
 // Correlación normalizada, captura PCM y seguimiento de cuerdas.
 let afinadorActivo = false;
 let afinadorIniciando = false;
@@ -323,7 +323,7 @@ async function activarCapturaPCMAfinador(ctx,generacion) {
     const vigente=()=>afinadorActivo&&generacion===afinadorGeneracion&&ctx===afinadorAudioContext;
     try {
         if(ctx.audioWorklet&&typeof window.AudioWorkletNode==="function"){
-            await ctx.audioWorklet.addModule("./js/afinador-captura.js?v=3.9.7.8");
+            await ctx.audioWorklet.addModule("./js/afinador-captura.js?v=3.9.7.9");
             if(!vigente())return;
             const captura=new window.AudioWorkletNode(ctx,"appcorus-captura-afinador",{
                 numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],
@@ -445,7 +445,11 @@ function animarAgujaAfinador(ahora) {
     v.ultimo=ahora;
     // Responde al movimiento en cada cuadro; no salta de un valor al otro.
     const delta=v.objetivo-v.cents;
-    v.cents=Math.abs(delta)<0.04?v.objetivo:v.cents+delta*(1-Math.exp(-dt/85));
+    // Amortiguación continua, sin posiciones fijas.
+    const distancia=Math.max(Math.abs(v.objetivo),Math.abs(v.cents));
+    const rapidez=Math.min(1,Math.max(distancia/22,Math.abs(delta)/18));
+    const tau=250-165*rapidez;
+    v.cents=Math.abs(delta)<0.015?v.objetivo:v.cents+delta*(1-Math.exp(-dt/tau));
     posicionAgujaAfinador(v.cents);
     // La aguja se anima; el valor y el color describen la medición aceptada,
     // no la interpolación visual al pasar por el centro.
@@ -757,7 +761,8 @@ function seguirLecturaAfinador(s,lectura,ahora) {
     const mediana=s.muestras.length===2&&Math.abs(s.muestras[0]-s.muestras[1])>12
         ?s.muestras[1]:medianaAfinador(s.muestras);
     const dt=ahora-s.ultimoValido,delta=mediana-s.filtrada;
-    const tau=modoVisible()==="mandolina"?170:135;
+    const cercania=1-Math.min(1,Math.max(Math.abs(mediana-100*s.nota),Math.abs(s.filtrada-100*s.nota))/18);
+    const tau=(modoVisible()==="mandolina"?170:135)+100*cercania;
     const suavizar=s.muestras.length===3&&dt>0&&dt<180&&Math.abs(delta)<10;
     s.filtrada=suavizar?s.filtrada+delta*(1-Math.exp(-dt/tau)):mediana;
     s.ultimoValido=ahora;
@@ -815,4 +820,4 @@ window.detenerAfinador = detenerAfinador;
 instalarVistaAfinador();
 actualizarBotonAfinador();
 reiniciarPantallaAfinador();
-console.log("Afinador cromático AppCorus V3.9.7.8 listo");
+console.log("Afinador cromático AppCorus V3.9.7.9 listo");
