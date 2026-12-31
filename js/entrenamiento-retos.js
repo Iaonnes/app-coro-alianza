@@ -45,9 +45,9 @@
 
   add("notes",0,"ear",level=>{
     const a=pick(notes), d=pick(level===0?[-7,-4,0,4,7]:[-2,-1,0,1,2]);
-    return task("¿Cómo cambia la altura del segundo sonido?",d>0?"Sube":d<0?"Baja":"Se mantiene",
+    return task("¿La segunda nota sube, baja o se mantiene?",d>0?"Sube":d<0?"Baja":"Se mantiene",
       ["Sube","Se mantiene","Baja"],`${name(a)} → ${audio.note(a+d)}. ${d===0?"Se repite la misma altura.":"Compara la altura, aunque cambie el volumen."}`,
-      {sound:seq([a,a+d])});
+      {sound:seq([a,a+d]),compare:"height"});
   });
   add("notes",1,"build",level=>{
     const dir=pick([1,-1]), start=pick(series(7));
@@ -59,7 +59,7 @@
   add("notes",2,"read",level=>{
     const indices=shuffle(series(7)).slice(0,2+level), isMinor=level>0&&pick([true,false]);
     const suffix=isMinor?"m":"";
-    return task("Traduce el cifrado en el mismo orden.",indices.map(i=>natural[i]+suffix),natural.map(n=>n+suffix),
+    return task(isMinor?"¿Cómo se llaman estos acordes menores?":"¿Cómo se llaman estas notas?",indices.map(i=>natural[i]+suffix),natural.map(n=>n+suffix),
       indices.map(i=>`${letters[i]+suffix} = ${natural[i]}${isMinor?" menor":""}`).join(" · ")+".",
       {cue:join(indices.map(i=>letters[i]+suffix))});
   });
@@ -107,12 +107,12 @@
     const signature=meter===6?"6/8":`${meter}/4`;
     return task(`¿Cuántas ${unit} faltan para completar el compás?`,meter-count,series(level?6:meter).map(i=>i+1),
       `${signature} agrupa ${meter} ${unit}. Ya hay ${count}.${meter===6?" Siente dos grupos de tres.":" Acentúa el primer pulso."}`,
-      {glyph:Array(count).fill(meter===6?"𝅘𝅥𝅮":"𝅘𝅥").join(" "),cue:signature});
+      {glyph:Array(count).fill(meter===6?"𝅘𝅥𝅮":"𝅘𝅥").join(" "),cue:signature,meter,filled:count});
   });
   add("rhythm",4,"ear",()=>{
     const n=pick([2,3,4,6]),compound=n===6;
     const events=series(n*3).map(i=>({notes:[],hit:true,accent:i%n===0,beats:compound?1/3:.65}));
-    return task("¿Qué compás oyes en los tres grupos?",compound?"6/8":n+"/4",["2/4","3/4","4/4","6/8"],
+    return task("¿Qué compás se repite tres veces?",compound?"6/8":n+"/4",["2/4","3/4","4/4","6/8"],
       compound?"Cada grupo tiene seis corcheas. Cuéntalas de tres en tres.":`Cada acento inicia un grupo de ${n} pulsos de negra.`,{sound:events});
   });
 
@@ -120,7 +120,7 @@
     const start=pick([4,5,6,7,8]), a=pick([1,2]), s=pick([-1,1]), b=level?pick([1,2]):0;
     const goal=start+s*(a+b);
     return task(`Desde el traste ${start}, ${s===1?"avanza":"retrocede"} ${a===1?"medio tono":"un tono"}${b?` y luego ${b===1?"medio tono":"un tono"} más`:""}. ¿A qué traste llegas?`,
-      goal,subsets(goal,series(13),4+level).sort((x,y)=>x-y),`Cada traste equivale a un semitono. ${start} ${s===1?"+":"−"} ${a+b} = ${goal}.`,{cue:"Una sola cuerda"});
+      goal,subsets(goal,series(13),4+level).sort((x,y)=>x-y),`Cada traste equivale a un semitono. ${start} ${s===1?"+":"−"} ${a+b} = ${goal}.`,{fretMove:{start,dir:s}});
   });
   add("tones",1,"read",level=>{
     const i=pick([1,3,6,8,10]), flat=note(i+1)+"♭";
@@ -147,14 +147,14 @@
   }
   add("intervals",3,"ear",level=>{
     const choices=level>1?[2,3,4,5,7,12]:[2,4,7],d=pick(choices),base=pick([55,57,60,62,65]);
-    const harmonic=level>0&&pick([false,true]),down=!harmonic&&level>0&&pick([true,false]);
+    const askType=pick([false,false,true]);
+    const harmonic=(askType||level>0)&&pick([false,true]),down=(!harmonic||askType)&&level>0&&pick([true,false]);
     const pair=down?[base+d,base]:[base,base+d];
     const label=k=>audio.INTERVALS.find(i=>i[2]===k)[1];
-    const askType=pick([false,false,true]);
-    return task(askType?"¿Cómo se presentan las dos notas?":"Reconoce el intervalo de oído.",
-      askType?(harmonic?"Armónico":"Melódico"):label(d),askType?["Armónico","Melódico"]:choices.map(label),
+    return task(askType?"¿Cómo suenan las dos notas?":"Reconoce el intervalo de oído.",
+      askType?(harmonic?"Armónico":"Melódico"):label(d),askType?["Melódico","Armónico"]:choices.map(label),
       `${join(pair.map(name))}. ${label(d)} de ${d} semitonos. Suenan ${harmonic?"juntas":"una después de otra"}.`,
-      {sound:harmonic?[sound(pair,2)]:seq(pair)});
+      {sound:harmonic?[sound(pair,2)]:seq(pair),compare:askType?"entry":null});
   });
 
 
@@ -207,9 +207,9 @@
     const position=(instrument,pitch)=>pick(tuning[instrument].map((open,i)=>({index:i+1,f:pitch-open})).filter(p=>p.f>=0&&p.f<=12));
     const p=position(inst,m),q=position(other,m);
     const desc=(ins,loc)=>`${ins} · ${ins==="Guitarra"?"cuerda":"orden"} ${loc.index}`;
-    return task(`Busca la misma altura en ${desc(other,q).toLowerCase()}. Elige el traste.`,q.f,series(13),
+    return task(`¿En qué traste suena esa misma nota en ${desc(other,q).toLowerCase()}?`,q.f,series(13),
       `En ${desc(other,q).toLowerCase()} partes de ${name(m-q.f)}. El traste ${q.f} produce ${name(m)}. Coinciden nombre y octava.`,
-      {cue:`${desc(inst,p)} · traste ${p.f}${level?"":` = ${name(m)}`}`,solution:[sound(m,2)]});
+      {cue:`${desc(inst,p)} · traste ${p.f}${level?"":` = ${name(m)}`}`,board:{count:tuning[inst].length,string:p.index,fret:p.f,source:true},solution:[sound(m,2)]});
   });
 
   function triad(level,minorChord) {
@@ -224,16 +224,16 @@
   }
   add("chords",0,"build",level=>triad(level,false));
   add("chords",1,"build",level=>triad(level,true));
-  add("chords",0,"ear",()=>{
-    const base=pick([60,65,67]), chord=[base,base+4,base+7], arp=pick([true,false]);
-    return task("¿Cómo se tocan las notas de esta tríada?",arp?"Arpegio":"Acorde simultáneo",["Arpegio","Acorde simultáneo"],
-      `${join(chord.map(note))}. ${arp?"Las notas se suceden en el tiempo.":"Las tres notas empiezan a la vez."}`,{sound:arp?seq(chord):[sound(chord,2)]});
+  add("chords",0,"ear",(_level,demo=false,arpeggio)=>{
+    const base=demo?60:pick([60,65,67]), chord=[base,base+4,base+7], arp=arpeggio??pick([true,false]);
+    return task("¿Suenan juntas o una por una?",arp?"Arpegio":"Acorde simultáneo",["Arpegio","Acorde simultáneo"],
+      `${join(chord.map(note))}. ${arp?"Las notas se suceden en el tiempo.":"Las tres notas empiezan a la vez."}`,{sound:arp?seq(chord):[sound(chord,3)],compare:"entry"});
   });
   add("chords",1,"ear",level=>{
     const base=pick(level?[55,57,60,62,65]:[60]), third=pick([3,4]),chord=[base,base+third,base+7];
-    return task("¿Qué tipo de tríada escuchas?",third===4?"Mayor":"Menor",["Mayor","Menor"],
+    return task("¿El acorde es mayor o menor?",third===4?"Mayor":"Menor",["Mayor","Menor"],
       `La tercera está a ${third} semitonos de ${note(base)}. La quinta se mantiene a siete.`,
-      {sound:level===2?[sound(chord,2)]:[...seq(chord),sound(chord,2)]});
+      {compare:"quality",sound:level===2?[sound(chord,2)]:[...seq(chord),sound(chord,2)]});
   });
   add("chords",2,"build",level=>{
     const line=pick([[0,1,2,0],[0,2,1,0],[1,0,2,0]]),symbols=["C","F","G"];
