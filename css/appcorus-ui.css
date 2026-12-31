@@ -38,7 +38,6 @@
   #cantos .lc73 { --red: var(--ac-red); --wine: var(--ac-wine); --edge: var(--ac-edge); --gold: var(--ac-amber) }
   #cantos .et { --text: var(--ac-ink); --sub: var(--ac-sub); --line: var(--ac-edge); --wine: var(--ac-wine) }
   dialog.ac3940-studio { --st-red: var(--ac-red); --st-burg: var(--ac-wine); --st-line: var(--ac-edge); --st-bg: var(--ac-paper) }
-  #afinador .ac3948-tuner { --ac-tuner-red: var(--ac-red); --ac-tuner-ink: var(--ac-ink); --ac-tuner-muted: var(--ac-sub) }
 
   @layer appcorus {
     /* Estructura. No forzar la visibilidad de secciones, diálogos ni acciones. */
@@ -46,7 +45,7 @@
     /* Las reglas de presentación nunca deben abrir controles ocultos. */
     :is(header.app-header, .bottom-nav, #appCorusHeaderSesionFila, #btnCambiarCoroAppCorus,
         .appcorus-v38-recordar, .appcorus-calendar-views, .appcorus-calendario-eventos, .linea-canto,
-        .cantoral-ver, .ac3953-select, .ac3920-library-home, .ac3920-library-breadcrumb, .admin-card,
+        .cantoral-ver, .ac3920-library-home, .ac3920-library-breadcrumb, .admin-card,
         .v3843-clear-song, .ac-standalone .button)[hidden] { display: none !important }
     body:not(.ac-standalone) {
       background: var(--ac-paper) !important;
@@ -205,7 +204,7 @@
        :where permite que los estados de cada módulo ganen a estas bases. */
     :where(.inicio-sin-eventos, .appcorus-today-card, .appcorus-smart-card, .calendario-panel,
       .appcorus-agenda-card, .appcorus-week-day, .appcorus-calendario-evento, .ac3920-area,
-      .v3814-canto-row, .ac3930-player, .ac3930-media-editor, .ac3948-tuner, .ac3948-measurement,
+      .v3814-canto-row, .ac3930-player, .ac3930-media-editor, .ac3948-tuner,
       .appcorus-v38-session-card, .appcorus-v38-user-card, .appcorus-v38-user-form, .admin-usuario,
       .admin-card, .admin-evento-card, .admin-esquema-card, .v3811-form-card, .v3814-identidad-card,
       .v3816-config-card, .v3818-coro-card, .v3818-coro-form, .v3819-treasurer-card, .v3819-treasurer-form,
@@ -261,7 +260,7 @@
       border-color: #e7c8ce !important; box-shadow: 0 2px #dfbfc6 !important;
     }
     :where(.appcorus-v3819-field,.admin-form-campo,.admin-canto-campo,.v3811-form-card,
-      .v3814-identidad-form,.v3818-flat-form,.v3818-coro-form,.v3819-treasurer-form,.tes-field,.ac3953-select,
+      .v3814-identidad-form,.v3818-flat-form,.v3818-coro-form,.v3819-treasurer-form,.tes-field,
       .cantoral-selector,.ac3945-extra,.ac3945-song-filters,.appcorus-v38-user-form,.st-key,.st-label)
       :is(select,textarea:not(#adminCantoLetra),input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color],[type=submit],[type=button])),
     .tes-search,.tes-select-coro {
@@ -271,7 +270,7 @@
       min-height: 46px !important; font-size: 1rem !important;
       box-shadow: inset 0 2px 0 #f6efef !important;
     }
-    :where(.appcorus-v3819-field,.admin-form-campo,.tes-field,.ac3953-select,.cantoral-selector)
+    :where(.appcorus-v3819-field,.admin-form-campo,.tes-field,.cantoral-selector)
       :is(select,input,textarea):focus { border-color: var(--ac-red) !important }
     :where(.appcorus-v3819-login-panel,.admin-form-campo,.tes-field,.ac3940-studio) input { accent-color: var(--ac-red) }
 
@@ -621,19 +620,9 @@
 
     /* El estado de afinación, el texto y la posición de los acordes usan su
        propia semántica. Se unifica únicamente el marco de trabajo. */
-    #afinador .ac3948-reference {
-      color: var(--ac-honey-ink) !important; border: 2px solid var(--ac-honey-edge) !important;
-      background: var(--ac-honey) !important; border-radius: 16px !important; box-shadow: 0 2px var(--ac-honey-edge) !important;
-    }
-    #afinador .ac3948-dial { border-radius: 20px !important; border-color: var(--ac-edge) !important }
-    #afinador .ac3948-measurement { box-shadow: none !important; border-radius: 14px !important }
     #afinador .ac3948-mic-button { min-height: 50px !important; font-size: 1rem !important; margin-bottom: 8px !important }
     #afinador .ac3948-mic-button[aria-pressed=true] {
       background: var(--ac-blush) !important; border-color: #eac0c3 !important; box-shadow: 0 3px #eac0c3 !important;
-    }
-    @media (max-width: 440px) {
-      #afinador .ac3953-select { display: grid !important; grid-template-columns: minmax(0,1fr); gap: 5px !important }
-      #afinador .ac3953-select select { width: 100% !important }
     }
     .ac3940-studio .st-top { background: white !important; border-bottom: var(--ac-frame) !important }
     .ac3940-studio .st-brand { color: var(--ac-red) !important }

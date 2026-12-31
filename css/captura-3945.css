@@ -58,3 +58,43 @@
 #appCorusEsquemaVisorRapido .appcorus-esquema-visor-footer button{min-height:44px!important;padding:5px 3px!important;font-size:.83rem!important;box-shadow:none!important}
 @media(max-width:640px){#appCorusEsquemaVisorRapido .appcorus-esquema-visor-dialog{height:100dvh}}
 @media(max-width:380px){#appCorusEsquemaVisorRapido .ac3945-reader-hint{font-size:.65rem;max-width:92px}}
+
+/* Avance de la letra. La barra ocupa su propio espacio y deja los versos libres. */
+#appCorusEsquemaVisorRapido{grid-template-columns:minmax(0,1fr)}
+#appCorusEsquemaVisorRapido .appcorus-esquema-visor-dialog{min-width:0}
+#appCorusEsquemaVisorRapido .ac-lectura-avance[hidden]{display:none!important}
+#appCorusEsquemaVisorRapido .ac-lectura-avance{
+  display:grid;grid-template-columns:auto auto minmax(55px,1fr) 3.4em;
+  flex:none;align-items:center;gap:clamp(6px,2vw,14px);
+  padding:5px 12px;border-top:1px solid #eadadd;background:#fffbf7;
+  color:#573d46;font-size:.9rem;font-weight:720;line-height:1.2;
+}
+#appCorusEsquemaVisorRapido .ac-lectura-avance button{
+  min-height:44px!important;min-width:8.1em!important;width:auto!important;
+  color:white!important;background:var(--ac-red,#a20828)!important;box-shadow:0 2px #75041e!important;
+  border:0!important;border-radius:13px!important;white-space:nowrap!important;
+  font:inherit!important;padding:5px 9px!important;margin:0!important;
+}
+#appCorusEsquemaVisorRapido .ac-lectura-avance button[aria-pressed=true]{
+  color:#492410!important;background:#ffda80!important;box-shadow:0 2px #cf8e18!important;
+}
+#appCorusEsquemaVisorRapido .ac-lectura-avance input[type=range]{
+  appearance:auto!important;min-width:0!important;max-width:100%!important;width:100%!important;
+  min-height:40px!important;padding:0!important;margin:0!important;cursor:pointer;
+  accent-color:var(--ac-red,#a20828);box-shadow:none!important;touch-action:pan-y;
+}
+#appCorusEsquemaVisorRapido .ac-lectura-avance output{
+  min-width:0;text-align:center;color:var(--ac-wine,#780d29);font-variant-numeric:tabular-nums;
+}
+#appCorusEsquemaVisorRapido .appcorus-esquema-visor-contenido{scroll-behavior:auto!important}
+@media(max-width:440px){
+  #appCorusEsquemaVisorRapido .ac-lectura-avance{
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"play title speed" "play range range";
+    gap:0 10px;padding:4px 10px;
+  }
+  #appCorusEsquemaVisorRapido .ac-lectura-avance button{grid-area:play}
+  #appCorusEsquemaVisorRapido .ac-lectura-avance label{grid-area:title;font-size:.8rem}
+  #appCorusEsquemaVisorRapido .ac-lectura-avance output{grid-area:speed;font-size:.85rem}
+  #appCorusEsquemaVisorRapido .ac-lectura-avance input[type=range]{grid-area:range;min-height:36px!important;height:36px!important}
+}

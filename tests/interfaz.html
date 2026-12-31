@@ -44,11 +44,61 @@
   const form=`<form id="formNuevaActividadUX"><nav class="appcorus-proceso" data-appcorus-proceso>${steps}</nav>
     <section class="appcorus-actividad-bloque"><label class="admin-form-campo">Tiempo litúrgico<select><option>Semana Santa / Triduo</option></select></label>
     <button class="admin-btn-guardar" type="button">Guardar cambios</button></section></form>`;
-  const scenarios=[['inicio',390,'Inicio',start],['cantos',360,'Biblioteca'],['afinador',390,'Afinador'],
+  // Muestras de lectura y afinación. Se usa el HTML de la versión en prueba
+  // sin ejecutar la aplicación en el iframe ni solicitar acceso al micrófono.
+  function tuner(tone='idle') {
+    const section=get('#afinador').cloneNode(true), q=id=>section.querySelector('#'+id);
+    q('afinadorModos').hidden=false;
+    q('afinadorSelector').hidden=true;
+    if(tone==='idle')return section.innerHTML;
+    const [desv,hz,estado,detalle]={
+      flat:[-22,81.4,'Tensa un poco','Falta tensión en la cuerda.'],
+      tuned:[0,82.4,'Afinado','La cuerda está en su punto.'],
+      sharp:[16,83.2,'Afloja un poco','Hay demasiada tensión en la cuerda.']
+    }[tone];
+    q('afinadorPanel').dataset.reading='live';
+    q('afinadorPanel').dataset.tone=tone;
+    section.querySelectorAll('[data-instrument]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.instrument==='guitarra')));
+    q('afinadorNota').textContent='Mi';
+    q('afinadorNotaAmericana').hidden=false;
+    q('afinadorNotaAmericana').textContent='E2';
+    q('afinadorCents').textContent=(desv>0?'+':'')+desv+' cents';
+    q('afinadorAguja').setAttribute('transform','rotate('+(desv*1.32)+' 180 200)');
+    q('afinadorFrecuencia').textContent=hz+' Hz';
+    q('afinadorEstado').textContent=estado;
+    q('afinadorIndicacion').textContent=detalle;
+    q('afinadorCuerdas').hidden=false;
+    q('afinadorModoDetalle').textContent='Pulsa una nota para fijar la cuerda.';
+    q('afinadorNotas').innerHTML=['Mi2','La2','Re3','Sol3','Si3','Mi4'].map((n,i)=>
+      `<button aria-current="${i===0}" aria-pressed="false"><small>${6-i}ª</small><b>${n}</b></button>`).join('');
+    q('btnAfinador').setAttribute('aria-pressed','true');
+    q('afinadorBotonTexto').textContent='Detener afinador';
+    q('afinadorEntrada').hidden=false;
+    q('afinadorSenal').textContent='Señal de audio';
+    q('afinadorNivel').style.setProperty('--ac3953-level','60%');
+    return section.innerHTML;
+  }
+  const reader=await fetch('../js/experience-3860.js?v='+version,{cache:'no-store'}).then(r=>r.text());
+  const tpl=reader.split('function asegurarVisor(){')[1]?.split('visor.innerHTML = `')[1]?.split('`;')[0];
+  if(!tpl?.includes('data-avance'))throw Error('Falta el visor de esta versión');
+  const dialog=document.createElement('div');
+  dialog.id='appCorusEsquemaVisorRapido';
+  dialog.className='appcorus-esquema-visor-rapido';
+  dialog.innerHTML=tpl;
+  dialog.querySelector('#appCorusEsquemaVisorTitulo').textContent='Lectura de ensayo';
+  dialog.querySelector('#appCorusEsquemaVisorPosicion').textContent='1 de 8 · Entrada';
+  dialog.querySelector('[data-avance]').hidden=false;
+  const lines=Array.from({length:34},(_,i)=>`<span class="ac3945-lyric-line${i===4?' ac3945-marked':''}">Línea de prueba ${i+1}</span>`).join('');
+  dialog.querySelector('#appCorusEsquemaVisorContenido').innerHTML=
+    '<article class="appcorus-esquema-letra-hoja ac3945-no-chords"><pre>'+lines+'</pre></article>';
+  const scenarios=[['afinador',390,'Guitarra',tuner('tuned')],['esquemas',390,'Letra',song,dialog.outerHTML],
+    ['afinador',320,'Grave',tuner('flat')],['afinador',768,'Agudo',tuner('sharp')],
+    ['esquemas',320,'Letra',song,dialog.outerHTML],['esquemas',768,'Letra',song,dialog.outerHTML],
+    ['inicio',390,'Inicio',start],['cantos',360,'Biblioteca'],['afinador',390,'Cromático',tuner()],
     ['esquemas',320,'Esquemas',song],['administracion',360,'Captura',form],['administracion',768,'Captura',form],
     ['cantos',1280,'Biblioteca'],['inicio',320,'Inicio',start]];
   const errors=[];
-  await Promise.all(scenarios.map(async ([area,width,title,sample])=>{
+  await Promise.all(scenarios.map(async ([area,width,title,sample,overlay])=>{
     const name=title+' · '+width+' px';
     const nav=get('.bottom-nav').cloneNode(true);
     nav.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('activo',b.dataset.seccion===area));
@@ -58,7 +108,7 @@
     frame.title=name;frame.width=width;frame.setAttribute('sandbox','allow-same-origin');
     const ready=new Promise(resolve=>frame.onload=resolve);
     frame.srcdoc=`<!doctype html><html lang="es" data-appcorus-area="public"><head><meta charset="utf-8"><base href="../">${css}</head>
-      <body>${head.outerHTML}<main><section class="seccion activa" id="${area}">${sample??get('#'+area).innerHTML}</section></main>${nav.outerHTML}</body></html>`;
+      <body>${head.outerHTML}<main><section class="seccion activa" id="${area}">${sample??get('#'+area).innerHTML}</section></main>${nav.outerHTML}${overlay||''}</body></html>`;
     document.getElementById('panels').append(article);
     await ready;
     const doc=frame.contentDocument, q=sel=>doc.querySelector(sel);
@@ -66,11 +116,17 @@
     if(!frame.contentWindow.getComputedStyle(doc.documentElement).getPropertyValue('--ac-red'))issues.push('falta CSS');
     if(!q('#'+area).offsetWidth)issues.push('sección oculta');
     if(doc.body.scrollWidth>doc.documentElement.clientWidth+1)issues.push('desborde de página');
-    for(const el of doc.querySelectorAll('.nav-item, .header-identidad h1, #btnCambiarCoroAppCorus, #appCorusBtnBuscarActualizacion, .appcorus-proceso-paso strong, .linea-canto, .ac3920-area')){
+    for(const el of doc.querySelectorAll('.nav-item, .header-identidad h1, #btnCambiarCoroAppCorus, #appCorusBtnBuscarActualizacion, .appcorus-proceso-paso strong, .linea-canto, .ac3920-area, .af-modes button, #afinadorNotas button, .af-result, .ac-lectura-avance, .ac-lectura-avance button')){
       if(el.clientWidth && el.scrollWidth>el.clientWidth+2)issues.push('contenido recortado en '+(el.id||el.className||el.tagName));
     }
     const rects=['.header-logo-box','.header-identidad','.btn-administracion','#appVersion','#btnCambiarCoroAppCorus','#appCorusBtnBuscarActualizacion'].map(s=>q(s).getBoundingClientRect());
     if(rects.some((r,i)=>rects.slice(i+1).some(t=>r.left<t.right-1&&r.right>t.left+1&&r.top<t.bottom-1&&r.bottom>t.top+1)))issues.push('superposición en la cabecera');
+    if(overlay){
+      const content=q('#appCorusEsquemaVisorContenido'),bar=q('[data-avance]'),speed=bar.querySelector('input');
+      if(content.scrollHeight<=content.clientHeight||!content.clientHeight)issues.push('falta desplazamiento');
+      if(speed.offsetWidth<90||bar.getBoundingClientRect().bottom>q('.appcorus-esquema-visor-footer').getBoundingClientRect().top+1)issues.push('barra de velocidad');
+    }
+    if(area==='afinador'&&(!q('.af-arc').clientWidth||!q('#afinadorModos').offsetWidth))issues.push('afinador incompleto');
     if(issues.length)errors.push(name);
     heading.textContent=name+' · '+(issues.join(', ')||'Correcto');
   }));

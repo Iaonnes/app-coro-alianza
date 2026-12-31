@@ -2,6 +2,13 @@
 
 Este archivo reúne las notas de actualización. Las instrucciones generales vigentes están en [README.md](README.md). Las instrucciones de versiones antiguas son históricas, no pasos que deban repetirse en la versión actual.
 
+## V3.9.7.5 — Afinador y lectura de cantos (2026-12-31)
+
+- El afinador muestra la nota, la desviación y la dirección del ajuste en un arco. Conserva la detección de sonido y distingue la última lectura de la señal en vivo.
+- Los cuatro modos están a un toque. El cromático sigue siendo el predeterminado. En guitarra se puede fijar una cuerda.
+- El visor de Esquemas ofrece desplazamiento de 0.2× a 3× para letras largas. Se pausa al tocar la hoja, cambiar de canto o salir. La velocidad se recuerda en el dispositivo y es independiente del audio.
+- Actualización del frontend sin cambios en Apps Script ni en la base de datos.
+
 ## V3.9.7.4 — Diseño unificado de AppCorus (2026-12-31)
 
 - Acceso, Inicio, Calendario, Esquemas, Afinador, Biblioteca, Cantoral, Studio, Administración y Tesorería comparten los estilos de Teoría y Entrenamiento. Se conservan los indicadores litúrgicos y los de afinación.

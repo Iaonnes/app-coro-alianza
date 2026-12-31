@@ -710,6 +710,110 @@
     if(n >= 16 && n <= 36) tamanoLetra3945 = n;
     soloLetra3945 = localStorage.getItem("appcorus.lector.soloLetra") === "1";
   } catch (_) {}
+  // Un controlador por visor, también para letras que llegan después desde Drive.
+  let desplazamiento;
+  function crearDesplazamiento(visor){
+    const hoja=visor.querySelector("#appCorusEsquemaVisorContenido");
+    const barra=visor.querySelector("[data-avance]");
+    const boton=barra.querySelector("button");
+    const control=barra.querySelector("input");
+    const salida=barra.querySelector("output");
+    const clave="appcorus.lector.velocidad";
+    let velocidad=1, cuadro=null, ultimo=null, posicion=0, disponible=false;
+    try {
+      const n=Number(localStorage.getItem(clave));
+      if(Number.isFinite(n)&&n>=.2&&n<=3)velocidad=Math.round(n*10)/10;
+    } catch(_){}
+    function ajustar(n){
+      velocidad=n;
+      control.value=String(n);
+      salida.textContent=n.toFixed(1)+"×";
+      control.setAttribute("aria-valuetext",n.toFixed(1)+" veces la velocidad normal");
+    }
+    ajustar(velocidad);
+    control.addEventListener("input",()=>{
+      ajustar(Number(control.value));
+      try{localStorage.setItem(clave,control.value);}catch(_){}
+    });
+    const limite=()=>Math.max(0,hoja.scrollHeight-hoja.clientHeight);
+    function pintar(){
+      const activo=cuadro!==null;
+      const final=disponible && hoja.scrollTop>=limite()-1;
+      const rotulo=activo?"Pausar":final?"Repetir":hoja.scrollTop>1?"Continuar":"Deslizar";
+      const texto=(activo?"Ⅱ ":final?"↻ ":"▶ ")+rotulo;
+      if(boton.textContent!==texto||!boton.hasAttribute("aria-label")){
+        boton.textContent=texto;
+        boton.setAttribute("aria-label",rotulo+(final?" desde el principio":" el desplazamiento de la letra"));
+        boton.setAttribute("aria-pressed",String(activo));
+      }
+    }
+    function pausar(){
+      if(cuadro!==null)cancelAnimationFrame(cuadro);
+      cuadro=null;
+      ultimo=null;
+      pintar();
+    }
+    function avanzar(t){
+      if(visor.hidden||document.hidden||!disponible||!hoja.isConnected){pausar();return;}
+      const tope=limite();
+      // Acumular fracciones: algunos equipos redondean scrollTop a píxeles enteros.
+      // Las pausas del sistema nunca deben hacer saltar una estrofa entera.
+      const dt=ultimo===null?0:Math.max(0,Math.min(100,t-ultimo));
+      ultimo=t;
+      if(Math.abs(hoja.scrollTop-posicion)>1.5){pausar();return;}
+      posicion=Math.min(tope,posicion+dt*tamanoLetra3945*.69*velocidad/1000);
+      hoja.scrollTop=posicion;
+      if(posicion>=tope){pausar();return;}
+      cuadro=requestAnimationFrame(avanzar);
+    }
+    boton.addEventListener("click",()=>{
+      if(cuadro!==null){pausar();return;}
+      if(!disponible||document.hidden||visor.hidden)return;
+      if(hoja.scrollTop>=limite()-1)hoja.scrollTop=0;
+      posicion=hoja.scrollTop;
+      ultimo=null;
+      cuadro=requestAnimationFrame(avanzar);
+      pintar();
+    });
+    function revisar(){
+      // Medir contra el espacio sin barra evita ocultarla y mostrarla en bucle.
+      const caben=hoja.scrollHeight<=hoja.clientHeight+(barra.hidden?0:barra.offsetHeight)+1;
+      const mostrar=!visor.hidden && hoja.clientHeight>0 && !caben &&
+        !!hoja.querySelector(".appcorus-esquema-letra-hoja, .appcorus-esquema-pdf-pagina");
+      disponible=mostrar;
+      if(barra.hidden===mostrar)barra.hidden=!mostrar;
+      if(!mostrar)pausar();else pintar();
+    }
+    function reiniciar(){
+      disponible=false;
+      pausar();
+      barra.hidden=true;
+    }
+    for(const tipo of ["wheel","touchstart","pointerdown"]){
+      hoja.addEventListener(tipo,()=>{if(cuadro!==null)pausar();},{passive:true});
+    }
+    hoja.addEventListener("scroll",()=>{if(cuadro===null&&disponible)pintar();},{passive:true});
+    hoja.addEventListener("keydown",e=>{
+      if(["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(e.key))pausar();
+    });
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)pausar();});
+    window.addEventListener("pagehide",pausar);
+    window.addEventListener("resize",revisar);
+    const tamanos=typeof ResizeObserver==="function"?new ResizeObserver(revisar):null;
+    function observarHoja(){
+      if(tamanos){
+        tamanos.disconnect();
+        if(!visor.hidden){
+          tamanos.observe(hoja);
+          for(const hijo of hoja.children)tamanos.observe(hijo);
+        }
+      }
+      revisar();
+    }
+    new MutationObserver(observarHoja).observe(hoja,{childList:true,subtree:true});
+    return {reiniciar,observarHoja,pausar,revisar};
+  }
+
   function actualizarLectura3945(visor){
     visor.style.setProperty("--ac3945-font", tamanoLetra3945 + "px");
     visor.style.setProperty("--ac3945-pdf-scale", String(tamanoLetra3945 / 20));
@@ -811,7 +915,13 @@
           <button type="button" data-lector-solo aria-pressed="false">Solo letra</button>
           <span class="ac3945-reader-hint">Toca una frase para marcarla</span>
         </div>
-        <div id="appCorusEsquemaVisorContenido" class="appcorus-esquema-visor-contenido"></div>
+        <div id="appCorusEsquemaVisorContenido" class="appcorus-esquema-visor-contenido" tabindex="0" aria-label="Letra del canto" role="region"></div>
+        <div class="ac-lectura-avance" data-avance hidden role="group" aria-label="Desplazamiento automático">
+          <button type="button" aria-pressed="false" aria-controls="appCorusEsquemaVisorContenido">▶ Deslizar</button>
+          <label for="acVelocidadLetra">Velocidad</label>
+          <input id="acVelocidadLetra" type="range" min="0.2" max="3" step="0.1" value="1">
+          <output for="acVelocidadLetra" aria-live="off">1.0×</output>
+        </div>
         <footer class="appcorus-esquema-visor-footer">
           <button type="button" class="appcorus-esquema-visor-nav" data-canto-anterior>← Anterior</button>
           <button type="button" class="appcorus-esquema-visor-volver" data-cerrar-visor>Esquema</button>
@@ -825,7 +935,9 @@
         if(event.target.closest("[data-lector-mas]"))tamanoLetra3945=Math.min(36,tamanoLetra3945+2);
         if(event.target.closest("[data-lector-solo]"))soloLetra3945=!soloLetra3945;
         try {localStorage.setItem("appcorus.lector.tamano",String(tamanoLetra3945));localStorage.setItem("appcorus.lector.soloLetra",soloLetra3945?"1":"0");}catch(_){}
+        desplazamiento.pausar();
         actualizarLectura3945(visor);
+        desplazamiento.revisar();
         return;
       }
       const frase=event.target.closest(".ac3945-lyric-line");
@@ -844,7 +956,7 @@
       const toque = event.touches?.[0];
       // Los deslizamientos sobre la letra son para leer líneas largas, no para
       // cambiar accidentalmente de canto en medio de la celebración.
-      touchInicio = toque && !event.target.closest(".appcorus-esquema-visor-contenido,.ac3945-reader-tools") ? {x:toque.clientX,y:toque.clientY} : null;
+      touchInicio = toque && !event.target.closest(".appcorus-esquema-visor-contenido,.ac3945-reader-tools,[data-avance]") ? {x:toque.clientX,y:toque.clientY} : null;
     }, {passive:true});
     dialogo?.addEventListener("touchend", event=>{
       if (!touchInicio) return;
@@ -859,6 +971,7 @@
     }, {passive:true});
 
     document.body.appendChild(visor);
+    desplazamiento=crearDesplazamiento(visor);
     actualizarLectura3945(visor);
     return visor;
   }
@@ -884,6 +997,7 @@
   function cerrar(){
     const visor = document.getElementById(VISOR_ID);
     if (!visor || visor.hidden) return;
+    desplazamiento.reiniciar();
     renderPdfToken += 1;
     visor.hidden = true;
     visor.setAttribute("aria-hidden", "true");
@@ -1361,6 +1475,7 @@
 
   function abrir(canto, nombreCanto, idArchivo, opciones={}){
     const visor = asegurarVisor();
+    desplazamiento.reiniciar();
     const estabaAbierto = !visor.hidden;
     if (!estabaAbierto || !retornoFoco) {
       retornoFoco = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -1391,7 +1506,8 @@
     visor.hidden = false;
     visor.setAttribute("aria-hidden", "false");
     document.body.classList.add("appcorus-visor-rapido-abierto");
-    contenido?.scrollTo({top:0,behavior:"auto"});
+    contenido.scrollTo({top:0,left:0,behavior:"auto"});
+    desplazamiento.observarHoja();
     if (!estabaAbierto && opciones.enfocar !== false) visor.querySelector(".appcorus-esquema-visor-cerrar")?.focus({preventScroll:true});
 
     if (!letra && tieneHojaCantoral) {
@@ -1443,6 +1559,7 @@
     const visor = document.getElementById(VISOR_ID);
     if (!visor || visor.hidden) return;
     if (event.key === "Escape") cerrar();
+    else if(event.target?.closest?.("[data-avance] input"))return;
     else if (event.key === "ArrowLeft") navegar(-1);
     else if (event.key === "ArrowRight") navegar(1);
   });
