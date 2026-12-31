@@ -1,4 +1,4 @@
-/* AppCorus 3.9.7.2 · Solo el área de entrenamiento */
+/* AppCorus 3.9.7.3 · Solo el área de entrenamiento */
 #cantos #appCorusLibraryWorkspace.et-workspace {
   max-width:740px; margin-inline:auto!important; min-height:0;
   background:transparent!important; border:0!important; box-shadow:none!important;
@@ -173,12 +173,12 @@
 #cantos .et .et-demo-notes span.sounding {background:#8b1234;border-color:#8b1234;color:#fff}
 #cantos .et .et-demo-notes .et-strip span.sounding::before {content:"♪ ";color:#ffe4aa}
 /* Inicio y resultados */
-#cantos .et {--body:#28213f;--muted:#655f74;--plum:#6537bc;--bottom:calc(108px + env(safe-area-inset-bottom));color:var(--body);padding-bottom:var(--bottom);gap:13px}
+#cantos .et {--body:#37242a;--muted:#665458;--brand:#a0072b;--bottom:calc(108px + env(safe-area-inset-bottom));color:var(--body);padding-bottom:var(--bottom);gap:13px}
 #cantos .et button {transition:box-shadow .15s,background-color .15s,transform .15s;touch-action:manipulation;outline-offset:3px}
 #cantos .et button:focus-visible {outline:3px solid #df8b15}
-#cantos .et .et-welcome h3 {color:#39254c;letter-spacing:-.04em;font-weight:850;font-size:clamp(1.16rem,5.1vw,1.55rem)}
-#cantos .et button.et-help {font-size:.83rem;min-height:38px;padding:7px 11px;color:#6234ad;background:#f5eeff;border-color:#e3d3f6;border-radius:50px}
-#cantos .et .et-dash {display:grid;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 88% 52%,#9258ec 0%,transparent 47%),linear-gradient(125deg,#44239e,#683dcc 76%);color:white;padding:17px 21px 19px;text-align:left;border:none;border-radius:23px;box-shadow:0 4px 0 #3d2184,0 9px 16px #56319817;margin-bottom:4px;width:100%;gap:10px}
+#cantos .et .et-welcome h3 {color:#432128;letter-spacing:-.04em;font-weight:850;font-size:clamp(1.16rem,5.1vw,1.55rem)}
+#cantos .et button.et-help {font-size:.83rem;min-height:38px;padding:7px 11px;color:#a71f3d;background:#ffeef2;border-color:#facfd9;border-radius:50px}
+#cantos .et .et-dash {display:grid;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 88% 52%,#ea492b 0%,transparent 47%),linear-gradient(125deg,#870525,#bd101a 76%);color:white;padding:17px 21px 19px;text-align:left;border:none;border-radius:23px;box-shadow:0 4px 0 #79051f,0 9px 16px #931e3817;margin-bottom:4px;width:100%;gap:10px}
 #cantos .et .et-dash:before,#cantos .et .et-dash:after {content:"";position:absolute;z-index:-1;top:-145px;right:-80px;border:2px solid #ffffff12;width:340px;height:340px;border-radius:50%;box-shadow:0 0 0 26px #fff1,0 0 0 55px #fff1}
 #cantos .et .et-dash:after{left:-120px;top:80%;width:170px;height:170px}
 #cantos .et .et-dash-top,#cantos .et .et-dash-top>span {display:flex;align-items:center;justify-content:space-between;color:white;font-size:.81rem;font-weight:700}
@@ -187,7 +187,7 @@
 #cantos .et .et-dash-mid {display:flex;align-items:center;gap:14px;padding-right:26%}
 #cantos .et .et-dash-mid>span+span {display:grid;gap:3px}
 #cantos .et .et-dash-mid strong {font-size:clamp(1.06rem,4.8vw,1.6rem);letter-spacing:-.035em;line-height:1.12;font-weight:820}
-#cantos .et .et-dash-mid small {color:#f4ecff;font-weight:560;font-size:.86rem}
+#cantos .et .et-dash-mid small {color:#ffecf0;font-weight:560;font-size:.86rem}
 #cantos .et .et-dial {position:relative;display:grid;place-items:center;width:clamp(64px,20vw,86px);aspect-ratio:1;flex:none}
 #cantos .et .et-dial svg {width:100%;height:100%;position:absolute;inset:0;fill:none;stroke:#ffffff36;stroke-width:10}
 #cantos .et .et-dial circle+circle {stroke:#ffdf67}
@@ -196,17 +196,17 @@
 #cantos .et .et-coverage {display:grid;gap:7px;font-size:.85rem;font-weight:550}
 #cantos .et .et-coverage b {font-weight:830}
 #cantos .et .et-track {display:block;background:#ffffff42;height:9px;border-radius:20px;overflow:hidden}
-#cantos .et .et-track>span{display:block;height:100%;border-radius:20px;background:#6cf0d0}
+#cantos .et .et-track>span{display:block;height:100%;border-radius:20px;background:#ffdf82}
 #cantos .et .et-section {font-size:1.1rem;font-weight:800;letter-spacing:-.02em;margin-top:4px}
-#cantos .et .et-tabs {display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#efeaf5;padding:4px;border-radius:15px}
-#cantos .et .et-tabs button {font-size:.9rem;padding:8px;min-height:40px;color:#61596d;border:1px solid transparent;background:none;border-radius:12px}
-#cantos .et .et-tabs button[aria-pressed="true"] {background:#fff;color:#592ba8;border-color:#e3d9ed;box-shadow:0 2px 4px #4c23651c}
+#cantos .et .et-tabs {display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f5eaec;padding:4px;border-radius:15px}
+#cantos .et .et-tabs button {font-size:.9rem;padding:8px;min-height:40px;color:#604e52;border:1px solid transparent;background:none;border-radius:12px}
+#cantos .et .et-tabs button[aria-pressed="true"] {background:#fff;color:#a11837;border-color:#edd9dd;box-shadow:0 2px 4px #6216271c}
 #cantos .et .et-pane {display:grid;gap:13px}
 #cantos .et :is(button.et-mode,button.et-route,button.et-topic){display:flex;align-items:center;gap:13px;padding:13px;text-align:left;border-radius:18px;color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 20%,white);background:var(--tint);box-shadow:0 3px 0 color-mix(in srgb,var(--ink) 35%,white);margin:0 0 3px;overflow:visible}
 #cantos .et :is(button.et-mode,button.et-route,button.et-topic):active {box-shadow:none;transform:translateY(3px)}
 #cantos .et :is(.et-mode,.et-route,.et-topic) b{font-size:1.02rem;font-weight:820;line-height:1.24;letter-spacing:-.02em;color:var(--ink);display:block}
-#cantos .et :is(.et-mode,.et-route,.et-topic) small{display:block;font-size:.82rem;color:#4a405e;line-height:1.27;margin-top:3px;font-weight:520}
-#cantos .et .et-sticker {display:block;width:55px;height:55px;flex:none;filter:drop-shadow(0 3px 0 #2f16350c)}
+#cantos .et :is(.et-mode,.et-route,.et-topic) small{display:block;font-size:.82rem;color:#53383e;line-height:1.27;margin-top:3px;font-weight:520}
+#cantos .et .et-sticker {display:block;width:55px;height:55px;flex:none;filter:drop-shadow(0 3px 0 #2f13190c)}
 #cantos .et .et-route {padding:9px 16px}
 #cantos .et .et-route .et-launch {margin-left:auto;display:grid;place-items:center;width:37px;height:37px;background:#ffd25a;border-radius:50%;box-shadow:0 3px 0 #e6a21a}
 #cantos .et .et-launch svg {width:19px;fill:#834400}
@@ -218,22 +218,22 @@
 #cantos .et button.et-mode {padding:16px 12px}
 #cantos .et p.et-note {font-size:.88rem;color:var(--muted)}
 #cantos .et .et-stats {gap:10px}
-#cantos .et button.et-topic {background:white;gap:12px;padding:11px 12px;border-color:#eae5ee;box-shadow:0 2px 0 #eae5ee}
+#cantos .et button.et-topic {background:white;gap:12px;padding:11px 12px;border-color:#eee5e7;box-shadow:0 2px 0 #eee5e7}
 #cantos .et .et-topic-info {flex:1;display:block}
 #cantos .et .et-topic b{font-size:.95rem;color:var(--body)}
 #cantos .et .et-topic small{font-size:.75rem;color:var(--muted)}
-#cantos .et .et-topic .et-track{background:#f0ebf4;margin-top:6px;height:6px}
+#cantos .et .et-topic .et-track{background:#f4ebed;margin-top:6px;height:6px}
 #cantos .et .et-topic .et-track span{background:var(--ink)}
 #cantos .et .et-topic svg:last-child:not(.et-sticker) {width:17px}
 #cantos .et .et-topic-art {background:var(--tint);border-radius:13px;padding:6px;flex:none}
 #cantos .et .et-topic .et-sticker {width:34px;height:34px}
-#cantos .et .et-week {background:white;border:1px solid #e7dfee;border-radius:20px;padding:15px}
+#cantos .et .et-week {background:white;border:1px solid #eedfe2;border-radius:20px;padding:15px}
 #cantos .et .et-week>div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
 #cantos .et .et-week span {display:grid;justify-items:center;gap:6px}
-#cantos .et .et-week b {width:min(100%,38px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#f2eff5;color:#756f83;font-size:.83rem}
+#cantos .et .et-week b {width:min(100%,38px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:#f5eff0;color:#736266;font-size:.83rem}
 #cantos .et .et-week .active b {background:#067965;color:white}
-#cantos .et .et-week span:last-child b{outline:2px solid #a283de;outline-offset:2px}
-#cantos .et .et-session {padding:10px 14px;border-radius:14px;background:#f5effa}
+#cantos .et .et-week span:last-child b{outline:2px solid #e97891;outline-offset:2px}
+#cantos .et .et-session {padding:10px 14px;border-radius:14px;background:#fcedf1}
 @media(max-width:570px){
  #cantos .et {gap:11px}
  #cantos .et .et-dash {padding:14px 16px 17px;gap:10px}
@@ -275,28 +275,28 @@
 @keyframes et-in {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 #cantos .et .et-dash .et-dash-mid strong {color:white!important}
 #cantos .et .et-dash .et-dial strong {color:#fff!important}
-#cantos .et .et-welcome h3 {color:#312141!important}
+#cantos .et .et-welcome h3 {color:#681026!important}
 #cantos .et .et-topic strong {color:var(--ink)!important}
 /* Rondas */
 #cantos .et .et-question {display:flex;align-items:center;gap:12px}
 #cantos .et .et-question .et-sticker {width:48px;height:48px;background:var(--tint);color:var(--ink);border-radius:15px;padding:6px}
 #cantos .et .et-question h3 {color:var(--body)!important;text-wrap:pretty;letter-spacing:-.03em;font-size:clamp(1.13rem,4.8vw,1.43rem);line-height:1.22}
 #cantos .et .et-path {display:flex;gap:5px;align-items:center}
-#cantos .et .et-path span {flex:1;display:grid;place-items:center;font-size:.82rem;font-weight:850;line-height:1;border-radius:12px;background:#e8e5f0;color:#555;height:15px}
+#cantos .et .et-path span {flex:1;display:grid;place-items:center;font-size:.82rem;font-weight:850;line-height:1;border-radius:12px;background:#f0e5e7;color:#555;height:15px}
 #cantos .et .et-path .win {background:#108267;color:#fff}
 #cantos .et .et-path .miss {background:#ffd7bd;color:#873206}
-#cantos .et .et-path .pass {background:#d6d1e2}
-#cantos .et .et-path .here {background:#c6acf9;box-shadow:inset 0 0 0 2px #8052d0}
-#cantos .et .et-line .et-link {color:#6233ad}
-#cantos .et .et-step {color:#45365e}
-#cantos .et .et-step i {background:#efe9fc;color:#6742c3}
-#cantos .et .et-step.current {color:#5124a5}
-#cantos .et .et-step.current i {background:var(--plum)}
-#cantos .et button.et-primary {background:var(--plum);border-color:#6133bd;box-shadow:0 4px #412188;color:#fff;margin-bottom:4px;border-radius:15px;min-height:49px}
+#cantos .et .et-path .pass {background:#e2d1d5}
+#cantos .et .et-path .here {background:#ffa6ba;box-shadow:inset 0 0 0 2px #db244d}
+#cantos .et .et-line .et-link {color:#a61f3d}
+#cantos .et .et-step {color:#533037}
+#cantos .et .et-step i {background:#fee7ec;color:#bf2749}
+#cantos .et .et-step.current {color:#9e1332}
+#cantos .et .et-step.current i {background:var(--brand)}
+#cantos .et button.et-primary {background:var(--brand);border-color:#940829;box-shadow:0 4px #72021f;color:#fff;margin-bottom:4px;border-radius:15px;min-height:49px}
 #cantos .et button.et-primary:active:not(:disabled) {box-shadow:none;transform:translateY(4px)}
-#cantos .et .et-step.current+button.et-challenge {box-shadow:0 4px #412188}
-#cantos .et .et-example {--shade:#733cc5;--soft:#f3ebff;--tile:#dac7ff;--text-color:#48247f;--side:#cbb6ee}
-#cantos .et .et-example:nth-child(2){--shade:#007e77;--soft:#e1f9f3;--tile:#a9eee1;--text-color:#005955;--side:#8edbc8}
+#cantos .et .et-step.current+button.et-challenge {box-shadow:0 4px #72021f}
+#cantos .et .et-example {--shade:#bf2346;--soft:#ffebef;--tile:#ffc7d3;--text-color:#7a152c;--side:#f4b0bf}
+#cantos .et .et-example:nth-child(2){--shade:#8c4e08;--soft:#fff5df;--tile:#ffdf8d;--text-color:#70370a;--side:#edc988}
 #cantos .et .et-example:nth-child(3){--shade:#bf4a15;--soft:#fff2e6;--tile:#ffdec5;--text-color:#823109;--side:#f5c5a2}
 #cantos .et .et-example {border:2px solid var(--side);background:var(--soft);border-radius:19px;color:var(--text-color);box-shadow:0 3px 0 var(--side);margin-bottom:3px}
 #cantos .et .et-example.sounding {border-color:var(--shade);box-shadow:0 3px 0 var(--shade)}
@@ -310,32 +310,32 @@
 #cantos .et .et-example.right:after {content:"✓";display:grid;place-items:center;position:absolute;top:-7px;right:-6px;background:#087654;color:white;border-radius:50%;width:22px;height:22px;font-weight:800}
 #cantos .et .et-mini{width:38px;height:27px;flex-shrink:0}
 #cantos .et .et-color-note {min-width:31px;border-radius:8px;font-size:.8rem;border:1px solid;padding:3px}
-#cantos .et .et-choices:not(.et-keyboard,.et-neck) button {color:#482682;border:2px solid #d8caed;border-radius:15px;box-shadow:0 3px #d8caed;margin-bottom:3px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
-#cantos .et .et-choices:not(.et-keyboard,.et-neck) button:active:not(:disabled){transform:translateY(3px);box-shadow:none;background:#efe5ff}
-#cantos .et .et-choices.compare button {color:#6132aa;border-color:#ccafea;box-shadow:0 3px #ccafea}
-#cantos .et .et-choices.compare button:nth-child(2) {color:#006b63;border-color:#95d3c8;box-shadow:0 3px #95d3c8}
+#cantos .et .et-choices:not(.et-keyboard,.et-neck) button {color:#7d172d;border:2px solid #f2c5cf;border-radius:15px;box-shadow:0 3px #f2c5cf;margin-bottom:3px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+#cantos .et .et-choices:not(.et-keyboard,.et-neck) button:active:not(:disabled){transform:translateY(3px);box-shadow:none;background:#ffe5eb}
+#cantos .et .et-choices.compare button {color:#a41e3c;border-color:#f1a8b8;box-shadow:0 3px #f1a8b8}
+#cantos .et .et-choices.compare button:nth-child(2) {color:#805011;border-color:#e4c078;box-shadow:0 3px #e4c078}
 #cantos .et .et-choices.compare button:nth-child(3) {color:#ad4914;border-color:#f2c1a6;box-shadow:0 3px #f2c1a6}
-#cantos .et .et-choices:not(.et-keyboard,.et-neck) button:disabled:not(.right,.wrong) {color:#736987;background:#f6f3fb;box-shadow:none;border-color:#e4deee}
+#cantos .et .et-choices:not(.et-keyboard,.et-neck) button:disabled:not(.right,.wrong) {color:#775d62;background:#fcf2f4;box-shadow:none;border-color:#eedee2}
 #cantos .et .et-choices button.right:disabled {color:#065638!important;background:#d2f8e5!important;border-color:#148762!important;box-shadow:0 2px #148762!important}
 #cantos .et .et-choices button.wrong:disabled {color:#97223c!important;background:#ffebef!important;border-color:#de7c90!important;box-shadow:0 2px #de7c90!important}
 #cantos .et .et-choices.et-val {grid-template-columns:repeat(3,1fr)}
 #cantos .et .et-val button .et-glyph {font-size:35px;line-height:1.35;color:inherit;display:block;width:100%}
-#cantos .et .et-choices.et-keyboard {position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(7,1fr);gap:0;background:#302650;border:6px solid #302650;border-top-width:11px;border-radius:18px 18px 13px 13px;box-shadow:0 4px #1c1534;margin:0 auto 5px;width:100%;max-width:530px;height:clamp(145px,36vw,184px)}
-#cantos .et .et-keyboard button {display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:0;padding:0 0 12px!important;touch-action:manipulation;font-size:clamp(.77rem,3vw,1rem);border:1px solid #302650;border-radius:4px 4px 8px 8px;min-height:0;overflow-wrap:normal}
-#cantos .et .et-keyboard button.et-white {background:linear-gradient(#efeef6,#fff 58%);box-shadow:inset 0 -5px 0 #c7c4df;color:#322455}
-#cantos .et .et-keyboard .et-black {position:absolute;z-index:2;width:10.5%;max-width:52px;height:58%;top:-1px;left:calc(var(--i)*100% / 7);transform:translateX(-50%)!important;border-radius:0 0 8px 8px;background:linear-gradient(#393155,#191427);border:1px solid #0f0b1b;color:#fff;font-size:clamp(.73rem,3vw,.91rem);box-shadow:0 4px 3px #10072842,inset 0 -5px #544b6f}
-#cantos .et .et-keyboard .et-black.et-unused {background:#827b94;box-shadow:inset 0 -5px #655c74}
+#cantos .et .et-choices.et-keyboard {position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(7,1fr);gap:0;background:#3e282a;border:6px solid #3e282a;border-top-width:11px;border-radius:18px 18px 13px 13px;box-shadow:0 4px #2e1319;margin:0 auto 5px;width:100%;max-width:530px;height:clamp(145px,36vw,184px)}
+#cantos .et .et-keyboard button {display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:0;padding:0 0 12px!important;touch-action:manipulation;font-size:clamp(.77rem,3vw,1rem);border:1px solid #3e282a;border-radius:4px 4px 8px 8px;min-height:0;overflow-wrap:normal}
+#cantos .et .et-keyboard button.et-white {background:linear-gradient(#f6eef0,#fff 58%);box-shadow:inset 0 -5px 0 #dfc4ca;color:#4b2029}
+#cantos .et .et-keyboard .et-black {position:absolute;z-index:2;width:10.5%;max-width:52px;height:58%;top:-1px;left:calc(var(--i)*100% / 7);transform:translateX(-50%)!important;border-radius:0 0 8px 8px;background:linear-gradient(#4b2b32,#221215);border:1px solid #180a0d;color:#fff;font-size:clamp(.73rem,3vw,.91rem);box-shadow:0 4px 3px #26030b42,inset 0 -5px #624249}
+#cantos .et .et-keyboard .et-black.et-unused {background:#846b70;box-shadow:inset 0 -5px #665156}
 #cantos .et .et-keyboard button:not(:disabled):active,#cantos .et .et-keyboard button.lit {background:#ffdc68!important;box-shadow:inset 0 -2px #d99615;color:#3c2703!important}
 #cantos .et .et-keyboard button:disabled:not(.right,.wrong){opacity:.84!important}
 #cantos .et .et-slots [role=button] {cursor:pointer;outline-offset:3px}
-#cantos .et .et-slots [role=button]:hover {box-shadow:inset 0 0 0 2px #754dc6}
-#cantos .et .et-slots b {background:#ece6fb;color:#4c3293;box-shadow:0 3px #d4c3f5}
+#cantos .et .et-slots [role=button]:hover {box-shadow:inset 0 0 0 2px #c9294d}
+#cantos .et .et-slots b {background:#fde4ea;color:#8e1f38;box-shadow:0 3px #fabecb}
 #cantos .et .et-slots b.done{background:#d1f4e6;color:#07694d;box-shadow:0 3px #98d4bd}
 #cantos .et .et-slots b.wrong{background:#ffe8ec;color:#ab2441;box-shadow:0 3px #edbbcd}
 #cantos .et .et-slots b.current{background:#fff2c7;color:#643c00;box-shadow:inset 0 0 0 2px #eaac24,0 3px #eaac24}
-#cantos .et .et-slots b.sounding {background:#6031b5;color:#fff;box-shadow:0 2px #341075}
-#cantos .et .et-guide {border:2px solid #e6def2;border-radius:20px;box-shadow:0 3px #eee7f4;margin-bottom:3px}
-#cantos .et [data-pitch] {cursor:pointer;color:#6324b3;outline-offset:2px}
+#cantos .et .et-slots b.sounding {background:#ae1d3d;color:#fff;box-shadow:0 2px #6f061d}
+#cantos .et .et-guide {border:2px solid #f5dbe1;border-radius:20px;box-shadow:0 3px #f4e7ea;margin-bottom:3px}
+#cantos .et [data-pitch] {cursor:pointer;color:#ab1234;outline-offset:2px}
 #cantos .et [data-pitch]:hover,#cantos .et [data-pitch].sounding {color:#008064;filter:drop-shadow(0 0 5px #ffca32)}
 #cantos .et .et-choices.et-neck {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px 0;background:#754937;padding:7px;border-radius:15px}
 #cantos .et .et-neck button {border:0;border-inline-end:2px solid #f6d9af;display:grid;align-content:center;justify-items:center;border-radius:0;color:#fff;background:linear-gradient(to bottom,#c48450 0%,#925428 45%,#f4dcb6 46% 49%,#86441a 52%,#ad6836);padding:6px 0;min-height:61px}
@@ -343,7 +343,7 @@
 #cantos .et .et-neck button span {display:grid;place-items:center;border-radius:50%;background:#3d211ccf;box-shadow:0 0 0 1px #efd2a4;min-width:29px;height:29px;font-size:.91rem}
 #cantos .et .et-neck button:is(.wrong,.right) span {background:transparent;box-shadow:none}
 #cantos .et .et-neck button:disabled:not(.wrong,.right){background:#95654b;color:#fff}
-#cantos .et .et-neck button:active span {background:#6335bc}
+#cantos .et .et-neck button:active span {background:#b51f41}
 #cantos .et .et-compose {display:grid;gap:14px;padding:16px;border:2px solid #f7c58f;border-radius:22px;background:#fff7e8}
 #cantos .et .et-score {display:flex;align-items:center;gap:13px}
 #cantos .et .et-score b {font-size:1.65rem;color:#974214}
@@ -389,7 +389,7 @@
 }
 @keyframes et-spark{from{transform:rotate(0deg) translateY(0);opacity:.1}}
 @keyframes et-pop{0%{transform:scale(.8)}72%{transform:scale(1.06)}100%{transform:scale(1)}}
-#cantos .et .et-keyboard button.et-black:disabled:not(.lit){background:#29223d;color:white;box-shadow:inset 0 -4px #544b6f;border-color:#161027}
+#cantos .et .et-keyboard button.et-black:disabled:not(.lit){background:#361e23;color:white;box-shadow:inset 0 -4px #624249;border-color:#220e13}
 #cantos .et .et-beats>div.on-beat {background:#ddf7eb;border-color:#48af85;box-shadow:0 3px #94d6bd}
 #cantos .et .et-beats>div.on-beat b {color:#126345}
 #cantos .et .et-beats>div.off-beat {background:#ffe7ed;border-color:#dc7592;box-shadow:0 3px #f7b7c9}
@@ -399,3 +399,138 @@
 #cantos .et button.et-pad.hit {box-shadow:0 4px #d96531!important}
 #cantos .et .et-neck button:is(.wrong,.right) {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
 #cantos .et .et-keyboard button:focus-visible{z-index:3;outline-offset:-4px;outline-color:#ec9d00}
+
+/* Aprende desde cero · la hoja se carga después de biblioteca-3957 */
+#cantos #appCorusLibraryWorkspace:has(.lc73) {padding:0!important;max-width:740px;margin-inline:auto!important;scroll-margin-top:110px;background:none!important;box-shadow:none!important;border:none!important}
+#cantos .ac3920-tool-detail:has(.lc73)>[data-library-back]{display:none!important}
+#cantos .lc73 {--red:#a20828;--wine:#780d29;--gold:#f6c65d;--edge:#ebdadd;--pale:#fff5ee;--acx-red:var(--red);padding:0 0 calc(114px + env(safe-area-inset-bottom));gap:13px}
+#cantos .lc73 * {box-sizing:border-box;min-width:0}
+#cantos .lc73 [hidden] {display:none!important}
+#cantos .lc73 .ac3961-heading {font-weight:830;letter-spacing:-.035em;color:#711126!important;font-size:clamp(1.26rem,4.8vw,1.58rem);outline:0}
+#cantos .lc73 h4{font-size:1.09rem;line-height:1.24;color:#48242b;letter-spacing:-.02em}
+#cantos .lc73 button {touch-action:manipulation;text-transform:none;white-space:normal;padding:10px 12px;cursor:pointer;min-height:44px;margin:0;font-weight:710;border-radius:14px;border:2px solid var(--edge);box-shadow:0 3px 0 var(--edge);transition:background-color .14s,transform .14s;line-height:1.32}
+#cantos .lc73 button:active:not(:disabled) {transform:translateY(2px);box-shadow:none}
+#cantos .lc73 :is(button,summary,[role=button]):focus-visible{outline:3px solid #db9629;outline-offset:2px}
+#cantos .lc73 button.ac3961-text-button{background:transparent;border:0;box-shadow:none;text-decoration:none}
+#cantos .lc73 button.ac3961-main-audio,#cantos .lc73 button.ac3961-finish{background:linear-gradient(118deg,#990826,#be1319);box-shadow:0 4px 0 #75041e;border:0;color:white;font-size:.97rem;min-height:48px;margin-bottom:4px}
+#cantos .lc73 .lc-summary {padding:0}
+#cantos .lc73 .lc-summary .et-dash {min-height:166px;padding-bottom:21px}
+#cantos .lc73 .lc-summary .et-buddy{max-width:127px}
+#cantos .lc73 .lc-summary .et-dash-mid{padding-bottom:5px}
+#cantos .lc73 .lc-summary .et-track{margin-top:4px}
+#cantos .lc73 .et-sticker {width:41px;height:41px;flex:none;display:block;filter:drop-shadow(0 2px #510a1510)}
+#cantos .lc73 .lc-icon {display:grid;place-items:center;color:#9e1231;border-radius:15px;background:#ffedec;width:55px;height:55px;flex:none}
+#cantos .lc73 .lc-resume {display:flex;gap:12px;align-items:center;text-align:left;background:#fff3d6;border-color:#f1d496;padding:12px 15px;box-shadow:0 3px #e8c67d;border-radius:19px;margin-bottom:5px}
+#cantos .lc73 .lc-resume .lc-icon {background:transparent;width:45px;height:44px}
+#cantos .lc73 .lc-resume .lc-round {display:grid;place-items:center;width:39px;height:39px;flex:none;background:#ffd568;box-shadow:0 3px #e7a51e;border-radius:50%;color:#853500;margin-left:auto}
+#cantos .lc73 .lc-resume strong,#cantos .lc73 .lc-menu strong {display:block;font-size:1.02rem;color:#60241a;font-weight:800;letter-spacing:-.02em}
+#cantos .lc73 :is(.lc-resume,.lc-menu) small {font-size:.8rem;color:#82400d;display:block;margin-bottom:3px;font-weight:680}
+#cantos .lc73 .ac3961-path{gap:12px}
+#cantos .lc73 button.ac3961-topic {border:2px solid #eaddde;border-radius:18px;grid-template-columns:55px minmax(0,1fr) 26px;gap:13px;box-shadow:0 3px #eaddde;padding:12px 14px;background:#fffdfb}
+#cantos .lc73 .ac3961-topic:nth-child(even) .lc-icon {background:#fff1d7;color:#944100}
+#cantos .lc73 button.ac3961-topic.available {border-color:#da8795;box-shadow:0 3px #da8795;background:#fff7f6}
+#cantos .lc73 .ac3961-topic strong{font-weight:770;font-size:1rem;color:#43232a}
+#cantos .lc73 .ac3961-topic small {color:#725961;font-size:.79rem;margin:2px 0}
+#cantos .lc73 .ac3961-topic .lc-end {display:grid;place-items:center;color:#93112c;font-size:1.5rem}
+#cantos .lc73 .ac3961-topic.later .lc-end{color:#947676}
+#cantos .lc73 .ac3961-topic .lc-blocked{grid-column:1/-1;background:#ffefce;color:#76340e;border-radius:11px;padding:10px;font-weight:600}
+#cantos .lc73 .lc-markers {display:flex;gap:4px;padding-top:5px}
+#cantos .lc73 .lc-markers i {height:6px;border-radius:8px;background:#eee5df;flex:1}
+#cantos .lc73 .lc-markers .visited {background:#b00b2b}
+#cantos .lc73 .done .lc-markers .visited{background:#15805e}
+#cantos .lc73 .done .lc-end {color:#08724b}
+#cantos .lc73 .lc-top {display:flex;justify-content:space-between;align-items:center;color:#796168;font-size:.87rem}
+#cantos .lc73 .lc-top button{border:0;box-shadow:none;background:none;padding:2px 6px;font-size:.94rem}
+#cantos .lc73 .lc-band {display:flex;align-items:center;gap:11px;color:#9b1533}
+#cantos .lc73 .lc-band small {display:block;color:#6f5255;font-size:.84rem;line-height:1.35;margin-top:4px}
+#cantos .lc73 .lc-band h3 {font-size:1.25rem}
+#cantos .lc73 details.lc-menu {border-radius:16px;background:#fff4dc;border:1px solid #f5d8a3;padding:0 14px}
+#cantos .lc73 .lc-menu summary {display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:5px;padding:11px 0}
+#cantos .lc73 .lc-menu summary::-webkit-details-marker{display:none}
+#cantos .lc73 .lc-menu summary>span:last-child{font-size:1.4rem;color:#903b1f}
+#cantos .lc73 .ac3961-concepts {margin:0 0 14px;gap:10px}
+#cantos .lc73 .ac3961-concepts button{line-height:1.35}
+#cantos .lc73 .ac3961-concepts [aria-current=page]{background:#fff3f2;border-color:#cc5b65;box-shadow:0 3px #cc5b65}
+#cantos .lc73 .lc-tabs {display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;background:#f3e8e6;border-radius:16px;padding:4px;scroll-margin-top:105px}
+#cantos .lc73 .lc-tabs button{border:0;background:none;box-shadow:none;font-size:.89rem;padding:8px 2px;color:#74575e;min-height:41px}
+#cantos .lc73 .lc-tabs button[aria-pressed=true]{background:#fff;color:#960723;box-shadow:0 2px 4px #7e0f2026;border-radius:12px}
+#cantos .lc73 :is(.ac3961-content,.lc-dict,.ac3961-question) {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border:1px solid var(--edge);border-radius:20px;padding:16px;background:white;box-shadow:0 3px #f0e1de;scroll-margin-top:112px}
+#cantos .lc73 :is(.ac3961-sound-tile,[data-x-string],[data-x-fret-note]) {background:#fff8f2;border-color:#f1d9c6;box-shadow:0 3px #f1d9c6}
+#cantos .lc73 :is(.ac3961-string,.ac3961-sound-tile) strong{font-size:.93rem;color:#88122c}
+#cantos .lc73 .ac3961-tiles {gap:12px 9px}
+#cantos .lc73 .ac3961-tile-play {font-size:.85rem;background:#ffe5da;color:#97152a;display:grid;place-items:center;border-radius:50%;width:21px;height:21px;bottom:6px;right:4px}
+#cantos .lc73 .ac3961-tile-play:after {display:none}
+#cantos .lc73 button.playing:not(.ac3961-main-audio),#cantos .lc73 button.lc-follow {background:#ffdf88;border-color:#dd991b;color:#643114;box-shadow:0 3px #dd991b}
+#cantos .lc73 .ac3961-sound-status:empty,#cantos .lc73 .lc-status:empty{display:none}
+#cantos .lc73 [data-x-staff]{cursor:pointer}
+#cantos .lc73 .ac3961-staff {background:#fff9ee}
+#cantos .lc73 .ac3962-learn {border-top:1px solid #f0e3e0;padding-top:13px}
+#cantos .lc73 .ac3962-learn ul {padding-left:19px}
+#cantos .lc73 .ac3962-learn li {font-size:.94rem;line-height:1.5}
+#cantos .lc73 .ac3962-how {background:#fff6e2;border-color:#f4d59b}
+#cantos .lc73 .ac3961-concept-nav {padding-top:4px}
+#cantos .lc73 :is(.ac3961-sound-status,.lc-status) {font-size:.84rem;color:#73565c;line-height:1.34}
+#cantos .lc73 .lc-keys {position:relative;display:flex;height:clamp(146px,38vw,188px);border:5px solid #3c2227;border-top-width:10px;background:#3c2227;border-radius:15px;box-shadow:0 3px #271417;margin-bottom:4px}
+#cantos .lc73 .lc-keys button {display:flex;flex:1;justify-content:center;align-items:flex-end;gap:0;border:1px solid #402529;font-size:clamp(.75rem,3vw,.88rem);line-height:1;white-space:nowrap;border-radius:3px 3px 8px 8px;padding:0 0 20px;position:relative;box-shadow:inset 0 -5px #d8cbca;background:linear-gradient(#f9f0ed,#fff);color:#372225}
+#cantos .lc73 .lc-keys button small{position:absolute;bottom:7px;font-size:.65rem;color:inherit}
+#cantos .lc73 .lc-keys .dark {position:absolute;left:calc(var(--p) * 100% / var(--count));transform:translateX(-50%)!important;top:0;background:linear-gradient(#573d3e,#251819);border-color:#161112;color:#fff;width:calc(83% / var(--count));height:58%;z-index:2;font-size:clamp(.69rem,2.9vw,.85rem);border-radius:0 0 7px 7px;box-shadow:inset 0 -5px #695454;padding:0 0 13px}
+#cantos .lc73 .lc-keys button:disabled {opacity:.79!important}
+#cantos .lc73 .lc-keys button:is(.playing,.lit,:active:not(:disabled)),#cantos .lc73 .lc-rhythm-input button.lit {background:#ffcd5b!important;color:#492610!important;opacity:1!important;box-shadow:inset 0 -4px #cc8103}
+#cantos .lc73 .lc-keys button:focus-visible{outline-offset:-4px;z-index:3}
+#cantos .lc73 .lc-actions,#cantos .lc73 .lc-rhythm-input {display:flex;gap:8px}
+#cantos .lc73 :is(.lc-actions,.lc-rhythm-input) button {flex:1;min-width:0;padding-inline:5px}
+#cantos .lc73 .lc-entry {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px}
+#cantos .lc73 .lc-entry button {padding:8px;min-width:42px;background:#fff1ed;opacity:1!important}
+#cantos .lc73 .lc-entry .current {border-color:#d48d12;background:#fff3c6}
+#cantos .lc73 .lc-entry .ok {border-color:#6cc79c;background:#e4f9ef;color:#07643d}
+#cantos .lc73 .lc-entry .miss {border-color:#ec8599;background:#ffeaef;color:#a30724}
+#cantos .lc73 .lc-entry .lit {background:var(--red);color:white}
+#cantos .lc73 .lc-correction {display:grid;gap:6px;padding:14px;border-radius:13px;background:#fff3d8;scroll-margin-bottom:110px}
+#cantos .lc73 .lc-correction.good {background:#def8e8;color:#09573c}
+#cantos .lc73 .ac3962-quiz-progress i {height:10px}
+#cantos .lc73 .ac3961-question .ac3961-listen-q {background:#fff1dc;border-color:#f3d2a1;font-size:.95rem;box-shadow:0 3px #f3d2a1;color:#833009}
+#cantos .lc73 .ac3961-question-text {line-height:1.4;font-weight:760;font-size:1.03rem}
+#cantos .lc73 .ac3961-answers{display:grid;gap:11px;grid-template-columns:1fr}
+#cantos .lc73 .ac3961-answers button {display:flex;align-items:center;text-align:left;gap:11px;background:#fff;padding:9px 11px;border-color:#eddcdb;color:#46232c}
+#cantos .lc73 button .lc-letter {display:grid;place-items:center;height:29px;width:29px;background:#fbefeb;color:#9a1b35;border-radius:9px;flex:none}
+#cantos .lc73 button .lc-listen {font-size:.86rem;color:#a71935;margin-left:auto}
+#cantos .lc73 .ac3961-answers button[aria-pressed=true] {border-color:#b91a36;background:#ffefef;box-shadow:0 3px #c84e60}
+#cantos .lc73 .ac3961-answers button.playing {background:#fff1be}
+#cantos .lc73 .ac3961-answers button.right {background:#e0f7e9;color:#065736;border-color:#3aaa80;box-shadow:0 3px #3aaa80;opacity:1!important}
+#cantos .lc73 .ac3961-answers button.wrong {background:#ffe6ea;color:#991934;border-color:#e17e8e;box-shadow:0 3px #e17e8e;opacity:1!important}
+#cantos .lc73 .ac3961-answers .right .lc-letter {background:#0c7854;color:white}
+#cantos .lc73 .ac3961-answers .wrong .lc-letter {background:#b91939;color:white}
+#cantos .lc73 [data-x-another],#cantos .lc73 .ac3961-feedback {scroll-margin-bottom:115px}
+#cantos .lc73 [data-dict-play] {scroll-margin-top:120px}
+@media(max-width:480px){
+ #cantos .lc73 {gap:11px}
+ #cantos .lc73 .lc-icon{width:46px;height:46px}
+ #cantos .lc73 .et-sticker{width:36px;height:36px}
+ #cantos .lc73 button.ac3961-topic{grid-template-columns:46px 1fr 19px;gap:10px;padding:11px}
+ #cantos .lc73 :is(.ac3961-content,.lc-dict,.ac3961-question) {padding:12px;gap:12px}
+ #cantos .lc73 .lc-tabs button {font-size:.81rem}
+ #cantos .lc73 .ac3961-answers button{font-size:.9rem}
+ #cantos .lc73 .lc-band small {font-size:.78rem}
+ #cantos .lc73 .lc-actions button {font-size:.82rem}
+ #cantos .lc73 .lc-menu strong {font-size:.95rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ #cantos .lc73 [data-lc-panel]{animation:et-in .22s ease-out}
+ #cantos .lc73 .lc-entry .ok {animation:et-pop .23s ease-out}
+}
+#cantos .et .et-choices.et-keyboard.short{grid-template-columns:repeat(5,1fr);max-width:395px}
+#cantos .et .et-keyboard.short .et-black{left:calc(var(--i)*20%);width:14%}
+#cantos .et .et-keyboard .et-white.et-unused{border:1px solid #4b3336;background:#d0c2c2;border-radius:0 0 8px 8px}
+#cantos .et .et-keyboard button.et-playing{background:#ffcf5f;color:#522d08}
+#cantos .et .et-choices:not(.et-keyboard,.et-neck) button[aria-pressed=true]:not(:disabled) {background:#fff0d2;border-color:#db912c;box-shadow:0 3px #db912c;color:#713600}
+#cantos .et .et-choices.et-neck button[aria-pressed=true]:not(:disabled) span {background:#ffda65;color:#51201c}
+#cantos .et .et-strip [role="button"] {touch-action:manipulation;cursor:pointer;border:1px solid #ecd3d6;box-shadow:0 2px #e8caca}
+#cantos .et .et-strip [role="button"]:before {content:"♪ ";color:inherit}
+#cantos .et .et-keyboard button.et-white[aria-pressed=true]:not(:disabled) {background:#ffdd92;color:#55240a}
+#cantos .et .et-choices:not(.et-keyboard) button.et-playing {box-shadow:0 0 0 3px #e39b2c}
+#cantos .et button[data-go=mine]:disabled {display:none}
+#cantos .et .et-guide .et-glyph.sounding {color:#9e1027;background:#ffe4a2;border-radius:12px}
+#cantos .lc73 .lc-entry .current:disabled {color:#83182d}
+#cantos .lc73 .lc-status:empty {display:block;min-height:1.13rem}
+#cantos .lc73 [data-dict-status] {min-height:2.22rem}
+#cantos .lc73 [data-dict-key] {touch-action:manipulation}

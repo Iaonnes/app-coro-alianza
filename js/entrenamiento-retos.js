@@ -61,7 +61,9 @@
     const suffix=isMinor?"m":"";
     return task(isMinor?"¿Cómo se llaman estos acordes menores?":"¿Cómo se llaman estas notas?",indices.map(i=>natural[i]+suffix),natural.map(n=>n+suffix),
       indices.map(i=>`${letters[i]+suffix} = ${natural[i]}${isMinor?" menor":""}`).join(" · ")+".",
-      {cue:join(indices.map(i=>letters[i]+suffix))});
+      {cue:join(indices.map(i=>letters[i]+suffix)),solution:indices.map(i=>{
+        const b=60+major[i];return isMinor?sound([b,b+3,b+7],1.4):sound(b);
+      })});
   });
   add("notes",3,"read",level=>{
     const staff=shuffle(series(11)).slice(0,1+level);
@@ -89,13 +91,17 @@
   function value(level,type) {
     const ids=[[0,1,2,3],[4,5,6,7,8],[0,1,2,3,4,5,6]][type];
     const i=pick(ids), tile=type===2?figures[3].tiles[i]:symbols[i];
+    const length=[4,2,1,.5,.25,.125,.0625,1.5,3][i];
+    const example=type===2?[sound(60),sound([],length),sound(60)]:
+      Array.from({length:length<1?1/length:1},()=>sound(60,length));
+    const exampleLabel=type===2?"Oír la pausa entre dos notas":length<1?"Oír las figuras en un pulso":"Escuchar la duración";
     const extra=i>6?" El puntillo suma la mitad del valor original.":type===2?" Cuenta ese tiempo en silencio.":"";
     if(type!==2&&i>=2&&i<=6&&level>0&&pick([true,false])){
       return task("¿Cuántas de estas figuras equivalen a una negra?",2**(i-2),[1,2,4,8,16],
-        `${tile.label} = ${durations[i]} de negra.`,{glyph:tile.display});
+        `${tile.label} = ${durations[i]} de negra.`,{glyph:tile.display,example,exampleLabel});
     }
     return task("¿Cuántos pulsos ocupa este símbolo si la negra vale uno?",durations[i],
-      subsets(durations[i],durations,4+level),`${tile.label} = ${durations[i]} ${i<2||i>6?"pulsos":"pulso"}.${extra}`,{glyph:tile.display});
+      subsets(durations[i],durations,4+level),`${tile.label} = ${durations[i]} ${i<2||i>6?"pulsos":"pulso"}.${extra}`,{glyph:tile.display,example,exampleLabel});
   }
   add("rhythm",1,"rhythm",level=>value(level,0));
   add("rhythm",2,"rhythm",level=>value(level,1));
@@ -125,9 +131,9 @@
   add("tones",1,"read",level=>{
     const i=pick([1,3,6,8,10]), flat=note(i+1)+"♭";
     if(pick([true,false]))return task(`Escribe ${note(i)} con un bemol a la misma altura.`,flat,["Re♭","Mi♭","Sol♭","La♭","Si♭"],
-      `${note(i-1)} sube y ${note(i+1)} baja un semitono. Ambas llegan a la misma altura.`);
-    const j=pick([0,1,2]);
-    return task(`¿Qué signo necesitas para ${["subir","bajar","cancelar la alteración de"][j]} ${natural[pick(series(7))]}${j===2?"♯":" un semitono"}?`,["♯","♭","♮"][j],["♯","♭","♮"],"El sostenido sube, el bemol baja y el becuadro cancela la alteración.");
+      `${note(i-1)} sube y ${note(i+1)} baja un semitono. Ambas llegan a la misma altura.`,{example:[sound(60+i)],exampleLabel:"Oír la nota con sostenido"});
+    const j=pick([0,1,2]),base=pick(series(7));
+    return task(`¿Qué signo necesitas para ${["subir","bajar","cancelar la alteración de"][j]} ${natural[base]}${j===2?"♯":" un semitono"}?`,["♯","♭","♮"][j],["♯","♭","♮"],"El sostenido sube, el bemol baja y el becuadro cancela la alteración.",{natural:60+major[base]});
   });
   add("tones",2,"build",level=>{
     const start=pick(series(12))+60,dir=pick([-1,1]), line=series(4+level).map(i=>start+dir*i);
@@ -177,7 +183,7 @@
     const from=pick([0,1,2,3,4]), phrase=[from,...shuffle(series(7).filter(i=>i!==from)).slice(0,level+1),6];
     const dest=phrase.map(i=>55+major[i]);
     return task("Pasa este motivo de Do mayor a Sol mayor. Conserva los grados.",dest.map(note),[...natural,"Fa♯"],
-      `Grados ${join(phrase.map(i=>i+1))}. El séptimo de Sol mayor es Fa♯.`,{cue:join(phrase.map(i=>natural[i])),solution:seq(dest)});
+      `Grados ${join(phrase.map(i=>i+1))}. El séptimo de Sol mayor es Fa♯.`,{cue:join(phrase.map(i=>natural[i])),example:seq(phrase.map(i=>60+major[i])),exampleLabel:"Oír el motivo en Do mayor",solution:seq(dest)});
   });
   add("scale",2,"ear",level=>{
     const kind=pick(level?[0,1,2]:[1,2]);
@@ -209,7 +215,7 @@
     const desc=(ins,loc)=>`${ins} · ${ins==="Guitarra"?"cuerda":"orden"} ${loc.index}`;
     return task(`¿En qué traste suena esa misma nota en ${desc(other,q).toLowerCase()}?`,q.f,series(13),
       `En ${desc(other,q).toLowerCase()} partes de ${name(m-q.f)}. El traste ${q.f} produce ${name(m)}. Coinciden nombre y octava.`,
-      {cue:`${desc(inst,p)} · traste ${p.f}${level?"":` = ${name(m)}`}`,board:{count:tuning[inst].length,string:p.index,fret:p.f,source:true},solution:[sound(m,2)]});
+      {cue:`${desc(inst,p)} · traste ${p.f}${level?"":` = ${name(m)}`}`,openPitch:m-q.f,board:{count:tuning[inst].length,string:p.index,fret:p.f,source:true},solution:[sound(m,2)]});
   });
 
   function triad(level,minorChord) {
@@ -263,19 +269,19 @@
     while(line.length<3+level)line.push(pick(series(5).filter(i=>i!==line.at(-1)&&Math.abs(i-line.at(-1))<=level+2)));
     const events=line.map((i,j)=>sound(notes[i],level&&[1,2].includes(j)?.5:1));
     return task(`Repite la frase desde ${natural[first]}, incluyendo la primera nota.`,line.map(i=>natural[i]),natural.slice(0,5),
-      `Canta por partes con estas duraciones en pulsos: ${join(events.map(e=>e.beats===.5?"½":"1"))}.`,{sound:events});
+      `Canta por partes con estas duraciones en pulsos: ${join(events.map(e=>e.beats===.5?"½":"1"))}.`,{sound:events,solution:events});
   });
   add("voice",1,"rhythm",level=>{
     const pattern=pick([[1,.5,.5,2],[.5,.5,1,2],[1,1,.5,.5,1],[.5,.5,2,1]]);
     const label=d=>d===.5?"Corchea":d===1?"Negra":"Blanca";
     return task("Reconstruye las duraciones de la frase. Cada clic marca una negra.",pattern.map(label),["Corchea","Negra","Blanca"],
-      "La corchea ocupa medio pulso, la negra uno y la blanca dos.",{sound:pattern.map((d,i)=>sound(notes[i],d)),metronome:true});
+      "La corchea ocupa medio pulso, la negra uno y la blanca dos.",{sound:pattern.map((d,i)=>sound(notes[i],d)),solution:pattern.map((d,i)=>sound(notes[i],d)),metronome:true});
   });
   add("voice",2,"ear",level=>{
     const m=pick([60,64,67]);
     return task("Tras el acorde y la pausa, ¿en qué nota entra la voz?",note(m),["Do","Mi","Sol"],
       `El acompañamiento es Do mayor. La melodía comienza en ${note(m)}, su ${m===60?"primer":m===64?"tercer":"quinto"} grado.`,
-      {cue:"Do mayor",sound:[sound([60,64,67],1.5),sound([],1),sound(m,1.5),...(level?[sound(m===64?65:m+2),sound(m)]:[])]});
+      {cue:"Do mayor",solution:[sound(m,1.5)],sound:[sound([60,64,67],1.5),sound([],1),sound(m,1.5),...(level?[sound(m===64?65:m+2),sound(m)]:[])]});
   });
   add("voice",2,"voice",()=>{
     const m=pick([60,64,67]);

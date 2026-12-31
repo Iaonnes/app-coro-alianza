@@ -1,4 +1,4 @@
-// AppCorus 3.9.6.2 · Biblioteca de aprendizaje por temas.
+// AppCorus 3.9.7.3 · Biblioteca de aprendizaje por temas.
 // Navegación libre dentro de cada tema; orden de prerrequisitos sin exámenes obligatorios.
 (function(root){
 "use strict";
@@ -238,6 +238,180 @@ function audioEvents(model,A,octave){
  if(model?.id&&A)return A.pattern(model.id,{...(model.opts||{}),...(octave!=null?{octave}: {})});
  return [];
 }
+
+// Modelos breves por concepto y pregunta. Las opciones abstractas no producen notas arbitrarias.
+const natural=[0,2,4,5,7,9,11];
+const musical=(m,beats=1)=>E(m,Array.isArray(m)?m.map(getNote).join(" · "):getNote(m),beats);
+const line=(...notes)=>notes.map(m=>musical(m));
+const bar=(n,accent=n,beats=.72)=>Array.from({length:n},(_,i)=>({notes:[],label:String(i+1),hit:true,accent:i%accent===0,beats}));
+const chordAt=(b,minor=false)=>[b,b+(minor?3:4),b+7];
+const cmj=chordAt(60),cmn=chordAt(60,true);
+const groups=(...parts)=>parts.flatMap((part,i)=>i?[rest(.55),...part]:part);
+const texNote=(m,flat=false)=> (flat?["Do","Re♭","Re","Mi♭","Mi","Fa","Sol♭","Sol","La♭","La","Si♭","Si"]:chrom)[m%12];
+function questionMusic(t,j,index,A,octave){
+ const c=t.concepts[j],q=c.questions[index],k=t.id+j;
+ const melody=id=>audioEvents(id,A);
+ const voice=12*(octave+1),vv=(...steps)=>line(...steps.map(s=>s+voice));
+ const fig=(d,n=1)=>Array.from({length:n},()=>musical(60,d));
+ const silent=d=>[musical(60),rest(d),musical(60)];
+ const gap=(d,b=60)=>line(b,b+d);
+ const scaleNotes=[60,62,64,65,67,69,71,72],la=[57,59,60,62,64,65,67,69],sol=[67,69,71,72,74,76,78,79];
+ const chordLine=line(cmj,chordAt(65),chordAt(67),cmj);
+ const phrase=()=>audioEvents(c.model,A,octave);
+ let example,options,metronome=t.id==="rhythm";
+ const jump=(distances,choices)=>{
+   example=gap(distances[index]);
+   options=choices[index]?.map(d=>d==null?null:gap(d));
+ };
+ switch(k){
+  case "notes0":
+   example=[null,null,line(64,64),line(48,72),line(60,72)][index];
+   options=[[line(60,67),line(60,53),line(60,60)],[line(67,60),line(67,74),line(67,67)],[line(64,67),line(64,64),line(64,60)],[line(72),line(48),null]][index];break;
+  case "notes1":
+   example=[line(60,62,64),line(67,69,71),line(...scaleNotes.slice(0,7)),line(71,69,67),[musical(64),musical(65),rest(1),musical(69)]][index];break;
+  case "notes2":
+   example=line([67,62,64,71,chordAt(69,true)][index]);
+   if(index===4)options=[line(chordAt(67)),line(chordAt(69)),line(chordAt(69,true))];break;
+  case "notes3":
+   example=[line(67),line(64),line(64,67,71,74,77),line(65),line(71)][index];break;
+  case "rhythm0":example=bar(index===3?8:4,4,1);metronome=false;break;
+  case "rhythm1":
+   example=[[...fig(2),rest(1),...fig(1,2)],fig(4),fig(1,4),[...fig(1),rest(1),...fig(.5,2)],fig(2,2)][index];
+   if(index===2||index===4)options=q.choices.map(v=>fig(({Blanca:2,Negra:1,Redonda:4,Corchea:.5})[v]));break;
+  case "rhythm2":
+   example=[fig(.25,4),[musical(60,1.5),musical(64,.5)],fig(.125,8),fig(.0625,16),fig(3)][index];break;
+  case "rhythm3":
+   example=[silent(1),silent(2),silent(.5),[musical(60),musical(62),rest(),musical(64)],silent(1)][index];break;
+  case "rhythm4":
+   example=[bar(6,3),bar(12,3,1/3),bar(4,2),bar(6,3,1/3),bar(8,4)][index];metronome=false;
+   if(index===3)options=[fig(1),fig(.5),fig(2)];break;
+  case "tones0":
+   example=[gap(2),gap(1),gap(1,61),line(60,61,62),gap(-1,62)][index];
+   if(index===4)options=[gap(2,62),gap(0,62),gap(-1,62)];
+   if(index===0||index===2)options=q.choices.map(v=>gap(v==="Una octava"?12:v==="Un tono"?2:1,index===2?61:60));break;
+  case "tones1":
+   example=[line(60,61),line(61,61),line(62,61),line(63,63),line(61,60)][index];
+   if(index===0)options=[gap(1),gap(-1),[musical(60),musical(60,2)]];
+   if(index===2)options=[gap(-1,62),gap(2,62),[musical(62),musical(62,2)]];
+   if(index===3)options=[line(60,62),line(63,63),line(64,65)];
+   if(index===4)options=[line(60,61),line(60,59),line(61,60)];break;
+  case "tones2":
+   example=[line(64,65),gap(12),line(64,65),line(40,52),line(...Array.from({length:13},(_,i)=>60+i))][index];
+   if(!index)options=[gap(2,64),gap(1,64),gap(4,64)];
+   if(index===2)options=[line(60,62),line(71,72),line(65,67)];break;
+  case "intervals0":jump([4,3,1,2,0],[[2,4,5],[4,3,null],[1,2,3],[3,2,0],[2,12,0]]);
+   break;
+  case "intervals1":jump([7,5,7,6,6],[[5,7,9],[4,5,7],[5,7,6],[6,7,3],[5,7,6]]);break;
+  case "intervals2":jump([9,12,8,10,12],[[9,10,7],[2,12,11],[8,9,10],[11,10,9],[9,11,12]]);
+   if(index===4)example=groups(...options);break;
+  case "intervals3":{
+   const start=q.audio?.[0].notes[0]??60;
+   if(index===3){example=line([60,64]);options=[line(60,64),line([60,64]),null]}
+   else {example=gap(4);options=q.choices.map(v=>gap({"Segunda mayor":2,"Tercera mayor":4,"Quinta justa":7}[v],start))}
+   break;
+  }
+  case "scale0":example=index===4?line(60,62):line(...scaleNotes);
+   if(!index)options=[groups(gap(2),gap(2,65)),groups(gap(1,64),gap(1,71)),groups(gap(2,62),gap(2,67))];break;
+  case "scale1":
+   example=[line(...la),line(57,60),line(...la.slice(0,3)),line(57,60),groups(line(60,62,64),line(57,59,60))][index];
+   if(index===1)options=[gap(3,57),gap(0,57),gap(12,57)];
+   if(index===3)options=[gap(4,57),gap(3,57),gap(5,57)];
+   if(index===2)options=[line(57,59,60),line(57,59,61),line(57,60,64)];break;
+  case "scale2":
+   example=[groups(line(65,67,69),line(65,68,69)),groups(line(...la),line(...la.slice(0,6),68,69)),line(64,65,68,69),line(68,69),line(...la.slice(0,6),68,69)][index];
+   if(index===2)options=[line(64),line(68),line(60)];
+   if(index===3)options=[gap(1,68),gap(2,68),gap(3,68)];
+   if(!index)options=[line(67,68),line(69,68),line(64,65)];break;
+  case "scale3":example=index===2?groups(line(...scaleNotes),line(...sol)):index===4?line(78,79):line(...sol);
+   if(index===4)options=[gap(2,78),gap(3,78),gap(1,78)];break;
+  case "instrument0":example=[line(40),line(...TUNING.mandolina),line(...TUNING.guitarra),line(...TUNING.mandolina),line(45)][index];break;
+  case "instrument1":example=[line(64,65),line(55,57),line(64,67),line(55,56),line(40,52)][index];break;
+  case "instrument2":
+   example=[line(48,60),line(60,60),line(48),line(60),line(60,60)][index];
+   if(index===2)options=[48,60,64].map(x=>line(x));
+   if(index===3)options=[76,60,69].map(x=>line(x));break;
+  case "chords0":
+   example=[line(cmj),line(...cmj),line(...cmj,cmj),line(cmj,60),line(...cmj)][index];
+   if(!index)options=[[60,62,65],cmj,[64,65,69]].map(x=>line(...x,x));
+   if(index===1)options=[line(...cmj),null,bar(4)];break;
+  case "chords1":
+   example=[line(cmj,cmn),line(cmn),gap(4),line(...cmn,cmn),line(cmj,cmn)][index];
+   options=[[line(60),line(64,63),line(67)],[line(cmn),line(cmj),line(61)],[gap(3),gap(4),gap(7)],[line(...cmn,cmn),line(...cmj,cmj),line(60,62,67,[60,62,67])],[line(64,67),line(64,60),line(60,67)]][index];break;
+  case "chords2":
+   example=index===1?line(cmj,64):chordLine;
+   if(index!==1)options=q.choices.map(v=>line(chordAt(({C:60,I:60,F:65,IV:65,G:67,V:67})[v])));break;
+  case "voice0":example=index===4?vv(0,2,4,5,7):vv(0,2,4,5,7,5,4,2,0);break;
+  case "voice1":
+   example=phrase();if(index===2)options=[[0,7],[2,4],[5,7]].map(pair=>pair.map(x=>musical(voice+x,.5)));break;
+  case "voice2":
+   example=phrase();if(index===3)options=[vv(0),vv(4),vv(7)];break;
+ }
+ const asPitch=v=>{
+   const name=v.replace(" agudo","").replace(/\d$/,"");
+   const digit=v.match(/\d$/);
+   let d=chrom.indexOf(name);
+   if(d<0)d=({C:0,D:2,E:4,F:5,G:7,A:9,B:11,"Mi♭":3})[name];
+   if(d==null)return null;
+   const center=({notes1:index===1?72:null,instrument0:45,instrument1:[65,57,67,56,52][index],scale1:61,scale2:65,scale3:index?78:67,voice0:voice+7,voice1:voice+4,voice2:voice+4})[k];
+   const pitch=digit?12*(1+Number(digit[0]))+d:v==="Do agudo"?72:center!=null?d+12*Math.round((center-d)/12):60+d;
+   return line(pitch);
+ };
+ if(!options)options=q.choices.map(asPitch);
+ return {example:q.audio?melody(q.audio):example,options,metronome,required:!!q.audio};
+}
+
+// Cada dictado usa alturas reales. Dos Do de octavas distintas tienen teclas distintas.
+function dictation(t,j,version,octave){
+ const first=12*(octave+1),k=t.id+j,n=version%3;
+ if(t.id==="rhythm"){
+   const patterns=[
+    [[1,1,1,1],[1,1,1],[1,1,1,1,1]],
+    [[2,1,1],[1,.5,.5,2],[1,2,1]],
+    [[1.5,.5,1],[.5,1.5,1],[1,.5,1.5]],
+    [[1,0,1,1],[1,1,0,1],[1,0,0,1]],
+    [[2,2],[3,3],[4,4]]
+   ];
+   const values=patterns[j][n],items=[ [1],[.5,1,2],[.5,1,1.5],[1,0],[2,3,4] ][j];
+   const units=v=>j===4?bar(v):v===0?[rest(1)]:j===0?bar(1):[musical(60,v)];
+   const label=v=>j===4?v+"/4":j===0?"Pulso":({"0":"Pausa","0.5":"Corchea","1":"Negra","1.5":"Negra con puntillo","2":"Blanca"})[v];
+   return {values,items,units,label,rhythm:true,metronome:j===3,count:j===0,
+     hint:["Cuenta los clics y añade un pulso por cada uno.","Repite las duraciones en el mismo orden.","Escucha cuánto se sostiene cada nota.","Sigue los clics. Marca nota o pausa en cada pulso.","Cada golpe fuerte inicia un compás. Escoge los dos compases en orden."][j]};
+ }
+ const models={
+  notes0:[[60,67],[67,60],[60,60]],notes1:[[60,62,64],[67,65,64],[64,65,67,69]],
+  notes2:[[60,65],[67,64,62],[69,67,60]],notes3:[[64,67],[65,67,71],[60,64,67]],
+  tones0:[[60,61,62],[62,61,60],[60,62,64]],tones1:[[60,61,60],[64,63,62],[62,61,62]],
+  tones2:[[64,65,66],[67,68,69],[72,71,70]],
+  intervals0:[[60,64],[60,61],[60,63]],intervals1:[[60,67],[60,65],[60,66]],
+  intervals2:[[60,69],[60,70],[60,72]],intervals3:[[62,66],[65,72],[67,69]],
+  scale0:[[60,62,64,65],[67,69,71,72],[67,65,64,62]],
+  scale1:[[57,59,60,62],[64,65,67,69],[69,67,65,64]],
+  scale2:[[65,68,69],[69,68,65],[64,65,68,69]],
+  scale3:[[67,69,71,72],[76,78,79],[79,78,76,74]],
+  instrument0:[[55,59,64],[55,62],[40,45,50]],
+  instrument1:[[64,65,67],[55,56,57],[64,67,65]],
+  instrument2:[[48,60],[60,60],[60,48]],
+  chords0:[[60,64,67],[67,64,60],[60,67,64]],chords1:[[60,63,67],[60,64,67],[67,63,60]],
+  chords2:[[60,65,67,60],[60,67,60],[60,65,60]],
+  voice0:[[0,2,4],[4,5,7],[7,5,4]],voice1:[[0,2,4,7],[5,4,2,0],[0,2,4,7,5,4,2,0]],
+  voice2:[[4,7,5],[4,2,0],[4,7,5,4,2,0]]
+ };
+ const values=models[k][n].map(x=>t.id==="voice"?x+first:x);
+ const low=k==="instrument0"&&n===2?40:k==="instrument0"||k==="instrument1"?55:k==="instrument2"?48:
+    t.id==="voice"?first:k==="scale1"||k==="scale2"?57:k==="scale3"?67:60;
+ const items=Array.from({length:13},(_,i)=>i+low);
+ const label=v=>texNote(v,["chords1","intervals2"].includes(k)||k==="intervals0"&&n===2);
+ const duration=i=>k==="voice1"&&n!==1?[1,.5,.5,2,1,1,1,2][i]:k==="voice2"&&n===2&&i===5?2:1;
+ return {values,items,label,units:(v,i)=>[musical(v,duration(i))],hint:`Empieza en ${label(values[0])}${Math.floor(values[0]/12)-1}. Toca las ${values.length} notas en orden, incluida la primera.`,
+   prefix:k==="voice2"?[musical(chordAt(first),1.5),rest(1)]:[]};
+}
+function lessonPiano(d){
+ const whites=d.items.filter(m=>natural.includes(m%12));
+ return `<div class="lc-keys" role="group" aria-label="Piano del dictado" style="--count:${whites.length}">${d.items.map(m=>{
+  const dark=!whites.includes(m),position=whites.filter(x=>x<m).length,octave=Math.floor(m/12)-1;
+  return `<button type="button" class="${dark?"dark":"light"}" data-dict-key="${m}" style="--p:${position}" aria-label="${esc(d.label(m))} ${octave}">${esc(d.label(m))}${!dark&&(m===d.items[0]||m===d.items.at(-1)||m%12===0)?`<small>${octave}</small>`:""}</button>`;
+ }).join("")}</div>`;
+}
 function tileHtml(t,i){const count=t.figureBeats?Math.round((t.figureBeats>=.5?4:1)/t.figureBeats):0;const preview=count?'<span class="ac3962-mini" aria-hidden="true">'+Array.from({length:count},()=>'<i></i>').join('')+'</span>':'';return '<button type="button" class="ac3961-sound-tile" data-x-tile="'+i+'" aria-label="Escuchar '+esc(t.label)+'"><span class="ac3961-tile-main">'+(t.display?'<span class="ac3961-glyph" aria-hidden="true">'+esc(t.display)+'</span>':'')+'<strong>'+esc(t.label)+'</strong></span>'+(t.caption?'<small>'+esc(t.caption)+'</small>':'')+preview+'<span class="ac3961-tile-play" aria-hidden="true">▷</span></button>'}
 function staffHtml(m){
  const names=["Do","Re","Mi","Fa","Sol","La","Si"],nat=[0,2,4,5,7,9,11];
@@ -251,17 +425,78 @@ function mount(host,options={}){
  const $=s=>host.querySelector(s);
  const stop=()=>{playing=null;A?.stop?.()};
  function focus(){host.querySelector(".ac3961-heading")?.focus({preventScroll:true});host.scrollIntoView?.({block:"start",behavior:"instant"})}
+
+ const art=root.AppCorusEntrenamiento?.art||{sticker:()=>"♫",buddy:()=>"",meterRing:()=>""};
+ const pictures=["read","rhythm","free","ear","build","read","build","voice"];
+ const badge=i=>`<span class="lc-icon">${art.sticker(pictures[i])}</span>`;
+ const lock=`<svg width="19" height="21" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="10" width="16" height="12" rx="3"/><path d="M6 10V7a5 5 0 0 1 10 0v3m-5 4v4"/></svg>`;
  function hub(scroll=true){
   stop();renderToken++;topic=-1;p=read();
-  const next=Math.min(p.done.length,TOPICS.length-1),t=TOPICS[next],all=p.done.length===TOPICS.length;
-  const resume=p.last&&TOPICS.findIndex(x=>x.id===p.last.id);
-  const ri=Number.isInteger(resume)&&canOpen(p,resume)?resume:next;
-  const cj=p.last?.id===TOPICS[ri].id?p.last.concept:0;
-  host.innerHTML='<section class="ac3961"><header class="ac3961-head"><h3 class="ac3961-heading" tabindex="-1">Aprende música</h3><p>Explora los temas en orden y practica a tu ritmo. Puedes volver a los anteriores cuando quieras.</p></header><div class="ac3961-resume"><div><small>'+ (all?"Todos los temas disponibles":p.done.length+" de "+TOPICS.length+" temas recorridos")+'</small><strong>'+esc(TOPICS[ri].title)+'</strong><span>'+esc(TOPICS[ri].concepts[cj].title)+'</span></div><button type="button" data-x-resume>'+ (all?"Repasar":p.last?"Continuar":"Empezar")+' →</button></div><div class="ac3961-path" aria-label="Temas en orden de aprendizaje">'+TOPICS.map((x,i)=>{const open=canOpen(p,i),done=p.done.includes(x.id);return '<button type="button" class="ac3961-topic '+(done?"done":open?"available":"later")+'" data-x-topic="'+i+'" '+(open?"":'aria-disabled="true"')+'><span class="ac3961-topic-icon" aria-hidden="true">'+(done?"✓":esc(x.icon))+'</span><span><strong>'+esc(x.title)+'</strong><small>'+esc(open?x.description:"Primero: "+TOPICS[i-1].title)+'</small></span><span class="ac3961-topic-end">'+(done?"Repasar":open?"›":"🔒")+'</span></button>'}).join("")+'</div><p class="ac3961-message" role="status"></p><button type="button" class="ac3961-text-button" data-x-reference>Consultar teoría y todos los audios</button></section>';
+  const next=Math.min(p.done.length,TOPICS.length-1),all=p.done.length===TOPICS.length;
+  const last=p.last?TOPICS.findIndex(x=>x.id===p.last.id):-1;
+  const ri=canOpen(p,last)&&(!p.done.includes(p.last.id)||all)?last:next;
+  const cj=p.last?.id===TOPICS[ri].id?p.last.concept:0,t=TOPICS[ri];
+  const count=TOPICS.reduce((a,v)=>a+v.concepts.length,0),seen=TOPICS.reduce((a,v)=>a+p.seen[v.id].length,0);
+  const cards=TOPICS.map((x,i)=>{
+    const done=p.done.includes(x.id),open=canOpen(p,i),v=p.seen[x.id].length;
+    return `<button type="button" class="ac3961-topic ${done?"done":open?"available":"later"}" data-x-topic="${i}" ${open?"":'aria-disabled="true"'}>
+     ${badge(i)}<span><strong>${esc(x.title)}</strong>
+     <small>${done?"Tema completado":open?`${v} de ${x.concepts.length} actividades vistas`:`${x.concepts.length} actividades`}</small>
+     <span class="lc-markers" aria-hidden="true">${x.concepts.map((_,n)=>`<i class="${p.seen[x.id].includes(n)?"visited":""}"></i>`).join("")}</span></span>
+     <span class="lc-end">${done?"✓":open?"›":lock}</span>
+     <small class="lc-blocked" hidden>Primero termina «${esc(TOPICS[i-1]?.title)}».</small></button>`;
+  });
+  host.innerHTML=`<section class="ac3961 lc73"><h3 class="ac3961-heading" tabindex="-1">Aprende desde cero</h3>
+    <div class="et lc-summary"><div class="et-dash">
+      <span class="et-dash-top"><b>Mi recorrido</b><span>${p.done.length} de ${TOPICS.length} temas</span></span>
+      <span class="et-dash-mid">${art.meterRing(seen,count)}<span><strong>${seen} de ${count}</strong><small>Actividades vistas</small></span></span>
+      ${art.buddy()}<span class="et-track"><span style="width:${seen/count*100}%"></span></span>
+    </div></div>
+    <button class="lc-resume" type="button" data-x-resume>${badge(ri)}<span><small>${all?"Repasar":p.last?"Continuar":"Empezar"} · Tema ${ri+1}</small>
+    <strong>${esc(t.concepts[cj].title)}</strong></span><span class="lc-round">▶</span></button>
+    <h4>Temas de teoría musical</h4>
+    <div class="ac3961-path">${cards.join("")}</div>
+    <button type="button" class="ac3961-text-button" data-x-reference>Consultar teoría y todos los audios</button></section>`;
   $("[data-x-resume]").onclick=()=>openTopic(ri,cj);
-  host.querySelectorAll("[data-x-topic]").forEach(b=>b.onclick=()=>{const i=+b.dataset.xTopic;if(canOpen(p,i))openTopic(i,0);else $(".ac3961-message").textContent="Antes explora "+TOPICS[i-1].title+". Los temas se habilitan al confirmar que los has recorrido."});
+  host.querySelectorAll("[data-x-topic]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.xTopic;
+    if(canOpen(p,i)){openTopic(i,0);return}
+    const msg=b.querySelector(".lc-blocked");msg.hidden=!msg.hidden;
+  });
   $("[data-x-reference]").onclick=()=>{stop();options.reference?.(TOPICS[next].ref)};
   if(scroll)focus();
+ }
+ function showSection(id,scroll=true){
+   stop();
+   for(const item of ["learn","dict","quiz"]){
+     $(`[data-lc-tab="${item}"]`).setAttribute("aria-pressed",String(item===id));
+     $(`[data-lc-panel="${item}"]`).hidden=item!==id;
+   }
+   if(scroll)$(".lc-tabs").scrollIntoView({block:"start",behavior:"instant"});
+ }
+ function coursePage(t,c,seen,ready,done,lab){
+  return `<section class="ac3961 lc73">
+    <div class="ac3961-head"><div class="lc-top"><button type="button" data-x-hub>‹ Temas</button><span>Tema ${topic+1} de ${TOPICS.length}</span></div>
+      <div class="lc-band">${badge(topic)}<div><h3 class="ac3961-heading" tabindex="-1">${esc(t.title)}</h3><small>${esc(t.description)}</small></div></div>
+      <details class="lc-menu"><summary><span><small>Actividad ${concept+1} de ${t.concepts.length}</small><strong>${esc(c.title)}</strong></span><span>⌄</span></summary>
+      <div class="ac3961-concepts">${t.concepts.map((x,i)=>`<button type="button" data-x-concept="${i}" ${concept===i?'aria-current="page"':""}>${i+1}. ${esc(x.title)}${p.seen[t.id].includes(i)?" ✓":""}</button>`).join("")}</div></details>
+    </div>
+    <div class="lc-tabs" role="group" aria-label="Sección de la actividad">
+      <button type="button" data-lc-tab="learn">Aprende</button><button type="button" data-lc-tab="dict">Dictado</button><button type="button" data-lc-tab="quiz">Preguntas</button>
+    </div>
+    <article class="ac3961-content" data-lc-panel="learn">
+      <div class="lc-band">${art.sticker(t.id==="rhythm"?"rhythm":"ear")}<div><h4>Así suena</h4><small>${c.tiles?.length?"Toca las tarjetas para escuchar.":c.fret?"Elige un instrumento y una cuerda.":"Reproduce el modelo y sigue el pulso."}</small></div></div>
+      ${lab}
+      ${learningHtml(c)}
+      <button type="button" data-lc-try class="ac3961-main-audio">Probar el dictado →</button>
+    </article>
+    <section data-lc-panel="dict" hidden><div class="lc-dict" data-lc-dict></div><button type="button" class="ac3961-text-button" data-lc-test>Ir a las preguntas →</button></section>
+    <section class="ac3961-question" data-lc-panel="quiz" data-x-quiz hidden></section>
+    <div class="ac3961-concept-nav"><button type="button" data-x-prev ${!concept?"disabled":""}>‹ Anterior</button>
+    <button type="button" data-x-next ${concept===t.concepts.length-1?"disabled":""}>Siguiente actividad ›</button></div>
+    <div class="ac3961-bottom"><small>${seen} de ${t.concepts.length} actividades vistas</small>
+    ${ready&&!done?`<button type="button" class="ac3961-finish" data-x-finish>${topic===TOPICS.length-1?"Completar el curso":"Completar tema y continuar →"}</button>`:done?`<button type="button" class="ac3961-finish" data-x-done>${topic<TOPICS.length-1?"Ir al siguiente tema →":"Volver a temas"}</button>`:`<p>Visita las demás actividades para abrir el siguiente tema.</p>`}
+    <button type="button" class="ac3961-text-button" data-x-reference>Teoría y ejemplos completos</button></div></section>`;
  }
  function openTopic(i,j,scroll=true){
   p=read();if(!canOpen(p,i))return;const t=TOPICS[i];j=Math.max(0,Math.min(j,t.concepts.length-1));stop();renderToken++;
@@ -301,7 +536,12 @@ function mount(host,options={}){
  }
  function drawTopic(scroll){
   const t=TOPICS[topic],c=t.concepts[concept],seen=p.seen[t.id].length,ready=canFinish(p,topic),done=p.done.includes(t.id);
-  host.innerHTML='<section class="ac3961"><header class="ac3961-head"><button type="button" class="ac3961-text-button" data-x-hub>← Temas</button><h3 class="ac3961-heading" tabindex="-1">'+esc(t.title)+'</h3><p>'+esc(t.description)+'</p><div class="ac3961-concepts" aria-label="Conceptos de este tema">'+t.concepts.map((x,i)=>'<button type="button" data-x-concept="'+i+'" '+(concept===i?'aria-current="page"':'')+'>'+esc(x.title)+(p.seen[t.id].includes(i)&&concept!==i?'<span aria-hidden="true"> ✓</span>':'')+'</button>').join("")+'</div></header><article class="ac3961-content"><h4>'+esc(c.title)+'</h4>'+learningHtml(c)+''+(c.formula?'<div class="ac3961-formula"><span>T = tono · S = semitono</span><div>'+c.formula.map(x=>'<b>'+x+'</b>').join("")+'</div></div>':'')+(c.staff?'<div data-x-staff>'+staffHtml(staffMidi)+'</div>':'')+(c.fret?'<div data-x-fret></div>':'')+(c.tiles?.length?'<div class="ac3961-tiles '+(t.id==="rhythm"?"ac3962-rhythm-tiles":c.tiles.length>=7?"compact":"")+'">'+c.tiles.map(tileHtml).join("")+'</div>':'')+(t.id==="rhythm"?'<div class="ac3962-rhythm" data-x-rhythm></div>':'')+(c.voice?'<label class="ac3961-voice">Registro del ejemplo <select data-x-oct><option value="3" '+(voiceOctave===3?"selected":"")+'>Grave · octava 3</option><option value="4" '+(voiceOctave===4?"selected":"")+'>Medio · octava 4</option></select></label>':'')+(c.model?'<button type="button" class="ac3961-main-audio" data-x-model>▶ '+esc(c.modelLabel)+'</button>':'')+(c.pulse?'<div class="ac3961-pulse"><strong data-x-tap-count>0 pulsos marcados</strong><button type="button" data-x-tap>Marcar pulso</button><button type="button" data-x-reset>Reiniciar</button></div>':'')+'<p class="ac3961-sound-status" role="status" aria-live="polite"></p>'+'</article><section class="ac3961-question" data-x-quiz></section><div class="ac3961-concept-nav"><button type="button" data-x-prev '+(concept===0?"disabled":"")+'>← Anterior</button><button type="button" data-x-next '+(concept===t.concepts.length-1?"disabled":"")+'>Otro concepto →</button></div><div class="ac3961-bottom"><small>'+seen+' de '+t.concepts.length+' conceptos visitados</small>'+(ready&&!done?'<button type="button" class="ac3961-finish" data-x-finish>'+(topic===TOPICS.length-1?"Ya lo exploré · terminar":"Ya lo exploré · siguiente tema →")+'</button>':done?'<button type="button" class="ac3961-finish" data-x-done>'+(topic<TOPICS.length-1?"Ir al siguiente tema →":"Volver a temas")+'</button>':'<p>Explora los otros conceptos para habilitar el siguiente tema.</p>')+'<button type="button" class="ac3961-text-button" data-x-reference>Teoría y ejemplos completos de este tema</button></div></section>';
+  const lab=''+(c.formula?'<div class="ac3961-formula"><span>T = tono · S = semitono</span><div>'+c.formula.map(x=>'<b>'+x+'</b>').join("")+'</div></div>':'')+(c.staff?'<div data-x-staff>'+staffHtml(staffMidi)+'</div>':'')+(c.fret?'<div data-x-fret></div>':'')+(c.tiles?.length?'<div class="ac3961-tiles '+(t.id==="rhythm"?"ac3962-rhythm-tiles":c.tiles.length>=7?"compact":"")+'">'+c.tiles.map(tileHtml).join("")+'</div>':'')+(t.id==="rhythm"?'<div class="ac3962-rhythm" data-x-rhythm></div>':'')+(c.voice?'<label class="ac3961-voice">Registro del ejemplo <select data-x-oct><option value="3" '+(voiceOctave===3?"selected":"")+'>Grave · octava 3</option><option value="4" '+(voiceOctave===4?"selected":"")+'>Medio · octava 4</option></select></label>':'')+(c.model?'<button type="button" class="ac3961-main-audio" data-x-model>▶ '+esc(c.modelLabel)+'</button>':'')+(c.pulse?'<div class="ac3961-pulse"><strong data-x-tap-count>0 pulsos marcados</strong><button type="button" data-x-tap>Marcar pulso</button><button type="button" data-x-reset>Reiniciar</button></div>':'')+'<p class="ac3961-sound-status" role="status" aria-live="polite"></p>';
+  host.innerHTML=coursePage(t,c,seen,ready,done,lab);
+  host.querySelectorAll("[data-lc-tab]").forEach(b=>b.onclick=()=>showSection(b.dataset.lcTab,false));
+  $("[data-lc-try]").onclick=()=>showSection("dict");
+  $("[data-lc-test]").onclick=()=>showSection("quiz");
+  drawDictation();showSection("learn",false);
   $("[data-x-hub]").onclick=()=>hub();
   host.querySelectorAll("[data-x-concept]").forEach(b=>b.onclick=()=>openTopic(topic,+b.dataset.xConcept));
   $("[data-x-prev]").onclick=()=>{if(concept>0)openTopic(topic,concept-1)};
@@ -317,8 +557,15 @@ function mount(host,options={}){
    if(t.id==="rhythm")listen(tile.events,b,false,false,tile.label);else listen(events.map(e=>({...e,notes:e.notes.map(m=>m+shift)})),b,false);
   });
   const model=$("[data-x-model]");if(model)model.onclick=()=>{if(c.pulse){tapCount=0;updateCount()}listen(c.model,model,false,c.voice,c.modelLabel)};
-  const oct=$("[data-x-oct]");if(oct)oct.onchange=()=>{stop();voiceOctave=+oct.value;$(".ac3961-sound-status").textContent="Registro cambiado."};
+  const oct=$("[data-x-oct]");if(oct)oct.onchange=()=>{stop();voiceOctave=+oct.value;drawDictation();drawQuestion();$(".ac3961-sound-status").textContent="Registro cambiado."};
   if(c.fret)drawFret(c.fret);
+  if(c.staff){
+   const staff=$("[data-x-staff]");
+   staff.setAttribute("role","button");staff.tabIndex=0;
+   staff.setAttribute("aria-label","Oír la nota del pentagrama");
+   staff.onclick=()=>listen([musical(staffMidi)],staff);
+   staff.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();staff.click()}};
+  }
   if(c.pulse){$("[data-x-tap]").onclick=()=>{tapCount++;updateCount()};$("[data-x-reset]").onclick=()=>{tapCount=0;updateCount()}}
   if(t.id==="rhythm"){const first=c.tiles[0],sound=first?.events||c.model;prepareRhythm(sound,audioEvents(sound,A),first?.label||c.modelLabel)}
   drawQuestion();if(scroll)focus();
@@ -327,10 +574,31 @@ function mount(host,options={}){
  function drawFret(mode){
   const place=$("[data-x-fret]");if(!place)return;
   const notes=TUNING[instrument];stringIndex=Math.min(stringIndex,notes.length-1);
-  place.innerHTML='<div class="ac3961-instruments">'+Object.keys(TUNING).map(id=>'<button type="button" data-x-inst="'+id+'" aria-pressed="'+(instrument===id)+'">'+(id==="guitarra"?"Guitarra":"Mandolina")+'</button>').join("")+'</div><div class="ac3961-strings">'+notes.map((m,i)=>'<button type="button" data-x-string="'+i+'" '+(stringIndex===i?'aria-pressed="true"':'aria-pressed="false"')+'><strong>'+getNote(m)+'</strong><small>Cuerda '+(notes.length-i)+'</small></button>').join("")+'</div>'+(mode==="board"?'<div class="ac3961-frets">'+Array.from({length:6},(_,i)=>'<button type="button" data-x-fret-note="'+(notes[stringIndex]+i)+'"><strong>'+getNote(notes[stringIndex]+i)+'</strong><small>Traste '+i+'</small></button>').join("")+'</div>':'');
+  place.innerHTML='<div class="ac3961-instruments">'+Object.keys(TUNING).map(id=>'<button type="button" data-x-inst="'+id+'" aria-pressed="'+(instrument===id)+'">'+(id==="guitarra"?"Guitarra":"Mandolina")+'</button>').join("")+'</div><div class="ac3961-strings">'+notes.map((m,i)=>'<button type="button" data-x-string="'+i+'" '+(stringIndex===i?'aria-pressed="true"':'aria-pressed="false"')+'><strong>'+getNote(m)+'</strong><small>Cuerda '+(notes.length-i)+'</small></button>').join("")+'</div>'+(mode==="board"?'<div class="ac3961-frets">'+Array.from({length:13},(_,i)=>'<button type="button" data-x-fret-note="'+(notes[stringIndex]+i)+'"><strong>'+getNote(notes[stringIndex]+i)+'</strong><small>Traste '+i+'</small></button>').join("")+'</div>':'');
   place.querySelectorAll("[data-x-inst]").forEach(b=>b.onclick=()=>{stop();instrument=b.dataset.xInst;stringIndex=0;drawFret(mode)});
   place.querySelectorAll("[data-x-string]").forEach(b=>b.onclick=()=>{stop();stringIndex=+b.dataset.xString;drawFret(mode);const target=place.querySelector('[data-x-string="'+stringIndex+'"]');listen([E(notes[stringIndex],getNote(notes[stringIndex]),1.5)],target,false)});
   place.querySelectorAll("[data-x-fret-note]").forEach(b=>b.onclick=()=>{const m=+b.dataset.xFretNote;listen([E(m,getNote(m),1.5)],b,false)});
+ }
+
+ function followTiles(button,events){
+  const c=TOPICS[topic].concepts[concept];
+  if(!button.matches("[data-x-model]")||!c.tiles?.length||TOPICS[topic].id==="rhythm")return ()=>{};
+  const shift=c.voice?12*(voiceOctave-(c.model?.opts?.octave??3)):0;
+  const tiles=[...host.querySelectorAll("[data-x-tile]")].map(b=>({
+    b,part:audioEvents(c.tiles[+b.dataset.xTile].events,A).map(e=>e.notes.map(m=>m+shift))
+  }));
+  const match=(pattern,ix)=>pattern.every((chord,j)=>{
+    const audible=events[ix+j]?.notes;
+    return audible&&chord.length>0&&chord.every(n=>audible.includes(n));
+  });
+  return ix=>{
+    const offset=TOPICS[topic].id==="intervals"?(concept===3?ix%3:ix%2):0;
+    for(const {b,part} of tiles){
+      const lit=ix>=0&&part.length>0&&(TOPICS[topic].id==="intervals"?offset<part.length&&match(part,ix-offset):
+        part.length===1?match(part,ix):part.some((_,i)=>match(part,ix-i)));
+      b.classList.toggle("lc-follow",lit);
+    }
+  };
  }
  function listen(sound,button,quiz=false,voice=false,label=""){
   const status=quiz?$("[data-x-q-status]"):$(".ac3961-sound-status");
@@ -342,42 +610,188 @@ function mount(host,options={}){
   playing=button;button.classList.add("playing");button.setAttribute("aria-busy","true");
   const original=button.textContent;if(button.matches("[data-x-model],[data-x-listen]"))button.textContent="■ Detener";
   status.textContent="Preparando audio…";
+  const follow=followTiles(button,events);
   // El motor compartido genera alturas y ritmos exactos; no duplica los audios.
-  try{let at=0,current=-1;A.play(events,{bpm:68,timbre:voice?"voice":"piano",metronome:isRhythm&&(!events.some(e=>e.hit)||events.some(e=>!e.hit&&!e.notes.length))},{beat:(b)=>{if(token===renderToken&&isRhythm){const hit=rhythmState?.parts.find(x=>b>=x.start-1e-7&&b<x.end-1e-7);drawRhythm(b,hit?.i??current,true)}},step:(e,i)=>{if(token===renderToken){status.textContent=quiz?"Escucha el ejemplo…":"Sonando: "+e.label;if(isRhythm){current=i;at=rhythmState?.parts[i]?.start||0;drawRhythm(at,i,true)}if(!quiz&&TOPICS[topic].concepts[concept].staff&&e.notes.length===1){const m=e.notes[0];$("[data-x-staff]").innerHTML=staffHtml(m)}}},done:ok=>{
-   if(token!==renderToken)return;button.classList.remove("playing");button.removeAttribute("aria-busy");if(button.matches("[data-x-model],[data-x-listen]"))button.textContent=original;
+  try{let at=0,current=-1;A.play(events,{bpm:68,timbre:voice?"voice":"piano",metronome:isRhythm&&(!events.some(e=>e.hit)||events.some(e=>!e.hit&&!e.notes.length))},{beat:(b)=>{if(token===renderToken&&isRhythm){const hit=rhythmState?.parts.find(x=>b>=x.start-1e-7&&b<x.end-1e-7);drawRhythm(b,hit?.i??current,true)}},step:(e,i)=>{if(token===renderToken){follow(i);status.textContent=quiz?"Escucha el ejemplo…":"Sonando: "+e.label;if(isRhythm){current=i;at=rhythmState?.parts[i]?.start||0;drawRhythm(at,i,true)}if(!quiz&&TOPICS[topic].concepts[concept].staff&&e.notes.length===1){const m=e.notes[0];staffMidi=m;$("[data-x-staff]").innerHTML=staffHtml(m)}}},done:ok=>{
+   if(token!==renderToken)return;follow(-1);button.classList.remove("playing");button.removeAttribute("aria-busy");if(button.matches("[data-x-model],[data-x-listen]"))button.textContent=original;
    if(playing===button)playing=null;if(isRhythm&&rhythmState)drawRhythm(0,-1,false);status.textContent=ok?(quiz?"Ahora elige una opción.":"Puedes volver a escucharlo cuando quieras."):"Audio detenido.";
-   if(quiz&&ok){heard=true;enableAnswers()}
-  },error:msg=>{if(token!==renderToken)return;button.classList.remove("playing");button.removeAttribute("aria-busy");if(button.matches("[data-x-model],[data-x-listen]"))button.textContent=original;playing=null;status.textContent=msg}})}catch(_){playing=null;button.classList.remove("playing");button.removeAttribute("aria-busy");if(button.matches("[data-x-model],[data-x-listen]"))button.textContent=original;status.textContent="No se pudo reproducir. Intenta de nuevo."}
+   
+  },error:msg=>{if(token!==renderToken)return;follow(-1);button.classList.remove("playing");button.removeAttribute("aria-busy");if(button.matches("[data-x-model],[data-x-listen]"))button.textContent=original;playing=null;status.textContent=msg}})}catch(_){follow(-1);playing=null;button.classList.remove("playing");button.removeAttribute("aria-busy");if(button.matches("[data-x-model],[data-x-listen]"))button.textContent=original;status.textContent="No se pudo reproducir. Intenta de nuevo."}
  }
- function enableAnswers(){host.querySelectorAll("[data-x-answer]").forEach(b=>b.disabled=!heard||answered)}
+
+ // Los controles de escucha, selección y calificación tienen estados independientes.
+ function audition(btn,events,status,params={}){
+   if(playing===btn&&!params.key){stop();return}
+   stop();
+   if(!A||!events?.length){status.textContent="Este ejemplo no está disponible.";return}
+   const token=renderToken,was=btn.innerHTML;
+   playing=btn;btn.classList.add("playing");btn.setAttribute("aria-busy","true");
+   if(btn.matches("[data-x-listen],[data-dict-play],[data-dict-replay],[data-dict-solution]"))btn.textContent="■ Detener";
+   const restore=()=>{
+     if(playing===btn)playing=null;
+     btn.classList.remove("playing");btn.removeAttribute("aria-busy");
+     if(btn.innerHTML!==was)btn.innerHTML=was;
+     params.mark?.(-1);
+   };
+   if(!params.key)status.textContent="Escuchando…";
+   const fail=msg=>{restore();if(renderToken===token)status.textContent=msg};
+   try{
+    A.play(events,{bpm:params.key&&!params.rhythm?112:78,metronome:!!params.metronome},{
+      step:(_,i)=>{if(token===renderToken)params.mark?.(i)},
+      done:ok=>{
+       restore();if(renderToken!==token||!btn.isConnected)return;
+       if(!params.key)status.textContent=ok?(params.after||""):"Audio detenido.";
+       if(ok)params.done?.();
+      },error:fail});
+   }catch(_){fail("No se pudo iniciar el audio. Inténtalo de nuevo.")}
+ }
+ function drawDictation(version=0){
+  const box=$("[data-lc-dict]");
+  const t=TOPICS[topic],d=dictation(t,concept,version,voiceOctave);
+  const at=selector=>box.querySelector(selector);
+  const all=selector=>[...box.querySelectorAll(selector)];
+  const base=()=>d.values.flatMap(d.units);
+  const spelled=v=>d.label(v)+(!d.rhythm&&d.items.some(x=>x!==v&&d.label(x)===d.label(v))?Math.floor(v/12)-1:"");
+  const stimulus=[...(d.prefix||[]),...base()];
+  const top=d.rhythm?"Dictado rítmico":"Dictado al piano";
+  const keys=d.rhythm?`<div class="lc-rhythm-input">${d.items.map(v=>`<button type="button" data-dict-key="${v}">${d.count?"+ 1 pulso":esc(d.label(v))}</button>`).join("")}</div>`:lessonPiano(d);
+  box.innerHTML=`<div class="lc-band">${art.sticker(d.rhythm?"rhythm":"build")}<div><h4>${top}</h4><small>Práctica sin puntos · ${version%3+1} de 3</small></div></div>
+    <p>${d.prefix?.length?"Espera el acorde y la pausa. ":""}${esc(d.hint)}</p>
+    <button type="button" class="ac3961-main-audio" data-dict-play>▶ Escuchar dictado</button>
+    <p class="lc-status" data-dict-status role="status">Escucha el ejemplo completo para empezar.</p>
+    <div class="lc-entry" aria-live="polite"></div>
+    ${keys}
+    <div class="lc-actions"><button type="button" data-dict-undo>↶ Deshacer</button><button type="button" data-dict-replay>▶ Mi respuesta</button></div>
+    <button type="button" data-dict-check class="ac3961-main-audio">Comprobar</button>
+    <div class="lc-correction" role="status" hidden></div>
+    <div class="lc-actions"><button data-dict-reset type="button">Reintentar</button><button data-dict-next type="button">Otro dictado →</button></div>`;
+  const status=at("[data-dict-status]"),feedback=at(".lc-correction"),slots=at(".lc-entry");
+  const submitted=[];
+  let ready=false,checked=false,position=-1;
+  const draw=()=>{
+    const n=d.count?submitted.length:d.values.length;
+    slots.innerHTML=d.count&&!n?'<small>Añade los pulsos que oíste</small>':Array.from({length:n},(_,i)=>{
+      const value=submitted[i],active=(position<0?submitted.length:position)===i;
+      return `<button type="button" data-index="${i}" ${checked||value==null?"disabled":""} class="${active?"current":""} ${checked?(d.values[i]===value?"ok":"miss"):""}">${d.count?i+1:value!=null?esc(spelled(value)):"?"}</button>`;
+    }).join("");
+    all("[data-index]").forEach(b=>b.onclick=()=>{
+      if(checked)return;
+      const i=Number(b.dataset.index);stop();
+      if(d.count)submitted.splice(i,1);
+      else {position=position===i?-1:i;status.textContent=position<0?"":d.rhythm?"Elige otro valor para esta casilla.":"Toca otra tecla para cambiar la nota."}
+      draw();
+    });
+    const full=d.count?submitted.length>=8:submitted.length===n;
+    all("[data-dict-key]").forEach(b=>b.disabled=!ready||checked||(position<0&&full));
+    at("[data-dict-undo]").disabled=checked||submitted.length===0;
+    at("[data-dict-replay]").disabled=submitted.length===0;
+    at("[data-dict-check]").disabled=checked||!ready||position>=0||!(d.count?submitted.length:full);
+  };
+  const mark=(events,show)=>i=>{
+    let elapsed=0,ix=-1;
+    if(i>=0)for(let k=0;k<events.length;k++){
+      elapsed+=d.units(events[k],k).length;
+      if(i<elapsed){ix=k;break}
+    }
+    all("[data-index]").forEach(b=>b.classList.toggle("lit",+b.dataset.index===ix));
+    all("[data-dict-key]").forEach(b=>b.classList.toggle("lit",show&&ix>=0&&+b.dataset.dictKey===events[ix]));
+  };
+  const preview=(b,values)=>audition(b,values.flatMap(d.units),status,{metronome:d.metronome,mark:mark(values,true)});
+  at("[data-dict-play]").onclick=e=>audition(e.currentTarget,stimulus,status,{
+    metronome:d.metronome,after:checked?"":"Ahora toca tu respuesta.",
+    done:()=>{ready=true;draw();at("[data-dict-play]").textContent="↻ Repetir dictado"}
+  });
+  all("[data-dict-key]").forEach(b=>b.onclick=()=>{
+   if(checked||!ready||b.disabled)return;
+   const v=Number(b.dataset.dictKey),i=position<0?submitted.length:position;
+   submitted[i]=v;position=-1;
+   status.textContent=!d.count&&submitted.length===d.values.length?"Toca una casilla para corregirla o pulsa Comprobar.":"";
+   draw();
+   audition(b,d.units(v,i),status,{key:true,rhythm:d.rhythm,metronome:d.metronome});
+  });
+  at("[data-dict-undo]").onclick=()=>{stop();submitted.pop();position=-1;status.textContent="";draw()};
+  at("[data-dict-replay]").onclick=e=>preview(e.currentTarget,submitted);
+  at("[data-dict-reset]").onclick=()=>{stop();position=-1;checked=false;submitted.length=0;feedback.hidden=true;status.textContent=ready?"Prueba de nuevo.":"Escucha primero el dictado.";draw()};
+  at("[data-dict-next]").onclick=()=>{stop();drawDictation(version+1)};
+  at("[data-dict-check]").onclick=()=>{
+    stop();checked=true;status.textContent="";
+    const ok=submitted.length===d.values.length&&submitted.every((v,i)=>v===d.values[i]);
+    draw();feedback.hidden=false;feedback.className="lc-correction "+(ok?"good":"");
+    const answer=d.count?d.values.length+" pulsos":d.values.map(spelled).join(" · ");
+    feedback.innerHTML=`<b>${ok?"¡Lo lograste!":"Compara con el modelo"}</b><span>${esc(answer)}</span><button type="button" data-dict-solution>▶ Ver y oír la solución</button>`;
+    at("[data-dict-solution]").onclick=e=>{at("[data-dict-play]").scrollIntoView({block:"start"});preview(e.currentTarget,d.values)};
+    feedback.scrollIntoView({block:"nearest"});
+  };
+  draw();
+ }
+
  function drawQuestion(){
-  const c=TOPICS[topic].concepts[concept],h=$("[data-x-quiz]");if(!h)return;
+  const t=TOPICS[topic],c=t.concepts[concept],h=$("[data-x-quiz]");if(!h)return;
   const total=c.questions.length,score=quizScore.filter(Boolean).length;
   if(quizFinished){
-   h.innerHTML='<div class="ac3962-quiz-head"><h4>Práctica terminada</h4><span>'+total+' de '+total+'</span></div><div class="ac3962-result"><strong>'+score+' / '+total+'</strong><p>'+ (score===total?"¡Muy bien! Comprendiste estas ideas.": "Cada respuesta te ayuda a aprender. Repasa la explicación y vuelve a intentarlo.")+'</p></div><button type="button" class="ac3961-main-audio" data-x-restart>Volver a practicar las 5 preguntas</button><button type="button" class="ac3961-text-button" data-x-review>Repasar la explicación</button>';
-   $("[data-x-restart]").onclick=()=>{quizScore=[];qIndex=0;quizFinished=false;drawQuestion()};
-   $("[data-x-review]").onclick=review;return;
+    h.innerHTML=`<div class="lc-band">${art.sticker("mixed")}<div><h4>Práctica terminada</h4><strong>${score} de ${total} aciertos</strong></div></div>
+    <p>${score===total?"¡Excelente! Estás listo para seguir.":"Puedes repasar los ejemplos y volver a intentarlo."}</p>
+    <button type="button" class="ac3961-main-audio" data-x-restart>Practicar de nuevo</button>
+    <button type="button" data-x-review>Repasar explicación</button>`;
+    $("[data-x-restart]").onclick=()=>{stop();quizScore=[];qIndex=0;quizFinished=false;drawQuestion()};
+    $("[data-x-review]").onclick=review;return;
   }
-  const q=c.questions[qIndex];heard=!q.audio;answered=false;
-  h.innerHTML='<div class="ac3962-quiz-head"><h4>Comprueba lo aprendido</h4><span>'+ (qIndex+1)+' de '+total+'</span></div><div class="ac3962-quiz-progress" aria-hidden="true">'+Array.from({length:total},(_,i)=>'<i class="'+(i<qIndex?(quizScore[i]?"correct":"review"):i===qIndex?"current":"")+'"></i>').join("")+'</div><p class="ac3962-quiz-help">Responde con lo que acabas de aprender. Puedes consultar la explicación y repetir cuantas veces quieras.</p><p class="ac3961-question-text">'+esc(q.text)+'</p>'+(q.audio?'<button type="button" class="ac3961-listen-q" data-x-listen>▶ Escuchar la pregunta</button><p class="ac3961-sound-status" data-x-q-status role="status">Escucha primero y luego elige una opción.</p>':'')+'<div class="ac3961-answers">'+q.choices.map((x,i)=>'<button type="button" data-x-answer="'+i+'" '+(heard?"":"disabled")+'>'+esc(x)+'</button>').join("")+'</div><div class="ac3961-feedback" data-x-feedback role="status" hidden></div><div class="ac3961-question-actions"><button type="button" class="ac3961-text-button" data-x-hint>Ver pista</button><button type="button" class="ac3961-text-button" data-x-review>Repasar explicación</button></div><button type="button" class="ac3961-main-audio" data-x-another disabled>'+ (qIndex+1===total?"Ver resultado":"Siguiente pregunta →")+'</button><button type="button" class="ac3961-text-button" data-x-repeat>Reiniciar práctica</button>';
-  const btn=$("[data-x-listen]");if(btn)btn.onclick=()=>listen(q.audio,btn,true);
-  function feedback(text,type){const box=$("[data-x-feedback]");box.hidden=false;box.className="ac3961-feedback "+type;box.textContent=text}
-  host.querySelectorAll("[data-x-answer]").forEach(b=>b.onclick=()=>{
-   if(!heard||answered)return;
-   const right=+b.dataset.xAnswer===q.correct;answered=true;quizScore[qIndex]=right;
-   host.querySelectorAll("[data-x-answer]").forEach(x=>{x.disabled=true;if(+x.dataset.xAnswer===q.correct)x.classList.add("right")});
-   if(!right)b.classList.add("wrong");
-   feedback((right?"¡Correcto! ":"La respuesta es "+q.choices[q.correct]+". ")+q.explain,right?"good":"teach");
-   $("[data-x-another]").disabled=false;
+  const q=c.questions[qIndex],music=questionMusic(t,concept,qIndex,A,voiceOctave);
+  heard=!music.required;answered=false;
+  let choice=-1;
+  const previews=music.options.some(a=>a?.length);
+  const paint=()=>q.choices.map((x,i)=>`<button type="button" data-x-answer="${i}" aria-pressed="false" ${heard?"":"disabled"}>
+    <span class="lc-letter">${String.fromCharCode(65+i)}</span><span>${esc(x)}</span>
+    ${music.options[i]?.length?'<span class="lc-listen" aria-hidden="true">▶</span>':""}</button>`).join("");
+  h.innerHTML=`<div class="ac3962-quiz-head"><h4>Comprueba lo aprendido</h4><span>${qIndex+1} de ${total}</span></div>
+    <div class="ac3962-quiz-progress" aria-hidden="true">${c.questions.map((_,i)=>`<i class="${i<qIndex?(quizScore[i]?"correct":"review"):i===qIndex?"current":""}"></i>`).join("")}</div>
+    <p class="ac3961-question-text">${esc(q.text)}</p>
+    <button type="button" class="ac3961-listen-q" data-x-listen>▶ ${music.required?"Escuchar la pregunta":"Oír el ejemplo"}</button>
+    <p class="lc-status" data-x-q-status role="status">${heard?(previews?"Toca una opción para escucharla antes de comprobar.":"Elige una respuesta y pulsa Comprobar."):"Escucha primero el ejemplo completo."}</p>
+    <div class="ac3961-answers">${paint()}</div>
+    <div class="ac3961-feedback" data-x-feedback role="status" hidden></div>
+    <div class="ac3961-question-actions"><button type="button" class="ac3961-text-button" data-x-hint>Ver pista</button><button type="button" class="ac3961-text-button" data-x-review>Repasar explicación</button></div>
+    <button type="button" class="ac3961-main-audio" data-x-check disabled>Comprobar</button>
+    <button type="button" class="ac3961-main-audio" data-x-another hidden>${qIndex+1===total?"Ver resultado":"Siguiente pregunta →"}</button>
+    <button type="button" class="ac3961-text-button" data-x-repeat>Reiniciar práctica</button>`;
+  const status=$("[data-x-q-status]"),answers=[...h.querySelectorAll("[data-x-answer]")],check=$("[data-x-check]");
+  const listenBtn=$("[data-x-listen]");
+  listenBtn.onclick=()=>audition(listenBtn,music.example,status,{
+    metronome:music.metronome,after:answered?"":previews?"Compara las opciones con el ejemplo.":"Elige una respuesta.",
+    done:()=>{heard=true;answers.forEach((b,i)=>b.disabled=answered&&!music.options[i]);listenBtn.textContent="↻ Repetir ejemplo"}
   });
-  $("[data-x-hint]").onclick=()=>{feedback(q.hint,"teach")};
+  function feedback(text,type){const box=$("[data-x-feedback]");box.hidden=false;box.className="ac3961-feedback "+type;box.textContent=text}
+  answers.forEach((b,i)=>b.onclick=()=>{
+    if(!heard)return;
+    if(!answered){
+      choice=i;answers.forEach((x,j)=>x.setAttribute("aria-pressed",String(i===j)));
+      check.disabled=false;
+    }
+    if(music.options[i])audition(b,music.options[i],status,{metronome:music.metronome,after:answered?"":"Puedes cambiar de opción antes de comprobar."});
+    else {stop();status.textContent=""}
+  });
+  check.onclick=()=>{
+    if(answered||!heard||choice<0)return;
+    stop();status.textContent="";
+    const right=choice===q.correct;answered=true;quizScore[qIndex]=right;
+    answers.forEach((b,i)=>{
+      b.disabled=!music.options[i];b.classList.toggle("right",i===q.correct);b.classList.toggle("wrong",i===choice&&!right);
+      if(i===q.correct||i===choice)b.firstElementChild.textContent=i===q.correct?"✓":"×";
+    });
+    h.querySelectorAll(".ac3962-quiz-progress i")[qIndex].className=right?"correct":"review";
+    check.hidden=true;$("[data-x-hint]").hidden=true;
+    feedback((right?"¡Correcto! ":"La respuesta es "+q.choices[q.correct]+". ")+q.explain,right?"good":"teach");
+    $("[data-x-another]").hidden=false;
+    $("[data-x-another]").scrollIntoView({block:"nearest"});
+  };
+  $("[data-x-hint]").onclick=()=>feedback(q.hint,"teach");
   $("[data-x-review]").onclick=review;
   $("[data-x-repeat]").onclick=()=>{stop();quizScore=[];qIndex=0;quizFinished=false;drawQuestion()};
-  $("[data-x-another]").onclick=()=>{if(!answered)return;stop();if(qIndex+1===total)quizFinished=true;else qIndex++;drawQuestion()};
+  $("[data-x-another]").onclick=()=>{if(!answered)return;stop();if(qIndex+1===total)quizFinished=true;else qIndex++;drawQuestion();h.scrollIntoView({block:"start"})};
  }
- function review(){const el=$("[data-x-learn]");el?.focus({preventScroll:true});el?.scrollIntoView({block:"start",behavior:"smooth"})}
+ function review(){showSection("learn");const el=$("[data-x-learn]");el?.focus({preventScroll:true});el?.scrollIntoView({block:"start"})}
  const prev=p.last?TOPICS.findIndex(t=>t.id===p.last.id):-1;
  if(options.resume&&canOpen(p,prev))openTopic(prev,p.last.concept,false);else hub(false);
 }
-root.AppCorusExplora3961={mount,summary,TOPICS,normalize,canOpen,visit,canFinish,finish,staffHtml,audioEvents};
+root.AppCorusExplora3961={mount,summary,TOPICS,questionMusic,dictation,normalize,canOpen,visit,canFinish,finish,staffHtml,audioEvents};
 })(typeof window!=="undefined"?window:globalThis);
