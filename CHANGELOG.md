@@ -1,3 +1,8 @@
+## V3.9.7.9 — Estabilidad del afinador (2026-12-31)
+
+- Amortiguación adaptativa de la aguja sin posiciones fijas.
+- Suavizado adicional cerca de la afinación. Prueba con instrumentos pendiente.
+
 # Historial de cambios de AppCorus
 
 Este archivo reúne las notas de actualización. Las instrucciones generales vigentes están en [README.md](README.md). Las instrucciones de versiones antiguas son históricas, no pasos que deban repetirse en la versión actual.
