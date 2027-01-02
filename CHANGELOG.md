@@ -1,3 +1,10 @@
+## V3.9.8.0 — Calendario de México y planificación por coro (2027-01-02)
+
+- El calendario conserva Semana como vista inicial e incorpora las celebraciones en Semana y Mes. Se puede consultar el año y elegir un día para precargar una actividad.
+- La planificación se activa por coro. Incluye borradores, esquemas base, copia de repertorio, niveles, frecuencia, avisos en Inicio, ensayos y publicación explícita.
+- El superadministrador puede registrar cambios de calendario con fuente e historial. Los planes afectados se marcan para revisión.
+- Se verifica la compatibilidad del servidor antes de habilitar las nuevas operaciones. [Implementación y pruebas](docs/Planificacion-3980.md).
+
 ## V3.9.7.9 — Estabilidad del afinador (2026-12-31)
 
 - Amortiguación adaptativa de la aguja sin posiciones fijas.

@@ -1,8 +1,19 @@
 # Backend AppCorus — Google Apps Script
 
-## Archivo principal
+## Producción 3.9.8.0
 
-- `Code.gs`: código fuente entregado como backend actual por el responsable del proyecto.
+El archivo público `Code.gs` de esta carpeta es una copia histórica 3.8.5.8. **No lo instales sobre el proyecto activo.** El código integrado de producción se entrega en privado con el nombre `Code_AppCorus_V3.9.8.0_COMPLETO.gs`. La configuración privada y el archivo combinado deben mantenerse fuera de GitHub.
+
+Usa una sola de estas dos opciones para preparar el archivo principal.
+
+- Usar el archivo privado 3.9.8.0 ya integrado.
+- Generar el mismo archivo desde la copia privada 3.9.4.7 con `python3 backend/integrar_planificacion.py /ruta/privada/base.gs /ruta/privada/Code_AppCorus_V3.9.8.0_COMPLETO.gs`. El generador incorpora `Planificacion.gs`, la nueva acción de doPost, la señal de compatibilidad y un bloqueo para la aplicación web. Rechaza una base distinta y evita sobrescribir archivos.
+
+Conserva los demás archivos del proyecto, incluidas las funciones de esquemas, los catálogos, las propiedades y los permisos. No dupliques la extensión cuando ya se incorporó en el código principal. Sigue la [guía de despliegue y reversión](../docs/Planificacion-3980.md).
+
+## Referencia histórica del archivo principal
+
+- `Code.gs`: código fuente de referencia histórica.
 - Tamaño: 317,050 bytes.
 - Líneas: 16,708.
 - Funciones declaradas: 231.

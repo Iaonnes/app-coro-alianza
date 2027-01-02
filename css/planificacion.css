@@ -1,0 +1,110 @@
+/* AppCorus · Planificación integrada en Esquemas y Calendario */
+#esquemas #planCoro[hidden],#esquemas #listaEsquemas[hidden],
+.ac-plan [hidden],#ensayos .appcorus-liturgia-leyenda[hidden],#ensayos .appcorus-calendario-nav[hidden]{display:none!important}
+.ac-plan{--pl-tinta:#38242c;--pl-vino:#8b1131;--pl-borde:#eadbde;--pl-gris:#65545c;
+  --pl-dorado:#95641b;--pl-fondo:#fff8f6;box-sizing:border-box;min-width:0;width:100%;max-width:820px;
+  margin:12px auto 18px;text-align:left;scroll-margin-top:105px;font:normal 16px/1.42 system-ui,sans-serif;
+  color:var(--pl-tinta);overflow-wrap:anywhere}
+.ac-plan *{box-sizing:border-box;min-width:0}
+#planCoro :is(h2,h3,p),.ac-plan .pl-liturgia p{margin:0;text-align:left;line-height:1.35}
+#planCoro .pl-pane h2{color:var(--pl-tinta);font-size:clamp(1.25rem,4vw,1.65rem);margin:10px 0 14px;letter-spacing:-.035em}
+#planCoro .pl-pane h3{font-size:1.08rem;color:var(--pl-vino);margin:16px 0 8px}
+#planCoro .pl-pane h3:first-letter,#planCoro #plMes{text-transform:capitalize}
+.ac-plan :is(.pl-pane,.pl-strip),.ac-plan.pl-detalle{padding:clamp(12px,3.2vw,22px);border:1px solid var(--pl-borde);background:white;border-radius:20px;box-shadow:0 3px 0 #efe3e5}
+.ac-plan :is(.pl-strip,.pl-horizontal,.pl-top,.pl-herramientas,.pl-year){display:flex;align-items:center;justify-content:space-between;gap:9px}
+.ac-plan .pl-herramientas{flex-wrap:wrap;gap:0 12px;justify-content:flex-start}
+.ac-plan .pl-year{font-size:1.2rem;color:var(--pl-vino);gap:14px}
+.ac-plan .pl-top{border-bottom:1px solid var(--pl-borde);padding-bottom:6px;font-size:.9rem}
+.ac-plan .pl-top strong{text-align:center}
+.ac-plan .pl-body{display:block;min-inline-size:0;padding:0;border:0;margin:0}
+.ac-plan .pl-body:disabled{opacity:.65}
+.ac-plan .pl-grid,.ac-plan .pl-add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.ac-plan .pl-add{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.ac-plan .pl-add button{margin-bottom:10px!important}
+.ac-plan small{display:block;font-size:.855rem;line-height:1.4;color:var(--pl-gris);font-weight:500;margin:3px 0}
+.ac-plan a{color:var(--pl-vino);text-underline-offset:3px;font-size:.86rem;font-weight:650}
+#planCoro label{display:block;color:var(--pl-tinta);font-size:.94rem;line-height:1.4;font-weight:650;margin:9px 0}
+#planCoro :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;max-width:100%;min-width:0;min-height:46px;line-height:1.35;
+  font:400 16px/1.35 system-ui,sans-serif;color:var(--pl-tinta)!important;-webkit-text-fill-color:var(--pl-tinta);background-color:white;
+  margin:5px 0 0;border:1px solid #cbb8bd;border-radius:12px;padding:10px;box-shadow:none;text-align:left}
+#planCoro textarea{resize:vertical}
+#planCoro :is(input,select,textarea,button):focus-visible,#ensayos .pl-semana:focus-visible{outline:3px solid #147880!important;outline-offset:2px}
+#planCoro :is(.pl-fila,.pl-check){display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;margin:0;border-bottom:1px solid #f0e6e6;cursor:pointer}
+#planCoro .pl-fila select{flex:0 0 45%;max-width:190px}
+#planCoro .pl-check input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 46px;width:46px;height:26px;min-height:26px;
+  margin:0;border:1px solid #756772;border-radius:16px;background:#817780;cursor:pointer;padding:2px}
+#planCoro .pl-check input[type=checkbox]::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%;box-shadow:0 1px 4px #33222b44}
+#planCoro .pl-check input[type=checkbox]:checked{background:#9b0a27;border-color:#9b0a27}
+#planCoro .pl-check input[type=checkbox]:checked::before{transform:translateX(20px)}
+#planCoro .pl-check:last-of-type{margin-bottom:10px}
+.ac-plan button[data-plan],#ensayos .pl-semana{font:650 .95rem/1.3 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;
+  margin:0;border:0;box-shadow:none;text-transform:none;letter-spacing:normal;min-height:43px;cursor:pointer}
+.ac-plan button[data-plan].pl-link{background:transparent;color:var(--pl-vino);padding:6px 0;border-radius:4px;text-align:left}
+.ac-plan button.pl-alt,.ac-plan button.pl-icon,.ac-plan button.pl-elegir{
+  border-radius:12px;border:1px solid #eccbd1;background:#fff2f2;color:var(--pl-vino);padding:10px 14px}
+.ac-plan button.pl-icon{width:42px;flex-shrink:0;line-height:1;padding:0;font-size:1.45rem}
+.ac-plan button.pl-elegir{text-align:left;width:100%}
+.ac-plan :is(button.pl-primary,.pl-body>button.pl-alt,form>button.pl-alt){display:block;width:100%;margin:12px auto 0;min-height:48px;
+  font-size:1rem;border-radius:14px;font-weight:700;cursor:pointer}
+.ac-plan button.pl-primary{background:var(--ac-button,linear-gradient(115deg,#890d2d,#ba181e));color:white;border:none;padding:12px;box-shadow:0 3px 0 #720820}
+.ac-plan button:disabled{cursor:wait}
+.ac-plan :is(.pl-liturgia,.pl-block,.pl-song,.pl-summary){margin:8px 0 12px;border-radius:14px;background:var(--pl-fondo);padding:12px 14px}
+.ac-plan .pl-song{background:white;border:1px solid var(--pl-borde);padding-top:3px}
+.ac-plan .pl-liturgia{border-left:4px solid #d49c3e}
+.ac-plan .pl-liturgia p{font-size:.92rem}
+.ac-plan .pl-summary{background:#f9f3ec;color:#59462d;font-size:.9rem;font-weight:600}
+.ac-plan progress{display:block;margin-top:8px;height:9px;accent-color:#117256;width:100%}
+#planCoro :is(.pl-warn,.pl-ok),.ac-plan .pl-liturgia .pl-warn{
+  font-size:.94rem;color:#79470e;background:#fff3d6;border-radius:12px;padding:10px 12px;margin:12px 0}
+#planCoro .pl-ok{color:#14523b;background:#ecf8ef}
+#planCoro .pl-ok:empty{display:none}
+#planCoro button.pl-dia{display:grid;align-items:center;grid-template-columns:50px minmax(0,1fr) 14px;gap:14px;
+  border-bottom:1px solid #efdddd;border-radius:0;background:white;text-align:left;padding:14px 0;width:100%;color:var(--pl-tinta);font-size:1rem}
+#planCoro button.pl-dia:hover{background:#fffbf9}
+.pl-dia-main strong{display:block;font-weight:700;line-height:1.35}
+.pl-dia-main small{margin:5px 0}
+#planCoro .pl-fecha{align-self:start;display:grid;justify-items:center;border-radius:12px;background:#fceded;color:#911632;padding:7px}
+#planCoro .pl-fecha small{text-transform:uppercase;color:inherit;font-weight:750;font-size:.73rem;margin:0}
+#planCoro .pl-fecha b{font-size:1.38rem;line-height:1.2}
+.pl-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#806879;margin-right:7px;vertical-align:middle;box-shadow:0 0 0 1px #ffffffaa}
+.pl-dot.pl-ordinario{background:#26724e}.pl-dot.pl-blanco{background:#fffaf1;border:2px solid #b28226}
+.pl-dot.pl-morado{background:#763991}.pl-dot.pl-rojo{background:#c1132f}.pl-dot.pl-rosa{background:#c45788}
+#ensayos .calendar-day>.pl-dot{flex-shrink:0;margin:2px auto;width:8px;height:8px}
+#ensayos .pl-semana{background:transparent;text-align:left;padding:1px 0;color:#562b42;font-weight:700;min-height:34px}
+#ensayos .appcorus-week-events{min-width:0;align-content:center;overflow-wrap:anywhere}
+#ensayos .appcorus-week-day{grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+#ensayos .appcorus-calendar-altview:empty{display:none}
+#ensayos .pl-detalle{margin-top:0}
+.ac-plan :is(.pl-state,.pl-alert){display:inline-block;font-size:.78rem;font-weight:650;line-height:1.3;border-radius:7px;padding:3px 7px;background:#f3eeee;color:#67535a;margin:3px 4px 0 0}
+.ac-plan .pl-aprobado,.ac-plan .pl-publicado{background:#e6f5ed;color:#0c6944}
+.ac-plan .pl-ensayo{background:#ecf3fc;color:#2a557c}
+.ac-plan .pl-alert,.ac-plan .pl-preparacion{background:#fff1cc;color:#744510}
+@media(max-width:540px){
+ #planCoro .pl-grid,#planCoro .pl-add{grid-template-columns:minmax(0,1fr);gap:0}
+ #planCoro .pl-top{font-size:.82rem}
+ #planCoro .pl-top button{font-size:.86rem;flex-shrink:0}
+ #planCoro .pl-strip{flex-wrap:wrap}
+ #planCoro button.pl-dia{grid-template-columns:43px minmax(0,1fr) 10px;gap:10px}
+}
+@media print{#planCoro,#plAvisos{display:none!important}}
+
+.ac-plan.pl-detalle button.pl-link{display:block;margin-top:4px}
+#planCoro .pl-fila>span{min-width:0}
+#planCoro .pl-herramientas button{flex:0 1 auto}
+#planCoro input[type=date],#planCoro input[type=time]{appearance:none}
+@media(max-width:380px){
+ #planCoro .pl-fila:not(.pl-check){flex-direction:column;align-items:stretch;gap:5px}
+ #planCoro .pl-fila select{flex:auto;max-width:none}
+ #planCoro .pl-year{gap:6px}
+}
+#plConfigCoro[hidden]{display:none!important}
+#ensayos .pl-comun{margin:4px auto 12px;border:1px solid #eadbde;background:#fff;border-radius:14px;padding:0 14px}
+#ensayos .pl-comun summary{cursor:pointer;color:#821332;font-size:.96rem;font-weight:700;line-height:1.4;padding:12px 0;text-align:left}
+#ensayos .pl-meses{padding:0 0 12px}
+#ensayos .pl-meses details{border-top:1px solid #f1e9e6}
+#ensayos .pl-meses summary{text-transform:capitalize}
+#ensayos .pl-meses button{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:6px;text-align:left;width:100%;min-height:44px;padding:9px 3px;
+  white-space:normal;background:white;color:var(--pl-tinta);border:0;box-shadow:none;font:500 .93rem/1.4 system-ui;cursor:pointer}
+#ensayos .pl-meses button b{color:var(--pl-gris);font-size:.83rem}
+#ensayos .pl-meses button:hover{background:var(--pl-fondo)}
+#detalleFecha{scroll-margin-top:100px}

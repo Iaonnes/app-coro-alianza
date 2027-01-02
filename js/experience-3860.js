@@ -165,7 +165,7 @@
   if(typeof baseHome==="function") window.renderizarInicio=function(data){baseHome(data);enhanceHome(data)};
 
   // ---------- CALENDARIO ----------
-  let calView="month", calFilter="all";
+  let calView="week", calFilter="all";
   function passesFilter(e){
     if(calFilter==="all")return true; const t=norm(e.tipo);
     if(calFilter==="misa")return t.includes("misa")||t.includes("celebr");
@@ -200,6 +200,7 @@
     document.querySelectorAll("[data-cal-filter]").forEach(b=>marcarOpcion(b,b.dataset.calFilter===calFilter));
     const panel=document.querySelector("#calendarioEventos .calendario-panel"); if(!panel)return;
     const grid=panel.querySelector(".calendar-grid"); let alt=panel.querySelector(".appcorus-calendar-altview"); if(!alt){alt=document.createElement("div");alt.className="appcorus-calendar-altview";panel.appendChild(alt)}
+    globalThis.PlanCoro?.navegacion(panel,calView,data);
     if(grid) grid.style.display=calView==="month"?"grid":"none"; if(calView==="month"){
       alt.innerHTML="";
       const allMonth=events(data);
@@ -208,6 +209,7 @@
         const dayEvents=allMonth.filter(e=>{const d=eventDate(e);return d&&d.getFullYear()===añoActual&&d.getMonth()===mesActual&&d.getDate()===day&&passesFilter(e)});
         const wrap=dayEl.querySelector(".appcorus-calendario-eventos");
         if(wrap){wrap.innerHTML=dayEvents.slice(0,2).map(e=>`<span class="appcorus-calendario-mini ${typeof appCorusClaseLiturgicaEvento==='function'?appCorusClaseLiturgicaEvento(e):''}">${esc(e.titulo||e.tipo||'Evento')}</span>`).join('')+(dayEvents.length>2?`<span class="appcorus-calendario-mas">+${dayEvents.length-2}</span>`:'')}
+        globalThis.PlanCoro?.marcaMes(dayEl,appCorusCalendarioFechaISO(day));
         dayEl.classList.toggle("has-event",dayEvents.length>0);
         dayEl.classList.toggle("sin-coincidencia",calFilter!=="all"&&!dayEvents.length);
       });
@@ -221,18 +223,19 @@
     }else{
       const base=(typeof appCorusCalendarioDiaSeleccionado!=="undefined"&&appCorusCalendarioDiaSeleccionado)?new Date(appCorusCalendarioDiaSeleccionado+"T12:00:00"):new Date(); const day=base.getDay();const monday=new Date(base);monday.setDate(base.getDate()-((day+6)%7));
       const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
-      alt.innerHTML=`<div class="appcorus-calendar-week">${days.map(d=>{const key=isoLocal(d);const ev=all.filter(e=>isoLocal(e._date)===key);return `<article class="appcorus-week-day ${key===isoLocal(new Date())?'hoy':''}"><button type="button" class="appcorus-week-date" data-cal-day="${key}" aria-pressed="${key===appCorusCalendarioDiaSeleccionado}"><span>${esc(d.toLocaleDateString("es-MX",{weekday:"short"}))}</span><strong>${d.getDate()}</strong><span>${esc(d.toLocaleDateString("es-MX",{month:"short"}))}</span></button><div class="appcorus-week-events">${ev.length?ev.map(e=>`<div class="appcorus-week-event" data-agenda-id="${esc(e.idEvento||"")}"><strong>${esc(String(e.hora||"—").slice(0,5))} · ${esc(e.titulo||e.tipo||"Actividad")}</strong><small>${esc(e.tipo||"")}${e.lugar?` · ${esc(e.lugar)}`:""}</small></div>`).join(""):'<small>Sin actividades</small>'}</div></article>`}).join("")}</div>`;
+      alt.innerHTML=`<div class="appcorus-calendar-week">${days.map(d=>{const key=isoLocal(d);const ev=all.filter(e=>isoLocal(e._date)===key);return `<article class="appcorus-week-day ${key===isoLocal(new Date())?'hoy':''}"><button type="button" class="appcorus-week-date" data-cal-day="${key}" aria-pressed="${key===appCorusCalendarioDiaSeleccionado}"><span>${esc(d.toLocaleDateString("es-MX",{weekday:"short"}))}</span><strong>${d.getDate()}</strong><span>${esc(d.toLocaleDateString("es-MX",{month:"short"}))}</span></button><div class="appcorus-week-events">${globalThis.PlanCoro?.semana(key)||""}${ev.length?ev.map(e=>`<div class="appcorus-week-event" data-agenda-id="${esc(e.idEvento||"")}"><strong>${esc(String(e.hora||"—").slice(0,5))} · ${esc(e.titulo||e.tipo||"Actividad")}</strong><small>${esc(e.tipo||"")}${e.lugar?` · ${esc(e.lugar)}`:""}</small></div>`).join(""):'<small>Sin actividades</small>'}</div></article>`}).join("")}</div>`;
     }
     alt.querySelectorAll("[data-cal-day]").forEach(el=>el.addEventListener("click",()=>{
       const d=new Date(el.dataset.calDay+"T12:00:00");
       mesActual=d.getMonth();añoActual=d.getFullYear();appCorusCalendarioDiaSeleccionado=el.dataset.calDay;
       mostrarEventosDia(d.getDate(),true);
+      globalThis.PlanCoro?.seleccionSemana(d,panel);
       alt.querySelectorAll("[data-cal-day]").forEach(b=>b.setAttribute("aria-pressed",String(b===el)));
     }));
     alt.querySelectorAll("[data-agenda-id]").forEach(el=>el.addEventListener("click",()=>{const e=all.find(x=>String(x.idEvento||"")===el.dataset.agendaId);saveActivity("calendario",e?.titulo||"Calendario",`Revisaste ${e?.tipo||"una actividad"}.`,"calendar"); if(e?._date){ mesActual=e._date.getMonth(); añoActual=e._date.getFullYear(); appCorusCalendarioDiaSeleccionado=isoLocal(e._date); renderizarCalendario(appDataCache||data); setTimeout(()=>mostrarEventosDia(e._date.getDate(),true),0) }}));
   }
   const baseCal=window.renderizarCalendario;
-  if(typeof baseCal==="function")window.renderizarCalendario=function(data){baseCal(data);setTimeout(()=>addCalendarControls(data),0)};
+  if(typeof baseCal==="function")window.renderizarCalendario=function(data){baseCal(data);setTimeout(()=>{if(typeof appDataCache==="undefined"||appDataCache===data)addCalendarControls(data)},0)};
 
   // ---------- BIBLIOTECA ----------
   const LIB={instrument:"guitarra",quality:"mayor",root:"Do",section:"chords"};
@@ -846,7 +849,7 @@
   // Aplica la capa también al contenido que pudo renderizarse antes de cargar este módulo.
   setTimeout(()=>{
     try{ if(window.appDataCache) enhanceHome(window.appDataCache); }catch(e){}
-    try{ if(document.getElementById("calendarioEventos")?.children.length && window.appDataCache) addCalendarControls(window.appDataCache); }catch(e){}
+    try{ if(document.getElementById("calendarioEventos")?.children.length && typeof appDataCache!=="undefined" && appDataCache) addCalendarControls(appDataCache); }catch(e){}
   },0);
 
   console.log("✅ AppCorus V"+VERSION+" · Inicio inteligente, Calendario renovado y Biblioteca formativa activos");

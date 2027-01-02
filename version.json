@@ -1,6 +1,6 @@
 {
-  "version": "V3.9.7.9",
-  "revision": "3.9.7.9",
-  "fecha": "2026-12-31",
-  "descripcion": "Afinador: amortiguación adaptativa y movimiento continuo."
+  "version": "V3.9.8.0",
+  "revision": "3.9.8.0",
+  "fecha": "2027-01-02",
+  "descripcion": "Calendario de México y planificación de esquemas por coro."
 }

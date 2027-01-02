@@ -2,13 +2,23 @@
 
 Aplicación web progresiva (PWA) para organizar coros parroquiales, preparar celebraciones y ensayos, consultar el Cantoral y aprender música.
 
-**Versión del frontend** V3.9.7.8 (31 de diciembre de 2026). Consulta [version.json](version.json) para identificar la revisión vigente.
+**Versión del frontend** V3.9.8.0 (2 de enero de 2027). Consulta [version.json](version.json) para identificar la revisión vigente.
 
 ## Acceso
 
 - [Abrir AppCorus](https://iaonnes.github.io/app-coro-alianza/)
 - [Instalar la aplicación](https://iaonnes.github.io/app-coro-alianza/instalar.html)
 - [Actualizar la aplicación](https://iaonnes.github.io/app-coro-alianza/actualizar.html)
+
+## Calendario de México y planificación por coro
+
+- En **Calendario**, abre **Año litúrgico** para consultar los domingos y las celebraciones principales. Elige una fecha para ver el tiempo, el color, el ciclo y la fuente. El calendario muestra las actividades de tu coro por separado.
+- En **Esquemas → Configurar**, el coordinador decide si habilita la planificación anual del coro. También puede entrar desde **Administración → Configuración → Planificación del coro**. Los integrantes ven los esquemas que se publiquen.
+- Elige una celebración. Empieza con una lista vacía o copia el repertorio de otro esquema del mismo tiempo. Para reutilizarlo con facilidad, dale un nombre en **Guardar como esquema base**. Comprueba el salmo y las partes propias del nuevo día.
+- Puedes dejar la hora y el lugar pendientes en el borrador. Vincula una actividad del coro o completa los datos para crearla cuando publiques. Guarda el estado **Aprobado** y confirma **Publicar para el coro**. La activación, la aprobación y la publicación son independientes.
+- El superadministrador registra disposiciones de México o del coro seleccionado con su fuente y motivo. Usa **Actualizar fechas** para consultar cambios. Los avisos piden revisar el esquema sin sustituirlo.
+
+La planificación necesita la actualización privada de [Apps Script](backend/README.md). Si el servidor es anterior, el calendario calculado sigue disponible y los controles nuevos de gestión permanecen ocultos. Consulta [la guía de esta versión](docs/Planificacion-3980.md) antes de cambiar la implementación.
 
 ## Módulos
 

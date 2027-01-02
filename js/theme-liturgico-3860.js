@@ -86,6 +86,11 @@
   function themeForDate(date){
     const d=localDate(date) || localDate(new Date());
     const year=d.getFullYear();
+    if (window.PlanCoro && year>=1900 && year<=2199) {
+      const info=window.PlanCoro.dia(appCorusFechaCapturaISO("",d));
+      if (info.color==="Blanco" && (info.nombre==="Natividad del Señor" || info.nombre==="Domingo de Resurrección")) return THEMES.oro;
+      return THEMES[window.CalendarioMX.temaDeColor(info.color)]||THEMES.marca;
+    }
 
     // Navidad: el 25 de diciembre tiene tratamiento especial blanco/dorado.
     if (d.getMonth()===11 && d.getDate()===25) return THEMES.oro;
@@ -134,6 +139,7 @@
     const d=eventDate(event);
     if (d){
       const dateTheme=themeForDate(d);
+      if(window.PlanCoro?.dia(appCorusFechaCapturaISO("",d))?.destacada)return dateTheme;
       // Los días litúrgicos especiales por fecha prevalecen sobre el periodo genérico.
       if ([THEMES.oro,THEMES.rosa,THEMES.rojo].includes(dateTheme)) return dateTheme;
       const delta=daysBetween(d,easterDate(d.getFullYear()));

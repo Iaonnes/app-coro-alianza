@@ -348,6 +348,7 @@ async function appCorusV38CambiarCoroActivo(idCoroNuevo, opciones = {}) {
     }
 
     appCorus3949Contexto = null;
+    window.PlanCoro?.limpiar();
     sesion.idCoroActual = idCoro;
     sesion.usuario = {
         ...(sesion.usuario || {}),
@@ -379,6 +380,7 @@ async function appCorusV38CambiarCoroActivo(idCoroNuevo, opciones = {}) {
 window.appCorusV38CambiarCoroActivo = appCorusV38CambiarCoroActivo;
 
 function appCorusV38CerrarSesion() {
+    window.PlanCoro?.limpiar();
     appCorus3949Contexto = null;
     localStorage.removeItem(APPCORUS_V38_SESION_LOCAL);
     sessionStorage.removeItem(APPCORUS_V38_SESION_TEMP);
@@ -461,6 +463,7 @@ function guardarAccesoCoro(
 
 
 function limpiarAccesoCoro() {
+    window.PlanCoro?.limpiar();
     localStorage.removeItem(APPCORUS_V38_SESION_LOCAL);
     sessionStorage.removeItem(APPCORUS_V38_SESION_TEMP);
     sessionStorage.removeItem(APPCORUS_ACCESO_CORO_STORAGE);
@@ -969,7 +972,10 @@ async function obtenerDatosApp(forzar = false) {
     appDataPromise = consulta;
     try {
         const data = await consulta;
-        if (generacion === appDataGeneracion) appDataCache = data;
+        if (generacion === appDataGeneracion) {
+            appDataCache = data;
+            window.PlanCoro?.conectar(data);
+        }
         return data;
     } finally {
         if (appDataPromise === consulta) appDataPromise = null;
@@ -3347,6 +3353,7 @@ function renderizarFormularioNuevaActividadUX(datos, archivos, corosDisponibles 
         event.currentTarget.dataset.usuarioEdito = "1";
     });
 
+    window.PlanCoro?.precargar(fechaInput);
     appCorusActividadActualizarUX();
 }
 
@@ -18521,6 +18528,7 @@ function appCorusCalendarioAbrirEsquema(idEvento) {
     const evento = (appDataCache?.eventos || eventosCalendario).find(item => String(item.idEvento || "") === String(idEvento || ""));
     const esquema = appCorusCalendarioEsquemaParaEvento(evento);
     if (!esquema) return;
+    if (window.PlanCoro?.cerrarParaVer() === false) return;
     mostrarSeccion("esquemas");
     renderizarEsquemas(appDataCache);
     const indice = appCorusCalendarioIndiceEsquema(esquema.idEvento,appCorus3949IdEsquema(esquema));
@@ -18714,6 +18722,7 @@ mostrarEventosDia = function(dia, conservarSeleccion = false) {
         <div class="appcorus-calendario-lista"></div>
     `;
 
+    window.PlanCoro?.detalle(detalle,fechaISO);
     const contenedor = detalle.querySelector(".appcorus-calendario-lista");
     if (!lista.length) {
         contenedor.innerHTML = `<div class="appcorus-calendario-vacio">No hay eventos en esta fecha.</div>`;
@@ -26249,6 +26258,7 @@ mostrarPanelAdministracion = function(
     opciones.replaceWith(
         contenedor
     );
+    window.PlanCoro?.administracion(botonConfiguracion);
 
 };
 
@@ -27728,9 +27738,10 @@ console.log(
     const destino=String(input?.dataset?.momento||"").trim();
     const extra=!!appCorusNumeroCantoAdicional(destino);
     const momento=extra?"":appCorusMomentoEtiqueta(destino);
-    const tiempo=appCorusTiempoFormulario3945(input);
-    const cantos=prepararCantoral();
-    let modoTodos=false;
+    const sugerir=window.PlanCoro?.sugerencias()!==false;
+    const tiempo=sugerir?(input.dataset.tiempoPlan || appCorusTiempoFormulario3945(input)):"";
+    const cantos=prepararCantoral().filter(c=>window.PlanCoro?.cantoVisible(c)!==false);
+    let modoTodos=!sugerir;
     const opts=(valores,actual,tipo)=>{
       const key=tipo==="tiempo"?appCorusTiempoClave:appCorusMomentoClave;
       return appCorusCatalogoOrdenado([...valores,...(actual?[actual]:[])],tipo).map(v=>`<option value="${escaparHtml(v)}" ${key(v)===key(actual)?"selected":""}>${escaparHtml(v)}</option>`).join("");
@@ -27753,6 +27764,7 @@ console.log(
     function render(){
       const filtros={tiempo:selTiempo.value,momento:selMomento.value,consulta:buscar.value,todos:modoTodos};
       const {prioritarios,generales,otros,fuera}=appCorusBuscarCantos3945(cantos,filtros);
+      if(!modoTodos)window.PlanCoro?.ordenar([prioritarios,generales],input);
       const resultados=[...prioritarios,...generales,...otros,...fuera];
       const codigoActual=String(input.dataset.idArchivoActual||"").replace(/^cantoral:/i,"").trim().toUpperCase();
       const tituloActual=normalizar(input.dataset.cantoActual||input.value);
@@ -27815,9 +27827,12 @@ console.log(
     buscar?.addEventListener("input", render);
     selTiempo.addEventListener("change",render);selMomento.addEventListener("change",render);
     btnTodos?.addEventListener("click", () => { modoTodos = !modoTodos; btnTodos.textContent = modoTodos ? "Volver a filtros" : "Ver todo el cantoral"; btnTodos.setAttribute("aria-pressed",String(modoTodos));selTiempo.disabled=selMomento.disabled=modoTodos;render(); });
+    if(modoTodos){
+      btnTodos.textContent="Usar filtros";btnTodos.setAttribute("aria-pressed","true");
+      selTiempo.disabled=selMomento.disabled=true;
+    }
     render();
   }
-
   window.appCorusElegirCanto3945=abrirSelectorCantoEsquema;
   function mejorarCamposEsquema() {
     // Si una capa antigua alcanzó a crear un SELECT de canto, lo sustituimos
